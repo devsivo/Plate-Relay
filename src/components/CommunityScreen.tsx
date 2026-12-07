@@ -40,33 +40,33 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.025em] leading-[1.15] text-[#141816]">
+        <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
           {t.community.heading}
         </h1>
-        <p className="text-[15px] text-[#4b5550] mt-1.5">{t.common.noRankingsNote}</p>
+        <p className="text-sm text-[#5e554a] mt-2">{t.common.noRankingsNote}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         {/* Left column: Weekly Mission + Care Points & Badges */}
         <div className="md:col-span-7 space-y-6">
           {/* Weekly Mission Progress Ring */}
-          <div className="rounded-[20px] border border-black/10 bg-white p-6 flex items-center gap-6">
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 flex items-center gap-6">
             <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
               <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
                 <circle
                   cx="50"
                   cy="50"
                   r={radius}
-                  stroke="#e9eae6"
-                  strokeWidth="9"
+                  stroke="#efe9df"
+                  strokeWidth="8"
                   fill="none"
                 />
                 <circle
                   cx="50"
                   cy="50"
                   r={radius}
-                  stroke="#0f7d45"
-                  strokeWidth="9"
+                  stroke="#15693b"
+                  strokeWidth="8"
                   strokeLinecap="round"
                   fill="none"
                   strokeDasharray={circumference}
@@ -74,44 +74,44 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="font-mono tabular-nums text-[15px] font-bold text-[#141816]">
+                <span className="font-mono tabular-nums text-sm font-medium text-[#1f1b16]">
                   {gamification.neighbourhoodConfirmedPlates}/{gamification.neighbourhoodGoalPlates}
                 </span>
-                <span className="text-[11px] text-[#4b5550]">plates</span>
+                <span className="text-xs text-[#7b7266]">plates</span>
               </div>
             </div>
 
-            <div className="min-w-0 space-y-1.5">
-              <span className="inline-block text-[13px] font-semibold text-[#0f7d45]">
+            <div className="min-w-0 space-y-1">
+              <span className="inline-block text-xs font-medium text-[#15693b]">
                 {t.community.weeklyMission}
               </span>
-              <p className="text-[18px] font-semibold text-[#141816] leading-snug">
+              <p className="text-lg font-medium text-[#1f1b16] leading-snug">
                 {gamification.neighbourhoodMissionTitle}
               </p>
-              <p className="text-[14px] text-[#4b5550]">
-                Only plates confirmed inside the Safe-Until Clock count.
+              <p className="text-sm text-[#5e554a]">
+                Only plates confirmed inside the Safe-Until Clock count
               </p>
-              <p className="text-[13px] font-mono tabular-nums font-medium text-[#141816] pt-1">
-                {t.community.thisWeekLabel}: 212 plates shared · {gamification.hubsServedThisWeek} hubs
+              <p className="text-xs font-mono tabular-nums text-[#7b7266] pt-1">
+                {t.community.thisWeekLabel} · 212 plates shared · {gamification.hubsServedThisWeek} hubs
               </p>
             </div>
           </div>
 
           {/* Care Points & Badges */}
-          <div className="rounded-[20px] border border-black/10 bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[17px] font-semibold text-[#141816] flex items-center gap-2">
-                <Medal className="w-5 h-5 text-[#0f7d45]" weight="fill" />
+              <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2">
+                <Medal className="w-4 h-4 text-[#7b7266]" weight="regular" />
                 {t.community.careBadges}
               </h2>
-              <span className="font-mono tabular-nums text-[13px] font-semibold px-3 py-1 rounded-full bg-[#e6f4ec] text-[#0f7d45]">
+              <span className="font-mono tabular-nums text-xs text-[#5e554a]">
                 {gamification.carePointsToday}/{gamification.dailyPointsCap} pts today
               </span>
             </div>
 
             {gamification.carePointsFrozenReason && (
-              <div className="rounded-xl bg-[#fef2f2] border border-[#fecaca] p-3.5 text-[13px] text-[#7f1d1d] flex items-start gap-2">
-                <WarningOctagon className="w-4 h-4 text-[#b91c1c] shrink-0 mt-0.5" weight="fill" />
+              <div className="rounded-lg bg-[#fef2f2] border border-[#dc2626]/20 p-3 text-xs text-[#7f1d1d] flex items-start gap-2">
+                <WarningOctagon className="w-4 h-4 text-[#dc2626] shrink-0 mt-0.5" weight="regular" />
                 <span>{gamification.carePointsFrozenReason}</span>
               </div>
             )}
@@ -120,24 +120,24 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               {gamification.badges.map((badge) => (
                 <div
                   key={badge.id}
-                  className={`p-4 rounded-xl border text-[13px] ${
+                  className={`p-4 rounded-xl border text-xs ${
                     badge.earned
-                      ? 'border-[#0f7d45]/25 bg-[#f4faf6] text-[#141816]'
-                      : 'border-black/10 bg-[#fafaf8] text-[#4b5550]'
+                      ? 'border-[#15693b]/25 bg-[#f7f4ee] text-[#1f1b16]'
+                      : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-semibold text-[14px]">{badge.name}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-sm text-[#1f1b16]">{badge.name}</span>
                     {badge.earned && (
-                      <CheckCircle className="w-4 h-4 text-[#0f7d45] shrink-0" weight="fill" />
+                      <CheckCircle className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" />
                     )}
                   </div>
-                  <p className="text-[13px] text-[#4b5550] mt-1">{badge.description}</p>
+                  <p className="text-xs text-[#5e554a] mt-1">{badge.description}</p>
                   {badge.id === 'food-handling' && !badge.earned && (
                     <button
                       type="button"
                       onClick={onCompleteLesson}
-                      className="pr-btn mt-2.5 min-h-[38px] px-3 rounded-lg bg-[#0f7d45] text-white text-[13px] font-medium"
+                      className="pr-btn mt-3 h-9 px-3 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium"
                     >
                       Complete lesson
                     </button>
@@ -150,100 +150,103 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
         {/* Right column: Volunteer Passport + Donor Statement + Handover Log */}
         <div className="md:col-span-5 space-y-6">
-          <div className="rounded-[20px] border border-black/10 bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[14px] font-semibold text-[#141816] flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-[#0f7d45]" weight="fill" />
+                <p className="text-sm font-medium text-[#1f1b16] flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#7b7266]" weight="regular" />
                   {t.community.volunteerPassport}
                 </p>
-                <p className="font-mono tabular-nums text-[22px] font-bold text-[#0f7d45] mt-0.5">
+                <p className="font-mono tabular-nums text-2xl font-medium text-[#15693b] mt-1">
                   {gamification.verifiedHours} {t.community.verifiedHours}
                 </p>
-                <p className="text-[13px] text-[#4b5550]">{t.common.volunteerRecordedNote}</p>
+                <p className="text-xs text-[#5e554a] mt-1">{t.common.volunteerRecordedNote}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCvLetter((v) => !v)}
-                className="pr-btn min-h-[44px] px-4 rounded-xl bg-[#0f7d45] text-white text-[13px] font-semibold hover:bg-[#0c6638]"
+                className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530]"
               >
                 {showCvLetter ? 'Close' : t.community.downloadLetter}
               </button>
             </div>
 
             {showCvLetter && (
-              <div className="rounded-xl border border-black/15 bg-[#fafaf8] p-4 text-[13px] space-y-2.5">
-                <div className="flex items-center justify-between border-b border-black/10 pb-2.5">
-                  <span className="inline-flex items-center gap-2 font-semibold text-[#141816]">
+              <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 text-xs space-y-3">
+                <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-2">
+                  <span className="inline-flex items-center gap-2 font-medium text-[#1f1b16]">
                     <PlateRelayLogo size={20} />
                     Verified Volunteer Hours
                   </span>
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="min-h-[36px] inline-flex items-center gap-1 px-3 rounded-lg bg-white border border-black/15 text-[12px] font-medium"
+                    className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#fdfbf7] border border-[#1f1b16]/15 text-xs font-medium text-[#1f1b16]"
                   >
-                    <Printer className="w-3.5 h-3.5" weight="bold" /> Print
+                    <Printer className="w-4 h-4 text-[#7b7266]" weight="regular" /> Print
                   </button>
                 </div>
-                <p className="text-[#141816] leading-relaxed">
-                  <strong>Aisha R.</strong> completed{' '}
-                  <strong>{gamification.verifiedHours} hub-confirmed hours</strong> of food relay in Colombo 03 via Plate Relay.
+                <p className="text-[#1f1b16] leading-relaxed">
+                  <span className="font-medium">Aisha R.</span> completed{' '}
+                  <span className="font-medium">
+                    {gamification.verifiedHours} hub-confirmed hours
+                  </span>{' '}
+                  of food relay in Colombo 03 via Plate Relay.
                 </p>
-                <p className="text-[12px] text-[#4b5550] italic">
-                  Volunteer-recorded hours for CV reference; not a government certificate.
+                <p className="text-xs text-[#5e554a]">
+                  Volunteer-recorded hours for CV reference · Not a government certificate
                 </p>
               </div>
             )}
 
-            <div className="pt-3 border-t border-black/10 flex items-center justify-between gap-2">
-              <span className="text-[14px] font-medium text-[#141816] flex items-center gap-2">
-                <Buildings className="w-4 h-4 text-[#4b5550]" weight="bold" />
+            <div className="pt-3 border-t border-[#1f1b16]/10 flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-[#1f1b16] flex items-center gap-2">
+                <Buildings className="w-4 h-4 text-[#7b7266]" weight="regular" />
                 {t.community.donorStatement}
               </span>
               <button
                 type="button"
                 onClick={() => setShowDonorCsr((v) => !v)}
-                className="pr-btn min-h-[40px] px-3.5 rounded-xl border border-black/15 bg-white text-[13px] font-medium text-[#141816] hover:bg-[#f4f4f1]"
+                className="pr-btn h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
               >
                 {showDonorCsr ? 'Close' : 'View'}
               </button>
             </div>
 
             {showDonorCsr && (
-              <div className="rounded-xl border border-black/10 bg-[#fafaf8] p-3.5 text-[13px] text-[#141816] space-y-1">
-                <p className="font-semibold">Cinnamon Café — Monthly Summary</p>
-                <p className="text-[#4b5550]">
-                  124 confirmed portions shared inside the Safe-Until Clock across 11 posts.
+              <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 text-xs text-[#1f1b16] space-y-1">
+                <p className="font-medium">Cinnamon Café — Monthly Summary</p>
+                <p className="text-[#5e554a]">
+                  124 confirmed portions shared inside the Safe-Until Clock across 11 posts
                 </p>
               </div>
             )}
           </div>
 
           {/* Handover Log */}
-          <div className="rounded-[20px] border border-black/10 bg-white p-6 space-y-3.5">
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-[#141816] flex items-center gap-2">
-                <ClockCounterClockwise className="w-4 h-4 text-[#0f7d45]" weight="bold" />
+              <h2 className="text-sm font-medium text-[#1f1b16] flex items-center gap-2">
+                <ClockCounterClockwise className="w-4 h-4 text-[#7b7266]" weight="regular" />
                 Handover log
               </h2>
-              <span className="text-[12px] text-[#0f7d45] font-medium flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" weight="fill" />
+              <span className="text-xs text-[#5e554a] flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#15693b]" weight="regular" />
                 Time-stamped
               </span>
             </div>
 
-            <ol className="space-y-3 border-l-2 border-[#0f7d45]/25 pl-4 ml-1.5">
+            <ol className="space-y-3 border-l border-[#1f1b16]/15 pl-4 ml-1">
               {donation.handoverLog.map((entry) => (
-                <li key={entry.id} className="text-[13px] relative">
-                  <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#0f7d45] ring-2 ring-white" />
+                <li key={entry.id} className="text-xs relative">
+                  <span className="absolute -left-5 top-1 w-2 h-2 rounded-full bg-[#15693b] ring-4 ring-[#fdfbf7]" />
                   <div className="flex items-center gap-2">
-                    <span className="font-mono tabular-nums text-[11px] font-semibold text-[#0f7d45] bg-[#e6f4ec] px-2 py-0.5 rounded">
+                    <span className="font-mono tabular-nums text-xs text-[#5e554a]">
                       {entry.timestamp}
                     </span>
-                    <span className="font-semibold text-[#141816]">{entry.action}</span>
+                    <span className="font-medium text-[#1f1b16]">{entry.action}</span>
                   </div>
-                  <p className="text-[13px] text-[#4b5550] mt-0.5">{entry.detail}</p>
+                  <p className="text-xs text-[#5e554a] mt-0.5">{entry.detail}</p>
                 </li>
               ))}
             </ol>

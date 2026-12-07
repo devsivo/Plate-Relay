@@ -4,13 +4,19 @@
   :root {
     --font-sans: "DM Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    --pr-bg: #f4f4f1;
-    --pr-card: #ffffff;
-    --pr-ink: #141816;
-    --pr-muted: #4b5550;
-    --pr-accent: #0f7d45;
-    --pr-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --pr-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+    --pr-bg: #f7f4ee;
+    --pr-card: #fdfbf7;
+    --pr-raised: #efe9df;
+    --pr-ink: #1f1b16;
+    --pr-secondary: #5e554a;
+    --pr-muted: #7b7266;
+    --pr-dark-card: #1c1a18;
+    --pr-dark-raised: #262421;
+    --pr-dark-ink: #efe9de;
+    --pr-dark-secondary: #aaa398;
+    --pr-accent: #15693b;
+    --pr-accent-hover: #115530;
+    --pr-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body {
@@ -24,18 +30,15 @@
   }
 }
 
-/* WCAG 2.2 AA crisp 2px focus ring with 2px offset */
 *:focus-visible {
   outline: 2px solid var(--pr-accent);
   outline-offset: 2px;
 }
 
-/* Motion layer: button step/press + card hover lift */
 .pr-btn {
-  transition:
-    background-color 150ms var(--pr-ease),
-    border-color 150ms var(--pr-ease),
-    transform 150ms var(--pr-ease);
+  transition-property: color, background-color, border-color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--pr-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -44,23 +47,20 @@
   }
   .pr-card-interactive:hover {
     transform: translateY(-2px);
-    border-color: rgba(20, 24, 22, 0.2);
-    box-shadow: 0 12px 28px -12px rgba(20, 24, 22, 0.12);
+    border-color: rgba(31, 27, 22, 0.18);
   }
 }
 
 .pr-btn:not(:disabled):active {
-  transform: translateY(1px) scale(0.985);
+  transform: translateY(1px) scale(0.98);
 }
 
 .pr-card-interactive {
-  transition:
-    transform 180ms var(--pr-ease),
-    border-color 180ms var(--pr-ease),
-    box-shadow 180ms var(--pr-ease);
+  transition-property: border-color, background-color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--pr-ease);
 }
 
-/* Subtle screen entrance once on tab mount */
 @keyframes prEnterUp {
   from {
     opacity: 0;
@@ -73,15 +73,13 @@
 }
 
 .pr-enter {
-  animation: prEnterUp 320ms var(--pr-ease-enter) both;
+  animation: prEnterUp 320ms var(--pr-ease) both;
 }
 
-/* Large text accessibility mode */
 .a11y-large-text {
   font-size: 112.5%;
 }
 
-/* Reduced motion & Low-data lite mode */
 @media (prefers-reduced-motion: reduce) {
   .pr-enter,
   .pr-btn,

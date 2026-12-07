@@ -71,51 +71,51 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.025em] leading-[1.15] text-[#141816]">
+          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {t.hub.heading}
           </h1>
-          <p className="text-[15px] text-[#4b5550] mt-1.5">{t.hub.subhead}</p>
+          <p className="text-sm text-[#5e554a] mt-2">{t.hub.subhead}</p>
         </div>
         <button
           type="button"
           onClick={() => setShowPaperSheet((v) => !v)}
-          className="pr-btn min-h-[44px] inline-flex items-center gap-2 px-4 rounded-xl border border-black/15 bg-white text-[14px] font-medium text-[#141816] hover:bg-[#ecece7]"
+          className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
         >
-          <Printer className="w-4 h-4 text-[#0f7d45]" weight="bold" />
+          <Printer className="w-4 h-4 text-[#7b7266]" weight="regular" />
           <span>{t.hub.paperBackupBtn}</span>
         </button>
       </div>
 
       {showPaperSheet && (
-        <div className="rounded-[20px] border border-dashed border-black/25 bg-white p-6 space-y-3">
+        <div className="rounded-2xl border border-dashed border-[#1f1b16]/25 bg-[#fdfbf7] p-6 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-[#141816] font-mono">
+            <span className="text-sm font-medium text-[#1f1b16] font-mono">
               Paper Backup Sheet · {donation.hubName}
             </span>
             <button
               type="button"
               onClick={() => window.print()}
-              className="pr-btn min-h-[40px] px-4 rounded-xl bg-[#141816] text-white text-[13px] font-medium"
+              className="pr-btn h-9 px-3 rounded-[10px] bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium"
             >
               Print
             </button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px] border-collapse border border-black/15 font-mono">
+            <table className="w-full text-xs border-collapse border border-[#1f1b16]/15 font-mono tabular-nums">
               <thead>
-                <tr className="bg-[#f4f4f1]">
-                  <th className="border border-black/15 p-2.5 text-left">Plate Pass</th>
-                  <th className="border border-black/15 p-2.5 text-left">Diet</th>
-                  <th className="border border-black/15 p-2.5 text-left">OK Until</th>
-                  <th className="border border-black/15 p-2.5 text-left">Given</th>
+                <tr className="bg-[#efe9df] text-[#1f1b16]">
+                  <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Plate Pass</th>
+                  <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Diet</th>
+                  <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">OK Until</th>
+                  <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Given</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td className="border border-black/15 p-2.5 font-semibold">{donation.platePassCode}</td>
-                  <td className="border border-black/15 p-2.5">{donation.dietaryTags.join(', ')}</td>
-                  <td className="border border-black/15 p-2.5">{donation.safeUntilLabel}</td>
-                  <td className="border border-black/15 p-2.5">
+                  <td className="border border-[#1f1b16]/15 p-2 font-medium">{donation.platePassCode}</td>
+                  <td className="border border-[#1f1b16]/15 p-2">{donation.dietaryTags.join(', ')}</td>
+                  <td className="border border-[#1f1b16]/15 p-2">{donation.safeUntilLabel}</td>
+                  <td className="border border-[#1f1b16]/15 p-2">
                     {donation.stage === 'collected' ? '[ ✓ ]' : '[   ]'}
                   </td>
                 </tr>
@@ -134,37 +134,37 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       />
 
       {isBlocked ? (
-        <div className="rounded-[20px] border border-[#fecaca] bg-[#fef2f2] p-6 text-[15px] text-[#7f1d1d]">
-          No batch incoming — listing did not pass safety checks.
+        <div className="rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-sm text-[#7f1d1d]">
+          No batch incoming — listing did not pass safety checks
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Check-in Card */}
-          <div className="md:col-span-6 rounded-[20px] border border-black/10 bg-white overflow-hidden">
-            <div className="bg-[#141816] text-white p-5 flex items-start justify-between gap-3 border-t border-white/10">
+          <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
+            <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
               <div>
-                <p className="text-[12px] font-mono text-[#4ade80]">
+                <p className="text-xs font-mono text-[#4cc38a]">
                   {donation.stage === 'escalated_to_hub'
                     ? 'Direct Hub Pickup'
                     : `${t.hub.arrivingLabel} · Leg ${donation.legNumber}`}
                 </p>
-                <p className="text-[17px] font-semibold mt-0.5">{donation.title}</p>
-                <p className="text-[13px] text-white/75 mt-0.5">
+                <p className="text-base font-medium mt-1">{donation.title}</p>
+                <p className="text-xs text-[#aaa398] mt-1">
                   {donation.portionsPosted} {t.common.portions} · {donation.donorName}
                 </p>
               </div>
-              <Package className="w-6 h-6 text-[#4ade80] shrink-0" weight="bold" />
+              <Package className="w-4 h-4 text-[#4cc38a] shrink-0 mt-1" weight="regular" />
             </div>
 
             <div className="p-6 space-y-5">
               {!isRejected && (
-                <div className="space-y-2.5">
-                  <p className="text-[14px] font-semibold text-[#141816]">
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-[#1f1b16]">
                     {t.hub.quickCheckTitle}
                   </p>
                   {(
                     [
-                      { key: 'sealedIntact', label: 'Containers sealed & intact' },
+                      { key: 'sealedIntact', label: 'Containers sealed and intact' },
                       { key: 'looksSmellsNormal', label: 'Looks and smells normal' },
                       {
                         key: 'clockGreenOrAcceptable',
@@ -179,16 +179,16 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         type="button"
                         disabled={isConfirmedReady}
                         onClick={() => onToggleHubCheck(item.key)}
-                        className={`min-h-[48px] w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-[14px] font-medium transition-colors ${
+                        className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm font-normal transition-colors ${
                           checked
-                            ? 'border-[#0f7d45]/40 bg-[#f4faf6] text-[#141816]'
-                            : 'border-black/10 bg-[#fafaf8] text-[#141816] hover:bg-[#f4f4f1]'
+                            ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
+                            : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
                         }`}
                       >
                         {checked ? (
-                          <CheckSquare className="w-5 h-5 text-[#0f7d45] shrink-0" weight="fill" />
+                          <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" />
                         ) : (
-                          <Square className="w-5 h-5 text-[#4b5550] shrink-0" weight="regular" />
+                          <Square className="w-4 h-4 text-[#7b7266] shrink-0" weight="regular" />
                         )}
                         <span>{item.label}</span>
                       </button>
@@ -200,21 +200,21 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               {!isRejected && !isConfirmedReady && (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[14px] font-medium text-[#141816]">
+                    <span className="text-sm font-medium text-[#1f1b16]">
                       {t.hub.receivedCount}
                     </span>
-                    <div className="flex items-center border border-black/15 rounded-xl bg-[#f4f4f1] min-h-[44px]">
+                    <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11">
                       <button
                         type="button"
                         aria-label="Decrease received count"
                         onClick={() =>
                           onChangeReceivedPortions(Math.max(1, donation.portionsConfirmed - 1))
                         }
-                        className="min-w-[44px] min-h-[44px] text-base font-semibold text-[#141816] hover:bg-black/5"
+                        className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
                       >
                         −
                       </button>
-                      <span className="px-4 font-mono tabular-nums text-base font-semibold text-[#141816]">
+                      <span className="px-4 font-mono tabular-nums text-base font-medium text-[#1f1b16]">
                         {donation.portionsConfirmed}
                       </span>
                       <button
@@ -223,7 +223,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         onClick={() =>
                           onChangeReceivedPortions(Math.min(80, donation.portionsConfirmed + 1))
                         }
-                        className="min-w-[44px] min-h-[44px] text-base font-semibold text-[#141816] hover:bg-black/5"
+                        className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
                       >
                         +
                       </button>
@@ -235,29 +235,29 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       type="button"
                       disabled={!allChecked}
                       onClick={onConfirmCheckIn}
-                      className={`pr-btn min-h-[48px] px-4 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 ${
+                      className={`pr-btn h-12 px-4 rounded-[10px] text-sm font-medium flex items-center justify-center gap-2 ${
                         allChecked
-                          ? 'bg-[#0f7d45] text-white hover:bg-[#0c6638]'
-                          : 'bg-black/10 text-[#4b5550] cursor-not-allowed'
+                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                          : 'bg-[#efe9df] text-[#7b7266] cursor-not-allowed'
                       }`}
                     >
-                      <CheckCircle className="w-4 h-4" weight="bold" />
+                      <CheckCircle className="w-4 h-4" weight="regular" />
                       <span>{t.hub.confirmBtn}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowRejectPicker((v) => !v)}
-                      className="pr-btn min-h-[48px] px-4 rounded-xl border border-[#fecaca] bg-[#fef2f2] text-[#7f1d1d] text-[14px] font-semibold hover:bg-[#fee2e2] flex items-center justify-center gap-2"
+                      className="pr-btn h-12 px-4 rounded-[10px] border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2] flex items-center justify-center gap-2"
                     >
-                      <XCircle className="w-4 h-4 text-[#b91c1c]" weight="bold" />
+                      <XCircle className="w-4 h-4 text-[#dc2626]" weight="regular" />
                       <span>{t.hub.rejectBtn}</span>
                     </button>
                   </div>
 
                   {showRejectPicker && (
-                    <div className="rounded-xl border border-[#fecaca] bg-[#fef2f2] p-3.5 space-y-2">
-                      <p className="text-[13px] font-semibold text-[#7f1d1d]">
-                        Reason for rejection:
+                    <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
+                      <p className="text-xs font-medium text-[#7f1d1d]">
+                        Reason for rejection
                       </p>
                       {REJECTION_REASONS.map((reason) => (
                         <button
@@ -267,7 +267,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                             onRejectCheckIn(reason);
                             setShowRejectPicker(false);
                           }}
-                          className="min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl bg-white border border-[#fecaca] text-[13px] font-medium text-[#7f1d1d] hover:bg-[#fee2e2]"
+                          className="h-11 w-full text-left px-3 rounded-lg bg-[#fdfbf7] border border-[#dc2626]/20 text-xs font-medium text-[#7f1d1d] hover:bg-[#fee2e2] transition-colors"
                         >
                           {reason}
                         </button>
@@ -278,12 +278,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               )}
 
               {isRejected && (
-                <div className="rounded-xl border border-[#fecaca] bg-[#fef2f2] p-4 text-[#7f1d1d] space-y-1">
-                  <p className="text-[14px] font-semibold flex items-center gap-2">
-                    <WarningOctagon className="w-4 h-4 text-[#b91c1c]" weight="fill" />
+                <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-4 text-[#7f1d1d] space-y-1">
+                  <p className="text-sm font-medium flex items-center gap-2">
+                    <WarningOctagon className="w-4 h-4 text-[#dc2626]" weight="regular" />
                     Rejected on arrival
                   </p>
-                  <p className="text-[13px]">{donation.rejectionReason}</p>
+                  <p className="text-xs">{donation.rejectionReason}</p>
                 </div>
               )}
             </div>
@@ -291,20 +291,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
           {/* Hand Out Card */}
           {!isRejected && (
-            <div className="md:col-span-6 rounded-[20px] border border-black/10 bg-white p-6 space-y-5">
+            <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[17px] font-semibold text-[#141816] flex items-center gap-2">
-                  <Key className="w-5 h-5 text-[#0f7d45]" weight="bold" />
+                <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2">
+                  <Key className="w-4 h-4 text-[#7b7266]" weight="regular" />
                   <span>{t.hub.handOutTitle}</span>
                 </h2>
-                <span className="font-mono tabular-nums text-[13px] font-semibold px-3 py-1 rounded-full bg-[#e6f4ec] text-[#0f7d45]">
+                <span className="font-mono tabular-nums text-xs text-[#5e554a]">
                   {t.hub.handedOutProgress} {donation.portionsHandedOut}/{donation.portionsConfirmed}
                 </span>
               </div>
 
-              <div className="h-2 w-full rounded-full bg-[#f4f4f1] overflow-hidden">
+              <div className="h-1.5 w-full rounded-full bg-[#efe9df] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#0f7d45] transition-all duration-300"
+                  className="h-full rounded-full bg-[#15693b] transition-[width] duration-300"
                   style={{
                     width: `${Math.min(
                       100,
@@ -317,7 +317,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 />
               </div>
 
-              <form onSubmit={handleCodeSubmit} className="flex gap-2.5">
+              <form onSubmit={handleCodeSubmit} className="flex gap-2">
                 <input
                   type="text"
                   inputMode="numeric"
@@ -326,27 +326,27 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ''))}
                   placeholder={t.hub.enterCodePlaceholder}
                   aria-label="Enter 4-digit Plate Pass code"
-                  className="flex-1 min-h-[48px] px-4 rounded-xl border border-black/15 font-mono tabular-nums text-lg font-semibold tracking-[0.28em] text-center text-[#141816] bg-[#f4f4f1]"
+                  className="flex-1 h-12 px-4 rounded-[10px] border border-[#1f1b16]/15 font-mono tabular-nums text-lg font-medium tracking-[0.28em] text-center text-[#1f1b16] bg-[#efe9df]"
                 />
                 <button
                   type="submit"
-                  className="pr-btn min-h-[48px] px-5 rounded-xl bg-[#0f7d45] text-white text-[14px] font-semibold hover:bg-[#0c6638]"
+                  className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
                 >
                   {t.hub.goBtn}
                 </button>
               </form>
 
-              <div className="flex items-center justify-between text-[13px] text-[#4b5550]">
+              <div className="flex items-center justify-between text-xs text-[#5e554a]">
                 <span>
-                  Current pass:{' '}
-                  <strong className="font-mono tabular-nums text-[#141816]">
+                  Current pass{' '}
+                  <span className="font-mono tabular-nums font-medium text-[#1f1b16]">
                     {donation.platePassCode}
-                  </strong>
+                  </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setCodeInput(donation.platePassCode)}
-                  className="min-h-[36px] px-3 rounded-lg bg-[#f4f4f1] text-[#141816] font-medium hover:bg-[#e7e7e2]"
+                  className="h-9 px-3 rounded-lg bg-[#efe9df] text-[#1f1b16] font-medium hover:bg-[#e4dccf] transition-colors"
                 >
                   Fill {donation.platePassCode}
                 </button>
@@ -354,28 +354,28 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
               {handoutFeedback && (
                 <div
-                  className={`rounded-xl p-3.5 text-[13px] font-medium ${
+                  className={`rounded-lg p-3 text-xs font-medium ${
                     handoutFeedback.ok
-                      ? 'bg-[#e6f4ec] border border-[#0f7d45]/25 text-[#0f7d45]'
-                      : 'bg-[#fef2f2] border border-[#fecaca] text-[#7f1d1d]'
+                      ? 'bg-[#15693b]/10 border border-[#15693b]/20 text-[#15693b]'
+                      : 'bg-[#fef2f2] border border-[#dc2626]/20 text-[#7f1d1d]'
                   }`}
                 >
                   {handoutFeedback.message}
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-black/10">
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#1f1b16]/10">
                 <button
                   type="button"
                   onClick={onGoToNeighbour}
-                  className="pr-btn min-h-[44px] px-3 rounded-xl border border-black/15 bg-white text-[#141816] text-[13px] font-medium hover:bg-[#f4f4f1]"
+                  className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
                 >
                   Open Plate Pass →
                 </button>
                 <button
                   type="button"
                   onClick={onGoToCommunity}
-                  className="pr-btn min-h-[44px] px-3 rounded-xl border border-black/15 bg-white text-[#141816] text-[13px] font-medium hover:bg-[#f4f4f1]"
+                  className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
                 >
                   Community →
                 </button>

@@ -512,40 +512,40 @@ export function App() {
 
   return (
     <div
-      className={`min-h-[100dvh] bg-[#f4f4f1] text-[#141816] flex flex-col ${
+      className={`min-h-[100dvh] bg-[#f7f4ee] text-[#1f1b16] flex flex-col ${
         largeText ? 'a11y-large-text' : ''
       } ${lowDataMode ? 'low-data-mode' : ''}`}
     >
-      {/* Opaque Fixed-Height Header (no blur, 1px hairline) */}
-      <header className="sticky top-0 z-30 bg-white border-b border-black/10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      {/* Opaque 64px header on warm ramp */}
+      <header className="sticky top-0 z-30 bg-[#fdfbf7] border-b border-[#1f1b16]/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Brand */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <PlateRelayLogo size={34} className="shrink-0" />
+          <div className="flex items-center gap-3 shrink-0">
+            <PlateRelayLogo size={32} className="shrink-0" />
             <div>
-              <span className="text-[16px] font-semibold tracking-[-0.02em] text-[#141816] block leading-none">
+              <span className="text-base font-medium text-[#1f1b16] block leading-none">
                 {t.appName}
               </span>
               <button
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-[#4b5550] hover:text-[#0f7d45] mt-1 max-w-[190px]"
+                className="inline-flex items-center gap-1.5 text-xs font-normal text-[#5e554a] hover:text-[#15693b] mt-1 max-w-48 transition-colors"
                 title="Change neighbourhood"
               >
                 {detectingLocation ? (
-                  <CircleNotch className="w-3 h-3 text-[#0f7d45] animate-spin shrink-0" weight="bold" />
+                  <CircleNotch className="w-3.5 h-3.5 text-[#7b7266] animate-spin shrink-0" weight="regular" />
                 ) : (
-                  <MapPin className="w-3 h-3 text-[#0f7d45] shrink-0" weight="fill" />
+                  <MapPin className="w-3.5 h-3.5 text-[#7b7266] shrink-0" weight="regular" />
                 )}
                 <span className="truncate">
                   {detectingLocation ? 'Locating…' : userLocation.areaLabel}
                 </span>
-                <CaretDown className="w-2.5 h-2.5 shrink-0 opacity-70" weight="bold" />
+                <CaretDown className="w-3 h-3 shrink-0 text-[#7b7266]" weight="regular" />
               </button>
             </div>
           </div>
 
-          {/* Desktop Navigation: crisp words with 2px emerald bar */}
+          {/* Desktop Navigation: quiet links with 2px underline */}
           <nav
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-1 h-full"
@@ -558,16 +558,16 @@ export function App() {
                   type="button"
                   onClick={() => setActiveRole(id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative h-16 px-3.5 inline-flex items-center text-[15px] font-medium transition-colors whitespace-nowrap ${
+                  className={`relative h-16 px-3.5 inline-flex items-center text-sm font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? 'text-[#141816] font-semibold'
-                      : 'text-[#4b5550] hover:text-[#141816]'
+                      ? 'text-[#1f1b16]'
+                      : 'text-[#5e554a] hover:text-[#1f1b16]'
                   }`}
                 >
                   <span>{label}</span>
                   {active && (
                     <span
-                      className="absolute bottom-0 inset-x-3 h-[2px] bg-[#0f7d45]"
+                      className="absolute bottom-0 inset-x-3 h-[2px] bg-[#15693b]"
                       aria-hidden="true"
                     />
                   )}
@@ -578,7 +578,7 @@ export function App() {
 
           {/* Language & Accessibility Controls */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex rounded-xl border border-black/10 bg-[#f4f4f1] p-0.5">
+            <div className="inline-flex rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] p-0.5">
               {(
                 [
                   { id: 'en', label: 'EN' },
@@ -590,10 +590,10 @@ export function App() {
                   key={l.id}
                   type="button"
                   onClick={() => setLanguage(l.id)}
-                  className={`min-h-[36px] px-2.5 rounded-lg text-[13px] font-medium transition-colors ${
+                  className={`h-8 px-2.5 rounded-lg text-xs font-medium transition-colors ${
                     language === l.id
-                      ? 'bg-[#141816] text-white'
-                      : 'text-[#4b5550] hover:text-[#141816]'
+                      ? 'bg-[#1f1b16] text-[#fdfbf7]'
+                      : 'text-[#5e554a] hover:text-[#1f1b16]'
                   }`}
                 >
                   {l.label}
@@ -606,13 +606,13 @@ export function App() {
               onClick={() => setLargeText((v) => !v)}
               title="Large text"
               aria-pressed={largeText}
-              className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border transition-colors ${
+              className={`h-9 w-9 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
                 largeText
-                  ? 'bg-[#0f7d45] text-white border-[#0f7d45]'
-                  : 'bg-white text-[#141816] border-black/15 hover:bg-[#f4f4f1]'
+                  ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                  : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
               }`}
             >
-              <TextAa className="w-4 h-4" weight="bold" />
+              <TextAa className="w-4 h-4" weight="regular" />
             </button>
 
             <button
@@ -620,13 +620,13 @@ export function App() {
               onClick={() => setLowDataMode((v) => !v)}
               title="Low-data mode"
               aria-pressed={lowDataMode}
-              className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border transition-colors ${
+              className={`h-9 w-9 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
                 lowDataMode
-                  ? 'bg-[#b45309] text-white border-[#b45309]'
-                  : 'bg-white text-[#141816] border-black/15 hover:bg-[#f4f4f1]'
+                  ? 'bg-[#a14d0a] text-[#fdfbf7] border-[#a14d0a]'
+                  : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
               }`}
             >
-              <WifiSlash className="w-4 h-4" weight="bold" />
+              <WifiSlash className="w-4 h-4" weight="regular" />
             </button>
           </div>
         </div>
@@ -635,7 +635,7 @@ export function App() {
       {/* Main Content Container */}
       <main
         key={activeRole}
-        className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-8 pb-24 md:pb-12 pr-enter"
+        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 pb-24 md:pb-12 pr-enter"
       >
         {activeRole === 'donor' && (
           <DonorScreen
@@ -737,7 +737,7 @@ export function App() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-black/10 grid grid-cols-5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fdfbf7] border-t border-[#1f1b16]/10 grid grid-cols-5"
       >
         {navItems.map(({ id, label, Icon }) => {
           const active = activeRole === id;
@@ -747,13 +747,13 @@ export function App() {
               type="button"
               onClick={() => setActiveRole(id)}
               aria-current={active ? 'page' : undefined}
-              className={`min-h-[56px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+              className={`h-14 py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
                 active
-                  ? 'text-[#0f7d45] font-semibold border-t-2 border-[#0f7d45] bg-[#0f7d45]/5'
-                  : 'text-[#4b5550] border-t-2 border-transparent'
+                  ? 'text-[#15693b] border-t-2 border-[#15693b] bg-[#15693b]/5'
+                  : 'text-[#5e554a] border-t-2 border-transparent'
               }`}
             >
-              <Icon className="w-5 h-5" weight={active ? 'fill' : 'regular'} />
+              <Icon className="w-4 h-4" weight="regular" />
               <span className="truncate max-w-full">{label}</span>
             </button>
           );

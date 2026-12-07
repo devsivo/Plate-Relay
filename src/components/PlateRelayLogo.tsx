@@ -24,7 +24,7 @@ export const PlateRelayLogo: React.FC<PlateRelayLogoProps> = ({
       className={className}
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="9" fill="#0F7D45" />
+      <rect width="32" height="32" rx="8" fill="#15693B" />
       <path
         d="M7.79 13.8A8.5 8.5 0 0 1 23.36 11.75"
         stroke="#FFFFFF"

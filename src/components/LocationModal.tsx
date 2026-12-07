@@ -40,18 +40,18 @@ export const LocationModal: React.FC<LocationModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#141816]/45 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-[#1f1b16]/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="location-modal-title"
     >
-      <div className="w-full sm:max-w-md bg-white rounded-t-[24px] sm:rounded-[20px] border border-black/15 p-6 space-y-5">
+      <div className="w-full sm:max-w-md bg-[#fdfbf7] rounded-t-2xl sm:rounded-2xl border border-[#1f1b16]/15 p-6 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="location-modal-title" className="text-[19px] font-semibold text-[#141816]">
+            <h2 id="location-modal-title" className="text-lg font-medium text-[#1f1b16]">
               Your neighbourhood
             </h2>
-            <p className="text-[13px] text-[#4b5550] mt-1">
+            <p className="text-xs text-[#5e554a] mt-1">
               Used only to match nearby hubs and pickup legs. Never shared publicly.
             </p>
           </div>
@@ -59,9 +59,9 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close location dialog"
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-[#4b5550] hover:bg-[#f4f4f1] hover:text-[#141816]"
+            className="h-10 w-10 inline-flex items-center justify-center rounded-[10px] text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16] transition-colors"
           >
-            <X className="w-5 h-5" weight="bold" />
+            <X className="w-4 h-4" weight="regular" />
           </button>
         </div>
 
@@ -69,29 +69,29 @@ export const LocationModal: React.FC<LocationModalProps> = ({
           type="button"
           onClick={onAutoDetect}
           disabled={detecting}
-          className="pr-btn w-full min-h-[48px] px-4 rounded-xl bg-[#0f7d45] text-white text-[14px] font-semibold hover:bg-[#0c6638] disabled:opacity-70 flex items-center justify-center gap-2"
+          className="pr-btn w-full h-12 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-70 flex items-center justify-center gap-2"
         >
           {detecting ? (
             <>
-              <CircleNotch className="w-4 h-4 animate-spin" weight="bold" />
+              <CircleNotch className="w-4 h-4 animate-spin" weight="regular" />
               <span>Detecting your location…</span>
             </>
           ) : (
             <>
-              <Crosshair className="w-4 h-4" weight="bold" />
+              <Crosshair className="w-4 h-4" weight="regular" />
               <span>Use my current location</span>
             </>
           )}
         </button>
 
         {errorMessage && (
-          <div className="rounded-xl border border-[#fde68a] bg-[#fffbeb] p-3.5 text-[13px] text-[#78350f]">
+          <div className="rounded-lg border border-[#b45309]/20 bg-[#fffbeb] p-3 text-xs text-[#78350f]">
             {errorMessage}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-2">
-          <label htmlFor="manual-location-input" className="block text-[13px] font-semibold text-[#141816]">
+          <label htmlFor="manual-location-input" className="block text-xs font-medium text-[#5e554a]">
             Or enter your area or street
           </label>
           <div className="flex gap-2">
@@ -100,13 +100,13 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               type="text"
               value={customArea}
               onChange={(e) => setCustomArea(e.target.value)}
-              placeholder="e.g. Wellawatte, Nugegoda, Colombo 05"
-              className="flex-1 min-h-[44px] px-3.5 rounded-xl border border-black/15 text-[14px] text-[#141816] bg-[#f4f4f1]"
+              placeholder="Area or street"
+              className="flex-1 h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 text-sm text-[#1f1b16] bg-[#efe9df]"
             />
             <button
               type="submit"
               disabled={!customArea.trim()}
-              className="pr-btn min-h-[44px] px-4 rounded-xl bg-[#141816] text-white text-[13px] font-semibold hover:bg-[#2a302d] disabled:bg-black/10 disabled:text-[#4b5550]"
+              className="pr-btn h-11 px-4 rounded-[10px] bg-[#1f1b16] text-[#fdfbf7] text-sm font-medium hover:bg-[#342e27] disabled:bg-[#efe9df] disabled:text-[#7b7266]"
             >
               Set
             </button>
@@ -114,7 +114,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
         </form>
 
         <div className="space-y-2">
-          <p className="text-[13px] font-medium text-[#4b5550]">Quick select (Colombo)</p>
+          <p className="text-xs font-medium text-[#5e554a]">Quick select</p>
           <div className="flex flex-wrap gap-2">
             {COLOMBO_HUB_AREAS.map((opt) => {
               const active = currentLocation.areaLabel === opt.area;
@@ -123,16 +123,16 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                   key={opt.area}
                   type="button"
                   onClick={() => onSelectManual(opt.area)}
-                  className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-full text-[13px] font-medium border transition-colors ${
+                  className={`h-9 inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-medium border transition-colors ${
                     active
-                      ? 'bg-[#e6f4ec] border-[#0f7d45]/40 text-[#0f7d45] font-semibold'
-                      : 'bg-white border-black/15 text-[#141816] hover:bg-[#f4f4f1]'
+                      ? 'bg-[#15693b]/10 border-[#15693b]/30 text-[#15693b]'
+                      : 'bg-[#fdfbf7] border-[#1f1b16]/10 text-[#1f1b16] hover:bg-[#efe9df]'
                   }`}
                 >
                   {active ? (
-                    <CheckCircle className="w-3.5 h-3.5 text-[#0f7d45]" weight="fill" />
+                    <CheckCircle className="w-4 h-4 text-[#15693b]" weight="regular" />
                   ) : (
-                    <MapPin className="w-3.5 h-3.5 text-[#4b5550]" weight="bold" />
+                    <MapPin className="w-4 h-4 text-[#7b7266]" weight="regular" />
                   )}
                   <span>{opt.area}</span>
                 </button>
