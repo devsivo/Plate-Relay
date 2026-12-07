@@ -29,24 +29,24 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
     }
   > = {
     GREEN: {
-      card: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-900/15',
-      pill: 'bg-white/20 text-white border border-white/30',
+      card: 'bg-[#0f7d45] text-white border border-[#0c6638]',
+      pill: 'bg-white/15 text-white border border-white/25',
       track: 'bg-black/20',
-      bar: 'bg-amber-300',
+      bar: 'bg-white',
       pct: Math.min(100, Math.max(45, Math.round((minutesRemaining / 180) * 100))),
       Icon: ShieldCheck,
     },
     AMBER: {
-      card: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-900/15',
-      pill: 'bg-white/25 text-white border border-white/35',
+      card: 'bg-[#b45309] text-white border border-[#92400e]',
+      pill: 'bg-white/15 text-white border border-white/25',
       track: 'bg-black/20',
-      bar: 'bg-white',
+      bar: 'bg-[#fef3c7]',
       pct: Math.min(44, Math.max(12, Math.round((minutesRemaining / 180) * 100))),
       Icon: Warning,
     },
     RED: {
-      card: 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm shadow-rose-900/15',
-      pill: 'bg-white/20 text-white border border-white/30',
+      card: 'bg-[#b91c1c] text-white border border-[#991b1b]',
+      pill: 'bg-white/15 text-white border border-white/25',
       track: 'bg-black/20',
       bar: 'bg-white',
       pct: 100,
@@ -59,31 +59,31 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
 
   return (
     <div
-      className={`rounded-2xl ${s.card} ${compact ? 'px-4 py-3' : 'p-4'}`}
+      className={`rounded-[20px] ${s.card} ${compact ? 'px-5 py-3.5' : 'p-5'}`}
       role="status"
       aria-live="polite"
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide font-mono shrink-0 ${s.pill}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight font-mono shrink-0 ${s.pill}`}
           >
             <Icon className="w-3.5 h-3.5" weight="bold" />
             {clockState}
           </span>
-          <p className="text-sm font-extrabold truncate">
+          <p className="text-[15px] font-semibold truncate">
             {clockState === 'RED' ? 'Do not share or hand out' : `${okLabel} ${safeUntilLabel}`}
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-1 font-mono text-xs font-bold shrink-0 bg-black/15 px-2.5 py-1 rounded-full">
+        <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-semibold shrink-0 bg-black/15 px-2.5 py-1 rounded-full">
           <Clock className="w-3.5 h-3.5" weight="bold" />
           {clockState === 'RED' ? '0m left' : `${minutesRemaining}m left`}
         </span>
       </div>
 
       {!compact && (
-        <div className={`mt-3 h-2 w-full rounded-full ${s.track} overflow-hidden`}>
+        <div className={`mt-3.5 h-1.5 w-full rounded-full ${s.track} overflow-hidden`}>
           <div
             className={`h-full rounded-full transition-all duration-300 ${s.bar}`}
             style={{ width: `${s.pct}%` }}

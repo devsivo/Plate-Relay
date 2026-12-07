@@ -4,10 +4,19 @@
   :root {
     --font-sans: "DM Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --pr-bg: #f4f4f1;
+    --pr-card: #ffffff;
+    --pr-ink: #141816;
+    --pr-muted: #4b5550;
+    --pr-accent: #0f7d45;
+    --pr-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --pr-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body {
     font-family: var(--font-sans);
+    background-color: var(--pr-bg);
+    color: var(--pr-ink);
   }
 
   code, pre, .font-mono {
@@ -15,10 +24,56 @@
   }
 }
 
-/* Custom high-contrast focus ring for WCAG 2.2 AA accessibility */
+/* WCAG 2.2 AA crisp 2px focus ring with 2px offset */
 *:focus-visible {
-  outline: 3px solid #0f766e;
+  outline: 2px solid var(--pr-accent);
   outline-offset: 2px;
+}
+
+/* Motion layer: button step/press + card hover lift */
+.pr-btn {
+  transition:
+    background-color 150ms var(--pr-ease),
+    border-color 150ms var(--pr-ease),
+    transform 150ms var(--pr-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pr-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  .pr-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: rgba(20, 24, 22, 0.2);
+    box-shadow: 0 12px 28px -12px rgba(20, 24, 22, 0.12);
+  }
+}
+
+.pr-btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.pr-card-interactive {
+  transition:
+    transform 180ms var(--pr-ease),
+    border-color 180ms var(--pr-ease),
+    box-shadow 180ms var(--pr-ease);
+}
+
+/* Subtle screen entrance once on tab mount */
+@keyframes prEnterUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pr-enter {
+  animation: prEnterUp 320ms var(--pr-ease-enter) both;
 }
 
 /* Large text accessibility mode */
@@ -26,7 +81,17 @@
   font-size: 112.5%;
 }
 
-/* Low-data / lite mode suppresses shadows and decorative animations */
+/* Reduced motion & Low-data lite mode */
+@media (prefers-reduced-motion: reduce) {
+  .pr-enter,
+  .pr-btn,
+  .pr-card-interactive {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
 .low-data-mode *,
 .low-data-mode *::before,
 .low-data-mode *::after {
@@ -34,18 +99,6 @@
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   box-shadow: none !important;
-}
-
-/* Clean custom scrollbar inside the mobile viewport */
-.mobile-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-.mobile-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.mobile-scroll::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.25);
-  border-radius: 9999px;
 }
 
 @media print {

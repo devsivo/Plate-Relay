@@ -502,72 +502,40 @@ export function App() {
     id: RoleTab;
     label: string;
     Icon: typeof BowlFood;
-    activeClass: string;
-    mobileActiveClass: string;
   }[] = [
-    {
-      id: 'donor',
-      label: t.nav.donor,
-      Icon: BowlFood,
-      activeClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs',
-      mobileActiveClass: 'text-orange-700 border-t-2 border-orange-500 bg-orange-50/80',
-    },
-    {
-      id: 'volunteer',
-      label: t.nav.volunteer,
-      Icon: Bicycle,
-      activeClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs',
-      mobileActiveClass: 'text-emerald-700 border-t-2 border-emerald-600 bg-emerald-50/80',
-    },
-    {
-      id: 'hub',
-      label: t.nav.hub,
-      Icon: Storefront,
-      activeClass: 'bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-xs',
-      mobileActiveClass: 'text-sky-700 border-t-2 border-sky-600 bg-sky-50/80',
-    },
-    {
-      id: 'neighbour',
-      label: t.nav.neighbour,
-      Icon: Ticket,
-      activeClass: 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-xs',
-      mobileActiveClass: 'text-violet-700 border-t-2 border-violet-600 bg-violet-50/80',
-    },
-    {
-      id: 'community',
-      label: t.nav.community,
-      Icon: UsersThree,
-      activeClass: 'bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-xs',
-      mobileActiveClass: 'text-rose-700 border-t-2 border-rose-500 bg-rose-50/80',
-    },
+    { id: 'donor', label: t.nav.donor, Icon: BowlFood },
+    { id: 'volunteer', label: t.nav.volunteer, Icon: Bicycle },
+    { id: 'hub', label: t.nav.hub, Icon: Storefront },
+    { id: 'neighbour', label: t.nav.neighbour, Icon: Ticket },
+    { id: 'community', label: t.nav.community, Icon: UsersThree },
   ];
 
   return (
     <div
-      className={`min-h-screen bg-gradient-to-br from-emerald-50/70 via-[#fafaf7] to-amber-50/60 text-slate-900 flex flex-col ${
+      className={`min-h-[100dvh] bg-[#f4f4f1] text-[#141816] flex flex-col ${
         largeText ? 'a11y-large-text' : ''
       } ${lowDataMode ? 'low-data-mode' : ''}`}
     >
-      {/* Clean Sticky Header */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-emerald-100 shadow-2xs">
+      {/* Opaque Fixed-Height Header (no blur, 1px hairline) */}
+      <header className="sticky top-0 z-30 bg-white border-b border-black/10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Brand */}
           <div className="flex items-center gap-2.5 shrink-0">
             <PlateRelayLogo size={34} className="shrink-0" />
             <div>
-              <span className="text-base font-extrabold tracking-tight text-slate-900 block leading-none">
+              <span className="text-[16px] font-semibold tracking-[-0.02em] text-[#141816] block leading-none">
                 {t.appName}
               </span>
               <button
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-emerald-800 mt-0.5 max-w-[175px]"
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-[#4b5550] hover:text-[#0f7d45] mt-1 max-w-[190px]"
                 title="Change neighbourhood"
               >
                 {detectingLocation ? (
-                  <CircleNotch className="w-3 h-3 text-emerald-700 animate-spin shrink-0" weight="bold" />
+                  <CircleNotch className="w-3 h-3 text-[#0f7d45] animate-spin shrink-0" weight="bold" />
                 ) : (
-                  <MapPin className="w-3 h-3 text-emerald-700 shrink-0" weight="fill" />
+                  <MapPin className="w-3 h-3 text-[#0f7d45] shrink-0" weight="fill" />
                 )}
                 <span className="truncate">
                   {detectingLocation ? 'Locating…' : userLocation.areaLabel}
@@ -577,32 +545,40 @@ export function App() {
             </div>
           </div>
 
-          {/* Desktop Navigation Tabs */}
+          {/* Desktop Navigation: crisp words with 2px emerald bar */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl"
+            className="hidden md:flex items-center gap-1 h-full"
           >
-            {navItems.map(({ id, label, Icon, activeClass }) => {
+            {navItems.map(({ id, label }) => {
               const active = activeRole === id;
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setActiveRole(id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-                    active ? activeClass : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative h-16 px-3.5 inline-flex items-center text-[15px] font-medium transition-colors whitespace-nowrap ${
+                    active
+                      ? 'text-[#141816] font-semibold'
+                      : 'text-[#4b5550] hover:text-[#141816]'
                   }`}
                 >
-                  <Icon className="w-4 h-4" weight={active ? 'fill' : 'regular'} />
                   <span>{label}</span>
+                  {active && (
+                    <span
+                      className="absolute bottom-0 inset-x-3 h-[2px] bg-[#0f7d45]"
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               );
             })}
           </nav>
 
           {/* Language & Accessibility Controls */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="inline-flex rounded-xl border border-black/10 bg-[#f4f4f1] p-0.5">
               {(
                 [
                   { id: 'en', label: 'EN' },
@@ -614,10 +590,10 @@ export function App() {
                   key={l.id}
                   type="button"
                   onClick={() => setLanguage(l.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                  className={`min-h-[36px] px-2.5 rounded-lg text-[13px] font-medium transition-colors ${
                     language === l.id
-                      ? 'bg-emerald-700 text-white'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#141816] text-white'
+                      : 'text-[#4b5550] hover:text-[#141816]'
                   }`}
                 >
                   {l.label}
@@ -630,10 +606,10 @@ export function App() {
               onClick={() => setLargeText((v) => !v)}
               title="Large text"
               aria-pressed={largeText}
-              className={`p-2 rounded-lg border text-xs transition-colors ${
+              className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border transition-colors ${
                 largeText
-                  ? 'bg-emerald-700 text-white border-emerald-700'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-[#0f7d45] text-white border-[#0f7d45]'
+                  : 'bg-white text-[#141816] border-black/15 hover:bg-[#f4f4f1]'
               }`}
             >
               <TextAa className="w-4 h-4" weight="bold" />
@@ -644,10 +620,10 @@ export function App() {
               onClick={() => setLowDataMode((v) => !v)}
               title="Low-data mode"
               aria-pressed={lowDataMode}
-              className={`p-2 rounded-lg border text-xs transition-colors ${
+              className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border transition-colors ${
                 lowDataMode
-                  ? 'bg-amber-600 text-white border-amber-700'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-[#b45309] text-white border-[#b45309]'
+                  : 'bg-white text-[#141816] border-black/15 hover:bg-[#f4f4f1]'
               }`}
             >
               <WifiSlash className="w-4 h-4" weight="bold" />
@@ -657,7 +633,10 @@ export function App() {
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-10">
+      <main
+        key={activeRole}
+        className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-8 pb-24 md:pb-12 pr-enter"
+      >
         {activeRole === 'donor' && (
           <DonorScreen
             t={t}
@@ -758,17 +737,20 @@ export function App() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-black/10 grid grid-cols-5"
       >
-        {navItems.map(({ id, label, Icon, mobileActiveClass }) => {
+        {navItems.map(({ id, label, Icon }) => {
           const active = activeRole === id;
           return (
             <button
               key={id}
               type="button"
               onClick={() => setActiveRole(id)}
-              className={`py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${
-                active ? mobileActiveClass : 'text-slate-600 border-t-2 border-transparent'
+              aria-current={active ? 'page' : undefined}
+              className={`min-h-[56px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+                active
+                  ? 'text-[#0f7d45] font-semibold border-t-2 border-[#0f7d45] bg-[#0f7d45]/5'
+                  : 'text-[#4b5550] border-t-2 border-transparent'
               }`}
             >
               <Icon className="w-5 h-5" weight={active ? 'fill' : 'regular'} />
