@@ -42,6 +42,7 @@ import { HubScreen } from './components/HubScreen';
 import { NeighbourScreen } from './components/NeighbourScreen';
 import { CommunityScreen } from './components/CommunityScreen';
 import { LocationModal } from './components/LocationModal';
+import { PlateRelayLogo } from './components/PlateRelayLogo';
 import {
   detectBrowserLocation,
   resolveManualLocation,
@@ -497,28 +498,62 @@ export function App() {
     }));
   };
 
-  const navItems: { id: RoleTab; label: string; Icon: typeof BowlFood }[] = [
-    { id: 'donor', label: t.nav.donor, Icon: BowlFood },
-    { id: 'volunteer', label: t.nav.volunteer, Icon: Bicycle },
-    { id: 'hub', label: t.nav.hub, Icon: Storefront },
-    { id: 'neighbour', label: t.nav.neighbour, Icon: Ticket },
-    { id: 'community', label: t.nav.community, Icon: UsersThree },
+  const navItems: {
+    id: RoleTab;
+    label: string;
+    Icon: typeof BowlFood;
+    activeClass: string;
+    mobileActiveClass: string;
+  }[] = [
+    {
+      id: 'donor',
+      label: t.nav.donor,
+      Icon: BowlFood,
+      activeClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs',
+      mobileActiveClass: 'text-orange-700 border-t-2 border-orange-500 bg-orange-50/80',
+    },
+    {
+      id: 'volunteer',
+      label: t.nav.volunteer,
+      Icon: Bicycle,
+      activeClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs',
+      mobileActiveClass: 'text-emerald-700 border-t-2 border-emerald-600 bg-emerald-50/80',
+    },
+    {
+      id: 'hub',
+      label: t.nav.hub,
+      Icon: Storefront,
+      activeClass: 'bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-xs',
+      mobileActiveClass: 'text-sky-700 border-t-2 border-sky-600 bg-sky-50/80',
+    },
+    {
+      id: 'neighbour',
+      label: t.nav.neighbour,
+      Icon: Ticket,
+      activeClass: 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-xs',
+      mobileActiveClass: 'text-violet-700 border-t-2 border-violet-600 bg-violet-50/80',
+    },
+    {
+      id: 'community',
+      label: t.nav.community,
+      Icon: UsersThree,
+      activeClass: 'bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-xs',
+      mobileActiveClass: 'text-rose-700 border-t-2 border-rose-500 bg-rose-50/80',
+    },
   ];
 
   return (
     <div
-      className={`min-h-screen bg-[#f6f8f7] text-slate-900 flex flex-col ${
+      className={`min-h-screen bg-gradient-to-br from-emerald-50/70 via-[#fafaf7] to-amber-50/60 text-slate-900 flex flex-col ${
         largeText ? 'a11y-large-text' : ''
       } ${lowDataMode ? 'low-data-mode' : ''}`}
     >
       {/* Clean Sticky Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-emerald-100 shadow-2xs">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Brand */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="w-8 h-8 rounded-xl bg-emerald-700 text-white font-mono font-extrabold text-xs flex items-center justify-center">
-              PR
-            </span>
+            <PlateRelayLogo size={34} className="shrink-0" />
             <div>
               <span className="text-base font-extrabold tracking-tight text-slate-900 block leading-none">
                 {t.appName}
@@ -547,17 +582,15 @@ export function App() {
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl"
           >
-            {navItems.map(({ id, label, Icon }) => {
+            {navItems.map(({ id, label, Icon, activeClass }) => {
               const active = activeRole === id;
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setActiveRole(id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
-                    active
-                      ? 'bg-white text-emerald-800 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+                    active ? activeClass : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                   }`}
                 >
                   <Icon className="w-4 h-4" weight={active ? 'fill' : 'regular'} />
@@ -727,7 +760,7 @@ export function App() {
         aria-label="Mobile navigation"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5"
       >
-        {navItems.map(({ id, label, Icon }) => {
+        {navItems.map(({ id, label, Icon, mobileActiveClass }) => {
           const active = activeRole === id;
           return (
             <button
@@ -735,9 +768,7 @@ export function App() {
               type="button"
               onClick={() => setActiveRole(id)}
               className={`py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${
-                active
-                  ? 'text-emerald-800 border-t-2 border-emerald-700 bg-emerald-50/60'
-                  : 'text-slate-600 border-t-2 border-transparent'
+                active ? mobileActiveClass : 'text-slate-600 border-t-2 border-transparent'
               }`}
             >
               <Icon className="w-5 h-5" weight={active ? 'fill' : 'regular'} />

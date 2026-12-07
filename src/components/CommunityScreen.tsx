@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import type { GamificationState, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
+import { PlateRelayLogo } from './PlateRelayLogo';
 
 interface CommunityScreenProps {
   t: TranslationPack;
@@ -173,7 +174,10 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             {showCvLetter && (
               <div className="rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-xs space-y-2">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                  <span className="font-bold text-slate-900">Verified Volunteer Hours</span>
+                  <span className="inline-flex items-center gap-2 font-bold text-slate-900">
+                    <PlateRelayLogo size={20} />
+                    Verified Volunteer Hours
+                  </span>
                   <button
                     type="button"
                     onClick={() => window.print()}
