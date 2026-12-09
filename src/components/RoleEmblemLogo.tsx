@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { OperationalRole } from './RoleSelectorScreen';
 
 export type RoleEmblemId = OperationalRole | 'trust';
@@ -10,18 +10,20 @@ interface RoleEmblemLogoProps {
 }
 
 /**
- * Custom vector role emblems rebuilt cleanly after the selected community marks:
- * - donor: Hexagonal serving cloche & sunburst rays
- * - volunteer: Road relay bicycle with green saddle, crank & wheel speed arcs
- * - hub: Cupped community hands cradling the neighbourhood hub house
- * - neighbour: Hexagonal receiving hand holding a radiant star
- * - trust: Circular hatched handshake seal
+ * Refined vector emblem marks matching Plate Relay's visual system:
+ * - donor: Rounded emerald hexagon crest with cloche dome & celebratory burst
+ * - volunteer: Glossy platinum badge with balanced road relay bike & speed arcs
+ * - hub: Midnight obsidian badge with sculpted caring hands cradling the Hub house
+ * - neighbour: Brushed-silver hexagon crest with cupped hand & radiant green star
+ * - trust: Circular double-ring engraved handshake seal
  */
 export const RoleEmblemLogo: React.FC<RoleEmblemLogoProps> = ({
   role,
   size = 64,
   className = '',
 }) => {
+  const uid = useId().replace(/:/g, '');
+
   switch (role) {
     case 'donor':
       return (
@@ -34,59 +36,80 @@ export const RoleEmblemLogo: React.FC<RoleEmblemLogoProps> = ({
           className={className}
           aria-hidden="true"
         >
-          {/* Rounded hexagon crest with warm fresh green & orange tint */}
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="16" y1="6" x2="64" y2="74" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F5FFF8" />
+              <stop offset="100%" stopColor="#D7F7E3" />
+            </linearGradient>
+            <linearGradient id={`${uid}-dome`} x1="24" y1="24" x2="56" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#DCF7E6" />
+            </linearGradient>
+            <linearGradient id={`${uid}-rays`} x1="18" y1="12" x2="60" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FF6B2C" />
+              <stop offset="100%" stopColor="#E65100" />
+            </linearGradient>
+          </defs>
+
+          {/* True rounded-corner hexagon crest */}
           <path
-            d="M40 5.5L69 22.2V55.8L40 72.5L11 55.8V22.2L40 5.5Z"
-            fill="#ECFDF3"
+            d="M36.5 6.8a7 7 0 0 1 7 0l22.1 12.8a7 7 0 0 1 3.5 6.1v25.6a7 7 0 0 1-3.5 6.1L43.5 70.2a7 7 0 0 1-7 0L14.4 57.4a7 7 0 0 1-3.5-6.1V25.7a7 7 0 0 1 3.5-6.1L36.5 6.8Z"
+            fill={`url(#${uid}-bg)`}
             stroke="#0F6A3C"
-            strokeWidth="3.6"
-            strokeLinejoin="round"
+            strokeWidth="3.4"
           />
-          <g transform="rotate(-11 40 42)">
-            {/* Celebratory burst wedges */}
-            <path d="M23 23l-4.5-6.2 3.4-1.6L25.4 22 23 23Z" fill="#FF5722" />
-            <path d="M30 20l-2-6.5 3.6-.8L32.4 19.6 30 20Z" fill="#FF5722" />
-            <path d="M49 20l2.8-6.4 3.4 1.4-3.7 6-2.5-1Z" fill="#FF5722" />
-            <path d="M55 24.5l5.4-4 2 2.9-5.8 3.1-1.6-2Z" fill="#FF5722" />
-            {/* Cloche knob & dome */}
-            <circle cx="40" cy="24" r="3.4" fill="#0F6A3C" />
+          <path
+            d="M37.4 10.6a5.2 5.2 0 0 1 5.2 0l19.4 11.2a5.2 5.2 0 0 1 2.6 4.5v22.4a5.2 5.2 0 0 1-2.6 4.5L42.6 64.4a5.2 5.2 0 0 1-5.2 0L18 53.2a5.2 5.2 0 0 1-2.6-4.5V26.3a5.2 5.2 0 0 1 2.6-4.5l19.4-11.2Z"
+            stroke="#FFFFFF"
+            strokeOpacity="0.8"
+            strokeWidth="1.2"
+          />
+
+          <g transform="rotate(-10 40 42)">
+            {/* Clean celebratory rays */}
+            <path d="M23.5 23.2 19 16.8l3.1-1.5 3.6 6.8-2.2 1.1Z" fill={`url(#${uid}-rays)`} />
+            <path d="M30.5 20.2 28.6 13.6l3.3-.7.8 6.8-2.2.5Z" fill={`url(#${uid}-rays)`} />
+            <path d="M49.2 20.2l2.6-6.4 3.1 1.3-3.4 6.1-2.3-1Z" fill={`url(#${uid}-rays)`} />
+            <path d="M55 24.4l5.2-3.9 1.8 2.6-5.5 3.1-1.5-1.8Z" fill={`url(#${uid}-rays)`} />
+
+            {/* Handle knob + highlight */}
+            <circle cx="40" cy="23.8" r="3.3" fill="#0F6A3C" />
+            <circle cx="38.9" cy="22.8" r="1.1" fill="#FFFFFF" opacity="0.85" />
+
+            {/* Sculpted cloche dome */}
             <path
-              d="M21 41.5c0-10 8.5-16.5 19-16.5s19 6.5 19 16.5H21Z"
-              fill="#FFFFFF"
+              d="M21.5 41.2c0-9.6 8.3-15.6 18.5-15.6s18.5 6 18.5 15.6H21.5Z"
+              fill={`url(#${uid}-dome)`}
               stroke="#0F6A3C"
               strokeWidth="2.8"
               strokeLinejoin="round"
             />
             <path
-              d="M25.5 38.5c1.5-5.5 5.2-8.8 10.5-10"
+              d="M25.6 38c1.4-4.8 4.8-7.8 9.6-9"
               stroke="#14B15C"
-              strokeWidth="2.4"
+              strokeWidth="2.3"
               strokeLinecap="round"
             />
+            {/* Refined shade hatch lines */}
             <path
-              d="M47 29.5l5 1.8M49 33l6 1.8M50.5 36.5l5.5 1.5"
+              d="M47 29.8l4.5 1.3M48.8 33l5.5 1.4M50.2 36.2l5 1.1"
               stroke="#0F6A3C"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinecap="round"
-              opacity="0.7"
+              opacity="0.55"
             />
-            {/* Tilted serving plate + motion arcs */}
-            <ellipse
-              cx="40"
-              cy="47.5"
-              rx="21"
-              ry="4.2"
+
+            {/* Rim & serving dish */}
+            <rect x="19" y="40.2" width="42" height="3.2" rx="1.6" fill="#0F6A3C" />
+            <path
+              d="M17.5 46.2c6.5 3.6 38.5 3.6 45 0-2.5 5.4-42.5 5.4-45 0Z"
               fill="#0F6A3C"
             />
-            <ellipse
-              cx="40"
-              cy="46.4"
-              rx="18.2"
-              ry="2.2"
-              fill="#ECFDF3"
-            />
+            <ellipse cx="40" cy="46.9" rx="16.5" ry="1.4" fill="#DCFCE7" opacity="0.85" />
+
+            {/* Motion speed arcs */}
             <path
-              d="M34 55.2c6 1.1 13.5.3 18.8-2.6M39 58.6c5 .6 10.5-.4 14.5-2.6"
+              d="M34.5 54.6c5.8 1 12.8.2 17.8-2.4M39.5 58c4.6.5 9.6-.4 13.4-2.4"
               stroke="#14B15C"
               strokeWidth="2"
               strokeLinecap="round"
@@ -106,43 +129,87 @@ export const RoleEmblemLogo: React.FC<RoleEmblemLogoProps> = ({
           className={className}
           aria-hidden="true"
         >
-          <rect width="80" height="80" rx="20" fill="#F1F5F9" />
-          {/* Rear & front wheels */}
-          <circle cx="22.5" cy="50" r="13" stroke="#475569" strokeWidth="4.2" />
-          <circle cx="57.5" cy="50" r="13" stroke="#475569" strokeWidth="4.2" />
-          {/* Green inner rim motion arcs */}
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="10" y1="6" x2="70" y2="74" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#E6EDF4" />
+            </linearGradient>
+            <linearGradient id={`${uid}-green`} x1="24" y1="22" x2="50" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#22C55E" />
+              <stop offset="100%" stopColor="#14803C" />
+            </linearGradient>
+          </defs>
+
+          {/* Glossy platinum squircle */}
+          <rect
+            x="4"
+            y="4"
+            width="72"
+            height="72"
+            rx="20"
+            fill={`url(#${uid}-bg)`}
+            stroke="#CBD5E1"
+            strokeWidth="2"
+          />
+          <rect
+            x="6.5"
+            y="6.5"
+            width="67"
+            height="67"
+            rx="17.5"
+            stroke="#FFFFFF"
+            strokeWidth="1.2"
+          />
+
+          {/* Balanced road-bike wheels */}
+          <circle cx="22.5" cy="50" r="12.5" stroke="#475569" strokeWidth="4" />
+          <circle cx="57.5" cy="50" r="12.5" stroke="#475569" strokeWidth="4" />
+          <circle cx="22.5" cy="50" r="2.2" fill="#475569" />
+          <circle cx="57.5" cy="50" r="2.2" fill="#475569" />
+
+          {/* Clean green inner motion arcs */}
           <path
-            d="M15.5 44a9 9 0 0 1 11.5-1.5M29 56.5a9 9 0 0 1-11.8 1.2"
+            d="M15.8 44.5a8.5 8.5 0 0 1 11-1.3M29 55.8a8.5 8.5 0 0 1-11.2 1.1"
             stroke="#16A34A"
-            strokeWidth="2.4"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
           <path
-            d="M50.5 44a9 9 0 0 1 11.5-1.5M64 56.5a9 9 0 0 1-11.8 1.2"
+            d="M50.8 44.5a8.5 8.5 0 0 1 11-1.3M64 55.8a8.5 8.5 0 0 1-11.2 1.1"
             stroke="#16A34A"
-            strokeWidth="2.4"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
-          {/* Bicycle frame */}
+
+          {/* Diamond frame triangle + fork */}
           <path
-            d="M22.5 50L35 32h16l6.5 18M35 32l4 18H22.5M51 32l-12 18"
+            d="M22.5 50 32.8 32.5h17L57.5 50M32.8 32.5 38.5 50H22.5M49.8 32.5 38.5 50"
             stroke="#475569"
-            strokeWidth="4"
+            strokeWidth="3.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Drop handlebar + seat post */}
+          {/* Seatpost & drop handlebar */}
+          <path d="M30.6 26.5l2.2 6" stroke="#475569" strokeWidth="3.6" strokeLinecap="round" />
           <path
-            d="M49.5 26.5h6.5a3.5 3.5 0 0 1 0 7h-2.2"
+            d="M48.8 27.5h7.2a3.3 3.3 0 0 1 0 6.6h-2"
             stroke="#475569"
-            strokeWidth="3.6"
+            strokeWidth="3.4"
             strokeLinecap="round"
           />
-          <path d="M32 26.5l3 5.5" stroke="#475569" strokeWidth="3.8" strokeLinecap="round" />
-          {/* Vibrant green saddle & crank arm */}
-          <path d="M25.5 25.5c4.5 1.2 9 .8 12.2 0-2.5 2.4-7.8 2.8-12.2 0Z" fill="#16A34A" />
-          <circle cx="39" cy="50" r="4.2" fill="#FFFFFF" stroke="#475569" strokeWidth="3.2" />
-          <path d="M39 50l7.5 7.5" stroke="#16A34A" strokeWidth="4" strokeLinecap="round" />
+
+          {/* Fresh green aero saddle & chainring crank */}
+          <path
+            d="M24.2 25.4c4 1 8.8.8 12 0-2.2 2.3-7.6 2.6-12 0Z"
+            fill={`url(#${uid}-green)`}
+          />
+          <circle cx="38.5" cy="50" r="4" fill="#FFFFFF" stroke="#475569" strokeWidth="2.8" />
+          <path
+            d="M38.5 50l7.2 7.2"
+            stroke={`url(#${uid}-green)`}
+            strokeWidth="3.8"
+            strokeLinecap="round"
+          />
         </svg>
       );
 
@@ -157,28 +224,71 @@ export const RoleEmblemLogo: React.FC<RoleEmblemLogoProps> = ({
           className={className}
           aria-hidden="true"
         >
-          <rect width="80" height="80" rx="20" fill="#18181B" />
-          {/* Twin caring cupped hands */}
-          <path
-            d="M36 63H26.5c-2.5-8.5-9.5-13-11.5-21.5-1.5-6.5 1.2-15.5 7-22.5 1.5-1.8 3.6-1 3.6 1.2v12.5c0 1.4 1.6 2 2.4.8l4.5-6.5c1.3-1.8 3.8-.8 3.6 1.4-.3 5.5-5.5 11.8-6.2 18.2 3.8 5.2 6 10.6 6.1 16.4Z"
-            fill="#93C5FD"
+          <defs>
+            <radialGradient id={`${uid}-bg`} cx="40" cy="30" r="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#262D3B" />
+              <stop offset="100%" stopColor="#131720" />
+            </radialGradient>
+            <linearGradient id={`${uid}-leftHand`} x1="12" y1="18" x2="36" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#B8D4FF" />
+              <stop offset="100%" stopColor="#7DAEF8" />
+            </linearGradient>
+            <linearGradient id={`${uid}-rightHand`} x1="44" y1="18" x2="68" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#43D2EA" />
+              <stop offset="100%" stopColor="#119AB4" />
+            </linearGradient>
+          </defs>
+
+          {/* Midnight obsidian squircle */}
+          <rect
+            x="4"
+            y="4"
+            width="72"
+            height="72"
+            rx="20"
+            fill={`url(#${uid}-bg)`}
+            stroke="#334155"
+            strokeWidth="2"
           />
+
+          {/* Left caring palm */}
           <path
-            d="M44 63h9.5c2.5-8.5 9.5-13 11.5-21.5 1.5-6.5-1.2-15.5-7-22.5-1.5-1.8-3.6-1-3.6 1.2v12.5c0 1.4-1.6 2-2.4.8l-4.5-6.5c-1.3-1.8-3.8-.8-3.6 1.4.3 5.5 5.5 11.8 6.2 18.2-3.8 5.2-6 10.6-6.1 16.4Z"
-            fill="#22B8CF"
+            d="M36.8 64.5H26.4c-1.8-6.4-7.4-11.2-10-17.8-2.4-6-.8-14.4 4.8-22.4 2.4-3.4 6-6.2 8.2-6.5 1.5-.2 2.4.8 1.8 2.4-.9 2.6-3.2 5.4-4.2 9.4l6.2-6.6c1.5-1.6 3.5-.6 3.2 1.5-.4 2.6-2 5.8-4.5 9.2 1.8.8 3.6 2.8 3.2 5.4-.5 3-3.6 7-4.8 11.4 3.4 4.2 5.8 8.8 6.5 14Z"
+            fill={`url(#${uid}-leftHand)`}
           />
-          {/* Central neighbourhood Hub house roof + 4-pane lit window */}
+          {/* Left sculpted thumb silhouette */}
           <path
-            d="M25.5 34.5L40 23.5l14.5 11h-3.5V47H29V34.5h-3.5Z"
-            fill="#18181B"
+            d="M27.6 46.8c-3-4-5-8.2-4.6-12.5.4-3.4 2.8-5.4 5-4 1.8 1.2 1.6 4.4 2.8 7.5 1.2 3.2 4.4 7.6 5.6 12"
+            stroke="#151A24"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+
+          {/* Right caring palm */}
+          <path
+            d="M43.2 64.5h10.4c1.8-6.4 7.4-11.2 10-17.8 2.4-6 .8-14.4-4.8-22.4-2.4-3.4-6-6.2-8.2-6.5-1.5-.2-2.4.8-1.8 2.4.9 2.6 3.2 5.4 4.2 9.4l-6.2-6.6c-1.5-1.6-3.5-.6-3.2 1.5.4 2.6 2 5.8 4.5 9.2-1.8.8-3.6 2.8-3.2 5.4.5 3 3.6 7 4.8 11.4-3.4 4.2-5.8 8.8-6.5 14Z"
+            fill={`url(#${uid}-rightHand)`}
+          />
+          {/* Right sculpted thumb silhouette */}
+          <path
+            d="M52.4 46.8c3-4 5-8.2 4.6-12.5-.4-3.4-2.8-5.4-5-4-1.8 1.2-1.6 4.4-2.8 7.5-1.2 3.2-4.4 7.6-5.6 12"
+            stroke="#151A24"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+
+          {/* Centered sheltered Hub house + warm lit 4-pane window */}
+          <path
+            d="M24.2 36.2L40 23.4l15.8 12.8h-4v12.6H28.2V36.2h-4Z"
+            fill="#151A24"
             stroke="#38BDF8"
-            strokeWidth="2.2"
+            strokeWidth="2"
             strokeLinejoin="round"
           />
-          <rect x="35.5" y="34" width="4" height="4" rx="0.6" fill="#38BDF8" />
-          <rect x="40.5" y="34" width="4" height="4" rx="0.6" fill="#FFC824" />
-          <rect x="35.5" y="39" width="4" height="4" rx="0.6" fill="#FFC824" />
-          <rect x="40.5" y="39" width="4" height="4" rx="0.6" fill="#38BDF8" />
+          <rect x="35.6" y="35.2" width="3.8" height="3.8" rx="0.7" fill="#38BDF8" />
+          <rect x="40.6" y="35.2" width="3.8" height="3.8" rx="0.7" fill="#FFC824" />
+          <rect x="35.6" y="40.2" width="3.8" height="3.8" rx="0.7" fill="#FFC824" />
+          <rect x="40.6" y="40.2" width="3.8" height="3.8" rx="0.7" fill="#38BDF8" />
         </svg>
       );
 
@@ -193,32 +303,51 @@ export const RoleEmblemLogo: React.FC<RoleEmblemLogoProps> = ({
           className={className}
           aria-hidden="true"
         >
-          {/* Dark rounded hexagon crest with green radiant star */}
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="16" y1="6" x2="64" y2="74" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#262932" />
+              <stop offset="100%" stopColor="#14161B" />
+            </linearGradient>
+            <linearGradient id={`${uid}-star`} x1="40" y1="18" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#6EE7B7" />
+              <stop offset="100%" stopColor="#22C55E" />
+            </linearGradient>
+          </defs>
+
+          {/* Rounded hexagon crest matching donor crest geometry */}
           <path
-            d="M40 5.5L69 22.2V55.8L40 72.5L11 55.8V22.2L40 5.5Z"
-            fill="#18181B"
+            d="M36.5 6.8a7 7 0 0 1 7 0l22.1 12.8a7 7 0 0 1 3.5 6.1v25.6a7 7 0 0 1-3.5 6.1L43.5 70.2a7 7 0 0 1-7 0L14.4 57.4a7 7 0 0 1-3.5-6.1V25.7a7 7 0 0 1 3.5-6.1L36.5 6.8Z"
+            fill={`url(#${uid}-bg)`}
             stroke="#CBD5E1"
-            strokeWidth="3.6"
-            strokeLinejoin="round"
+            strokeWidth="3.4"
           />
-          {/* Shimmer rays above star */}
+
+          {/* Three crisp sparkle rays above star */}
           <path
-            d="M40 16v5.5M29 21l3.5 4M51 21l-3.5 4"
+            d="M40 16v5.2M29.5 20.5l3.6 3.6M50.5 20.5l-3.6 3.6"
             stroke="#4ADE80"
-            strokeWidth="3.2"
+            strokeWidth="2.8"
             strokeLinecap="round"
           />
-          {/* 5-point meal star */}
+
+          {/* Soft-cornered radiant 5-point meal star */}
           <path
-            d="M40 24l3.1 6.3 6.9 1-5 4.8 1.2 6.9L40 39.7 33.8 43l1.2-6.9-5-4.8 6.9-1L40 24Z"
-            fill="#4ADE80"
+            d="M40 23.8l2.8 5.6 6.2.9c.7.1 1 1 .5 1.5l-4.5 4.4 1.1 6.2c.1.7-.6 1.2-1.2.9L40 40.4l-5.5 2.9c-.6.3-1.4-.2-1.2-.9l1.1-6.2-4.5-4.4c-.5-.5-.2-1.4.5-1.5l6.2-.9 2.8-5.6c.3-.6 1.2-.6 1.5 0Z"
+            fill={`url(#${uid}-star)`}
           />
-          {/* Open cupped receiving hand */}
+
+          {/* Graceful open cupped palm beneath star */}
           <path
-            d="M17.5 52.5c5.5-5.5 12-6.5 18.5-4.8l9.5-4.5c2.2-1 4.2 1.2 2.8 3.2l-6 7.2h10.5l7-8.2c2-2 5 .2 3.5 2.8l-7.2 10.5c-2.5 3.6-6.6 5.8-11 5.8H26l-8.5-3.8v-8.2Z"
-            fill="none"
-            stroke="#CBD5E1"
-            strokeWidth="3.2"
+            d="M17 50.8c5.6-5.2 12-6.2 18.2-4.4l9.6-.2c2.2 0 3.2 2.4 1.5 4l-3.6 3.2"
+            stroke="#E2E8F0"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M34.5 53.5h12.2l8.5-7.6c1.6-1.5 4.2-.2 3.8 2-.5 3-3.5 7.4-6.8 10.2-3 2.5-6.8 3.7-11.2 3.7H27.2l-10.2-3.8"
+            stroke="#E2E8F0"
+            strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -237,19 +366,59 @@ export const RoleEmblemLogo: React.FC<RoleEmblemLogoProps> = ({
           className={className}
           aria-hidden="true"
         >
-          <circle cx="40" cy="40" r="35" fill="#18181B" stroke="#E07A2E" strokeWidth="3.4" />
-          <circle cx="40" cy="40" r="30.5" fill="none" stroke="#CBD5E1" strokeWidth="2.4" />
-          <path d="M40 15v5M30 17.5l2.2 4.2M50 17.5l-2.2 4.2M40 65v-5M30 62.5l2.2-4.2M50 62.5l-2.2-4.2" stroke="#E07A2E" strokeWidth="2.8" strokeLinecap="round" />
+          <defs>
+            <clipPath id={`${uid}-clip`}>
+              <circle cx="40" cy="40" r="28" />
+            </clipPath>
+            <linearGradient id={`${uid}-ring`} x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F59E0B" />
+              <stop offset="100%" stopColor="#D96B27" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="40" cy="40" r="35" fill="#181B22" stroke={`url(#${uid}-ring)`} strokeWidth="3.4" />
+          <circle cx="40" cy="40" r="29.5" fill="#181B22" stroke="#CBD5E1" strokeWidth="2.2" />
+
+          {/* Top & bottom community burst ticks */}
           <path
-            d="M14 31l14 4-4 14-12-3 2-15ZM66 31l-14 4 4 14 12-3-2-15Z"
-            fill="#CBD5E1"
-          />
-          <path
-            d="M28 36c6-3 11-1 15 3l6 6c2 2-1 5-3 3l-4-4M52 36c-5-2-9-1-13 2l-9 9c-2 2 1 5 3 3l4-4"
-            stroke="#CBD5E1"
-            strokeWidth="2.8"
+            d="M40 16v5.2M31 18l2 4.6M49 18l-2 4.6M40 64v-5.2M31 62l2-4.6M49 62l-2-4.6"
+            stroke="#EB8934"
+            strokeWidth="2.6"
             strokeLinecap="round"
           />
+
+          <g clipPath={`url(#${uid}-clip)`}>
+            {/* Left & right cuffs + engraved hatch marks */}
+            <path d="M8 29l17 6-4 14-14-4 1-16Z" fill="#CBD5E1" />
+            <path d="M72 29l-17 6 4 14 14-4-1-16Z" fill="#CBD5E1" />
+            <path
+              d="M12 34l8 2.5M11 38l8 2.5M10 42l8 2.5M60 36.5l8-2.5M61 40.5l8-2.5M62 44.5l8-2.5"
+              stroke="#181B22"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            {/* Interlocked hands & clean fingers */}
+            <path
+              d="M25 35.5c4.5-2.6 10-2.6 15.2.4l7.6 5.4c1.6 1.2 1.8 3.2.4 4.4-1.2 1-3 .8-4.4-.4l-5.6-4.2"
+              fill="#181B22"
+              stroke="#E2E8F0"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M55 35.5c-4.5-2.6-9.6-2.4-14 .6l-4.2 3.2c-1.5 1.1-1.6 3.1-.3 4.2 1.2 1 3 .9 4.4-.2l4.4-3.4"
+              fill="#181B22"
+              stroke="#E2E8F0"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Aligned 4 clasp fingers */}
+            <rect x="27" y="45" width="4.4" height="8" rx="2.2" transform="rotate(-38 27 45)" fill="#181B22" stroke="#E2E8F0" strokeWidth="2.1" />
+            <rect x="31" y="47.5" width="4.4" height="8" rx="2.2" transform="rotate(-38 31 47.5)" fill="#181B22" stroke="#E2E8F0" strokeWidth="2.1" />
+            <rect x="35" y="50" width="4.4" height="7.4" rx="2.2" transform="rotate(-38 35 50)" fill="#181B22" stroke="#E2E8F0" strokeWidth="2.1" />
+          </g>
         </svg>
       );
   }

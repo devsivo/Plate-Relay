@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export type BadgeEmblemKind =
   | 'first-donation'
@@ -287,6 +287,7 @@ export const GameBadgeEmblem: React.FC<GameBadgeEmblemProps> = ({
   size = 52,
   className = '',
 }) => {
+  const uid = useId().replace(/:/g, '');
   const kind: BadgeEmblemKind = id in PALETTES ? (id as BadgeEmblemKind) : 'tier-hero';
   const palette = PALETTES[kind];
 
@@ -297,26 +298,37 @@ export const GameBadgeEmblem: React.FC<GameBadgeEmblemProps> = ({
       viewBox="0 0 56 56"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={`${earned ? '' : 'opacity-55 grayscale-[65%]'} ${className}`}
+      className={`${earned ? 'drop-shadow-[0_4px_10px_rgba(24,24,27,0.14)]' : 'opacity-55 grayscale-[65%]'} ${className}`}
       aria-hidden="true"
     >
-      {/* Faceted octagonal medallion frame */}
-      <polygon
-        points="20,4 36,4 52,20 52,36 36,52 20,52 4,36 4,20"
-        fill={earned ? palette.outer : '#d6cfc2'}
+      <defs>
+        <linearGradient id={`${uid}-outer`} x1="6" y1="4" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={earned ? palette.rim : '#ded7ca'} />
+          <stop offset="100%" stopColor={earned ? palette.outer : '#b7afa1'} />
+        </linearGradient>
+        <linearGradient id={`${uid}-inner`} x1="10" y1="8" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor={earned ? palette.inner : '#ebe4d8'} />
+        </linearGradient>
+      </defs>
+
+      {/* Smooth rounded-facet octagonal medallion crest */}
+      <path
+        d="M19.2 4.6a4 4 0 0 1 2.8-1.1h12a4 4 0 0 1 2.8 1.1l14.6 14.6a4 4 0 0 1 1.1 2.8v12a4 4 0 0 1-1.1 2.8L36.8 51.4a4 4 0 0 1-2.8 1.1H22a4 4 0 0 1-2.8-1.1L4.6 36.8a4 4 0 0 1-1.1-2.8V22a4 4 0 0 1 1.1-2.8L19.2 4.6Z"
+        fill={`url(#${uid}-outer)`}
       />
-      <polygon
-        points="21.2,7.5 34.8,7.5 48.5,21.2 48.5,34.8 34.8,48.5 21.2,48.5 7.5,34.8 7.5,21.2"
-        fill={earned ? palette.inner : '#efe9df'}
+      <path
+        d="M20.8 8.3a3 3 0 0 1 2.1-.9h10.2a3 3 0 0 1 2.1.9l12.5 12.5a3 3 0 0 1 .9 2.1v10.2a3 3 0 0 1-.9 2.1L35.2 47.7a3 3 0 0 1-2.1.9H22.9a3 3 0 0 1-2.1-.9L8.3 35.2a3 3 0 0 1-.9-2.1V22.9a3 3 0 0 1 .9-2.1L20.8 8.3Z"
+        fill={`url(#${uid}-inner)`}
         stroke={earned ? palette.rim : '#b6ae9f'}
-        strokeWidth="2.2"
+        strokeWidth="1.8"
       />
-      {/* Top specular highlight notch */}
+      {/* Top specular glass glint */}
       {earned && (
         <path
-          d="M22 10.5h12l4 3.2H18l4-3.2Z"
+          d="M21.5 10.6h13l4.6 4.2H16.9l4.6-4.2Z"
           fill="#ffffff"
-          opacity="0.55"
+          opacity="0.72"
         />
       )}
       {renderEmblemGlyph(kind, earned ? palette : {
