@@ -20,6 +20,7 @@ import type { FoodQualityAnalysis, RelayDonation, SurplusForecast, VolunteerCand
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
+import { UberMapDriveCard } from './UberMapDriveCard';
 import { AiChecklistVerifier } from './AiChecklistVerifier';
 
 interface VolunteerScreenProps {
@@ -39,6 +40,8 @@ interface VolunteerScreenProps {
   }) => void;
   onAcceptLeg: () => void;
   onDeclineLeg: () => void;
+  onArrivedAtPickup?: () => void;
+  onStartDropoffDrive?: () => void;
   onCompleteDropoff: () => void;
   onMarkMessageRead: (messageId: string) => void;
   onToggleRealGps: () => void;
@@ -66,6 +69,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onVerifyPickupWithAi,
   onAcceptLeg,
   onDeclineLeg,
+  onArrivedAtPickup,
+  onStartDropoffDrive,
   onCompleteDropoff,
   onMarkMessageRead,
   onToggleRealGps,
@@ -172,8 +177,17 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const isSearching = donation.stage === 'searching_matches';
   const isBlocked = donation.stage === 'blocked_unsafe';
   const isEscalated = donation.stage === 'escalated_to_hub';
-  const isOffered = donation.stage === 'offered_to_volunteer';
-  const isPickedUp = donation.stage === 'picked_up';
+  const isAwaitingReceiver =
+    donation.stage === 'awaiting_receiver' ||
+    (donation.receiverDecision === 'pending' &&
+      !isBlocked &&
+      !isSearching &&
+      donation.stage !== 'hub_rejected');
+  const isHubAccepted = donation.hubAccepted !== false;
+  const isOffered = donation.stage === 'offered_to_volunteer' && !isAwaitingReceiver;
+  const isPendingHubAfterVolAccept =
+    isOffered && donation.volunteerAccepted === true && !isHubAccepted;
+  const isPickedUp = donation.stage === 'picked_up' && isHubAccepted;
   const isAtOrPastHub =
     donation.stage === 'arrived_at_hub' ||
     donation.stage === 'hub_rejected' ||
@@ -320,7 +334,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isPickedUp && (
+      {isPendingHubAfterVolAccept && (
         <LiveTrackerCard
           donation={donation}
           assignedVolunteer={assignedVolunteer}
@@ -328,6 +342,40 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           onToggleRealGps={onToggleRealGps}
           gpsError={gpsError}
         />
+      )}
+
+      {isPickedUp && !isExpired && (
+        <UberMapDriveCard
+          donation={donation}
+          phase={donation.deliveryPhase || 'to_pickup'}
+          onToggleRealGps={onToggleRealGps}
+          gpsError={gpsError}
+        />
+      )}
+
+      {isAwaitingReceiver && !isAtOrPastHub && (
+        <div
+          role="status"
+          className="rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-6 space-y-3"
+        >
+          <div className="flex items-start gap-3">
+            <span className="w-10 h-10 rounded-full bg-[#b45309]/15 text-[#a14d0a] flex items-center justify-center shrink-0">
+              <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
+            </span>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-[#78350f]">
+                Food available nearby · Waiting for Receiver portion choice
+              </p>
+              <p className="text-sm text-[#1f1b16]">
+                <span className="font-medium">{donation.title}</span> ({donation.portionsPosted} meals from{' '}
+                {donation.donorName})
+              </p>
+              <p className="text-xs text-[#5e554a] leading-relaxed">
+                The Food Receiver has been notified first to review the food details and accept either a Full portion or Small portion. Your delivery ride request will arrive immediately after they accept.
+              </p>
+            </div>
+          </div>
+        </div>
       )}
 
       {isAtOrPastHub && (
@@ -392,7 +440,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {!isBlocked && !isEscalated && !isSearching && !isAtOrPastHub && (
+      {!isBlocked && !isEscalated && !isSearching && !isAtOrPastHub && !isAwaitingReceiver && (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
           {/* Simple Route Strip */}
           <div className="bg-[#1c1a18] text-[#efe9de] p-6">
@@ -437,99 +485,51 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           </div>
 
           <div className="p-6 space-y-5">
-            {isOffered && !isExpired && (
-              <>
-                <AiChecklistVerifier
-                  roleLabel="Volunteer pickup AI check"
-                  donation={donation}
-                  photoDataUrl={donation.pickupPhotoDataUrl}
-                  analysis={donation.pickupAiAnalysis}
-                  disabled={isAtOrPastHub || isExpired}
-                  required
-                  onVerified={onVerifyPickupWithAi}
-                />
+            {isOffered && !isExpired && isPendingHubAfterVolAccept && (
+              <div className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-4 space-y-3">
+                <p className="text-sm font-medium text-[#78350f]">
+                  Ride accepted · Waiting for Hub approval
+                </p>
+                <p className="text-xs text-[#5e554a] leading-relaxed">
+                  You passed the AI food check and accepted this ride. Live delivery tracking will start as soon as <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> accepts the batch.
+                </p>
+                <button
+                  type="button"
+                  onClick={onGoToHub}
+                  className="pr-btn h-10 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#fdfbf7] text-[#15693b] text-xs font-medium hover:bg-[#efe9df]"
+                >
+                  Open Hub view →
+                </button>
+              </div>
+            )}
 
-                {hasPickupAiScan && !pickupAiPassed && (
-                  <div
-                    role="alert"
-                    className="rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] p-3 text-xs text-[#7f1d1d]"
+            {isOffered && !isExpired && !isPendingHubAfterVolAccept && (
+              <div className="space-y-3">
+                <p className="text-xs text-[#5e554a]">
+                  Accept this delivery to start Google Maps navigation to{' '}
+                  <span className="font-medium text-[#1f1b16]">{donation.donorName}</span> (pickup)
+                  and then{' '}
+                  <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> (delivery).
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={onAcceptLeg}
+                    className="pr-btn h-14 px-5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]"
                   >
-                    AI food photo check did not pass. Please upload a clear, safe photo of the food before delivering, or tap Skip.
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-[#1f1b16]">
-                    Check these 3 things before you go:
-                  </p>
-                  {(
-                    [
-                      { key: 'containerSealed', label: '1. Boxes or bags are closed tight' },
-                      { key: 'looksSmellsNormal', label: '2. Food looks and smells fresh' },
-                      { key: 'withinClock', label: '3. Safe-Until Clock is still green or yellow' },
-                    ] as const
-                  ).map((item) => {
-                    const checked = donation.pickupChecklist[item.key];
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        role="checkbox"
-                        aria-checked={checked}
-                        disabled={isAtOrPastHub || isExpired}
-                        onClick={() => onToggleChecklist(item.key)}
-                        className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors ${
-                          checked
-                            ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
-                            : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
-                        }`}
-                      >
-                        {checked ? (
-                          <CheckSquare className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-                        ) : (
-                          <Square className="w-5 h-5 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-                        )}
-                        <span>{item.label}</span>
-                      </button>
-                    );
-                  })}
+                    <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
+                    <span>Accept Delivery</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onDeclineLeg}
+                    className="pr-btn h-14 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
+                  >
+                    <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                    <span>Deny</span>
+                  </button>
                 </div>
-
-                <div className="space-y-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={onAcceptLeg}
-                      disabled={!canAcceptLeg}
-                      className={`pr-btn h-14 px-5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
-                        canAcceptLeg
-                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-                      }`}
-                    >
-                      <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
-                      <span>Yes, I can deliver!</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onDeclineLeg}
-                      className="pr-btn h-14 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
-                    >
-                      <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                      <span>Skip (no worries)</span>
-                    </button>
-                  </div>
-                  {!canAcceptLeg && (
-                    <p className="text-xs text-[#5e554a] text-center">
-                      {!hasPickupAiScan
-                        ? 'Must scan the food photo with AI and tick all 3 checks to accept, or tap Skip'
-                        : !pickupAiPassed
-                        ? 'AI photo check failed — scan a valid safe food photo to accept, or tap Skip'
-                        : 'Tick the remaining checks above to accept, or tap Skip'}
-                    </p>
-                  )}
-                </div>
-              </>
+              </div>
             )}
 
             {isExpired && !isAtOrPastHub && (
@@ -539,37 +539,130 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             )}
 
             {isPickedUp && !isExpired && (
-              <div className="space-y-3">
-                <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
-                  <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-                  <span>
-                    Take the food to <span className="font-medium">{donation.hubName}</span>
-                  </span>
-                </div>
-                {!pickupAiPassed && (
-                  <AiChecklistVerifier
-                    roleLabel="Volunteer pickup AI check"
-                    donation={donation}
-                    photoDataUrl={donation.pickupPhotoDataUrl}
-                    analysis={donation.pickupAiAnalysis}
-                    disabled={isAtOrPastHub || isExpired}
-                    required
-                    onVerified={onVerifyPickupWithAi}
-                  />
+              <div className="space-y-4">
+                {(donation.deliveryPhase || 'to_pickup') === 'to_pickup' && (
+                  <div className="space-y-3">
+                    <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
+                      <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+                      <span>
+                        Session 1: Drive to pickup point at{' '}
+                        <span className="font-medium">{donation.donorName}</span>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onArrivedAtPickup}
+                      className="pr-btn w-full h-14 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-base font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
+                    >
+                      <span>Arrived at Pickup Point</span>
+                      <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
-                <button
-                  type="button"
-                  disabled={!pickupAiPassed}
-                  onClick={onCompleteDropoff}
-                  className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
-                    pickupAiPassed
-                      ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                      : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-                  }`}
-                >
-                  <span>I dropped it off at the Hub!</span>
-                  <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
-                </button>
+
+                {donation.deliveryPhase === 'pickup_check' && (
+                  <div className="space-y-4">
+                    <AiChecklistVerifier
+                      roleLabel="Volunteer pickup AI check"
+                      donation={donation}
+                      photoDataUrl={donation.pickupPhotoDataUrl}
+                      analysis={donation.pickupAiAnalysis}
+                      disabled={isAtOrPastHub || isExpired}
+                      required
+                      onVerified={onVerifyPickupWithAi}
+                    />
+
+                    {hasPickupAiScan && !pickupAiPassed && (
+                      <div
+                        role="alert"
+                        className="rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] p-3 text-xs text-[#7f1d1d]"
+                      >
+                        AI food photo check did not pass. Please upload a clear, safe photo of the food before continuing.
+                      </div>
+                    )}
+
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium text-[#1f1b16]">
+                        Session 2: Verify these 3 things at pickup:
+                      </p>
+                      {(
+                        [
+                          { key: 'containerSealed', label: '1. Boxes or bags are closed tight' },
+                          { key: 'looksSmellsNormal', label: '2. Food looks and smells fresh' },
+                          { key: 'withinClock', label: '3. Safe-Until Clock is still green or yellow' },
+                        ] as const
+                      ).map((item) => {
+                        const checked = donation.pickupChecklist[item.key];
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            role="checkbox"
+                            aria-checked={checked}
+                            disabled={isAtOrPastHub || isExpired}
+                            onClick={() => onToggleChecklist(item.key)}
+                            className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors ${
+                              checked
+                                ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
+                                : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
+                            }`}
+                          >
+                            {checked ? (
+                              <CheckSquare className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+                            ) : (
+                              <Square className="w-5 h-5 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
+                            )}
+                            <span>{item.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!canAcceptLeg}
+                      onClick={onStartDropoffDrive}
+                      className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
+                        canAcceptLeg
+                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
+                      }`}
+                    >
+                      <span>Start Drive to Delivery Hub</span>
+                      <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
+                    </button>
+                    {!canAcceptLeg && (
+                      <p className="text-xs text-[#5e554a] text-center">
+                        Scan the food photo with AI and tick all 3 pickup checks to start the drive to Hub.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {donation.deliveryPhase === 'to_dropoff' && (
+                  <div className="space-y-3">
+                    <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
+                      <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+                      <span>
+                        Session 3: Drive food to delivery point{' '}
+                        <span className="font-medium">{donation.hubName}</span>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!pickupAiPassed}
+                      onClick={onCompleteDropoff}
+                      className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
+                        pickupAiPassed
+                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
+                      }`}
+                    >
+                      <span>I dropped it off at the Hub!</span>
+                      <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 

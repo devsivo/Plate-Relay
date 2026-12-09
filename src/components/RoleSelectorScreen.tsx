@@ -18,6 +18,8 @@ interface RoleSelectorScreenProps {
   currentUser: UserAccount;
   activeBatchCount: number;
   unreadVolunteerAlerts: number;
+  unreadReceiverAlerts?: number;
+  pendingHubAlerts?: number;
   areaLabel: string;
   onSelectRole: (role: OperationalRole) => void;
   onOpenAuth: () => void;
@@ -93,6 +95,8 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
   currentUser,
   activeBatchCount,
   unreadVolunteerAlerts,
+  unreadReceiverAlerts = 0,
+  pendingHubAlerts = 0,
   areaLabel,
   onSelectRole,
   onOpenAuth,
@@ -169,7 +173,14 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {ROLE_OPTIONS.map(({ id, title, subtitle, Icon }) => {
-          const hasAlerts = id === 'volunteer' && unreadVolunteerAlerts > 0;
+          const alertCount =
+            id === 'volunteer'
+              ? unreadVolunteerAlerts
+              : id === 'neighbour'
+              ? unreadReceiverAlerts
+              : id === 'hub'
+              ? pendingHubAlerts
+              : 0;
           const isPreferred = !currentUser.isGuest && currentUser.preferredRole === id;
           return (
             <button
@@ -190,9 +201,9 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
                       Your role
                     </span>
                   )}
-                  {hasAlerts && (
+                  {alertCount > 0 && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-medium">
-                      {unreadVolunteerAlerts} new
+                      {alertCount} new
                     </span>
                   )}
                   <ArrowRight

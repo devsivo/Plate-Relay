@@ -9,10 +9,12 @@ import {
   ShieldCheck,
   CaretDown,
   CaretUp,
+  BellRinging,
 } from '@phosphor-icons/react';
 import type { DietaryTag, Language, RelayDonation, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { getActivePlatePass } from '../logic/safetyAndMatching';
+import { hasLocationArrived } from '../logic/location';
 import { LiveTrackerCard } from './LiveTrackerCard';
 
 interface NeighbourScreenProps {
@@ -24,6 +26,7 @@ interface NeighbourScreenProps {
   neighbourDietaryPrefs: DietaryTag[];
   onToggleDietaryPref: (tag: DietaryTag) => void;
   onMarkOnMyWay: () => void;
+  onAcceptPortion?: (decision: 'accepted_full' | 'accepted_small', customSmallPortions?: number) => void;
   onPassItOn: () => void;
   onSendSmsReply: (reply: '1' | '2') => void;
   onGoToDonor: () => void;
@@ -41,6 +44,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   neighbourDietaryPrefs,
   onToggleDietaryPref,
   onMarkOnMyWay,
+  onAcceptPortion,
   onPassItOn,
   onSendSmsReply,
   onGoToDonor,
@@ -50,6 +54,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
 }) => {
   const [smsText, setSmsText] = useState('');
   const [showDietFilter, setShowDietFilter] = useState(false);
+  const [smallPortions, setSmallPortions] = useState<number>(2);
 
   if (!donation) {
     return (
@@ -90,15 +95,27 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
 
   const isAwaitingHub =
     donation.stage === 'searching_matches' ||
+    donation.stage === 'awaiting_receiver' ||
     donation.stage === 'offered_to_volunteer' ||
     donation.stage === 'escalated_to_hub' ||
     donation.stage === 'picked_up' ||
     donation.stage === 'arrived_at_hub';
 
+  const isReceiverPending =
+    (donation.stage === 'awaiting_receiver' || donation.receiverDecision === 'pending') &&
+    donation.stage !== 'blocked_unsafe' &&
+    donation.stage !== 'hub_rejected';
+  const defaultSmallCount = Math.max(1, Math.floor(donation.portionsPosted / 2));
+  const clampedSmallCount = Math.max(
+    1,
+    Math.min(Math.max(1, donation.portionsPosted - 1), smallPortions || defaultSmallCount)
+  );
+
   const activePass = getActivePlatePass(donation);
   const displayCode = activePass?.code || donation.platePassCode;
   const spacedCode = displayCode.split('').join(' ');
 
+  const locationArrived = hasLocationArrived(donation);
   const matchesDietaryPrefs = neighbourDietaryPrefs.every((pref) =>
     donation.dietaryTags.includes(pref)
   );
@@ -180,26 +197,153 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               : 'This food did not pass safety checks, so it was not shared.'}
           </p>
         </div>
+      ) : !matchesDietaryPrefs && donation.stage !== 'collected' ? (
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
+          <p className="text-base font-medium text-[#1f1b16]">
+            This meal does not match your food preferences
+          </p>
+          <p className="text-sm text-[#5e554a]">
+            This batch has ({donation.dietaryTags.join(', ')}), so it was quietly passed to another neighbour who can eat it.
+          </p>
+        </div>
+      ) : isReceiverPending && onAcceptPortion ? (
+        <div className="max-w-3xl mx-auto space-y-5">
+          {donation.receiverNotification && (
+            <div
+              role="status"
+              className="rounded-2xl border border-[#15693b]/35 bg-[#15693b]/8 p-4 flex items-start gap-3"
+            >
+              <span className="w-10 h-10 rounded-full bg-[#15693b] text-[#fdfbf7] flex items-center justify-center shrink-0">
+                <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
+              </span>
+              <div className="space-y-0.5 text-sm">
+                <p className="font-medium text-[#15693b]">
+                  {donation.receiverNotification.title}
+                </p>
+                <p className="text-xs text-[#5e554a]">{donation.receiverNotification.body}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
+            {donation.photoDataUrl && (
+              <img
+                src={donation.photoDataUrl}
+                alt={donation.title}
+                className="w-full h-52 object-cover border-b border-[#1f1b16]/10"
+              />
+            )}
+            <div className="p-6 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span className="text-xs font-mono text-[#a14d0a] font-medium">
+                    REVIEW FOOD DETAILS TO ACCEPT
+                  </span>
+                  <h2 className="text-2xl font-medium text-[#1f1b16] mt-1">{donation.title}</h2>
+                  <p className="text-sm text-[#5e554a] mt-0.5">
+                    From <span className="font-medium text-[#1f1b16]">{donation.donorName}</span> · Pickup at{' '}
+                    <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> (
+                    {donation.hubDistanceMeters} m away)
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="inline-block px-3 py-1 rounded-full bg-[#15693b]/10 text-[#15693b] font-mono text-xs font-medium">
+                    {donation.portionsPosted} meals · {donation.minutesRemaining}m left
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {donation.dietaryTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium border ${
+                      tag === 'Non-Veg'
+                        ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
+                        : 'bg-[#efe9df] text-[#1f1b16] border-[#1f1b16]/10'
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              {donation.aiSummary && (
+                <p className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-3 text-xs text-[#5e554a]">
+                  AI Quality Check: {donation.aiSummary}
+                </p>
+              )}
+
+              {donation.portionsPosted > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] px-4 py-3 text-xs">
+                  <label htmlFor="small-portion-input" className="font-medium text-[#1f1b16]">
+                    Small portion meal count (1–{donation.portionsPosted - 1}):
+                  </label>
+                  <input
+                    id="small-portion-input"
+                    type="number"
+                    min={1}
+                    max={donation.portionsPosted - 1}
+                    value={clampedSmallCount}
+                    onChange={(e) => setSmallPortions(Math.max(1, Number(e.target.value) || 1))}
+                    className="w-20 h-9 px-2 rounded-md border border-[#1f1b16]/15 bg-[#fdfbf7] text-center font-mono text-sm text-[#1f1b16]"
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onAcceptPortion('accepted_full', donation.portionsPosted)}
+                  className="pr-btn h-14 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+                >
+                  Accept Full Portion ({donation.portionsPosted} meals)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onAcceptPortion('accepted_small', clampedSmallCount)}
+                  className="pr-btn h-14 px-5 rounded-xl border border-[#15693b]/35 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
+                >
+                  Accept Small Portion ({donation.portionsPosted > 1 ? clampedSmallCount : 1}{' '}
+                  {(donation.portionsPosted > 1 ? clampedSmallCount : 1) === 1 ? 'meal' : 'meals'})
+                </button>
+              </div>
+              <p className="text-xs text-[#5e554a] text-center">
+                Once you accept, nearby volunteers will receive the ride request message. Live tracking starts after both Hub &amp; Volunteer accept.
+              </p>
+            </div>
+          </div>
+        </div>
       ) : isAwaitingHub ? (
         <div className="max-w-3xl mx-auto space-y-5">
-          {donation.stage === 'picked_up' && (
+          {donation.stage === 'picked_up' && donation.hubAccepted !== false ? (
             <LiveTrackerCard
               donation={donation}
               assignedVolunteer={assignedVolunteer}
               viewerRole="neighbour"
             />
+          ) : (
+            donation.stage !== 'arrived_at_hub' && (
+              <LiveTrackerCard
+                donation={donation}
+                assignedVolunteer={assignedVolunteer}
+                viewerRole="neighbour"
+              />
+            )
           )}
 
           <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-3">
             <p className="text-base font-medium text-[#1f1b16]">
-              {donation.stage === 'picked_up'
-                ? 'Your meal is on the way!'
+              {donation.stage === 'picked_up' && donation.hubAccepted !== false
+                ? locationArrived
+                  ? 'Meal arrived near the Hub — waiting for Hub confirmation'
+                  : 'Your meal is on the way!'
                 : donation.stage === 'arrived_at_hub'
                 ? 'Food arrived at the Hub — checking it now'
-                : 'Finding a helper to bring your meal'}
+                : 'Portion accepted — waiting for Hub & Volunteer to start delivery'}
             </p>
             <p className="text-sm text-[#5e554a]">
-              {donation.title} ({donation.portionsPosted} meals) is heading to{' '}
+              {donation.title} ({donation.requestedPortions || donation.portionsPosted} meals) for{' '}
               <span className="font-medium text-[#1f1b16]">{donation.hubName}</span>. Your 4-digit pickup code will appear here once it is checked!
             </p>
             <button
@@ -210,15 +354,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               Open Hub desk →
             </button>
           </div>
-        </div>
-      ) : !matchesDietaryPrefs && donation.stage !== 'collected' ? (
-        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
-          <p className="text-base font-medium text-[#1f1b16]">
-            This meal does not match your food preferences
-          </p>
-          <p className="text-sm text-[#5e554a]">
-            This batch has ({donation.dietaryTags.join(', ')}), so it was quietly passed to another neighbour who can eat it.
-          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">

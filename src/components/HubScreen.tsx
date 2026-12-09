@@ -13,6 +13,7 @@ import type { FoodQualityAnalysis, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { getActivePlatePass } from '../logic/safetyAndMatching';
+import { hasLocationArrived } from '../logic/location';
 import { AiChecklistVerifier } from './AiChecklistVerifier';
 
 interface HubScreenProps {
@@ -28,6 +29,7 @@ interface HubScreenProps {
   }) => void;
   onChangeReceivedPortions: (n: number) => void;
   onMarkArrivedAtHub: () => void;
+  onHubAcceptDonation?: () => void;
   onConfirmCheckIn: () => void;
   onRejectCheckIn: (reason: string) => void;
   onHandOutByCode: (code: string) => { ok: boolean; message: string };
@@ -51,6 +53,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onVerifyHubWithAi,
   onChangeReceivedPortions,
   onMarkArrivedAtHub,
+  onHubAcceptDonation,
   onConfirmCheckIn,
   onRejectCheckIn,
   onHandOutByCode,
@@ -119,12 +122,18 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     donation.hubChecklist.clockGreenOrAcceptable;
 
   const isExpired = donation.clockState === 'RED';
+  const isHubAccepted = donation.hubAccepted !== false;
   const isConfirmedReady =
     donation.stage === 'ready_for_neighbour' || donation.stage === 'collected';
   const isRejected = donation.stage === 'hub_rejected';
   const isBlocked = donation.stage === 'blocked_unsafe';
-  const isEnRoute =
-    donation.stage === 'offered_to_volunteer' || donation.stage === 'picked_up';
+  const isPreArrival =
+    donation.stage === 'searching_matches' ||
+    donation.stage === 'awaiting_receiver' ||
+    donation.stage === 'offered_to_volunteer' ||
+    donation.stage === 'picked_up';
+  const isEnRoute = donation.stage === 'picked_up' && isHubAccepted;
+  const locationArrived = hasLocationArrived(donation);
 
   const activePass = getActivePlatePass(donation);
   const uncollectedPasses = donation.platePasses.filter((p) => p.status !== 'collected');
@@ -225,17 +234,63 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           No food coming — this batch did not pass safety checks.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <div className="space-y-6">
+          {!isRejected && !isConfirmedReady && isPreArrival && (
+            <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-xs font-mono font-medium text-[#15693b]">
+                  {isHubAccepted ? 'HUB ACCEPTED ✓' : 'INCOMING FOOD REQUEST · ACTION NEEDED'}
+                </p>
+                <p className="text-base font-medium text-[#1f1b16]">
+                  {donation.title} ({donation.requestedPortions || donation.portionsPosted} meals from{' '}
+                  {donation.donorName})
+                </p>
+                <p className="text-xs text-[#5e554a]">
+                  Receiver:{' '}
+                  {donation.receiverDecision === 'accepted_full'
+                    ? `Accepted full portion (${donation.requestedPortions || donation.portionsPosted} meals)`
+                    : donation.receiverDecision === 'accepted_small'
+                    ? `Accepted small portion (${donation.requestedPortions || 1} meals)`
+                    : 'Reviewing food details'}{' '}
+                  · Volunteer:{' '}
+                  {donation.volunteerAccepted || donation.stage === 'picked_up'
+                    ? 'Accepted ride'
+                    : 'Pending'}
+                </p>
+              </div>
+              {!isHubAccepted && onHubAcceptDonation ? (
+                <button
+                  type="button"
+                  onClick={onHubAcceptDonation}
+                  disabled={isExpired}
+                  className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
+                >
+                  Accept delivery at Hub
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#15693b]/10 text-[#15693b] text-xs font-medium">
+                  <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                  <span>
+                    {donation.stage === 'picked_up'
+                      ? 'Live tracker active'
+                      : 'Accepted · Waiting for Volunteer/Receiver'}
+                  </span>
+                </span>
+              )}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Step 1: Check Arriving Food */}
           <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
             <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-mono text-[#4cc38a]">
-                  STEP 1 · {isEnRoute ? 'ON THE WAY TO HUB' : 'ARRIVED AT HUB'}
+                  STEP 1 · {isPreArrival ? 'BEFORE / ARRIVING AT HUB' : 'ARRIVED AT HUB'}
                 </p>
                 <p className="text-base font-medium mt-1">{donation.title}</p>
                 <p className="text-xs text-[#aaa398] mt-1">
-                  {donation.portionsPosted} meals · From {donation.donorName}
+                  {donation.requestedPortions || donation.portionsPosted} meals · From {donation.donorName}
                 </p>
               </div>
               <Package className="w-5 h-5 text-[#4cc38a] shrink-0 mt-1" weight="regular" aria-hidden="true" />
@@ -243,18 +298,27 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
             <div className="p-6 space-y-5">
               {isEnRoute && (
-                <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-3.5 flex items-center justify-between gap-3">
+                <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
                   <span className="text-xs text-[#5e554a]">
-                    {donation.stage === 'offered_to_volunteer'
-                      ? 'Waiting for helper pickup'
-                      : 'Helper is bringing food now'}
+                    {locationArrived
+                      ? `Volunteer location arrived at ${donation.hubName}!`
+                      : `On the way · ${
+                          donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm
+                        } km away (~${
+                          donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes
+                        } min). Arrival unlocks when location reaches the Hub.`}
                   </span>
                   <button
                     type="button"
+                    disabled={!locationArrived}
                     onClick={onMarkArrivedAtHub}
-                    className="h-9 px-3 rounded-lg bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium shrink-0"
+                    className={`h-9 px-3 rounded-lg text-xs font-medium shrink-0 ${
+                      locationArrived
+                        ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                        : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
+                    }`}
                   >
-                    It arrived!
+                    {locationArrived ? 'It arrived!' : 'Waiting for arrival…'}
                   </button>
                 </div>
               )}
@@ -371,10 +435,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      disabled={!allChecked || isExpired}
+                      disabled={!allChecked || isExpired || !locationArrived}
                       onClick={onConfirmCheckIn}
                       className={`pr-btn h-12 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
-                        allChecked && !isExpired
+                        allChecked && !isExpired && locationArrived
                           ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                           : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                       }`}
@@ -546,6 +610,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               </div>
             </div>
           )}
+          </div>
         </div>
       )}
     </div>

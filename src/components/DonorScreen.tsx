@@ -258,11 +258,17 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            {showTracker ? 'Food shared · Live tracking' : t.donor.heading}
+            {showTracker
+              ? activeDonation?.stage === 'picked_up'
+                ? 'Food shared · Live tracking'
+                : 'Food shared · Pending acceptance'
+              : t.donor.heading}
           </h1>
           <p className="text-sm text-[#5e554a] mt-1.5">
             {showTracker
-              ? 'Your food batch is checked out. Track your helper below.'
+              ? activeDonation?.stage === 'picked_up'
+                ? 'Hub & Volunteer accepted — track your delivery live below.'
+                : 'Notifications sent. Live tracker starts once Hub & Volunteer accept.'
               : '3 easy steps: 1. Take a photo · 2. Check details · 3. Share!'}
           </p>
         </div>
