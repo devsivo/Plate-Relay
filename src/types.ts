@@ -285,6 +285,17 @@ export interface RelayDonation {
   handoverLog: HandoverLogEntry[];
 }
 
+export interface LeaderboardEntry {
+  userId: string;
+  displayName: string;
+  isGuest: boolean;
+  totalPoints: number;
+  streakDays: number;
+  badgesCount: number;
+  currentTierTitle: string;
+  updatedAtMs: number;
+}
+
 export interface CelebrationEvent {
   id: string;
   title: string;

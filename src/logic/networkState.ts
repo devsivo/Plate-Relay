@@ -1,6 +1,7 @@
 import type {
   DietaryTag,
   DonorDraft,
+  LeaderboardEntry,
   RelayDonation,
   SurplusForecast,
   VolunteerCandidate,
@@ -14,6 +15,7 @@ export interface SharedNetworkState {
   donations: RelayDonation[];
   volunteers: VolunteerCandidate[];
   forecasts: SurplusForecast[];
+  leaderboard: LeaderboardEntry[];
 }
 
 export interface IndividualProfileState {
@@ -50,6 +52,7 @@ export function loadSharedNetworkState(fallbackVolunteers: VolunteerCandidate[])
             ? parsed.volunteers
             : fallbackVolunteers,
         forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
+        leaderboard: Array.isArray(parsed.leaderboard) ? parsed.leaderboard : [],
       };
     }
   } catch {
@@ -61,6 +64,7 @@ export function loadSharedNetworkState(fallbackVolunteers: VolunteerCandidate[])
     donations: [],
     volunteers: fallbackVolunteers,
     forecasts: [],
+    leaderboard: [],
   };
 }
 
@@ -134,6 +138,7 @@ export async function fetchServerRelayState(): Promise<SharedNetworkState | null
       donations: data.donations,
       volunteers: Array.isArray(data.volunteers) ? data.volunteers : [],
       forecasts: Array.isArray(data.forecasts) ? data.forecasts : [],
+      leaderboard: Array.isArray(data.leaderboard) ? data.leaderboard : [],
     };
   } catch {
     return null;
@@ -149,6 +154,7 @@ export async function pushServerRelayState(state: SharedNetworkState): Promise<v
         donations: state.donations,
         volunteers: state.volunteers,
         forecasts: state.forecasts,
+        leaderboard: state.leaderboard,
       }),
     });
   } catch {
@@ -221,24 +227,19 @@ export function saveUserProfileState(userId: string, profile: IndividualProfileS
   }
 }
 
-/**
- * Ensures every individual active user/guest has their own distinct volunteer entry
- * on the shared network, prioritized over fallback volunteer placeholders.
- */
 export function upsertIndividualVolunteer(
   volunteers: VolunteerCandidate[],
   user: UserAccount,
   shortArea: string
 ): VolunteerCandidate[] {
   const individualId = `vol-user-${user.id}`;
-  const existingIdx = volunteers.findIndex(
+  const cleaned = volunteers.filter((v) => v.id !== 'vol-you');
+  const existingIdx = cleaned.findIndex(
     (v) => v.id === individualId || v.userId === user.id
   );
-  // Strip legacy generic 'vol-you' placeholder so each user sees their own real name
-  const cleaned = volunteers.filter((v) => v.id !== 'vol-you');
 
   if (existingIdx >= 0) {
-    const prev = cleaned.find((v) => v.id === individualId || v.userId === user.id)!;
+    const prev = cleaned[existingIdx];
     return cleaned.map((v) =>
       v.id === prev.id
         ? {
@@ -269,4 +270,20 @@ export function upsertIndividualVolunteer(
     matchScore: 99,
   };
   return [created, ...cleaned];
+}
+
+export function upsertLeaderboardEntry(
+  list: LeaderboardEntry[],
+  entry: LeaderboardEntry
+): LeaderboardEntry[] {
+  const idx = list.findIndex((item) => item.userId === entry.userId);
+  const next =
+    idx >= 0
+      ? list.map((item, i) => (i === idx ? entry : item))
+      : [entry, ...list];
+  return [...next].sort((a, b) => {
+    if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+    if (b.streakDays !== a.streakDays) return b.streakDays - a.streakDays;
+    return b.badgesCount - a.badgesCount;
+  });
 }

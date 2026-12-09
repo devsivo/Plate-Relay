@@ -14,6 +14,7 @@ let memoryRelayState: {
   donations: unknown[];
   volunteers: unknown[];
   forecasts: unknown[];
+  leaderboard: unknown[];
 } | null = null;
 
 function readServerRelayState() {
@@ -22,7 +23,14 @@ function readServerRelayState() {
     if (fs.existsSync(RELAY_STATE_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(RELAY_STATE_FILE, 'utf8'));
       if (parsed && Array.isArray(parsed.donations)) {
-        memoryRelayState = parsed;
+        memoryRelayState = {
+          version: parsed.version || 0,
+          updatedAtMs: parsed.updatedAtMs || 0,
+          donations: parsed.donations,
+          volunteers: Array.isArray(parsed.volunteers) ? parsed.volunteers : [],
+          forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
+          leaderboard: Array.isArray(parsed.leaderboard) ? parsed.leaderboard : [],
+        };
         return memoryRelayState;
       }
     }
@@ -35,6 +43,7 @@ function readServerRelayState() {
     donations: [],
     volunteers: [],
     forecasts: [],
+    leaderboard: [],
   };
   return memoryRelayState;
 }
@@ -62,6 +71,7 @@ function attachRelayStateMiddleware(middlewares: Connect.Server) {
           donations: Array.isArray(body.donations) ? body.donations : current.donations,
           volunteers: Array.isArray(body.volunteers) ? body.volunteers : current.volunteers,
           forecasts: Array.isArray(body.forecasts) ? body.forecasts : current.forecasts,
+          leaderboard: Array.isArray(body.leaderboard) ? body.leaderboard : current.leaderboard,
         };
         memoryRelayState = nextState;
         fs.writeFile(RELAY_STATE_FILE, JSON.stringify(nextState), () => {});
