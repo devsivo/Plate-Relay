@@ -37,7 +37,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onAuthSuccess,
 }) => {
-  const [tab, setTab] = useState<'guest' | 'signup' | 'signin'>('guest');
+  const [tab, setTab] = useState<'guest' | 'signup' | 'signin'>('signup');
   const [guestNameInput, setGuestNameInput] = useState(currentUser.displayName);
   const [displayName, setDisplayName] = useState('');
   const [identifier, setIdentifier] = useState('');
@@ -52,27 +52,39 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const wasOpenRef = useRef(false);
+  const prevUserIdRef = useRef(currentUser.id);
 
   useEffect(() => {
+    const justOpened = isOpen && !wasOpenRef.current;
+    const userChanged = prevUserIdRef.current !== currentUser.id;
+    wasOpenRef.current = isOpen;
+    prevUserIdRef.current = currentUser.id;
+
     if (!isOpen) return;
-    setErrorMsg(null);
-    if (!currentUser.isGuest) {
-      setDisplayName(currentUser.displayName);
-      setKitchenName(currentUser.kitchenName || '');
-      setPreferredRole(currentUser.preferredRole || defaultRole || 'donor');
-      setVehicle(currentUser.vehicle || 'Scooter');
-      setDietaryPrefs(currentUser.dietaryPrefs || []);
-    } else {
-      setTab('guest');
-      setGuestNameInput(currentUser.displayName);
-      setKitchenName(currentUser.kitchenName || '');
-      setPreferredRole(currentUser.preferredRole || defaultRole || 'donor');
-      setVehicle(currentUser.vehicle || 'Scooter');
-      setDietaryPrefs(currentUser.dietaryPrefs || []);
+
+    if (justOpened || userChanged) {
+      setErrorMsg(null);
+      setSubmitting(false);
+      if (!currentUser.isGuest) {
+        setDisplayName(currentUser.displayName);
+        setKitchenName(currentUser.kitchenName || '');
+        setPreferredRole(currentUser.preferredRole || defaultRole || 'donor');
+        setVehicle(currentUser.vehicle || 'Scooter');
+        setDietaryPrefs(currentUser.dietaryPrefs || []);
+      } else {
+        setGuestNameInput(currentUser.displayName);
+        setKitchenName(currentUser.kitchenName || '');
+        setPreferredRole(currentUser.preferredRole || defaultRole || 'donor');
+        setVehicle(currentUser.vehicle || 'Scooter');
+        setDietaryPrefs(currentUser.dietaryPrefs || []);
+      }
     }
 
     const prev = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => closeRef.current?.focus(), 10);
+    const timer = justOpened
+      ? window.setTimeout(() => closeRef.current?.focus(), 10)
+      : undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -81,13 +93,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     };
     document.addEventListener('keydown', onKey);
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
       document.removeEventListener('keydown', onKey);
       prev?.focus();
     };
-    // Only reset modal fields/focus when opening or when switching active user ID
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, currentUser.id]);
+  }, [isOpen, currentUser, defaultRole]);
 
   if (!isOpen) return null;
 
@@ -101,36 +111,46 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     setSubmitting(true);
     setErrorMsg(null);
-    const res = await signUpAccount({
-      displayName,
-      identifier,
-      password,
-      kitchenName,
-      preferredRole,
-      dietaryPrefs,
-      vehicle,
-    });
-    setSubmitting(false);
-    if (!res.ok) {
-      setErrorMsg(res.error);
-      return;
+    try {
+      const res = await signUpAccount({
+        displayName,
+        identifier,
+        password,
+        kitchenName,
+        preferredRole,
+        dietaryPrefs,
+        vehicle,
+      });
+      if (!res.ok) {
+        setErrorMsg(res.error);
+        return;
+      }
+      setPassword('');
+      onAuthSuccess(res.user, `Welcome, ${res.user.displayName}! Your account is ready.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Could not create account.');
+    } finally {
+      setSubmitting(false);
     }
-    setPassword('');
-    onAuthSuccess(res.user, `Welcome, ${res.user.displayName}! Your account is ready.`);
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setErrorMsg(null);
-    const res = await signInAccount(identifier, password);
-    setSubmitting(false);
-    if (!res.ok) {
-      setErrorMsg(res.error);
-      return;
+    try {
+      const res = await signInAccount(identifier, password);
+      if (!res.ok) {
+        setErrorMsg(res.error);
+        return;
+      }
+      setPassword('');
+      onAuthSuccess(res.user, `Welcome back, ${res.user.displayName}!`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Could not sign in.');
+    } finally {
+      setSubmitting(false);
     }
-    setPassword('');
-    onAuthSuccess(res.user, `Welcome back, ${res.user.displayName}!`);
   };
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -214,30 +234,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 role="tab"
-                aria-selected={tab === 'guest'}
-                onClick={() => {
-                  setTab('guest');
-                  setErrorMsg(null);
-                }}
-                className={`h-10 rounded-lg text-xs font-medium transition-colors ${
-                  tab === 'guest'
-                    ? 'bg-[#1f1b16] text-[#fdfbf7]'
-                    : 'text-[#5e554a] hover:text-[#1f1b16]'
-                }`}
-              >
-                My guest
-              </button>
-              <button
-                type="button"
-                role="tab"
                 aria-selected={tab === 'signup'}
                 onClick={() => {
                   setTab('signup');
                   setErrorMsg(null);
                 }}
-                className={`h-10 rounded-lg text-xs font-medium transition-colors ${
+                className={`h-10 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                   tab === 'signup'
-                    ? 'bg-[#1f1b16] text-[#fdfbf7]'
+                    ? 'bg-[#15693b] text-[#fdfbf7]'
                     : 'text-[#5e554a] hover:text-[#1f1b16]'
                 }`}
               >
@@ -251,13 +255,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setTab('signin');
                   setErrorMsg(null);
                 }}
-                className={`h-10 rounded-lg text-xs font-medium transition-colors ${
+                className={`h-10 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                   tab === 'signin'
-                    ? 'bg-[#1f1b16] text-[#fdfbf7]'
+                    ? 'bg-[#15693b] text-[#fdfbf7]'
                     : 'text-[#5e554a] hover:text-[#1f1b16]'
                 }`}
               >
                 Sign in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'guest'}
+                onClick={() => {
+                  setTab('guest');
+                  setErrorMsg(null);
+                }}
+                className={`h-10 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                  tab === 'guest'
+                    ? 'bg-[#15693b] text-[#fdfbf7]'
+                    : 'text-[#5e554a] hover:text-[#1f1b16]'
+                }`}
+              >
+                My guest
               </button>
             </div>
 
