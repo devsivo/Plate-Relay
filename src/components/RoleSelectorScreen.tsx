@@ -151,37 +151,26 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
     <section
       ref={containerRef}
       aria-labelledby="role-selector-heading"
-      className="flex-1 flex flex-col justify-between gap-4 lg:gap-5 lg:min-h-[calc(100dvh-7rem)]"
+      className="flex-1 flex flex-col justify-between gap-5 lg:gap-6 lg:min-h-[calc(100dvh-7rem)]"
     >
-      {/* Top Bar: Wide concise Headline + Individual Account Pill */}
+      {/* Top Bar: Clean Editorial Headline + Compact Account Pill */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 space-y-1 max-w-2xl">
           <h1
             id="role-selector-heading"
             className="font-display font-bold tracking-[-0.025em] text-[#1f1b16]"
-            style={{ fontSize: 'clamp(1.75rem, 3.1vw, 2.75rem)', lineHeight: 1.08 }}
+            style={{ fontSize: 'clamp(1.65rem, 2.9vw, 2.5rem)', lineHeight: 1.1 }}
           >
-            {language === 'en' ? (
-              <>
-                {headingText}
-                <span
-                  className="inline-block w-14 sm:w-20 h-6 sm:h-8 rounded-full align-middle bg-cover bg-center mx-2 border border-[#1f1b16]/15 shadow-xs"
-                  style={{
-                    backgroundImage:
-                      "url('https://picsum.photos/seed/colombomeals/480/240')",
-                  }}
-                  aria-hidden="true"
-                />
-                {areaLabel}
-              </>
-            ) : (
-              headingText
-            )}
+            {language === 'en'
+              ? currentUser.isGuest
+                ? `Who are you today in ${areaLabel}?`
+                : `Hi ${currentUser.displayName.split(' ')[0]}, pick your role in ${areaLabel}`
+              : headingText}
           </h1>
           <p className="text-xs sm:text-sm text-[#5e554a]">
             {activeBatchCount > 0
-              ? `${activeBatchCount} active surplus ${activeBatchCount === 1 ? 'relay' : 'relays'} open nearby — tap any role below to start without scrolling.`
-              : 'Tap any workspace card below to jump straight in — switch roles anytime.'}
+              ? `${activeBatchCount} active surplus ${activeBatchCount === 1 ? 'relay' : 'relays'} open nearby — select a role to begin.`
+              : 'Select a role to begin — switch anytime.'}
           </p>
         </div>
 
@@ -189,7 +178,7 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-3.5 py-2.5 flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <UserCircle
-              className="w-6 h-6 text-[#15693b] shrink-0"
+              className="w-6 h-6 text-[#5c5347] shrink-0"
               weight="regular"
               aria-hidden="true"
             />
@@ -205,17 +194,17 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
           <button
             type="button"
             onClick={onOpenAuth}
-            className="pr-btn h-9 px-3.5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-semibold hover:bg-[#115530] shrink-0"
+            className="pr-btn h-9 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-semibold hover:bg-[#115530] shrink-0"
           >
             {currentUser.isGuest ? 'Sign up / Sign in' : 'My profile'}
           </button>
         </div>
       </div>
 
-      {/* Main Viewport Area: Full-Height 4-Role Interactive Horizontal Accordion */}
+      {/* Main Viewport Area: Clean Minimalist 4-Role Airy Cards */}
       <div
         onMouseLeave={() => setHoveredRole(null)}
-        className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-3 lg:min-h-[340px]"
+        className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-4 lg:min-h-[360px]"
       >
         {ROLE_OPTIONS.map(({ id, title, subtitle, hint }) => {
           const alertCount =
@@ -237,25 +226,25 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
               onFocus={() => setHoveredRole(id)}
               onBlur={() => setHoveredRole(null)}
               onClick={() => onSelectRole(id)}
-              className={`pr-role-slice group text-left rounded-2xl border p-5 lg:p-6 flex flex-col justify-between gap-4 overflow-hidden ${
+              className={`pr-role-slice group text-left rounded-2xl border p-6 lg:p-7 flex flex-col justify-between gap-4 overflow-hidden ${
                 expanded
-                  ? 'lg:flex-[1.45] bg-[#fdfbf7] border-[#15693b]/50'
-                  : 'lg:flex-1 bg-[#fdfbf7] border-[#1f1b16]/12'
+                  ? 'lg:flex-[1.28] bg-[#fdfbf7] border-[#15693b]/40'
+                  : 'lg:flex-1 bg-[#fdfbf7] border-[#1f1b16]/10'
               }`}
             >
-              {/* Soft ambient radial wash on hover/focus */}
+              {/* Subtle radial highlight tint on hover */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(21,105,59,0.08),transparent_65%)] opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(21,105,59,0.045),transparent_65%)] opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
               />
 
-              <div className="relative flex items-start justify-between gap-2 w-full">
-                <div className="pr-role-emblem shrink-0 drop-shadow-[0_6px_12px_rgba(24,24,27,0.14)]">
-                  <RoleEmblemLogo role={id} size={62} />
+              <div className="relative flex items-start justify-between gap-2 w-full mb-8 lg:mb-14">
+                <div className="pr-role-emblem shrink-0">
+                  <RoleEmblemLogo role={id} size={54} />
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap justify-end">
                   {isPreferred && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#15693b]/12 text-[#15693b] text-[10px] font-semibold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#15693b]/10 text-[#15693b] text-[10px] font-semibold">
                       Your role
                     </span>
                   )}
@@ -267,45 +256,44 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
                 </div>
               </div>
 
-              <div className="relative space-y-1.5 my-auto py-1">
+              <div className="relative space-y-2 mt-auto">
                 <h2 className="font-display text-xl lg:text-2xl font-semibold text-[#1f1b16] transition-colors duration-300 group-hover:text-[#15693b]">
                   {title[language]}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#5e554a] leading-snug">
+                <p className="text-xs sm:text-sm text-[#5e554a] leading-relaxed">
                   {subtitle[language]}
                 </p>
               </div>
 
-              <div className="relative flex items-center justify-between pt-3 border-t border-[#1f1b16]/10 text-xs font-semibold text-[#15693b] w-full">
-                <span>{hint}</span>
-                <ArrowRight
-                  className="pr-role-arrow w-4 h-4 shrink-0"
-                  weight="bold"
-                  aria-hidden="true"
-                />
+              <div className="relative pt-4 border-t border-[#1f1b16]/8 w-full flex items-center">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15693b] underline underline-offset-4 decoration-[#15693b]/45 group-hover:decoration-[#15693b]">
+                  <span>{hint}</span>
+                  <ArrowRight
+                    className="pr-role-arrow w-3.5 h-3.5 shrink-0"
+                    weight="bold"
+                    aria-hidden="true"
+                  />
+                </span>
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Compact Single-Row Utility Bar Inside Viewport */}
-      <div className="pr-role-slice rounded-2xl border border-[#1f1b16]/10 bg-[#1c1a18] text-[#efe9de] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <RoleEmblemLogo role="trust" size={28} className="shrink-0" />
-          <p className="text-xs sm:text-sm text-[#cfc7ba]">
-            Track ranks, collect streak gifts, or test a sample flow:
-          </p>
-        </div>
+      {/* Clean White Bottom Utility Bar */}
+      <div className="pr-role-slice rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs sm:text-sm text-[#5e554a]">
+          Track ranks, collect streak gifts, or test a sample flow:
+        </p>
 
         <div className="flex flex-wrap items-center gap-2">
           {onOpenLeaderboard && (
             <button
               type="button"
               onClick={onOpenLeaderboard}
-              className="pr-btn h-9 px-3.5 rounded-xl bg-[#262421] border border-[#efe9de]/15 text-xs font-medium text-[#fdfbf7] hover:bg-[#34302b] inline-flex items-center gap-1.5"
+              className="pr-btn h-9 px-3.5 rounded-xl bg-[#fdfbf7] border border-[#1f1b16]/12 text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
             >
-              <Trophy className="w-3.5 h-3.5 text-[#fbbf24]" weight="fill" aria-hidden="true" />
+              <Trophy className="w-3.5 h-3.5 text-[#5c5347]" weight="regular" aria-hidden="true" />
               <span>Leaderboard</span>
             </button>
           )}
@@ -313,18 +301,18 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
             <button
               type="button"
               onClick={onOpenCommunity}
-              className="pr-btn h-9 px-3.5 rounded-xl bg-[#262421] border border-[#efe9de]/15 text-xs font-medium text-[#fdfbf7] hover:bg-[#34302b] inline-flex items-center gap-1.5"
+              className="pr-btn h-9 px-3.5 rounded-xl bg-[#fdfbf7] border border-[#1f1b16]/12 text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
             >
-              <Medal className="w-3.5 h-3.5 text-[#4cc38a]" weight="fill" aria-hidden="true" />
+              <Medal className="w-3.5 h-3.5 text-[#5c5347]" weight="regular" aria-hidden="true" />
               <span>Badges &amp; Streaks</span>
             </button>
           )}
           <button
             type="button"
             onClick={onStartDemo}
-            className="pr-btn h-9 px-3.5 rounded-xl bg-[#15693b] text-xs font-semibold text-[#fdfbf7] hover:bg-[#115530] inline-flex items-center gap-1.5"
+            className="pr-btn h-9 px-3.5 rounded-xl bg-[#fdfbf7] border border-[#1f1b16]/12 text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
           >
-            <Play className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
+            <Play className="w-3.5 h-3.5 text-[#5c5347]" weight="regular" aria-hidden="true" />
             <span>Try Demo</span>
           </button>
           {onOpenSettings && (
@@ -332,10 +320,10 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
               type="button"
               onClick={onOpenSettings}
               aria-label="Open display settings"
-              className="h-9 px-2.5 rounded-xl border border-[#efe9de]/15 text-xs text-[#aaa398] hover:text-[#fdfbf7] inline-flex items-center gap-1"
+              className="pr-btn h-9 px-3 rounded-xl bg-[#fdfbf7] border border-[#1f1b16]/12 text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" weight="regular" aria-hidden="true" />
-              <span className="hidden sm:inline">Display</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#5c5347]" weight="regular" aria-hidden="true" />
+              <span>Display</span>
             </button>
           )}
         </div>

@@ -78,80 +78,80 @@
   }
 }
 
-/* Glossy Vector Light Theme (Clean White Canvas + Orange, Fresh Green & Golden Yellow) */
+/* Clean Minimalist Off-White Light Canvas + Forest Green & Crisp White Cards */
 html:not(.dark):not(.a11y-high-contrast) body {
-  background-color: #ffffff;
-  background-image: radial-gradient(960px 420px at 88% -8%, rgba(255, 87, 34, 0.06), transparent 65%),
-    radial-gradient(760px 380px at 8% 12%, rgba(255, 200, 36, 0.07), transparent 60%);
-  color: #18181b;
+  background-color: #f7f8f9;
+  color: #111827;
 }
 
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#f7f4ee\] {
-  background-color: #ffffff !important;
+  background-color: #f7f8f9 !important;
 }
 
-html:not(.dark):not(.a11y-high-contrast) .bg-\[\#fdfbf7\] {
+html:not(.dark):not(.a11y-high-contrast) .bg-\[\#fdfbf7\],
+html:not(.dark):not(.a11y-high-contrast) .bg-\[\#fdfbf7\]\/95 {
   background-color: #ffffff !important;
 }
 
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#efe9df\],
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#efe9df\]\/60,
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#efe9df\]\/70 {
-  background-color: #f6f7f9 !important;
+  background-color: #f3f4f6 !important;
 }
 
 html:not(.dark):not(.a11y-high-contrast) .text-\[\#1f1b16\] {
-  color: #18181b !important;
+  color: #111827 !important;
 }
 
 html:not(.dark):not(.a11y-high-contrast) .text-\[\#5e554a\],
 html:not(.dark):not(.a11y-high-contrast) .text-\[\#7b7266\],
 html:not(.dark):not(.a11y-high-contrast) .text-\[\#5c5347\] {
-  color: #52525b !important;
+  color: #4b5563 !important;
 }
 
-/* Fresh Green primary accent & glossy gradient buttons */
+/* Crisp Forest Green primary accent & buttons */
 html:not(.dark):not(.a11y-high-contrast) .text-\[\#15693b\] {
-  color: #0e9f4f !important;
+  color: #166534 !important;
 }
 
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#15693b\] {
-  background: linear-gradient(135deg, #1ecb6b 0%, #10a352 100%) !important;
+  background-color: #166534 !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 18px -6px rgba(16, 163, 82, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 2px 6px -1px rgba(22, 101, 52, 0.28);
 }
 
 html:not(.dark):not(.a11y-high-contrast) .hover\:bg-\[\#115530\]:hover {
-  background: linear-gradient(135deg, #17b65f 0%, #0d8e46 100%) !important;
+  background-color: #14532d !important;
 }
 
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#15693b\]\/10,
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#15693b\]\/8,
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#15693b\]\/5 {
-  background-color: rgba(20, 177, 92, 0.11) !important;
+  background-color: rgba(22, 101, 52, 0.08) !important;
 }
 
-/* Warm Orange + Golden Yellow alerts & reward highlights */
+/* Warm Amber & Alert surfaces */
 html:not(.dark):not(.a11y-high-contrast) .text-\[\#a14d0a\],
 html:not(.dark):not(.a11y-high-contrast) .text-\[\#c2410c\] {
-  color: #f04b1a !important;
+  color: #b45309 !important;
 }
 
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#b45309\],
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#a14d0a\] {
-  background: linear-gradient(135deg, #ff6e27 0%, #fa3823 100%) !important;
+  background-color: #d97706 !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 18px -6px rgba(250, 56, 35, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 2px 6px -1px rgba(217, 119, 6, 0.25);
 }
 
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#fffbeb\],
 html:not(.dark):not(.a11y-high-contrast) .bg-\[\#fff7ed\] {
-  background: linear-gradient(180deg, #fffaf0 0%, #fff4e0 100%) !important;
+  background-color: #fffbeb !important;
 }
 
-/* Crisp rounded card shadows for dimensional glossy vector feel */
+/* Subtle crisp hairline shadows for floating white cards */
 html:not(.dark):not(.a11y-high-contrast) .rounded-2xl.border {
-  box-shadow: 0 10px 26px -14px rgba(24, 24, 27, 0.12), 0 2px 6px -1px rgba(24, 24, 27, 0.05);
+  border-color: #e5e7eb !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 html:not(.dark):not(.a11y-high-contrast) .rounded-2xl.bg-\[\#1c1a18\] {

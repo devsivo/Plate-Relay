@@ -2903,7 +2903,7 @@ export function App() {
               className={`pr-btn h-9 px-2 sm:px-3 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                 demoMode
                   ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b] hover:bg-[#115530]'
-                  : 'bg-[#efe9df] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#e5ddd0]'
+                  : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
               }`}
             >
               {demoMode ? (
@@ -2913,7 +2913,7 @@ export function App() {
                 </>
               ) : (
                 <>
-                  <Play className="w-3.5 h-3.5 text-[#15693b]" weight="fill" />
+                  <Play className="w-3.5 h-3.5 text-[#5c5347]" weight="regular" />
                   <span className="hidden sm:inline">Demo</span>
                 </>
               )}
