@@ -28,28 +28,87 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   const tracking = donation.liveTracking;
   const receiver = donation.matchedReceiver;
   const isSearching = donation.stage === 'searching_matches';
-  const isPickedUp = donation.stage === 'picked_up';
+  const isHubAccepted = donation.hubAccepted !== false;
+  const isVolunteerAccepted =
+    donation.volunteerAccepted === true || donation.stage === 'picked_up';
+  const receiverDone = Boolean(donation.receiverDecision && donation.receiverDecision !== 'pending');
+  const isPickedUp =
+    donation.stage === 'picked_up' && isHubAccepted && Boolean(tracking?.active);
   const isArrivedOrReady =
     donation.stage === 'arrived_at_hub' ||
     donation.stage === 'ready_for_neighbour' ||
     donation.stage === 'collected';
 
-  if (isSearching) {
-    return (
-      <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 space-y-2">
-        <div className="flex items-center gap-2.5 text-sm font-medium text-[#15693b]">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#15693b] animate-pulse shrink-0" />
-          <span>Finding a helper and a nearby family for your food…</span>
-        </div>
-        <p className="text-xs text-[#5e554a]">
-          This takes just a second.
-        </p>
-      </div>
-    );
-  }
-
   if (donation.stage === 'blocked_unsafe' || donation.stage === 'hub_rejected') {
     return null;
+  }
+
+  if (isSearching || (!isPickedUp && !isArrivedOrReady)) {
+    const recLabel =
+      donation.receiverDecision === 'accepted_full'
+        ? `Accepted full portion (${donation.requestedPortions || donation.portionsPosted} meals)`
+        : donation.receiverDecision === 'accepted_small'
+        ? `Accepted small portion (${donation.requestedPortions || 1} meals)`
+        : 'Pending Receiver review (Full or Small portion)';
+
+    return (
+      <div className="rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-5 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-medium text-[#78350f]">
+            <Clock className="w-4 h-4 text-[#a14d0a] shrink-0" weight="fill" aria-hidden="true" />
+            <span>Delivery Tracker Pending</span>
+          </div>
+          <span className="px-2.5 py-0.5 rounded-full bg-[#b45309]/10 text-[#78350f] text-[11px] font-medium">
+            Starts after Hub &amp; Volunteer accept
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div
+            className={`rounded-xl border p-3 ${
+              receiverDone
+                ? 'border-[#15693b]/25 bg-[#15693b]/5 text-[#15693b]'
+                : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
+            }`}
+          >
+            <p className="font-medium">1. Food Receiver</p>
+            <p className="mt-0.5 leading-snug">{recLabel}</p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-3 ${
+              isHubAccepted
+                ? 'border-[#15693b]/25 bg-[#15693b]/5 text-[#15693b]'
+                : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
+            }`}
+          >
+            <p className="font-medium">2. Hub Approval</p>
+            <p className="mt-0.5 leading-snug">
+              {isHubAccepted
+                ? `Accepted by ${donation.hubName}`
+                : `Pending acceptance at ${donation.hubName}`}
+            </p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-3 ${
+              isVolunteerAccepted
+                ? 'border-[#15693b]/25 bg-[#15693b]/5 text-[#15693b]'
+                : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
+            }`}
+          >
+            <p className="font-medium">3. Nearby Volunteer</p>
+            <p className="mt-0.5 leading-snug">
+              {!receiverDone
+                ? 'Waiting for Receiver portion choice'
+                : isVolunteerAccepted
+                ? `${assignedVolunteer?.name || 'Volunteer'} accepted ride`
+                : `Offer sent to ${assignedVolunteer?.name || 'nearby volunteers'}`}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const etaMinutes = tracking ? tracking.etaMinutes : donation.legEtaMinutes;
@@ -72,7 +131,11 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           />
           <span className="text-xs font-medium text-[#4cc38a]">
             {isPickedUp
-              ? 'Live delivery tracker'
+              ? donation.deliveryPhase === 'to_pickup'
+                ? 'Live · Driving to pickup point'
+                : donation.deliveryPhase === 'pickup_check'
+                ? 'At pickup · Verifying food with AI'
+                : 'Live · Driving to delivery Hub'
               : isArrivedOrReady
               ? 'Food reached the Hub!'
               : 'Helper found · Waiting for them to accept'}
