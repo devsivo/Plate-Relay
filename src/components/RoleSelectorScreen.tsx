@@ -113,9 +113,7 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
   onStartDemo,
 }) => {
   const containerRef = useRef<HTMLElement | null>(null);
-  const [hoveredRole, setHoveredRole] = useState<OperationalRole>(
-    (!currentUser.isGuest && currentUser.preferredRole) || 'donor'
-  );
+  const [hoveredRole, setHoveredRole] = useState<OperationalRole | null>(null);
 
   useGSAP(
     () => {
@@ -215,7 +213,10 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
       </div>
 
       {/* Main Viewport Area: Full-Height 4-Role Interactive Horizontal Accordion */}
-      <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-3 lg:min-h-[340px]">
+      <div
+        onMouseLeave={() => setHoveredRole(null)}
+        className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-3 lg:min-h-[340px]"
+      >
         {ROLE_OPTIONS.map(({ id, title, subtitle, hint }) => {
           const alertCount =
             id === 'volunteer'
@@ -234,15 +235,22 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
               type="button"
               onMouseEnter={() => setHoveredRole(id)}
               onFocus={() => setHoveredRole(id)}
+              onBlur={() => setHoveredRole(null)}
               onClick={() => onSelectRole(id)}
-              className={`pr-role-slice pr-card-interactive group text-left rounded-2xl border p-5 lg:p-6 flex flex-col justify-between gap-4 transition-all duration-300 ease-out overflow-hidden ${
+              className={`pr-role-slice group text-left rounded-2xl border p-5 lg:p-6 flex flex-col justify-between gap-4 overflow-hidden ${
                 expanded
-                  ? 'lg:flex-[1.65] bg-[#fdfbf7] border-[#15693b]/50 shadow-md'
-                  : 'lg:flex-1 bg-[#fdfbf7] border-[#1f1b16]/12 hover:border-[#15693b]/35'
+                  ? 'lg:flex-[1.45] bg-[#fdfbf7] border-[#15693b]/50'
+                  : 'lg:flex-1 bg-[#fdfbf7] border-[#1f1b16]/12'
               }`}
             >
-              <div className="flex items-start justify-between gap-2 w-full">
-                <div className="shrink-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_6px_12px_rgba(24,24,27,0.14)]">
+              {/* Soft ambient radial wash on hover/focus */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(21,105,59,0.08),transparent_65%)] opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+              />
+
+              <div className="relative flex items-start justify-between gap-2 w-full">
+                <div className="pr-role-emblem shrink-0 drop-shadow-[0_6px_12px_rgba(24,24,27,0.14)]">
                   <RoleEmblemLogo role={id} size={62} />
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap justify-end">
@@ -259,8 +267,8 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-1.5 my-auto py-1">
-                <h2 className="font-display text-xl lg:text-2xl font-semibold text-[#1f1b16]">
+              <div className="relative space-y-1.5 my-auto py-1">
+                <h2 className="font-display text-xl lg:text-2xl font-semibold text-[#1f1b16] transition-colors duration-300 group-hover:text-[#15693b]">
                   {title[language]}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#5e554a] leading-snug">
@@ -268,10 +276,10 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-[#1f1b16]/10 text-xs font-semibold text-[#15693b] w-full">
+              <div className="relative flex items-center justify-between pt-3 border-t border-[#1f1b16]/10 text-xs font-semibold text-[#15693b] w-full">
                 <span>{hint}</span>
                 <ArrowRight
-                  className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 shrink-0"
+                  className="pr-role-arrow w-4 h-4 shrink-0"
                   weight="bold"
                   aria-hidden="true"
                 />

@@ -393,6 +393,55 @@ html.a11y-high-contrast *:focus-visible {
   will-change: transform;
 }
 
+.pr-role-slice {
+  position: relative;
+  flex-basis: 0%;
+  min-width: 0;
+  transition-property: flex-grow, transform, box-shadow, border-color, background-color;
+  transition-duration: 540ms, 380ms, 380ms, 300ms, 300ms;
+  transition-timing-function: var(--pr-ease);
+  will-change: flex-grow, transform;
+}
+
+.pr-role-emblem {
+  transition:
+    transform 460ms var(--pr-ease),
+    filter 460ms var(--pr-ease);
+  will-change: transform;
+}
+
+.pr-role-arrow {
+  transition: transform 400ms var(--pr-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pr-role-slice:hover,
+  .pr-role-slice:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(21, 105, 59, 0.45);
+    box-shadow: 0 20px 38px -16px rgba(21, 105, 59, 0.24), 0 8px 16px -8px rgba(24, 24, 27, 0.08);
+  }
+  html.dark .pr-role-slice:hover,
+  html.dark .pr-role-slice:focus-visible {
+    border-color: rgba(76, 195, 138, 0.5);
+    box-shadow: 0 22px 42px -14px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(76, 195, 138, 0.22);
+  }
+  .pr-role-slice:hover .pr-role-emblem,
+  .pr-role-slice:focus-visible .pr-role-emblem {
+    transform: translateY(-3px) scale(1.08) rotate(-2deg);
+    filter: drop-shadow(0 10px 18px rgba(21, 105, 59, 0.18));
+  }
+  .pr-role-slice:hover .pr-role-arrow,
+  .pr-role-slice:focus-visible .pr-role-arrow {
+    transform: translateX(5px);
+  }
+}
+
+.pr-role-slice:active {
+  transform: translateY(-1px) scale(0.988);
+  transition-duration: 140ms;
+}
+
 @keyframes prCardReveal {
   from {
     opacity: 0;
@@ -514,6 +563,9 @@ html.a11y-high-contrast *:focus-visible {
   .pr-btn,
   .pr-card,
   .pr-card-interactive,
+  .pr-role-slice,
+  .pr-role-emblem,
+  .pr-role-arrow,
   #main-content :is(section, div, form).rounded-2xl.border,
   .pr-marquee-track,
   .animate-pulse,
