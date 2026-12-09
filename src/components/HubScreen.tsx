@@ -38,10 +38,10 @@ interface HubScreenProps {
 }
 
 const REJECTION_REASONS = [
-  'Seal broken or leaking',
-  'Off smell or unsafe temperature',
-  'Past Safe-Until Clock',
-  'Prohibited item mixed in',
+  'Box or bag was open or leaking',
+  'Food smelled bad or felt unsafe',
+  'Past Safe-Until Clock time',
+  'Wrong / unsafe item inside',
 ];
 
 export const HubScreen: React.FC<HubScreenProps> = ({
@@ -68,18 +68,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   if (!donation) {
     return (
-      <div className="space-y-6">
+      <div className="max-w-2xl mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            {t.hub.heading}
+            Hub helper desk
           </h1>
-          <p className="text-sm text-[#5e554a] mt-2">{t.hub.subhead}</p>
+          <p className="text-sm text-[#5e554a] mt-1.5">
+            Check arriving food and give meals using the 4-digit code
+          </p>
         </div>
 
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-4">
-          <p className="text-base font-medium text-[#1f1b16]">No batches waiting at the Hub</p>
+          <p className="text-base font-medium text-[#1f1b16]">No food arriving at the Hub yet</p>
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
-            Post surplus food or complete a volunteer drop-off to verify and issue Plate Passes, or load the interactive Demo.
+            When food is shared and delivered here, you can check it and hand it out using private 4-digit codes.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <button
@@ -87,14 +89,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               onClick={onGoToDonor}
               className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
             >
-              Post surplus food
+              Share food
             </button>
             <button
               type="button"
               onClick={onStartDemo}
               className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
             >
-              Load Demo
+              Try Demo
             </button>
           </div>
         </div>
@@ -130,9 +132,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            {t.hub.heading}
+            Hub helper desk
           </h1>
-          <p className="text-sm text-[#5e554a] mt-2">{t.hub.subhead}</p>
+          <p className="text-sm text-[#5e554a] mt-1.5">
+            Step 1: Check arriving food · Step 2: Give meals with 4-digit code
+          </p>
         </div>
         <button
           type="button"
@@ -141,7 +145,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
         >
           <Printer className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-          <span>{t.hub.paperBackupBtn}</span>
+          <span>Print paper list</span>
         </button>
       </div>
 
@@ -161,7 +165,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           </div>
           {donation.platePasses.length === 0 ? (
             <p className="text-xs text-[#5e554a]">
-              Confirm batch arrival first to generate Plate Pass codes for the paper sheet.
+              Approve the food first to create 4-digit pickup codes.
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -171,9 +175,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </caption>
                 <thead>
                   <tr className="bg-[#efe9df] text-[#1f1b16]">
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Plate Pass</th>
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Portions</th>
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Diet</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Code</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Meals</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Food tags</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">OK Until</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Given</th>
                   </tr>
@@ -209,27 +213,23 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
       {isBlocked ? (
         <div className="rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-sm text-[#7f1d1d]">
-          No batch incoming — listing did not pass safety checks
+          No food coming — this batch did not pass safety checks.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          {/* Check-in Card */}
+          {/* Step 1: Check Arriving Food */}
           <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
             <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-mono text-[#4cc38a]">
-                  {donation.stage === 'escalated_to_hub'
-                    ? 'Direct Hub Pickup'
-                    : isEnRoute
-                    ? `En route · Leg ${donation.legNumber}`
-                    : `${t.hub.arrivingLabel} · Leg ${donation.legNumber}`}
+                  STEP 1 · {isEnRoute ? 'ON THE WAY TO HUB' : 'ARRIVED AT HUB'}
                 </p>
                 <p className="text-base font-medium mt-1">{donation.title}</p>
                 <p className="text-xs text-[#aaa398] mt-1">
-                  {donation.portionsPosted} {t.common.portions} · {donation.donorName}
+                  {donation.portionsPosted} meals · From {donation.donorName}
                 </p>
               </div>
-              <Package className="w-4 h-4 text-[#4cc38a] shrink-0 mt-1" weight="regular" />
+              <Package className="w-5 h-5 text-[#4cc38a] shrink-0 mt-1" weight="regular" aria-hidden="true" />
             </div>
 
             <div className="p-6 space-y-5">
@@ -237,15 +237,15 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-3.5 flex items-center justify-between gap-3">
                   <span className="text-xs text-[#5e554a]">
                     {donation.stage === 'offered_to_volunteer'
-                      ? 'Waiting for volunteer pickup'
-                      : 'Volunteer in transit to Hub'}
+                      ? 'Waiting for helper pickup'
+                      : 'Helper is bringing food now'}
                   </span>
                   <button
                     type="button"
                     onClick={onMarkArrivedAtHub}
-                    className="h-9 px-3 rounded-lg bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium hover:bg-[#342e27] shrink-0"
+                    className="h-9 px-3 rounded-lg bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium shrink-0"
                   >
-                    Mark arrived
+                    It arrived!
                   </button>
                 </div>
               )}
@@ -263,42 +263,42 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-[#1f1b16]">
-                      {t.hub.quickCheckTitle}
+                      Check these 3 things:
                     </p>
-                  {(
-                    [
-                      { key: 'sealedIntact', label: 'Containers sealed and intact' },
-                      { key: 'looksSmellsNormal', label: 'Looks and smells normal' },
-                      {
-                        key: 'clockGreenOrAcceptable',
-                        label: `Within Safe-Until Clock (${donation.minutesRemaining}m left)`,
-                      },
-                    ] as const
-                  ).map((item) => {
-                    const checked = donation.hubChecklist[item.key];
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        role="checkbox"
-                        aria-checked={checked}
-                        disabled={isConfirmedReady || isExpired}
-                        onClick={() => onToggleHubCheck(item.key)}
-                        className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm font-normal transition-colors ${
-                          checked
-                            ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
-                            : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
-                        }`}
-                      >
-                        {checked ? (
-                          <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-                        ) : (
-                          <Square className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-                        )}
-                        <span>{item.label}</span>
-                      </button>
-                    );
-                  })}
+                    {(
+                      [
+                        { key: 'sealedIntact', label: '1. Boxes or bags are still closed tight' },
+                        { key: 'looksSmellsNormal', label: '2. Food looks and smells fresh' },
+                        {
+                          key: 'clockGreenOrAcceptable',
+                          label: `3. Safe-Until Clock has time left (${donation.minutesRemaining}m)`,
+                        },
+                      ] as const
+                    ).map((item) => {
+                      const checked = donation.hubChecklist[item.key];
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          role="checkbox"
+                          aria-checked={checked}
+                          disabled={isConfirmedReady || isExpired}
+                          onClick={() => onToggleHubCheck(item.key)}
+                          className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors ${
+                            checked
+                              ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
+                              : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
+                          }`}
+                        >
+                          {checked ? (
+                            <CheckSquare className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+                          ) : (
+                            <Square className="w-5 h-5 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
+                          )}
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -307,29 +307,29 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium text-[#1f1b16]">
-                      {t.hub.receivedCount}
+                      How many meals arrived?
                     </span>
                     <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11">
                       <button
                         type="button"
-                        aria-label="Decrease received count"
+                        aria-label="Decrease received meals"
                         onClick={() =>
                           onChangeReceivedPortions(Math.max(1, donation.portionsConfirmed - 1))
                         }
-                        className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
+                        className="w-11 h-11 text-base font-medium text-[#1f1b16]"
                       >
                         −
                       </button>
-                      <span className="px-4 font-mono tabular-nums text-base font-medium text-[#1f1b16]">
+                      <span className="px-4 font-mono tabular-nums text-base font-medium text-[#1f1b16]" aria-live="polite">
                         {donation.portionsConfirmed}
                       </span>
                       <button
                         type="button"
-                        aria-label="Increase received count"
+                        aria-label="Increase received meals"
                         onClick={() =>
                           onChangeReceivedPortions(Math.min(120, donation.portionsConfirmed + 1))
                         }
-                        className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
+                        className="w-11 h-11 text-base font-medium text-[#1f1b16]"
                       >
                         +
                       </button>
@@ -341,31 +341,29 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       type="button"
                       disabled={!allChecked || isExpired}
                       onClick={onConfirmCheckIn}
-                      className={`pr-btn h-12 px-4 rounded-[10px] text-sm font-medium flex items-center justify-center gap-2 ${
+                      className={`pr-btn h-12 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
                         allChecked && !isExpired
                           ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                          : 'bg-[#efe9df] text-[#7b7266] cursor-not-allowed'
+                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                       }`}
                     >
-                      <CheckCircle className="w-4 h-4" weight="regular" />
-                      <span>{t.hub.confirmBtn}</span>
+                      <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
+                      <span>Approve food</span>
                     </button>
                     <button
                       type="button"
                       aria-expanded={showRejectPicker}
                       onClick={() => setShowRejectPicker((v) => !v)}
-                      className="pr-btn h-12 px-4 rounded-[10px] border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2] flex items-center justify-center gap-2"
+                      className="pr-btn h-12 px-4 rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2] flex items-center justify-center gap-2"
                     >
-                      <XCircle className="w-4 h-4 text-[#dc2626]" weight="regular" />
-                      <span>{t.hub.rejectBtn}</span>
+                      <XCircle className="w-5 h-5 text-[#dc2626]" weight="regular" aria-hidden="true" />
+                      <span>Not safe</span>
                     </button>
                   </div>
 
                   {showRejectPicker && (
                     <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
-                      <p className="text-xs font-medium text-[#7f1d1d]">
-                        Reason for rejection
-                      </p>
+                      <p className="text-xs font-medium text-[#7f1d1d]">Why is it not safe?</p>
                       {REJECTION_REASONS.map((reason) => (
                         <button
                           key={reason}
@@ -374,7 +372,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                             onRejectCheckIn(reason);
                             setShowRejectPicker(false);
                           }}
-                          className="h-11 w-full text-left px-3 rounded-lg bg-[#fdfbf7] border border-[#dc2626]/20 text-xs font-medium text-[#7f1d1d] hover:bg-[#fee2e2] transition-colors"
+                          className="h-11 w-full text-left px-3 rounded-lg bg-[#fdfbf7] border border-[#dc2626]/20 text-xs font-medium text-[#7f1d1d] hover:bg-[#fee2e2]"
                         >
                           {reason}
                         </button>
@@ -385,16 +383,16 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               )}
 
               {isConfirmedReady && (
-                <div className="rounded-lg bg-[#15693b]/10 border border-[#15693b]/20 p-3.5 text-xs text-[#15693b] font-medium">
-                  Confirmed {donation.portionsConfirmed} portions · {donation.platePasses.length} Plate Passes active
+                <div className="rounded-xl bg-[#15693b]/10 border border-[#15693b]/20 p-3.5 text-xs text-[#15693b] font-medium">
+                  Approved {donation.portionsConfirmed} meals! Secret pickup codes are ready on the right.
                 </div>
               )}
 
               {isRejected && (
-                <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-4 text-[#7f1d1d] space-y-1">
+                <div role="alert" className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-4 text-[#7f1d1d] space-y-1">
                   <p className="text-sm font-medium flex items-center gap-2">
                     <WarningOctagon className="w-4 h-4 text-[#dc2626]" weight="regular" />
-                    Rejected on arrival
+                    Stopped at Hub
                   </p>
                   <p className="text-xs">{donation.rejectionReason}</p>
                 </div>
@@ -402,20 +400,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             </div>
           </div>
 
-          {/* Hand Out Card */}
+          {/* Step 2: Hand Out Using 4-Digit Code */}
           {!isRejected && (
             <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2">
-                  <Key className="w-4 h-4 text-[#7b7266]" weight="regular" />
-                  <span>{t.hub.handOutTitle}</span>
+                  <Key className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                  <span>Step 2 · Give meal by code</span>
                 </h2>
                 <span className="font-mono tabular-nums text-xs text-[#5e554a]">
-                  {t.hub.handedOutProgress} {donation.portionsHandedOut}/{donation.portionsConfirmed}
+                  Given {donation.portionsHandedOut}/{donation.portionsConfirmed}
                 </span>
               </div>
 
-              <div className="h-1.5 w-full rounded-full bg-[#efe9df] overflow-hidden">
+              <div className="h-2 w-full rounded-full bg-[#efe9df] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[#15693b] transition-[width] duration-300"
                   style={{
@@ -432,7 +430,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
               {!isConfirmedReady ? (
                 <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 text-xs text-[#5e554a]">
-                  Complete the arrival check on the left and tap <span className="font-medium text-[#1f1b16]">{t.hub.confirmBtn}</span> to issue 4-digit Plate Passes.
+                  Finish Step 1 on the left and tap <span className="font-medium text-[#1f1b16]">Approve food</span> to create 4-digit pickup codes.
                 </div>
               ) : (
                 <>
@@ -444,23 +442,23 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       disabled={isExpired || donation.stage === 'collected'}
                       value={codeInput}
                       onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ''))}
-                      placeholder={t.hub.enterCodePlaceholder}
+                      placeholder="4-digit code"
                       aria-label="Enter 4-digit Plate Pass code"
                       className="flex-1 h-12 px-4 rounded-[10px] border border-[#1f1b16]/15 font-mono tabular-nums text-lg font-medium tracking-[0.28em] text-center text-[#1f1b16] bg-[#efe9df] disabled:opacity-50"
                     />
                     <button
                       type="submit"
                       disabled={isExpired || donation.stage === 'collected'}
-                      className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#7b7266]"
+                      className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347]"
                     >
-                      {t.hub.goBtn}
+                      Give meal
                     </button>
                   </form>
 
                   {uncollectedPasses.length > 0 && (
                     <div className="space-y-2">
                       <span className="block text-xs text-[#5e554a]">
-                        Active passes ({uncollectedPasses.length} remaining)
+                        Tap a waiting code to fill ({uncollectedPasses.length} left)
                       </span>
                       <div className="flex flex-wrap gap-2">
                         {uncollectedPasses.map((pass) => (
@@ -471,10 +469,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                             className={`h-9 px-3 rounded-lg text-xs font-mono tabular-nums border transition-colors ${
                               activePass?.code === pass.code
                                 ? 'bg-[#15693b]/10 border-[#15693b]/30 text-[#15693b] font-medium'
-                                : 'bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16] hover:bg-[#e4dccf]'
+                                : 'bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16]'
                             }`}
                           >
-                            #{pass.code} ({pass.portions}p)
+                            #{pass.code} ({pass.portions} meals)
                             {pass.status === 'on_the_way' ? ' · coming' : ''}
                           </button>
                         ))}
@@ -504,7 +502,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   onClick={onGoToNeighbour}
                   className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
                 >
-                  Open Plate Pass →
+                  Receiver code view →
                 </button>
                 <button
                   type="button"

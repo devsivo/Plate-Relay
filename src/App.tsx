@@ -5,18 +5,14 @@ import {
   Storefront,
   Ticket,
   UsersThree,
-  WifiSlash,
-  TextAa,
   MapPin,
   CaretDown,
   CircleNotch,
   Play,
   X,
   Trash,
-  CircleHalf,
-  Monitor,
-  Sun,
-  Moon,
+  SlidersHorizontal,
+  ArrowsLeftRight,
 } from '@phosphor-icons/react';
 import type {
   DietaryTag,
@@ -56,14 +52,17 @@ import { CommunityScreen } from './components/CommunityScreen';
 import { LocationModal } from './components/LocationModal';
 import { PlateRelayLogo } from './components/PlateRelayLogo';
 import {
+  RoleSelectorScreen,
+  type OperationalRole,
+} from './components/RoleSelectorScreen';
+import { SettingsModal, type ThemeMode } from './components/SettingsModal';
+import {
   detectBrowserLocation,
   getHubCoordinates,
   haversineMeters,
   resolveManualLocation,
   type ResolvedLocation,
 } from './logic/location';
-
-type ThemeMode = 'system' | 'light' | 'dark';
 
 const STORAGE_KEY = 'plate_relay_working_state_v2';
 const REAL_BACKUP_KEY = 'plate_relay_real_backup_v2';
@@ -158,6 +157,7 @@ export function App() {
       return 'en';
     }
   });
+  const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(null);
   const [activeRole, setActiveRole] = useState<RoleTab>('donor');
   const [largeText, setLargeText] = useState<boolean>(() => {
     try {
@@ -205,6 +205,7 @@ export function App() {
   );
   const [detectingLocation, setDetectingLocation] = useState(false);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
   // Persisted working model state
@@ -622,7 +623,7 @@ export function App() {
     } catch {
       setWorkingState(createCleanWorkingState());
     }
-    setActiveRole('donor');
+    setActiveRole(selectedUserRole || 'donor');
   };
 
   // Donor Actions
@@ -1399,6 +1400,40 @@ export function App() {
     { id: 'community', label: t.nav.community, Icon: UsersThree },
   ];
 
+  const visibleNavItems = useMemo(() => {
+    if (demoMode) return navItems;
+    if (!selectedUserRole) return [];
+    return navItems.filter(
+      (item) => item.id === selectedUserRole || item.id === 'community'
+    );
+  }, [demoMode, selectedUserRole, navItems]);
+
+  const roleDisplayName = (role: OperationalRole): string => {
+    switch (role) {
+      case 'donor':
+        return 'Provider';
+      case 'volunteer':
+        return 'Volunteer';
+      case 'hub':
+        return 'Hub Steward';
+      case 'neighbour':
+        return 'Receiver';
+    }
+  };
+
+  const handleSelectUserRole = (role: OperationalRole) => {
+    setSelectedUserRole(role);
+    setActiveRole(role);
+    setAnnouncement(`Opened ${roleDisplayName(role)} workspace.`);
+  };
+
+  const navigateToRole = (target: RoleTab) => {
+    setActiveRole(target);
+    if (!demoMode && target !== 'community') {
+      setSelectedUserRole(target);
+    }
+  };
+
   const activeVolunteer =
     workingState.volunteers.find((v) => v.isUserProfile) || workingState.volunteers[0];
 
@@ -1460,47 +1495,65 @@ export function App() {
             </div>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 h-full"
-          >
-            {navItems.map(({ id, label }) => {
-              const active = activeRole === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setActiveRole(id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative h-16 px-3.5 inline-flex items-center text-sm font-medium transition-colors whitespace-nowrap ${
-                    active
-                      ? 'text-[#1f1b16]'
-                      : 'text-[#5e554a] hover:text-[#1f1b16]'
-                  }`}
-                >
-                  <span>{label}</span>
-                  {id === 'volunteer' && unreadVolunteerMessagesCount > 0 && (
-                    <span
-                      className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold"
-                      aria-label={`${unreadVolunteerMessagesCount} unread volunteer alerts`}
-                    >
-                      {unreadVolunteerMessagesCount}
-                    </span>
-                  )}
-                  {active && (
-                    <span
-                      className="absolute bottom-0 inset-x-3 h-[2px] bg-[#15693b]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+          {/* Desktop Navigation (scoped to user's chosen role + Community, or all 5 in Demo) */}
+          {visibleNavItems.length > 0 && (
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center gap-1 h-full"
+            >
+              {visibleNavItems.map(({ id, label }) => {
+                const active = activeRole === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveRole(id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative h-16 px-3.5 inline-flex items-center text-sm font-medium transition-colors whitespace-nowrap ${
+                      active
+                        ? 'text-[#1f1b16]'
+                        : 'text-[#5e554a] hover:text-[#1f1b16]'
+                    }`}
+                  >
+                    <span>{label}</span>
+                    {id === 'volunteer' && unreadVolunteerMessagesCount > 0 && (
+                      <span
+                        className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold"
+                        aria-label={`${unreadVolunteerMessagesCount} unread volunteer alerts`}
+                      >
+                        {unreadVolunteerMessagesCount}
+                      </span>
+                    )}
+                    {active && (
+                      <span
+                        className="absolute bottom-0 inset-x-3 h-[2px] bg-[#15693b]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
-          {/* Demo button + Language & Accessibility Controls */}
+          {/* Role switch + Demo button + Theme, Language & Accessibility Controls */}
           <div className="flex items-center gap-2 shrink-0">
+            {!demoMode && selectedUserRole && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedUserRole(null);
+                  setAnnouncement('Opened role selector.');
+                }}
+                title="Change your role"
+                aria-label={`Current role: ${roleDisplayName(selectedUserRole)}. Click to change role`}
+                className="pr-btn h-9 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
+              >
+                <ArrowsLeftRight className="w-3.5 h-3.5 text-[#15693b]" weight="regular" aria-hidden="true" />
+                <span className="hidden sm:inline">{roleDisplayName(selectedUserRole)}</span>
+                <span className="sm:hidden">Role</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleEnterDemo}
@@ -1524,184 +1577,16 @@ export function App() {
               )}
             </button>
 
-            <div
-              className="hidden sm:inline-flex rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] p-0.5"
-              role="group"
-              aria-label="Language"
-            >
-              {(
-                [
-                  { id: 'en', label: 'EN', full: 'English' },
-                  { id: 'si', label: 'සිං', full: 'Sinhala' },
-                  { id: 'ta', label: 'தமி', full: 'Tamil' },
-                ] as const
-              ).map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  aria-label={`Switch language to ${l.full}`}
-                  aria-pressed={language === l.id}
-                  onClick={() => {
-                    setLanguage(l.id);
-                    setAnnouncement(`Language changed to ${l.full}`);
-                  }}
-                  className={`h-9 px-2.5 rounded-lg text-xs font-medium transition-colors ${
-                    language === l.id
-                      ? 'bg-[#1f1b16] text-[#fdfbf7]'
-                      : 'text-[#5e554a] hover:text-[#1f1b16]'
-                  }`}
-                >
-                  {l.label}
-                </button>
-              ))}
-            </div>
-
             <button
               type="button"
-              onClick={() => {
-                const next: ThemeMode =
-                  themeMode === 'system'
-                    ? 'light'
-                    : themeMode === 'light'
-                    ? 'dark'
-                    : 'system';
-                setThemeMode(next);
-                const label =
-                  next === 'system'
-                    ? `System auto (${systemPrefersDark ? 'Dark' : 'Light'})`
-                    : next === 'dark'
-                    ? 'Dark'
-                    : 'Light';
-                setAnnouncement(`Theme set to ${label}`);
-              }}
-              aria-label={`Theme: ${
-                themeMode === 'system'
-                  ? `System auto (${resolvedDark ? 'Dark' : 'Light'})`
-                  : themeMode === 'dark'
-                  ? 'Dark'
-                  : 'Light'
-              }. Click to switch theme`}
-              title={
-                themeMode === 'system'
-                  ? `System theme (${resolvedDark ? 'Dark' : 'Light'})`
-                  : `Theme: ${themeMode}`
-              }
-              className={`h-10 px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border text-xs font-medium transition-colors ${
-                themeMode !== 'system'
-                  ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
-                  : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
-              }`}
+              onClick={() => setSettingsModalOpen(true)}
+              aria-label="Open display and language settings"
+              title="Display & language"
+              className="pr-btn h-9 px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
             >
-              {themeMode === 'system' ? (
-                <Monitor className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
-              ) : themeMode === 'dark' ? (
-                <Moon className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
-              ) : (
-                <Sun className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
-              )}
-              <span className="hidden lg:inline">
-                {themeMode === 'system' ? 'Auto' : themeMode === 'dark' ? 'Dark' : 'Light'}
-              </span>
+              <SlidersHorizontal className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
+              <span className="hidden sm:inline">Settings</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setLargeText((v) => {
-                  const next = !v;
-                  setAnnouncement(next ? 'Large text enabled' : 'Large text disabled');
-                  return next;
-                });
-              }}
-              aria-label="Toggle large text"
-              title="Large text"
-              aria-pressed={largeText}
-              className={`h-10 w-10 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
-                largeText
-                  ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                  : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
-              }`}
-            >
-              <TextAa className="w-4 h-4" weight="regular" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setHighContrast((v) => {
-                  const next = !v;
-                  setAnnouncement(next ? 'High contrast mode enabled' : 'High contrast mode disabled');
-                  return next;
-                });
-              }}
-              aria-label="Toggle high contrast"
-              title="High contrast"
-              aria-pressed={highContrast}
-              className={`h-10 w-10 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
-                highContrast
-                  ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
-                  : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
-              }`}
-            >
-              <CircleHalf className="w-4 h-4" weight="regular" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setLowDataMode((v) => {
-                  const next = !v;
-                  setAnnouncement(next ? 'Low-data mode enabled' : 'Low-data mode disabled');
-                  return next;
-                });
-              }}
-              aria-label="Toggle low-data mode"
-              title="Low-data mode"
-              aria-pressed={lowDataMode}
-              className={`h-10 w-10 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
-                lowDataMode
-                  ? 'bg-[#a14d0a] text-[#fdfbf7] border-[#a14d0a]'
-                  : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
-              }`}
-            >
-              <WifiSlash className="w-4 h-4" weight="regular" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile compact language bar so Sinhala & Tamil stay 1-tap reachable */}
-        <div
-          className="sm:hidden border-t border-[#1f1b16]/10 px-4 py-1.5 flex items-center justify-between bg-[#f7f4ee]"
-          role="group"
-          aria-label="Mobile language switcher"
-        >
-          <span className="text-xs text-[#5e554a]">Language</span>
-          <div className="inline-flex rounded-lg border border-[#1f1b16]/10 bg-[#efe9df] p-0.5">
-            {(
-              [
-                { id: 'en', label: 'EN', full: 'English' },
-                { id: 'si', label: 'සිං', full: 'Sinhala' },
-                { id: 'ta', label: 'தமி', full: 'Tamil' },
-              ] as const
-            ).map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                aria-label={`Switch language to ${l.full}`}
-                aria-pressed={language === l.id}
-                onClick={() => {
-                  setLanguage(l.id);
-                  setAnnouncement(`Language changed to ${l.full}`);
-                }}
-                className={`h-8 px-2.5 rounded-md text-xs font-medium transition-colors ${
-                  language === l.id
-                    ? 'bg-[#1f1b16] text-[#fdfbf7]'
-                    : 'text-[#5e554a] hover:text-[#1f1b16]'
-                }`}
-              >
-                {l.label}
-              </button>
-            ))}
           </div>
         </div>
       </header>
@@ -1752,200 +1637,240 @@ export function App() {
       <main
         id="main-content"
         tabIndex={-1}
-        key={activeRole}
+        key={demoMode ? `demo-${activeRole}` : selectedUserRole ? `${selectedUserRole}-${activeRole}` : 'role-picker'}
         className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 pb-24 md:pb-12 pr-enter focus:outline-none"
       >
-        {/* Active Batches Switcher when batches exist */}
-        {liveDonations.length > 0 && activeRole !== 'donor' && (
-          <div className="mb-6 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-[#5e554a] mr-1">
-              Active batches ({liveDonations.length}):
-            </span>
-            {liveDonations.map((batch) => {
-              const selected = activeDonation?.id === batch.id;
-              return (
-                <div
-                  key={batch.id}
-                  className={`inline-flex items-center rounded-lg border text-xs overflow-hidden ${
-                    selected
-                      ? 'border-[#15693b] bg-[#15693b]/10 text-[#15693b]'
-                      : 'border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a]'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setWorkingState((prev) => ({ ...prev, activeDonationId: batch.id }))
-                    }
-                    className="h-8 px-3 font-medium truncate max-w-56"
-                  >
-                    {batch.title} ({batch.stage.replace(/_/g, ' ')})
-                  </button>
-                  {!demoMode && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveBatch(batch.id)}
-                      aria-label={`Remove ${batch.title}`}
-                      className="h-8 w-7 inline-flex items-center justify-center border-l border-[#1f1b16]/10 hover:text-[#dc2626]"
-                    >
-                      <Trash className="w-3.5 h-3.5" weight="regular" />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {activeRole === 'donor' && (
-          <DonorScreen
-            t={t}
-            demoMode={demoMode}
-            draft={draft}
-            activeDonation={activeDonation}
-            assignedVolunteer={assignedVolunteerForActive}
-            hasLastPost={Boolean(workingState.lastPostedDraft)}
-            hasPostedCurrent={hasPostedCurrent}
-            lastPostedTitle={workingState.lastPostedDraft?.title}
-            onUpdateDraft={handleUpdateDraft}
-            onSelectPreset={handleSelectPreset}
-            onToggleDietaryTag={handleToggleDietaryTag}
-            onRepeatLastPost={handleRepeatLastPost}
-            onSubmitPost={handleSubmitPost}
-            onGoToVolunteer={() => setActiveRole('volunteer')}
-          />
-        )}
-
-        {activeRole === 'volunteer' && (
-          <VolunteerScreen
-            t={t}
-            donation={activeDonation}
-            volunteers={workingState.volunteers}
-            forecasts={workingState.forecasts}
-            pledgedForecastIds={workingState.pledgedForecastIds}
-            gpsError={gpsError}
-            onToggleChecklist={handleTogglePickupChecklist}
-            onVerifyPickupWithAi={handleVerifyPickupWithAi}
-            onAcceptLeg={handleAcceptLeg}
-            onDeclineLeg={handleDeclineLeg}
-            onCompleteDropoff={handleCompleteDropoff}
-            onMarkMessageRead={handleMarkMessageRead}
-            onToggleRealGps={handleToggleRealGps}
-            onTogglePledge={handleTogglePledge}
-            onAddForecast={handleAddForecast}
-            onAddVolunteer={handleAddVolunteer}
-            onGoToDonor={() => setActiveRole('donor')}
-            onGoToHub={() => setActiveRole('hub')}
-            onStartDemo={handleEnterDemo}
-          />
-        )}
-
-        {activeRole === 'hub' && (
-          <HubScreen
-            t={t}
-            donation={activeDonation}
-            onToggleHubCheck={handleToggleHubChecklist}
-            onVerifyHubWithAi={handleVerifyHubWithAi}
-            onChangeReceivedPortions={(n) =>
-              updateActiveDonation((d) => ({ ...d, portionsConfirmed: n }))
-            }
-            onMarkArrivedAtHub={handleMarkArrivedAtHub}
-            onConfirmCheckIn={handleConfirmCheckIn}
-            onRejectCheckIn={handleRejectCheckIn}
-            onHandOutByCode={handleHandOutByCode}
-            onGoToDonor={() => setActiveRole('donor')}
-            onGoToNeighbour={() => setActiveRole('neighbour')}
-            onGoToCommunity={() => setActiveRole('community')}
-            onStartDemo={handleEnterDemo}
-          />
-        )}
-
-        {activeRole === 'neighbour' && (
-          <NeighbourScreen
-            t={t}
+        {!demoMode && !selectedUserRole ? (
+          <RoleSelectorScreen
             language={language}
-            onChangeLanguage={setLanguage}
-            donation={activeDonation}
-            assignedVolunteer={assignedVolunteerForActive}
-            neighbourDietaryPrefs={workingState.neighbourDietaryPrefs}
-            onToggleDietaryPref={(tag) =>
-              setWorkingState((prev) => ({
-                ...prev,
-                neighbourDietaryPrefs: prev.neighbourDietaryPrefs.includes(tag)
-                  ? prev.neighbourDietaryPrefs.filter((x) => x !== tag)
-                  : [...prev.neighbourDietaryPrefs, tag],
-              }))
-            }
-            onMarkOnMyWay={handleMarkOnMyWay}
-            onPassItOn={handlePassItOn}
-            onSendSmsReply={(r) => (r === '1' ? handleMarkOnMyWay() : handlePassItOn())}
-            onGoToDonor={() => setActiveRole('donor')}
-            onGoToHub={() => setActiveRole('hub')}
-            onGoToCommunity={() => setActiveRole('community')}
+            activeBatchCount={liveDonations.length}
+            unreadVolunteerAlerts={unreadVolunteerMessagesCount}
+            areaLabel={shortArea}
+            onSelectRole={handleSelectUserRole}
             onStartDemo={handleEnterDemo}
           />
-        )}
+        ) : (
+          <>
+            {/* Active Batches Switcher when batches exist */}
+            {liveDonations.length > 0 && activeRole !== 'donor' && (
+              <div className="mb-6 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-[#5e554a] mr-1">
+                  Active batches ({liveDonations.length}):
+                </span>
+                {liveDonations.map((batch) => {
+                  const selected = activeDonation?.id === batch.id;
+                  return (
+                    <div
+                      key={batch.id}
+                      className={`inline-flex items-center rounded-lg border text-xs overflow-hidden ${
+                        selected
+                          ? 'border-[#15693b] bg-[#15693b]/10 text-[#15693b]'
+                          : 'border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWorkingState((prev) => ({ ...prev, activeDonationId: batch.id }))
+                        }
+                        className="h-8 px-3 font-medium truncate max-w-56"
+                      >
+                        {batch.title} ·{' '}
+                        {batch.stage === 'searching_matches'
+                          ? 'Finding helper'
+                          : batch.stage === 'offered_to_volunteer'
+                          ? 'Waiting for helper'
+                          : batch.stage === 'picked_up'
+                          ? 'On the way'
+                          : batch.stage === 'arrived_at_hub'
+                          ? 'At Hub'
+                          : batch.stage === 'ready_for_neighbour'
+                          ? 'Ready for pickup'
+                          : batch.stage === 'collected'
+                          ? 'All picked up'
+                          : batch.stage === 'escalated_to_hub'
+                          ? 'Hub pickup'
+                          : 'Not safe'}
+                      </button>
+                      {!demoMode && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveBatch(batch.id)}
+                          aria-label={`Remove ${batch.title}`}
+                          className="h-8 w-7 inline-flex items-center justify-center border-l border-[#1f1b16]/10 hover:text-[#dc2626]"
+                        >
+                          <Trash className="w-3.5 h-3.5" weight="regular" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
-        {activeRole === 'community' && (
-          <CommunityScreen
-            t={t}
-            gamification={gamification}
-            donations={liveDonations}
-            activeDonation={activeDonation}
-            volunteerName={activeVolunteer?.name || 'Active Volunteer'}
-            areaLabel={shortArea}
-            onCompleteLesson={() =>
-              setWorkingState((prev) => ({
-                ...prev,
-                foodHandlingLessonDone: true,
-                volunteers: rankVolunteerCandidates(
-                  prev.volunteers.map((v) =>
-                    v.isUserProfile ? { ...v, hasFoodHandlingBadge: true } : v
-                  ),
-                  activeDonation?.foodCategory || 'cooked',
-                  activeDonation?.declinedVolunteerIds || []
-                ),
-              }))
-            }
-          />
+            {activeRole === 'donor' && (
+              <DonorScreen
+                t={t}
+                demoMode={demoMode}
+                draft={draft}
+                activeDonation={activeDonation}
+                assignedVolunteer={assignedVolunteerForActive}
+                hasLastPost={Boolean(workingState.lastPostedDraft)}
+                hasPostedCurrent={hasPostedCurrent}
+                lastPostedTitle={workingState.lastPostedDraft?.title}
+                onUpdateDraft={handleUpdateDraft}
+                onSelectPreset={handleSelectPreset}
+                onToggleDietaryTag={handleToggleDietaryTag}
+                onRepeatLastPost={handleRepeatLastPost}
+                onSubmitPost={handleSubmitPost}
+                onStartNewPost={() => {
+                  setDraft((prev) => ({
+                    ...EMPTY_DRAFT,
+                    donorName: prev.donorName,
+                    donorSource: prev.donorSource,
+                  }));
+                  setHasPostedCurrent(false);
+                }}
+                onGoToVolunteer={() => navigateToRole('volunteer')}
+              />
+            )}
+
+            {activeRole === 'volunteer' && (
+              <VolunteerScreen
+                t={t}
+                donation={activeDonation}
+                volunteers={workingState.volunteers}
+                forecasts={workingState.forecasts}
+                pledgedForecastIds={workingState.pledgedForecastIds}
+                gpsError={gpsError}
+                onToggleChecklist={handleTogglePickupChecklist}
+                onVerifyPickupWithAi={handleVerifyPickupWithAi}
+                onAcceptLeg={handleAcceptLeg}
+                onDeclineLeg={handleDeclineLeg}
+                onCompleteDropoff={handleCompleteDropoff}
+                onMarkMessageRead={handleMarkMessageRead}
+                onToggleRealGps={handleToggleRealGps}
+                onTogglePledge={handleTogglePledge}
+                onAddForecast={handleAddForecast}
+                onAddVolunteer={handleAddVolunteer}
+                onGoToDonor={() => navigateToRole('donor')}
+                onGoToHub={() => navigateToRole('hub')}
+                onStartDemo={handleEnterDemo}
+              />
+            )}
+
+            {activeRole === 'hub' && (
+              <HubScreen
+                t={t}
+                donation={activeDonation}
+                onToggleHubCheck={handleToggleHubChecklist}
+                onVerifyHubWithAi={handleVerifyHubWithAi}
+                onChangeReceivedPortions={(n) =>
+                  updateActiveDonation((d) => ({ ...d, portionsConfirmed: n }))
+                }
+                onMarkArrivedAtHub={handleMarkArrivedAtHub}
+                onConfirmCheckIn={handleConfirmCheckIn}
+                onRejectCheckIn={handleRejectCheckIn}
+                onHandOutByCode={handleHandOutByCode}
+                onGoToDonor={() => navigateToRole('donor')}
+                onGoToNeighbour={() => navigateToRole('neighbour')}
+                onGoToCommunity={() => navigateToRole('community')}
+                onStartDemo={handleEnterDemo}
+              />
+            )}
+
+            {activeRole === 'neighbour' && (
+              <NeighbourScreen
+                t={t}
+                language={language}
+                onChangeLanguage={setLanguage}
+                donation={activeDonation}
+                assignedVolunteer={assignedVolunteerForActive}
+                neighbourDietaryPrefs={workingState.neighbourDietaryPrefs}
+                onToggleDietaryPref={(tag) =>
+                  setWorkingState((prev) => ({
+                    ...prev,
+                    neighbourDietaryPrefs: prev.neighbourDietaryPrefs.includes(tag)
+                      ? prev.neighbourDietaryPrefs.filter((x) => x !== tag)
+                      : [...prev.neighbourDietaryPrefs, tag],
+                  }))
+                }
+                onMarkOnMyWay={handleMarkOnMyWay}
+                onPassItOn={handlePassItOn}
+                onSendSmsReply={(r) => (r === '1' ? handleMarkOnMyWay() : handlePassItOn())}
+                onGoToDonor={() => navigateToRole('donor')}
+                onGoToHub={() => navigateToRole('hub')}
+                onGoToCommunity={() => navigateToRole('community')}
+                onStartDemo={handleEnterDemo}
+              />
+            )}
+
+            {activeRole === 'community' && (
+              <CommunityScreen
+                t={t}
+                gamification={gamification}
+                donations={liveDonations}
+                activeDonation={activeDonation}
+                volunteerName={activeVolunteer?.name || 'Active Volunteer'}
+                areaLabel={shortArea}
+                onCompleteLesson={() =>
+                  setWorkingState((prev) => ({
+                    ...prev,
+                    foodHandlingLessonDone: true,
+                    volunteers: rankVolunteerCandidates(
+                      prev.volunteers.map((v) =>
+                        v.isUserProfile ? { ...v, hasFoodHandlingBadge: true } : v
+                      ),
+                      activeDonation?.foodCategory || 'cooked',
+                      activeDonation?.declinedVolunteerIds || []
+                    ),
+                  }))
+                }
+              />
+            )}
+          </>
         )}
       </main>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav
-        aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fdfbf7] border-t border-[#1f1b16]/10 grid grid-cols-5 no-print"
-      >
-        {navItems.map(({ id, label, Icon }) => {
-          const active = activeRole === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveRole(id)}
-              aria-current={active ? 'page' : undefined}
-              className={`h-14 py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
-                active
-                  ? 'text-[#15693b] border-t-2 border-[#15693b] bg-[#15693b]/5'
-                  : 'text-[#5e554a] border-t-2 border-transparent'
-              }`}
-            >
-              <div className="relative">
-                <Icon className="w-4 h-4" weight="regular" />
-                {id === 'volunteer' && unreadVolunteerMessagesCount > 0 && (
-                  <span
-                    className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[9px] font-mono flex items-center justify-center"
-                    aria-hidden="true"
-                  >
-                    {unreadVolunteerMessagesCount}
-                  </span>
-                )}
-              </div>
-              <span className="truncate max-w-full">{label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {visibleNavItems.length > 0 && (
+        <nav
+          aria-label="Mobile navigation"
+          className={`md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fdfbf7] border-t border-[#1f1b16]/10 grid no-print ${
+            visibleNavItems.length === 2 ? 'grid-cols-2' : 'grid-cols-5'
+          }`}
+        >
+          {visibleNavItems.map(({ id, label, Icon }) => {
+            const active = activeRole === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveRole(id)}
+                aria-current={active ? 'page' : undefined}
+                className={`h-14 py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
+                  active
+                    ? 'text-[#15693b] border-t-2 border-[#15693b] bg-[#15693b]/5'
+                    : 'text-[#5e554a] border-t-2 border-transparent'
+                }`}
+              >
+                <div className="relative">
+                  <Icon className="w-4 h-4" weight="regular" />
+                  {id === 'volunteer' && unreadVolunteerMessagesCount > 0 && (
+                    <span
+                      className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[9px] font-mono flex items-center justify-center"
+                      aria-hidden="true"
+                    >
+                      {unreadVolunteerMessagesCount}
+                    </span>
+                  )}
+                </div>
+                <span className="truncate max-w-full">{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       <LocationModal
         isOpen={locationModalOpen}
@@ -1955,6 +1880,46 @@ export function App() {
         onClose={() => setLocationModalOpen(false)}
         onAutoDetect={() => void handleAutoDetectLocation(true)}
         onSelectManual={handleSelectManualLocation}
+      />
+
+      <SettingsModal
+        isOpen={settingsModalOpen}
+        language={language}
+        themeMode={themeMode}
+        resolvedDark={resolvedDark}
+        largeText={largeText}
+        highContrast={highContrast}
+        lowDataMode={lowDataMode}
+        onClose={() => setSettingsModalOpen(false)}
+        onChangeLanguage={(lang) => {
+          setLanguage(lang);
+          setAnnouncement(`Language changed to ${lang}`);
+        }}
+        onChangeTheme={(mode) => {
+          setThemeMode(mode);
+          setAnnouncement(`Theme set to ${mode}`);
+        }}
+        onToggleLargeText={() =>
+          setLargeText((v) => {
+            const next = !v;
+            setAnnouncement(next ? 'Bigger text enabled' : 'Bigger text disabled');
+            return next;
+          })
+        }
+        onToggleHighContrast={() =>
+          setHighContrast((v) => {
+            const next = !v;
+            setAnnouncement(next ? 'High contrast enabled' : 'High contrast disabled');
+            return next;
+          })
+        }
+        onToggleLowData={() =>
+          setLowDataMode((v) => {
+            const next = !v;
+            setAnnouncement(next ? 'Save mobile data enabled' : 'Save mobile data disabled');
+            return next;
+          })
+        }
       />
     </div>
   );
