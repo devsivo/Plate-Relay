@@ -171,7 +171,8 @@ export async function signUpAccount(input: {
   }
 
   const accounts = loadAccounts();
-  if (accounts.some((a) => a.identifier === cleanId)) {
+  const existingLocal = accounts.find((a) => a.identifier === cleanId);
+  if (existingLocal) {
     return {
       ok: false,
       error: 'An account with this email/phone already exists. Try signing in instead.',
@@ -192,6 +193,29 @@ export async function signUpAccount(input: {
     createdAtMs: Date.now(),
   };
 
+  try {
+    const serverRes = await fetch('/api/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'signup', user: newUser }),
+    });
+    if (serverRes.status === 409) {
+      return {
+        ok: false,
+        error: 'An account with this email/phone already exists. Try signing in instead.',
+      };
+    }
+    if (serverRes.ok) {
+      const data = (await serverRes.json()) as { user?: UserAccount };
+      const finalUser = data.user || newUser;
+      saveAccounts([finalUser, ...accounts]);
+      setTabActiveUserId(finalUser.id);
+      return { ok: true, user: finalUser };
+    }
+  } catch {
+    // Offline/static fallback — continue saving locally
+  }
+
   saveAccounts([newUser, ...accounts]);
   setTabActiveUserId(newUser.id);
 
@@ -208,18 +232,37 @@ export async function signInAccount(
   }
 
   const accounts = loadAccounts();
-  const matched = accounts.find((a) => a.identifier === cleanId);
-  if (!matched) {
-    return { ok: false, error: 'No account found with that email or phone.' };
-  }
-
   const hash = await hashPassword(password);
-  if (matched.passwordHash !== hash) {
-    return { ok: false, error: 'Incorrect password. Please try again.' };
+  const matchedLocal = accounts.find((a) => a.identifier === cleanId);
+  if (matchedLocal) {
+    if (matchedLocal.passwordHash !== hash) {
+      return { ok: false, error: 'Incorrect password. Please try again.' };
+    }
+    setTabActiveUserId(matchedLocal.id);
+    return { ok: true, user: matchedLocal };
   }
 
-  setTabActiveUserId(matched.id);
-  return { ok: true, user: matched };
+  try {
+    const serverRes = await fetch('/api/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'signin', identifier: cleanId, passwordHash: hash }),
+    });
+    if (serverRes.ok) {
+      const data = (await serverRes.json()) as { user?: UserAccount };
+      if (data.user) {
+        saveAccounts([data.user, ...accounts.filter((a) => a.id !== data.user!.id)]);
+        setTabActiveUserId(data.user.id);
+        return { ok: true, user: data.user };
+      }
+    } else if (serverRes.status === 401) {
+      return { ok: false, error: 'Incorrect password. Please try again.' };
+    }
+  } catch {
+    // offline fallback
+  }
+
+  return { ok: false, error: 'No account found with that email or phone.' };
 }
 
 export function updateAccountProfile(

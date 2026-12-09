@@ -50,6 +50,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
 
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -74,7 +76,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -83,7 +85,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       document.removeEventListener('keydown', onKey);
       prev?.focus();
     };
-  }, [isOpen, currentUser, defaultRole, onClose]);
+    // Only reset modal fields/focus when opening or when switching active user ID
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, currentUser.id]);
 
   if (!isOpen) return null;
 
@@ -626,7 +630,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <button
                 type="submit"
                 className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-1.5"

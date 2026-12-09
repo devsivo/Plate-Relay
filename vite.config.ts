@@ -17,6 +17,33 @@ let memoryRelayState: {
   leaderboard: unknown[];
 } | null = null;
 
+function seedStarterLeaderboard(list: unknown[]): Record<string, unknown>[] {
+  const entries = (Array.isArray(list) ? list : []) as Record<string, unknown>[];
+  const existing = new Set(entries.map((e) => String(e.userId || '')));
+  const seeds = [
+    { userId: 'seed-helper-1', displayName: 'Amaya Wijesinghe', minPts: 10, maxPts: 15, streakDays: 1, badgesCount: 2 },
+    { userId: 'seed-helper-2', displayName: 'Tharindu Perera', minPts: 18, maxPts: 24, streakDays: 1, badgesCount: 3 },
+    { userId: 'seed-helper-3', displayName: 'Nadia Hussain', minPts: 26, maxPts: 34, streakDays: 2, badgesCount: 4 },
+  ];
+  const out = [...entries];
+  for (const s of seeds) {
+    if (!existing.has(s.userId)) {
+      const pts = s.minPts + Math.floor(Math.random() * (s.maxPts - s.minPts + 1));
+      out.push({
+        userId: s.userId,
+        displayName: s.displayName,
+        isGuest: false,
+        totalPoints: pts,
+        streakDays: s.streakDays,
+        badgesCount: s.badgesCount,
+        currentTierTitle: pts >= 25 ? 'Kindness Spark' : 'Seedling Helper',
+        updatedAtMs: Date.now() - 3600000,
+      });
+    }
+  }
+  return out;
+}
+
 function readServerRelayState() {
   if (memoryRelayState) return memoryRelayState;
   try {
@@ -29,7 +56,9 @@ function readServerRelayState() {
           donations: parsed.donations,
           volunteers: Array.isArray(parsed.volunteers) ? parsed.volunteers : [],
           forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
-          leaderboard: Array.isArray(parsed.leaderboard) ? parsed.leaderboard : [],
+          leaderboard: seedStarterLeaderboard(
+            Array.isArray(parsed.leaderboard) ? parsed.leaderboard : []
+          ),
         };
         return memoryRelayState;
       }
@@ -43,7 +72,7 @@ function readServerRelayState() {
     donations: [],
     volunteers: [],
     forecasts: [],
-    leaderboard: [],
+    leaderboard: seedStarterLeaderboard([]),
   };
   return memoryRelayState;
 }
@@ -243,8 +272,12 @@ function attachAnalyzeFoodMiddleware(
         photoDataUrl: body.photoDataUrl,
         env: { ...process.env, ...env },
       });
-      if (outcome.status === 503 && outcome.body?.error === 'NO_SERVER_KEY') {
-        // @ts-expect-error Node-only fallback module when no cloud API key is configured
+      if (
+        outcome.status !== 200 &&
+        outcome.body?.error !== 'BAD_REQUEST' &&
+        outcome.body?.error !== 'BAD_IMAGE'
+      ) {
+        // @ts-expect-error Node-only fallback module when cloud API key is missing or upstream fails
         const { analyzeWithNodeSiglip } = await import('./api/_nodeLocalVision.js');
         outcome = await analyzeWithNodeSiglip({
           photoDataUrl: body.photoDataUrl,
@@ -265,6 +298,89 @@ function attachAnalyzeFoodMiddleware(
   });
 }
 
+const RELAY_ACCOUNTS_FILE = path.resolve(process.cwd(), '.relay-accounts.json');
+let memoryAccounts: Record<string, unknown>[] | null = null;
+
+function readServerAccounts(): Record<string, unknown>[] {
+  if (memoryAccounts) return memoryAccounts;
+  try {
+    if (fs.existsSync(RELAY_ACCOUNTS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(RELAY_ACCOUNTS_FILE, 'utf8'));
+      if (Array.isArray(parsed)) {
+        memoryAccounts = parsed as Record<string, unknown>[];
+        return memoryAccounts;
+      }
+    }
+  } catch {
+    // ignore corrupt accounts file
+  }
+  memoryAccounts = [];
+  return memoryAccounts;
+}
+
+function attachAccountsMiddleware(middlewares: Connect.Server) {
+  middlewares.use('/api/accounts', async (req: IncomingMessage, res: ServerResponse) => {
+    res.setHeader('Content-Type', 'application/json');
+    if (req.method !== 'POST') {
+      res.statusCode = 405;
+      res.end(JSON.stringify({ error: 'Use POST /api/accounts' }));
+      return;
+    }
+    try {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      }
+      const raw = Buffer.concat(chunks).toString('utf8');
+      const body = raw ? JSON.parse(raw) : {};
+      const accounts = readServerAccounts();
+
+      if (body.mode === 'signup' && body.user) {
+        const cleanId = String(body.user.identifier || '').trim().toLowerCase();
+        if (accounts.some((a) => String(a.identifier || '').toLowerCase() === cleanId)) {
+          res.statusCode = 409;
+          res.end(JSON.stringify({ error: 'Account already exists' }));
+          return;
+        }
+        const nextAccounts = [body.user as Record<string, unknown>, ...accounts];
+        memoryAccounts = nextAccounts;
+        fs.writeFile(RELAY_ACCOUNTS_FILE, JSON.stringify(nextAccounts), () => {});
+        res.statusCode = 200;
+        res.end(JSON.stringify({ user: body.user }));
+        return;
+      }
+
+      if (body.mode === 'signin') {
+        const cleanId = String(body.identifier || '').trim().toLowerCase();
+        const matched = accounts.find(
+          (a) => String(a.identifier || '').toLowerCase() === cleanId
+        );
+        if (!matched) {
+          res.statusCode = 404;
+          res.end(JSON.stringify({ error: 'Account not found' }));
+          return;
+        }
+        if (String(matched.passwordHash || '') !== String(body.passwordHash || '')) {
+          res.statusCode = 401;
+          res.end(JSON.stringify({ error: 'Invalid password' }));
+          return;
+        }
+        res.statusCode = 200;
+        res.end(JSON.stringify({ user: matched }));
+        return;
+      }
+
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: 'Invalid account request' }));
+    } catch (err) {
+      res.statusCode = 400;
+      res.end(
+        JSON.stringify({ error: err instanceof Error ? err.message : 'Account request failed' })
+      );
+    }
+  });
+}
+
 function cloudVisionProxyPlugin(mode: string): Plugin {
   const env = loadEnv(mode, process.cwd(), '');
   return {
@@ -272,17 +388,16 @@ function cloudVisionProxyPlugin(mode: string): Plugin {
     configureServer(server) {
       attachAnalyzeFoodMiddleware(server.middlewares, env);
       attachRelayStateMiddleware(server.middlewares);
+      attachAccountsMiddleware(server.middlewares);
     },
     configurePreviewServer(server) {
       attachAnalyzeFoodMiddleware(server.middlewares, env);
       attachRelayStateMiddleware(server.middlewares);
+      attachAccountsMiddleware(server.middlewares);
     },
   };
 }
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode)],
-  optimizeDeps: {
-    exclude: ['@huggingface/transformers'],
-  },
 }));

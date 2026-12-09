@@ -5,4 +5,5 @@ dist
 *.local
 .env.*.local
 .relay-state.json
+.relay-accounts.json
 
