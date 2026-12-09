@@ -73,6 +73,7 @@ import {
   getTierProgress,
 } from './logic/gamification';
 import {
+  checkPlacesAccessible,
   detectBrowserLocation,
   getHubCoordinates,
   getPickupCoordinates,
@@ -1531,7 +1532,16 @@ export function App() {
       activeDonation.foodCategory,
       activeDonation.declinedVolunteerIds
     );
-    const firstEligible = ranked.find((v) => v.eligible) || null;
+    const firstEligible =
+      ranked.find(
+        (v) =>
+          v.eligible &&
+          (demoMode ||
+            checkPlacesAccessible(
+              { areaLabel: v.area },
+              { hubName: activeDonation.hubName, areaLabel: activeDonation.donorArea }
+            ).accessible)
+      ) || null;
     const needsVolunteerDispatch =
       !activeDonation.volunteerMessages?.length &&
       (activeDonation.stage === 'awaiting_receiver' ||
@@ -1631,7 +1641,16 @@ export function App() {
       activeDonation.foodCategory,
       activeDonation.declinedVolunteerIds
     );
-    const firstEligible = ranked.find((v) => v.eligible) || null;
+    const firstEligible =
+      ranked.find(
+        (v) =>
+          v.eligible &&
+          (demoMode ||
+            checkPlacesAccessible(
+              { areaLabel: v.area },
+              { hubName: activeDonation.hubName, areaLabel: activeDonation.donorArea }
+            ).accessible)
+      ) || null;
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
 
     // Whenever Hub accepts, immediately notify nearby Volunteers to deliver the batch to the Hub
@@ -2674,40 +2693,59 @@ export function App() {
   const activeVolunteer =
     workingState.volunteers.find((v) => v.isUserProfile) || workingState.volunteers[0];
 
+  const getAccessibility = (d: RelayDonation) =>
+    demoMode
+      ? { accessible: true, distanceKm: 0 }
+      : checkPlacesAccessible(
+          { hubName: d.hubName, areaLabel: d.donorArea },
+          {
+            lat: userLocation.lat,
+            lng: userLocation.lng,
+            hubName: userLocation.hubName,
+            areaLabel: userLocation.areaLabel,
+          }
+        );
+
   const unreadVolunteerMessagesCount = useMemo(
     () =>
-      liveDonations.reduce(
-        (count, d) =>
+      liveDonations.reduce((count, d) => {
+        if (!getAccessibility(d).accessible) return count;
+        return (
           count +
           (d.volunteerMessages || []).filter((m) => !m.read).length +
-          (d.outsiderDeliveryMessages || []).filter((m) => !m.read).length,
-        0
-      ),
-    [liveDonations]
+          (d.outsiderDeliveryMessages || []).filter((m) => !m.read).length
+        );
+      }, 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [liveDonations, demoMode, userLocation]
   );
 
   const unreadReceiverAlertsCount = useMemo(
     () =>
       liveDonations.filter(
         (d) =>
+          getAccessibility(d).accessible &&
           d.hubAccepted !== false &&
           (d.outsiderPortionsAvailable ?? d.portionsPosted) > 0 &&
           (d.stage === 'awaiting_receiver' ||
             (d.receiverNotification && !d.receiverNotification.read))
       ).length,
-    [liveDonations]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [liveDonations, demoMode, userLocation]
   );
 
   const pendingHubAcceptCount = useMemo(
     () =>
       liveDonations.filter(
         (d) =>
+          getAccessibility(d).accessible &&
           d.stage !== 'blocked_unsafe' &&
           d.stage !== 'hub_rejected' &&
           d.stage !== 'collected' &&
           d.hubAccepted === false
       ).length,
-    [liveDonations]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [liveDonations, demoMode, userLocation]
   );
 
   return (
@@ -2729,20 +2767,20 @@ export function App() {
         {announcement}
       </div>
 
-      {/* Opaque 64px header on warm ramp */}
-      <header className="sticky top-0 z-30 bg-[#fdfbf7] border-b border-[#1f1b16]/10 no-print">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      {/* Clean glossy white header with brand orange signature accent */}
+      <header className="sticky top-0 z-30 bg-[#fdfbf7]/95 backdrop-blur-md border-b border-[#1f1b16]/10 shadow-[0_6px_20px_-14px_rgba(24,24,27,0.16)] no-print">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
-          <div className="flex items-center gap-3 shrink-0">
-            <PlateRelayLogo size={32} className="shrink-0" />
-            <div>
-              <span className="font-display text-base font-semibold text-[#1f1b16] block leading-none tracking-[-0.02em]">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
+            <PlateRelayLogo size={34} className="shrink-0" />
+            <div className="min-w-0">
+              <span className="font-brand text-xl sm:text-[22px] text-[#1f1b16] block leading-none truncate">
                 {t.appName}
               </span>
               <button
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-normal text-[#5e554a] hover:text-[#15693b] mt-1 max-w-44 transition-colors"
+                className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-normal text-[#5e554a] hover:text-[#15693b] mt-1 max-w-[140px] sm:max-w-44 transition-colors"
                 title="Change neighbourhood"
               >
                 {detectingLocation ? (
@@ -2762,7 +2800,7 @@ export function App() {
           {visibleNavItems.length > 0 && (
             <nav
               aria-label="Primary navigation"
-              className="hidden md:flex items-center gap-1 h-full"
+              className="hidden lg:flex items-center gap-1 h-full"
             >
               {visibleNavItems.map(({ id, label }) => {
                 const active = activeRole === id;
@@ -2816,7 +2854,7 @@ export function App() {
           )}
 
           {/* Role switch + Points/Streak + Account + Demo + Settings */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -2854,7 +2892,9 @@ export function App() {
               type="button"
               onClick={handleEnterDemo}
               aria-pressed={demoMode}
-              className={`pr-btn h-9 px-3 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+              aria-label={demoMode ? 'Exit Demo mode' : 'Try Demo mode'}
+              title={demoMode ? 'Exit Demo' : 'Try Demo'}
+              className={`pr-btn h-9 px-2 sm:px-3 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                 demoMode
                   ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b] hover:bg-[#115530]'
                   : 'bg-[#efe9df] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#e5ddd0]'
@@ -2863,12 +2903,12 @@ export function App() {
               {demoMode ? (
                 <>
                   <X className="w-3.5 h-3.5" weight="bold" />
-                  <span>Exit Demo</span>
+                  <span className="hidden sm:inline">Exit Demo</span>
                 </>
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 text-[#15693b]" weight="fill" />
-                  <span>Demo</span>
+                  <span className="hidden sm:inline">Demo</span>
                 </>
               )}
             </button>
@@ -2882,7 +2922,7 @@ export function App() {
                   : `Account: ${currentUser.displayName}. View profile`
               }
               title={currentUser.isGuest ? 'Sign up / Sign in' : currentUser.displayName}
-              className={`pr-btn h-9 px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border text-xs font-medium transition-colors ${
+              className={`pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border text-xs font-medium transition-colors ${
                 currentUser.isGuest
                   ? 'border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] hover:bg-[#efe9df]'
                   : 'border-[#15693b]/35 bg-[#15693b]/10 text-[#15693b]'
@@ -2899,7 +2939,7 @@ export function App() {
               onClick={() => setSettingsModalOpen(true)}
               aria-label="Open display and language settings"
               title="Display & language"
-              className="pr-btn h-9 px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+              className="pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
             >
               <SlidersHorizontal className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
               <span className="hidden sm:inline">Settings</span>
@@ -2955,7 +2995,7 @@ export function App() {
         id="main-content"
         tabIndex={-1}
         key={demoMode ? `demo-${activeRole}` : selectedUserRole ? `${selectedUserRole}-${activeRole}` : 'role-picker'}
-        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 pb-24 md:pb-12 pr-enter focus:outline-none"
+        className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-24 lg:pb-12 pr-enter focus:outline-none"
       >
         {!demoMode && !selectedUserRole ? (
           <RoleSelectorScreen
@@ -2980,12 +3020,15 @@ export function App() {
                 </span>
                 {liveDonations.map((batch) => {
                   const selected = activeDonation?.id === batch.id;
+                  const batchAccess = getAccessibility(batch);
                   return (
                     <div
                       key={batch.id}
-                      className={`inline-flex items-center rounded-lg border text-xs overflow-hidden ${
+                      className={`inline-flex items-center rounded-lg border text-xs overflow-hidden max-w-full ${
                         selected
                           ? 'border-[#15693b] bg-[#15693b]/10 text-[#15693b]'
+                          : !batchAccess.accessible
+                          ? 'border-[#1f1b16]/10 bg-[#efe9df] text-[#7b7266]'
                           : 'border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a]'
                       }`}
                     >
@@ -2994,10 +3037,12 @@ export function App() {
                         onClick={() =>
                           setWorkingState((prev) => ({ ...prev, activeDonationId: batch.id }))
                         }
-                        className="h-8 px-3 font-medium truncate max-w-56"
+                        className="h-8 px-2.5 sm:px-3 font-medium truncate max-w-[220px] sm:max-w-56"
                       >
                         {batch.title} ·{' '}
-                        {batch.stage === 'searching_matches'
+                        {!batchAccess.accessible
+                          ? `Far (${batchAccess.distanceKm ? `${batchAccess.distanceKm} km` : 'out of area'})`
+                          : batch.stage === 'searching_matches'
                           ? 'Preparing'
                           : batch.stage === 'awaiting_hub_allocation'
                           ? 'Hub check-in'
@@ -3072,6 +3117,9 @@ export function App() {
                 t={t}
                 donation={activeDonation}
                 currentUserId={demoMode ? undefined : currentUser.id}
+                accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
+                userAreaLabel={userLocation.areaLabel}
+                onOpenLocationModal={() => setLocationModalOpen(true)}
                 volunteers={workingState.volunteers}
                 forecasts={workingState.forecasts}
                 pledgedForecastIds={workingState.pledgedForecastIds}
@@ -3102,6 +3150,10 @@ export function App() {
               <HubScreen
                 t={t}
                 donation={activeDonation}
+                accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
+                userAreaLabel={userLocation.areaLabel}
+                userHubName={userLocation.hubName}
+                onOpenLocationModal={() => setLocationModalOpen(true)}
                 onToggleHubCheck={handleToggleHubChecklist}
                 onVerifyHubWithAi={handleVerifyHubWithAi}
                 onChangeReceivedPortions={(n) =>
@@ -3126,6 +3178,9 @@ export function App() {
                 onChangeLanguage={setLanguage}
                 donation={activeDonation}
                 currentUserId={demoMode ? undefined : currentUser.id}
+                accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
+                userAreaLabel={userLocation.areaLabel}
+                onOpenLocationModal={() => setLocationModalOpen(true)}
                 assignedVolunteer={assignedVolunteerForActive}
                 neighbourDietaryPrefs={workingState.neighbourDietaryPrefs}
                 onToggleDietaryPref={(tag) =>
@@ -3189,11 +3244,11 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile & Tablet Bottom Navigation Bar */}
       {visibleNavItems.length > 0 && (
         <nav
           aria-label="Mobile navigation"
-          className={`md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fdfbf7] border-t border-[#1f1b16]/10 grid no-print ${
+          className={`lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fdfbf7] border-t border-[#1f1b16]/10 grid pb-[env(safe-area-inset-bottom)] no-print ${
             visibleNavItems.length === 2 ? 'grid-cols-2' : 'grid-cols-5'
           }`}
         >

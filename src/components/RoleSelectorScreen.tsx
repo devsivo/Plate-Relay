@@ -172,7 +172,7 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {ROLE_OPTIONS.map(({ id, title, subtitle, Icon }) => {
+        {ROLE_OPTIONS.map(({ id, title, subtitle, Icon }, idx) => {
           const alertCount =
             id === 'volunteer'
               ? unreadVolunteerAlerts
@@ -182,6 +182,14 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
               ? pendingHubAlerts
               : 0;
           const isPreferred = !currentUser.isGuest && currentUser.preferredRole === id;
+          const iconBg =
+            idx === 0
+              ? 'bg-gradient-to-br from-[#ff6e27] to-[#fa3823] text-white shadow-[0_6px_14px_-4px_rgba(250,56,35,0.42)]'
+              : idx === 1
+              ? 'bg-gradient-to-br from-[#1ecb6b] to-[#10a352] text-white shadow-[0_6px_14px_-4px_rgba(16,163,82,0.42)]'
+              : idx === 2
+              ? 'bg-gradient-to-br from-[#ffd43b] to-[#ffa914] text-[#451a03] shadow-[0_6px_14px_-4px_rgba(255,169,20,0.42)]'
+              : 'bg-gradient-to-br from-[#ff7a2f] to-[#f9531e] text-white shadow-[0_6px_14px_-4px_rgba(249,83,30,0.42)]';
           return (
             <button
               key={id}
@@ -192,8 +200,10 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
               }`}
             >
               <div className="flex items-center justify-between gap-3 w-full">
-                <span className="w-12 h-12 rounded-2xl bg-[#efe9df] border border-[#1f1b16]/10 flex items-center justify-center shrink-0">
-                  <Icon className="w-6 h-6 text-[#15693b]" weight="regular" aria-hidden="true" />
+                <span
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${iconBg}`}
+                >
+                  <Icon className="w-6 h-6" weight="fill" aria-hidden="true" />
                 </span>
                 <div className="flex items-center gap-2">
                   {isPreferred && (
