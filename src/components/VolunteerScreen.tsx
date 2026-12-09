@@ -15,6 +15,8 @@ import {
   Plus,
   UserPlus,
   BellRinging,
+  NavigationArrow,
+  ArrowSquareOut,
 } from '@phosphor-icons/react';
 import type { FoodQualityAnalysis, RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
@@ -22,6 +24,12 @@ import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { UberMapDriveCard } from './UberMapDriveCard';
 import { AiChecklistVerifier } from './AiChecklistVerifier';
+import {
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsEmbedUrl,
+  getHubCoordinates,
+  getPickupCoordinates,
+} from '../logic/location';
 
 interface VolunteerScreenProps {
   t: TranslationPack;
@@ -45,6 +53,10 @@ interface VolunteerScreenProps {
   onStartDropoffDrive?: () => void;
   onCompleteDropoff: () => void;
   onMarkMessageRead: (messageId: string) => void;
+  onAcceptOutsiderDelivery?: () => void;
+  onDeclineOutsiderDelivery?: () => void;
+  onCompleteOutsiderDelivery?: () => void;
+  onMarkOutsiderMessageRead?: (messageId: string) => void;
   onToggleRealGps: () => void;
   onTogglePledge: (forecastId: string) => void;
   onAddForecast: (forecast: Omit<SurplusForecast, 'id' | 'pledgedVolunteers'>) => void;
@@ -75,6 +87,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onStartDropoffDrive,
   onCompleteDropoff,
   onMarkMessageRead,
+  onAcceptOutsiderDelivery,
+  onDeclineOutsiderDelivery,
+  onCompleteOutsiderDelivery,
+  onMarkOutsiderMessageRead,
   onToggleRealGps,
   onTogglePledge,
   onAddForecast,
@@ -179,23 +195,26 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const isSearching = donation.stage === 'searching_matches';
   const isBlocked = donation.stage === 'blocked_unsafe';
   const isEscalated = donation.stage === 'escalated_to_hub';
-  const isAwaitingReceiver =
-    donation.stage === 'awaiting_hub_allocation' ||
-    donation.stage === 'awaiting_receiver' ||
-    (donation.receiverDecision === 'pending' &&
-      !isBlocked &&
-      !isSearching &&
-      donation.stage !== 'hub_rejected');
   const isHubAccepted = donation.hubAccepted !== false;
-  const isOffered = donation.stage === 'offered_to_volunteer' && !isAwaitingReceiver;
+  const isAwaitingReceiver =
+    !isHubAccepted ||
+    donation.stage === 'searching_matches' ||
+    donation.stage === 'awaiting_hub_allocation' ||
+    donation.stage === 'awaiting_receiver';
+  const isOffered = donation.stage === 'offered_to_volunteer' && isHubAccepted;
   const isPendingHubAfterVolAccept =
-    isOffered && donation.volunteerAccepted === true && !isHubAccepted;
+    donation.stage === 'offered_to_volunteer' && donation.volunteerAccepted === true && !isHubAccepted;
   const isPickedUp = donation.stage === 'picked_up' && isHubAccepted;
   const acceptedByOtherVolunteer = Boolean(
     currentUserId &&
       donation.volunteerAccepted &&
       donation.volunteerUserId &&
       donation.volunteerUserId !== currentUserId
+  );
+  const declinedByMe = Boolean(
+    currentUserId &&
+      !donation.volunteerAccepted &&
+      donation.declinedVolunteerIds.includes(`vol-user-${currentUserId}`)
   );
   const isAtOrPastHub =
     donation.stage === 'arrived_at_hub' ||
@@ -205,6 +224,31 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
   const volunteerMessages = donation.volunteerMessages || [];
   const latestMessage = volunteerMessages[volunteerMessages.length - 1] || null;
+  const outsiderMessages = donation.outsiderDeliveryMessages || [];
+  const latestOutsiderMessage = outsiderMessages[outsiderMessages.length - 1] || null;
+  const outsiderStatus = donation.outsiderDeliveryStatus;
+  const acceptedOutsiderByOther = Boolean(
+    currentUserId &&
+      outsiderStatus === 'picked_up' &&
+      donation.outsiderDeliveryVolunteerUserId &&
+      donation.outsiderDeliveryVolunteerUserId !== currentUserId
+  );
+  const outsiderHubCoords = getHubCoordinates(donation.hubName);
+  const outsiderDestFallback = getPickupCoordinates('outsider-home', donation.hubName);
+  const outsiderDestLat = donation.outsiderDeliveryLat ?? outsiderDestFallback.lat;
+  const outsiderDestLng = donation.outsiderDeliveryLng ?? outsiderDestFallback.lng;
+  const outsiderMapEmbedUrl = buildGoogleMapsEmbedUrl({
+    originLat: donation.outsiderDeliveryTracking?.lat ?? outsiderHubCoords.lat,
+    originLng: donation.outsiderDeliveryTracking?.lng ?? outsiderHubCoords.lng,
+    destLat: outsiderDestLat,
+    destLng: outsiderDestLng,
+  });
+  const outsiderMapDirUrl = buildGoogleMapsDirectionsUrl({
+    originLat: donation.outsiderDeliveryTracking?.lat ?? outsiderHubCoords.lat,
+    originLng: donation.outsiderDeliveryTracking?.lng ?? outsiderHubCoords.lng,
+    destLat: outsiderDestLat,
+    destLng: outsiderDestLng,
+  });
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -343,6 +387,170 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
+      {latestOutsiderMessage && outsiderStatus && outsiderStatus !== 'none' && (
+        <div
+          className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 ${
+            latestOutsiderMessage.read
+              ? 'border-[#b45309]/20 bg-[#fdfbf7]'
+              : 'border-[#b45309]/45 bg-[#fffbeb]'
+          }`}
+          role="status"
+        >
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <span className="w-10 h-10 rounded-full bg-[#b45309] text-[#fdfbf7] flex items-center justify-center shrink-0">
+              <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-[#a14d0a]">
+                  {latestOutsiderMessage.read
+                    ? 'Outsider home delivery alert'
+                    : 'New outsider delivery alert!'}
+                </span>
+                <span className="text-xs text-[#5c5347] font-mono">
+                  {latestOutsiderMessage.timestamp}
+                </span>
+              </div>
+              <p className="text-sm font-medium text-[#1f1b16]">{latestOutsiderMessage.title}</p>
+              <p className="text-xs text-[#5e554a] leading-relaxed">{latestOutsiderMessage.body}</p>
+            </div>
+          </div>
+          {!latestOutsiderMessage.read && onMarkOutsiderMessageRead && (
+            <button
+              type="button"
+              onClick={() => onMarkOutsiderMessageRead(latestOutsiderMessage.id)}
+              className="h-9 px-3 rounded-lg border border-[#b45309]/25 bg-[#fdfbf7] text-xs font-medium text-[#a14d0a] shrink-0"
+            >
+              Got it
+            </button>
+          )}
+        </div>
+      )}
+
+      {outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
+        <div className="rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
+          <div className="bg-[#1c1a18] text-[#efe9de] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <NavigationArrow className="w-4 h-4 text-[#fbbf24]" weight="fill" aria-hidden="true" />
+              <span className="text-sm font-medium">
+                {outsiderStatus === 'delivered'
+                  ? 'Outsider Home Delivery Completed'
+                  : outsiderStatus === 'picked_up'
+                  ? 'Driving Hub → Outsider Drop-off'
+                  : 'Optional Home Delivery · Hub → Outsider'}
+              </span>
+            </div>
+            <span className="text-xs font-mono text-[#aaa398]">
+              {donation.requestedPortions || donation.outsiderPortionsAvailable || donation.portionsPosted}{' '}
+              meals
+            </span>
+          </div>
+
+          <div className="p-6 space-y-4">
+            <p className="text-xs text-[#5e554a] leading-relaxed">
+              Food Receiver cannot travel to collect their reserved meals. Pick up from{' '}
+              <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> and deliver to{' '}
+              <span className="font-medium text-[#1f1b16]">
+                {donation.outsiderDeliveryArea || 'Outsider drop-off point'}
+              </span>
+              .
+            </p>
+
+            {outsiderStatus === 'requested' && onAcceptOutsiderDelivery && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={onAcceptOutsiderDelivery}
+                  className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
+                >
+                  <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
+                  <span>Accept Home Delivery</span>
+                </button>
+                {onDeclineOutsiderDelivery && (
+                  <button
+                    type="button"
+                    onClick={onDeclineOutsiderDelivery}
+                    className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
+                  >
+                    <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                    <span>Deny</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {outsiderStatus === 'picked_up' && acceptedOutsiderByOther && (
+              <p className="text-xs text-[#5e554a]">
+                Another volunteer already accepted this outsider home delivery.
+              </p>
+            )}
+
+            {outsiderStatus === 'picked_up' && !acceptedOutsiderByOther && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-[#15693b]">
+                    {donation.outsiderDeliveryTracking?.locationLabel ||
+                      `Delivering from ${donation.hubName}`}
+                  </span>
+                  <span className="font-mono text-[#1f1b16]">
+                    {donation.outsiderDeliveryTracking?.etaMinutes ?? 0} min ·{' '}
+                    {donation.outsiderDeliveryTracking?.distanceRemainingKm ?? 0} km
+                  </span>
+                </div>
+
+                <div className="w-full h-2 rounded-full bg-[#efe9df] overflow-hidden">
+                  <div
+                    className="h-full bg-[#15693b] transition-all duration-500"
+                    style={{ width: `${donation.outsiderDeliveryTracking?.progressPct ?? 15}%` }}
+                  />
+                </div>
+
+                <div className="rounded-xl overflow-hidden border border-[#1f1b16]/15 bg-[#efe9df]">
+                  <iframe
+                    title="Google Maps route from Hub to Outsider"
+                    src={outsiderMapEmbedUrl}
+                    className="w-full h-56 border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={outsiderMapDirUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
+                  >
+                    <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
+                    <span>Open Google Maps ({donation.hubName} → Outsider)</span>
+                    <ArrowSquareOut className="w-4 h-4" weight="regular" aria-hidden="true" />
+                  </a>
+
+                  {onCompleteOutsiderDelivery && (
+                    <button
+                      type="button"
+                      onClick={onCompleteOutsiderDelivery}
+                      className="pr-btn h-11 px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs font-medium hover:bg-[#15693b]/15 inline-flex items-center gap-2"
+                    >
+                      <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                      <span>Mark Delivered to Outsider ✓</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {outsiderStatus === 'delivered' && (
+              <div className="rounded-xl bg-[#15693b]/10 border border-[#15693b]/25 p-3 text-xs font-medium text-[#15693b] flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
+                <span>Delivered safely to outsider doorstep!</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {(isPendingHubAfterVolAccept && !acceptedByOtherVolunteer) && (
         <LiveTrackerCard
           donation={donation}
@@ -384,18 +592,14 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </span>
             <div className="space-y-1">
               <p className="text-sm font-medium text-[#78350f]">
-                {!isHubAccepted
-                  ? 'Food available nearby · Waiting for Hub check-in & Outsider portion choice'
-                  : 'Food available nearby · Waiting for Outsider to pick meals'}
+                Food available · Waiting for Hub check-in
               </p>
               <p className="text-sm text-[#1f1b16]">
                 <span className="font-medium">{donation.title}</span> ({donation.portionsPosted} meals from{' '}
                 {donation.donorName})
               </p>
               <p className="text-xs text-[#5e554a] leading-relaxed">
-                {!isHubAccepted
-                  ? `${donation.hubName} is checking how many meals it needs for its own first, then remaining meals will be offered to outsiders.`
-                  : 'Food Receiver has been notified of the remaining meals to choose how many they need. Your delivery ride request will arrive immediately after they accept.'}
+                {donation.hubName} is checking how many meals it needs for its own first. As soon as the Hub accepts, your Hub delivery ride request will appear right here!
               </p>
             </div>
           </div>
@@ -532,7 +736,13 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               </div>
             )}
 
-            {isOffered && !isExpired && !isPendingHubAfterVolAccept && (
+            {isOffered && !isExpired && !isPendingHubAfterVolAccept && declinedByMe && (
+              <div role="status" className="rounded-xl border border-[#1f1b16]/15 bg-[#efe9df] p-4 text-xs text-[#5e554a]">
+                You declined this delivery (zero penalty). It stays open for other nearby volunteers in the relay network.
+              </div>
+            )}
+
+            {isOffered && !isExpired && !isPendingHubAfterVolAccept && !declinedByMe && (
               <div className="space-y-3">
                 <p className="text-xs text-[#5e554a]">
                   Accept this delivery to start Google Maps navigation to{' '}

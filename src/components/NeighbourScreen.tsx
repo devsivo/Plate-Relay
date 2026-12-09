@@ -10,11 +10,20 @@ import {
   CaretDown,
   CaretUp,
   BellRinging,
+  NavigationArrow,
+  ArrowSquareOut,
+  Crosshair,
 } from '@phosphor-icons/react';
 import type { DietaryTag, Language, RelayDonation, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { getActivePlatePass } from '../logic/safetyAndMatching';
-import { hasLocationArrived } from '../logic/location';
+import {
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsEmbedUrl,
+  getHubCoordinates,
+  getPickupCoordinates,
+  hasLocationArrived,
+} from '../logic/location';
 import { LiveTrackerCard } from './LiveTrackerCard';
 
 interface NeighbourScreenProps {
@@ -28,6 +37,7 @@ interface NeighbourScreenProps {
   onToggleDietaryPref: (tag: DietaryTag) => void;
   onMarkOnMyWay: () => void;
   onAcceptPortion?: (decision: 'accepted_full' | 'accepted_small', customSmallPortions?: number) => void;
+  onRequestOutsiderDelivery?: (coords?: { lat?: number; lng?: number; areaNote?: string }) => void;
   onPassItOn: () => void;
   onSendSmsReply: (reply: '1' | '2') => void;
   onGoToDonor: () => void;
@@ -47,6 +57,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onToggleDietaryPref,
   onMarkOnMyWay,
   onAcceptPortion,
+  onRequestOutsiderDelivery,
   onPassItOn,
   onSendSmsReply,
   onGoToDonor,
@@ -57,6 +68,10 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const [smsText, setSmsText] = useState('');
   const [showDietFilter, setShowDietFilter] = useState(false);
   const [smallPortions, setSmallPortions] = useState<number>(2);
+  const [outsiderCoords, setOutsiderCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [deliveryAreaNote, setDeliveryAreaNote] = useState('');
+  const [showDeliveryForm, setShowDeliveryForm] = useState(false);
+  const [outsiderGpsStatus, setOutsiderGpsStatus] = useState<string | null>(null);
 
   if (!donation) {
     return (
@@ -110,31 +125,245 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     donation.stage === 'awaiting_hub_allocation';
   const outsiderAvailable = donation.outsiderPortionsAvailable ?? donation.portionsPosted;
   const isAllReservedForHub = !isWaitingForHubAllocation && outsiderAvailable <= 0;
-  const claimedByOther = Boolean(
-    currentUserId &&
+  const claims = donation.receiverClaims || [];
+  const myClaim = currentUserId
+    ? claims.find((c) => c.userId === currentUserId) || null
+    : null;
+  const claimedByOthersCount = claims
+    .filter((c) => !currentUserId || c.userId !== currentUserId)
+    .reduce((sum, c) => sum + c.portions, 0);
+  const legacyClaimedByOther = Boolean(
+    claims.length === 0 &&
+      currentUserId &&
       donation.acceptedReceiverUserId &&
       donation.acceptedReceiverUserId !== currentUserId &&
       donation.stage !== 'collected'
   );
+  const remainingOutsiderMeals = Math.max(0, outsiderAvailable - claimedByOthersCount);
+  const claimedByOther =
+    legacyClaimedByOther ||
+    (!myClaim && claims.length > 0 && remainingOutsiderMeals <= 0 && donation.stage !== 'collected');
   const isReceiverPending =
     !isWaitingForHubAllocation &&
     !isAllReservedForHub &&
-    (donation.stage === 'awaiting_receiver' || donation.receiverDecision === 'pending') &&
+    !claimedByOther &&
+    !myClaim &&
+    (claims.length > 0
+      ? remainingOutsiderMeals > 0
+      : donation.stage === 'awaiting_receiver' ||
+        (donation.hubAccepted === true && donation.receiverDecision === 'pending')) &&
     donation.stage !== 'blocked_unsafe' &&
     donation.stage !== 'hub_rejected';
-  const defaultSmallCount = Math.max(1, Math.floor(outsiderAvailable / 2));
+  const defaultSmallCount = Math.max(1, Math.floor(remainingOutsiderMeals / 2));
   const clampedSmallCount = Math.max(
     1,
-    Math.min(Math.max(1, outsiderAvailable - 1), smallPortions || defaultSmallCount)
+    Math.min(Math.max(1, remainingOutsiderMeals - 1), smallPortions || defaultSmallCount)
   );
 
-  const activePass = getActivePlatePass(donation);
-  const displayCode = activePass?.code || donation.platePassCode;
+  const userSpecificPass = currentUserId
+    ? donation.platePasses.find((p) => p.userId === currentUserId && p.status !== 'collected') ||
+      donation.platePasses.find((p) => p.userId === currentUserId)
+    : null;
+  const activePass = userSpecificPass || getActivePlatePass(donation);
+  const displayCode = activePass?.code || myClaim?.passCode || donation.platePassCode;
   const spacedCode = displayCode.split('').join(' ');
 
   const locationArrived = hasLocationArrived(donation);
   const matchesDietaryPrefs = neighbourDietaryPrefs.every((pref) =>
     donation.dietaryTags.includes(pref)
+  );
+
+  const hubCoords = getHubCoordinates(donation.hubName);
+  const fallbackOrigin = getPickupCoordinates(
+    `outsider-${currentUserId || 'guest'}`,
+    donation.hubName
+  );
+  const myOriginLat = outsiderCoords?.lat ?? donation.outsiderDeliveryLat ?? fallbackOrigin.lat;
+  const myOriginLng = outsiderCoords?.lng ?? donation.outsiderDeliveryLng ?? fallbackOrigin.lng;
+  const hubEmbedUrl = buildGoogleMapsEmbedUrl({
+    originLat: myOriginLat,
+    originLng: myOriginLng,
+    destLat: hubCoords.lat,
+    destLng: hubCoords.lng,
+  });
+  const hubDirectionsUrl = buildGoogleMapsDirectionsUrl({
+    originLat: myOriginLat,
+    originLng: myOriginLng,
+    destLat: hubCoords.lat,
+    destLng: hubCoords.lng,
+  });
+
+  const handleUseMyGps = () => {
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setOutsiderGpsStatus('GPS is not supported in this browser.');
+      return;
+    }
+    setOutsiderGpsStatus('Detecting your location...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setOutsiderCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setOutsiderGpsStatus('Updated Google Maps with your live GPS location.');
+      },
+      () => {
+        setOutsiderGpsStatus('Could not access GPS; using local neighborhood route.');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
+  const renderOutsiderNavigationAndFallback = () => (
+    <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
+      <div className="bg-[#1c1a18] text-[#efe9de] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <NavigationArrow className="w-4 h-4 text-[#4cc38a]" weight="fill" aria-hidden="true" />
+          <span className="text-sm font-medium">
+            Google Maps Directions to {donation.hubName}
+          </span>
+        </div>
+        <span className="text-xs font-mono text-[#aaa398]">
+          {donation.hubDistanceMeters} m · Self pickup
+        </span>
+      </div>
+
+      <div className="p-5 space-y-4">
+        <div className="rounded-xl overflow-hidden border border-[#1f1b16]/15 bg-[#efe9df]">
+          <iframe
+            title={`Google Maps directions to ${donation.hubName}`}
+            src={hubEmbedUrl}
+            className="w-full h-56 border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={hubDirectionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
+          >
+            <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
+            <span>Open Google Maps ({donation.hubName})</span>
+            <ArrowSquareOut className="w-4 h-4" weight="regular" aria-hidden="true" />
+          </a>
+
+          <button
+            type="button"
+            onClick={handleUseMyGps}
+            className="pr-btn h-11 px-3.5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#efe9df]"
+          >
+            <Crosshair className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
+            <span>Use My GPS</span>
+          </button>
+        </div>
+
+        {outsiderGpsStatus && (
+          <p className="text-xs text-[#5e554a]">{outsiderGpsStatus}</p>
+        )}
+
+        <div className="pt-3 border-t border-[#1f1b16]/10 space-y-3">
+          {!donation.outsiderDeliveryStatus || donation.outsiderDeliveryStatus === 'none' ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-medium text-[#1f1b16]">
+                    Not able to travel to {donation.hubName}?
+                  </p>
+                  <p className="text-[11px] text-[#5e554a]">
+                    By default outsiders pick up at the Hub. Send a separate request to notify volunteers only if you cannot go.
+                  </p>
+                </div>
+                {onRequestOutsiderDelivery && !showDeliveryForm && (
+                  <button
+                    type="button"
+                    onClick={() => setShowDeliveryForm(true)}
+                    className="pr-btn h-10 px-3.5 rounded-xl border border-[#b45309]/35 bg-[#fffbeb] text-[#a14d0a] text-xs font-medium hover:bg-[#fef3c7]"
+                  >
+                    Unable to pick up · Request delivery
+                  </button>
+                )}
+              </div>
+
+              {showDeliveryForm && onRequestOutsiderDelivery && (
+                <div className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-4 space-y-3">
+                  <label htmlFor="outsider-delivery-note" className="block text-xs font-medium text-[#78350f]">
+                    Landmark / Door / Street note for Volunteer
+                  </label>
+                  <input
+                    id="outsider-delivery-note"
+                    type="text"
+                    value={deliveryAreaNote}
+                    onChange={(e) => setDeliveryAreaNote(e.target.value)}
+                    placeholder="e.g., Block B Gate 2, opposite bus stop"
+                    className="w-full h-10 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#1f1b16]"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onRequestOutsiderDelivery({
+                          lat: outsiderCoords?.lat,
+                          lng: outsiderCoords?.lng,
+                          areaNote: deliveryAreaNote,
+                        });
+                        setShowDeliveryForm(false);
+                      }}
+                      className="pr-btn h-10 px-4 rounded-xl bg-[#b45309] text-[#fdfbf7] text-xs font-medium hover:bg-[#92400e]"
+                    >
+                      Notify Volunteers for Home Delivery
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowDeliveryForm(false)}
+                      className="h-10 px-3 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#5e554a]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : donation.outsiderDeliveryStatus === 'requested' ? (
+            <div role="status" className="rounded-xl border border-[#b45309]/30 bg-[#fffbeb] p-3.5 space-y-1">
+              <p className="text-xs font-medium text-[#78350f]">
+                Volunteer home delivery requested!
+              </p>
+              <p className="text-xs text-[#5e554a]">
+                Nearby volunteers received a separate alert to deliver your meal from {donation.hubName} to{' '}
+                <span className="font-medium text-[#1f1b16]">
+                  {donation.outsiderDeliveryArea || 'your location'}
+                </span>
+                .
+              </p>
+            </div>
+          ) : donation.outsiderDeliveryStatus === 'picked_up' ? (
+            <div role="status" className="rounded-xl border border-[#15693b]/30 bg-[#15693b]/8 p-3.5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-[#15693b]">
+                  Volunteer delivering to you ({donation.outsiderDeliveryTracking?.locationLabel || 'On the way'})
+                </span>
+                <span className="font-mono text-[#1f1b16]">
+                  {donation.outsiderDeliveryTracking?.etaMinutes ?? 0} min ·{' '}
+                  {donation.outsiderDeliveryTracking?.distanceRemainingKm ?? 0} km
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-[#efe9df] overflow-hidden">
+                <div
+                  className="h-full bg-[#15693b] transition-all duration-500"
+                  style={{ width: `${donation.outsiderDeliveryTracking?.progressPct ?? 15}%` }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div role="status" className="rounded-xl border border-[#15693b]/25 bg-[#15693b]/10 p-3 text-xs font-medium text-[#15693b] flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
+              <span>Your meals have been delivered to your doorstep!</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 
   const handleSmsSubmit = (e: React.FormEvent) => {
@@ -299,7 +528,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 </div>
                 <div className="text-right">
                   <span className="inline-block px-3 py-1 rounded-full bg-[#15693b]/10 text-[#15693b] font-mono text-xs font-medium">
-                    {outsiderAvailable} {outsiderAvailable === 1 ? 'meal' : 'meals'} available ·{' '}
+                    {remainingOutsiderMeals} {remainingOutsiderMeals === 1 ? 'meal' : 'meals'} left ·{' '}
                     {donation.minutesRemaining}m left
                   </span>
                 </div>
@@ -310,7 +539,8 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                   Hub check-in complete: {donation.hubName} reserved{' '}
                   <span className="font-medium text-[#1f1b16]">{donation.hubOwnPortions}</span> of{' '}
                   {donation.portionsPosted} meals —{' '}
-                  <span className="font-medium text-[#15693b]">{outsiderAvailable} meals</span> are now available for outsiders!
+                  <span className="font-medium text-[#15693b]">{remainingOutsiderMeals} meals</span> available for you!
+                  {claimedByOthersCount > 0 ? ` (${claimedByOthersCount} reserved by other neighbours.)` : ''}
                 </p>
               )}
 
@@ -335,16 +565,16 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 </p>
               )}
 
-              {outsiderAvailable > 1 && (
+              {remainingOutsiderMeals > 1 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] px-4 py-3 text-xs">
                   <label htmlFor="small-portion-input" className="font-medium text-[#1f1b16]">
-                    Or choose how many meals you want to receive (1–{outsiderAvailable - 1}):
+                    Or choose how many meals you want to receive (1–{remainingOutsiderMeals - 1}):
                   </label>
                   <input
                     id="small-portion-input"
                     type="number"
                     min={1}
-                    max={outsiderAvailable - 1}
+                    max={remainingOutsiderMeals - 1}
                     value={clampedSmallCount}
                     onChange={(e) => setSmallPortions(Math.max(1, Number(e.target.value) || 1))}
                     className="w-20 h-9 px-2 rounded-md border border-[#1f1b16]/15 bg-[#fdfbf7] text-center font-mono text-sm text-[#1f1b16]"
@@ -355,23 +585,23 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => onAcceptPortion('accepted_full', outsiderAvailable)}
+                  onClick={() => onAcceptPortion('accepted_full', remainingOutsiderMeals)}
                   className="pr-btn h-14 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
                 >
-                  Accept Full Available ({outsiderAvailable}{' '}
-                  {outsiderAvailable === 1 ? 'meal' : 'meals'})
+                  Accept Full Available ({remainingOutsiderMeals}{' '}
+                  {remainingOutsiderMeals === 1 ? 'meal' : 'meals'})
                 </button>
                 <button
                   type="button"
                   onClick={() => onAcceptPortion('accepted_small', clampedSmallCount)}
                   className="pr-btn h-14 px-5 rounded-xl border border-[#15693b]/35 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
                 >
-                  Accept Small Portion ({outsiderAvailable > 1 ? clampedSmallCount : 1}{' '}
-                  {(outsiderAvailable > 1 ? clampedSmallCount : 1) === 1 ? 'meal' : 'meals'})
+                  Accept Small Portion ({remainingOutsiderMeals > 1 ? clampedSmallCount : 1}{' '}
+                  {(remainingOutsiderMeals > 1 ? clampedSmallCount : 1) === 1 ? 'meal' : 'meals'})
                 </button>
               </div>
               <p className="text-xs text-[#5e554a] text-center">
-                Once you accept, nearby volunteers will receive the ride request message. Live tracking starts after both Hub &amp; Volunteer accept.
+                Reserve full or small portions to unlock Google Maps directions to {donation.hubName} (or request volunteer delivery if unable to pick up).
               </p>
             </div>
           </div>
@@ -405,8 +635,9 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 : 'Portion accepted — waiting for Hub & Volunteer to start delivery'}
             </p>
             <p className="text-sm text-[#5e554a]">
-              {donation.title} ({donation.requestedPortions || donation.portionsPosted} meals) for{' '}
-              <span className="font-medium text-[#1f1b16]">{donation.hubName}</span>. Your 4-digit pickup code will appear here once it is checked!
+              {donation.title} ({myClaim?.portions || donation.requestedPortions || donation.portionsPosted} meals reserved) for{' '}
+              <span className="font-medium text-[#1f1b16]">{donation.hubName}</span>.
+              {myClaim?.passCode ? ` Your private code #${myClaim.passCode} is ready once the Hub confirms arrival.` : ' Your 4-digit pickup code will appear here once it is checked!'}
             </p>
             <button
               type="button"
@@ -416,6 +647,8 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               Open Hub desk →
             </button>
           </div>
+
+          {renderOutsiderNavigationAndFallback()}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
@@ -512,6 +745,8 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 </button>
               </div>
             )}
+
+            {donation.stage !== 'collected' && renderOutsiderNavigationAndFallback()}
 
             <p className="text-xs text-[#5e554a] flex items-center justify-center gap-2 pt-3 border-t border-[#1f1b16]/10">
               <ShieldCheck className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
