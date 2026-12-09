@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Fraunces", "Noto Sans Sinhala", "Noto Sans Tamil", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-sans: "Figtree", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   :root {
     color-scheme: light;
-    --font-display: "Fraunces", "Noto Sans Sinhala", "Noto Sans Tamil", Georgia, serif;
-    --font-sans: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+    --font-display: "Bricolage Grotesque", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
+    --font-sans: "Figtree", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --pr-bg: #f7f4ee;
     --pr-card: #fdfbf7;
@@ -51,7 +51,7 @@
 
   h1, h2, .font-display {
     font-family: var(--font-display);
-    font-variation-settings: "SOFT" 50, "WONK" 0;
+    letter-spacing: -0.025em;
   }
 
   code, pre, .font-mono {
