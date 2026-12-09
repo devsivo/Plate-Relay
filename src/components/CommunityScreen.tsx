@@ -10,6 +10,7 @@ import {
   CheckCircle,
   Flame,
   Trophy,
+  Gift,
 } from '@phosphor-icons/react';
 import type { GamificationState, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
@@ -178,24 +179,41 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               {gamification.streakRewards.map((sr) => (
                 <div
                   key={sr.days}
-                  className={`p-3 rounded-xl border text-xs ${
+                  className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                     sr.unlocked
                       ? 'border-[#15693b]/35 bg-[#15693b]/10 text-[#1f1b16]'
                       : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
                   }`}
                 >
                   <p className="font-medium flex items-center justify-between gap-1">
-                    <span>{sr.title}</span>
-                    {sr.unlocked && (
-                      <CheckCircle className="w-3.5 h-3.5 text-[#15693b] shrink-0" weight="fill" aria-hidden="true" />
+                    <span className="flex items-center gap-1.5">
+                      <Gift
+                        className={`w-4 h-4 shrink-0 ${
+                          sr.unlocked ? 'text-[#15693b]' : 'text-[#7b7266]'
+                        }`}
+                        weight={sr.unlocked ? 'fill' : 'regular'}
+                        aria-hidden="true"
+                      />
+                      <span>{sr.title}</span>
+                    </span>
+                    {sr.unlocked ? (
+                      <CheckCircle className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" aria-hidden="true" />
+                    ) : (
+                      <span className="font-mono text-[10px] opacity-75">{sr.days}d</span>
                     )}
                   </p>
-                  <p className="font-mono text-[11px] opacity-85 mt-0.5">
-                    +{sr.bonusPoints} bonus pts
+                  <p className="font-medium text-[#15693b]">
+                    Gift: {sr.giftName}
+                  </p>
+                  <p className="text-[11px] opacity-85 leading-snug">
+                    {sr.giftDescription}
+                  </p>
+                  <p className="font-mono text-[11px] opacity-85">
+                    🏅 {sr.badgeName} · +{sr.bonusPoints} pts
                   </p>
                 </div>
               ))}
@@ -233,9 +251,13 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-sm text-[#1f1b16]">{badge.name}</span>
-                    {badge.earned && (
-                      <CheckCircle className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" />
-                    )}
+                    {badge.earned ? (
+                      <CheckCircle className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" />
+                    ) : badge.category ? (
+                      <span className="px-2 py-0.5 rounded-full bg-[#efe9df] text-[10px] font-mono text-[#5e554a]">
+                        {badge.category}
+                      </span>
+                    ) : null}
                   </div>
                   <p className="text-xs text-[#5e554a] mt-1">{badge.description}</p>
                   {badge.id === 'food-handling' && !badge.earned && (

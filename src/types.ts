@@ -20,6 +20,7 @@ export type DietaryTag = 'Veg' | 'Non-Veg' | 'Halal' | 'No Beef' | 'No Pork' | '
 export type DonationStage =
   | 'draft'
   | 'searching_matches'
+  | 'awaiting_hub_allocation'
   | 'awaiting_receiver'
   | 'blocked_unsafe'
   | 'offered_to_volunteer'
@@ -129,6 +130,7 @@ export interface VolunteerCandidate {
   ineligibleReason?: string;
   matchScore: number;
   isUserProfile?: boolean;
+  userId?: string;
 }
 
 export interface HandoverLogEntry {
@@ -257,7 +259,13 @@ export interface RelayDonation {
     read: boolean;
   };
   hubAccepted?: boolean;
+  hubOwnPortions?: number;
+  outsiderPortionsAvailable?: number;
   volunteerAccepted?: boolean;
+  donorUserId?: string;
+  hubUserId?: string;
+  acceptedReceiverUserId?: string;
+  volunteerUserId?: string;
   deliveryPhase?: DeliveryLegPhase;
   volunteerMessages?: VolunteerMessage[];
   liveTracking?: LiveTrackingState;
@@ -283,6 +291,8 @@ export interface CelebrationEvent {
   subtitle: string;
   pointsEarned: number;
   streakDays: number;
+  unlockedBadge?: string;
+  unlockedGift?: string;
   unlockedReward?: string;
   tone: 'emerald' | 'gold';
 }
@@ -306,6 +316,9 @@ export interface GamificationState {
   streakRewards: {
     days: number;
     title: string;
+    badgeName: string;
+    giftName: string;
+    giftDescription: string;
     bonusPoints: number;
     unlocked: boolean;
   }[];
@@ -315,5 +328,6 @@ export interface GamificationState {
     description: string;
     earned: boolean;
     requiredForCooked?: boolean;
+    category?: 'scenario' | 'streak' | 'safety';
   }[];
 }

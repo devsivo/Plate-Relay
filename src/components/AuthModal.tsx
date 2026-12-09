@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, UserCircle, SignOut, CheckCircle } from '@phosphor-icons/react';
+import { X, UserCircle, SignOut, CheckCircle, Plus, ArrowsLeftRight } from '@phosphor-icons/react';
 import type { DietaryTag, VolunteerCandidate } from '../types';
 import {
+  createNewGuestSession,
+  listLocalProfiles,
   signInAccount,
   signOutToGuest,
   signUpAccount,
+  switchActiveSessionUser,
   updateAccountProfile,
   type AccountRolePref,
   type UserAccount,
@@ -138,8 +141,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleSignOut = () => {
     const guest = signOutToGuest();
-    onAuthSuccess(guest, `Switched back to ${guest.displayName}.`);
+    onAuthSuccess(guest, `Started new ${guest.displayName} session.`);
   };
+
+  const handleNewGuest = () => {
+    const guest = createNewGuestSession();
+    onAuthSuccess(guest, `Created individual session: ${guest.displayName}.`);
+  };
+
+  const handleSwitchProfile = (target: UserAccount) => {
+    const switched = switchActiveSessionUser(target);
+    onAuthSuccess(switched, `Switched to ${switched.displayName}.`);
+  };
+
+  const otherProfiles = listLocalProfiles().filter((p) => p.id !== currentUser.id).slice(0, 6);
 
   return (
     <div
@@ -497,6 +512,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           </form>
         )}
+
+        {/* Individual Guest & Account Switcher */}
+        <div className="pt-4 border-t border-[#1f1b16]/10 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#5e554a]">
+              Individual accounts on this browser
+            </span>
+            <button
+              type="button"
+              onClick={handleNewGuest}
+              className="h-8 px-2.5 rounded-lg border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[#15693b]/15"
+            >
+              <Plus className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+              <span>New Guest ID</span>
+            </button>
+          </div>
+          {otherProfiles.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {otherProfiles.map((prof) => (
+                <button
+                  key={prof.id}
+                  type="button"
+                  onClick={() => handleSwitchProfile(prof)}
+                  className="h-8 px-2.5 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-[11px] font-medium text-[#1f1b16] inline-flex items-center gap-1"
+                >
+                  <ArrowsLeftRight className="w-3 h-3 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                  <span>{prof.displayName}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="text-[11px] text-[#5e554a]">
+            Every Guest ID &amp; browser tab acts as an independent user sharing the live relay with its own points, badges &amp; private pickup codes.
+          </p>
+        </div>
       </div>
     </div>
   );

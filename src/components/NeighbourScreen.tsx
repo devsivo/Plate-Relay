@@ -95,20 +95,29 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
 
   const isAwaitingHub =
     donation.stage === 'searching_matches' ||
+    donation.stage === 'awaiting_hub_allocation' ||
     donation.stage === 'awaiting_receiver' ||
     donation.stage === 'offered_to_volunteer' ||
     donation.stage === 'escalated_to_hub' ||
     donation.stage === 'picked_up' ||
     donation.stage === 'arrived_at_hub';
 
+  const isWaitingForHubAllocation =
+    donation.hubAccepted === false ||
+    donation.stage === 'searching_matches' ||
+    donation.stage === 'awaiting_hub_allocation';
+  const outsiderAvailable = donation.outsiderPortionsAvailable ?? donation.portionsPosted;
+  const isAllReservedForHub = !isWaitingForHubAllocation && outsiderAvailable <= 0;
   const isReceiverPending =
+    !isWaitingForHubAllocation &&
+    !isAllReservedForHub &&
     (donation.stage === 'awaiting_receiver' || donation.receiverDecision === 'pending') &&
     donation.stage !== 'blocked_unsafe' &&
     donation.stage !== 'hub_rejected';
-  const defaultSmallCount = Math.max(1, Math.floor(donation.portionsPosted / 2));
+  const defaultSmallCount = Math.max(1, Math.floor(outsiderAvailable / 2));
   const clampedSmallCount = Math.max(
     1,
-    Math.min(Math.max(1, donation.portionsPosted - 1), smallPortions || defaultSmallCount)
+    Math.min(Math.max(1, outsiderAvailable - 1), smallPortions || defaultSmallCount)
   );
 
   const activePass = getActivePlatePass(donation);
@@ -197,6 +206,31 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               : 'This food did not pass safety checks, so it was not shared.'}
           </p>
         </div>
+      ) : isWaitingForHubAllocation ? (
+        <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-3">
+          <p className="text-base font-medium text-[#1f1b16]">
+            Waiting for Hub check-in before food notification
+          </p>
+          <p className="text-sm text-[#5e554a] max-w-md mx-auto">
+            <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> is checking how many meals are needed for its own community kitchen first. Remaining meals will appear here as soon as they finish.
+          </p>
+          <button
+            type="button"
+            onClick={onGoToHub}
+            className="pr-btn h-11 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
+          >
+            Open Hub desk →
+          </button>
+        </div>
+      ) : isAllReservedForHub ? (
+        <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-2">
+          <p className="text-base font-medium text-[#1f1b16]">
+            All meals reserved for {donation.hubName}
+          </p>
+          <p className="text-sm text-[#5e554a]">
+            The Hub needed all {donation.portionsPosted} meals from this batch for its own use. You will be notified when the next food share has leftover meals for outsiders.
+          </p>
+        </div>
       ) : !matchesDietaryPrefs && donation.stage !== 'collected' ? (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
           <p className="text-base font-medium text-[#1f1b16]">
@@ -248,10 +282,20 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 </div>
                 <div className="text-right">
                   <span className="inline-block px-3 py-1 rounded-full bg-[#15693b]/10 text-[#15693b] font-mono text-xs font-medium">
-                    {donation.portionsPosted} meals · {donation.minutesRemaining}m left
+                    {outsiderAvailable} {outsiderAvailable === 1 ? 'meal' : 'meals'} available ·{' '}
+                    {donation.minutesRemaining}m left
                   </span>
                 </div>
               </div>
+
+              {(donation.hubOwnPortions ?? 0) > 0 && (
+                <p className="rounded-xl bg-[#efe9df]/70 border border-[#1f1b16]/10 px-3.5 py-2 text-xs text-[#5e554a]">
+                  Hub check-in complete: {donation.hubName} reserved{' '}
+                  <span className="font-medium text-[#1f1b16]">{donation.hubOwnPortions}</span> of{' '}
+                  {donation.portionsPosted} meals —{' '}
+                  <span className="font-medium text-[#15693b]">{outsiderAvailable} meals</span> are now available for outsiders!
+                </p>
+              )}
 
               <div className="flex flex-wrap gap-1.5">
                 {donation.dietaryTags.map((tag) => (
@@ -274,16 +318,16 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 </p>
               )}
 
-              {donation.portionsPosted > 1 && (
+              {outsiderAvailable > 1 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] px-4 py-3 text-xs">
                   <label htmlFor="small-portion-input" className="font-medium text-[#1f1b16]">
-                    Small portion meal count (1–{donation.portionsPosted - 1}):
+                    Or choose how many meals you want to receive (1–{outsiderAvailable - 1}):
                   </label>
                   <input
                     id="small-portion-input"
                     type="number"
                     min={1}
-                    max={donation.portionsPosted - 1}
+                    max={outsiderAvailable - 1}
                     value={clampedSmallCount}
                     onChange={(e) => setSmallPortions(Math.max(1, Number(e.target.value) || 1))}
                     className="w-20 h-9 px-2 rounded-md border border-[#1f1b16]/15 bg-[#fdfbf7] text-center font-mono text-sm text-[#1f1b16]"
@@ -294,18 +338,19 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => onAcceptPortion('accepted_full', donation.portionsPosted)}
+                  onClick={() => onAcceptPortion('accepted_full', outsiderAvailable)}
                   className="pr-btn h-14 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
                 >
-                  Accept Full Portion ({donation.portionsPosted} meals)
+                  Accept Full Available ({outsiderAvailable}{' '}
+                  {outsiderAvailable === 1 ? 'meal' : 'meals'})
                 </button>
                 <button
                   type="button"
                   onClick={() => onAcceptPortion('accepted_small', clampedSmallCount)}
                   className="pr-btn h-14 px-5 rounded-xl border border-[#15693b]/35 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
                 >
-                  Accept Small Portion ({donation.portionsPosted > 1 ? clampedSmallCount : 1}{' '}
-                  {(donation.portionsPosted > 1 ? clampedSmallCount : 1) === 1 ? 'meal' : 'meals'})
+                  Accept Small Portion ({outsiderAvailable > 1 ? clampedSmallCount : 1}{' '}
+                  {(outsiderAvailable > 1 ? clampedSmallCount : 1) === 1 ? 'meal' : 'meals'})
                 </button>
               </div>
               <p className="text-xs text-[#5e554a] text-center">

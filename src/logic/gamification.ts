@@ -14,9 +14,38 @@ export const REWARD_TIERS: RewardTier[] = [
 ];
 
 export const STREAK_REWARDS = [
-  { days: 2, title: '2-Day Helper Streak', bonusPoints: 10 },
-  { days: 3, title: '3-Day Streak Star', bonusPoints: 20 },
-  { days: 7, title: '7-Day Golden Flame', bonusPoints: 50 },
+  {
+    days: 1,
+    title: 'Day 1 Kickoff',
+    badgeName: 'Day 1 Spark',
+    giftName: 'Starter Community Sticker Pack',
+    giftDescription: 'Welcome eco gift unlocked on your first active relay day',
+    bonusPoints: 5,
+  },
+  {
+    days: 2,
+    title: '2-Day Helper Streak',
+    badgeName: '2-Day Streak Keeper',
+    giftName: 'Café Beverage Voucher',
+    giftDescription: 'Complimentary tea or coffee gift at participating partner cafés',
+    bonusPoints: 10,
+  },
+  {
+    days: 3,
+    title: '3-Day Streak Star',
+    badgeName: '3-Day Streak Star',
+    giftName: 'Neighbourhood Pantry Tote Gift',
+    giftDescription: 'Reusable insulated Plate Relay tote bag gift',
+    bonusPoints: 20,
+  },
+  {
+    days: 7,
+    title: '7-Day Golden Flame',
+    badgeName: '7-Day Golden Flame',
+    giftName: 'Community Hero Gift Box',
+    giftDescription: 'Partner bakery treat box + priority volunteer recognition',
+    bonusPoints: 50,
+  },
 ];
 
 export function getDateKey(ms = Date.now()): string {
@@ -76,6 +105,7 @@ export function computeRewardUpdate(params: {
   carePointsFrozenReason: string | null;
   streakDays: number;
   lastActivityDateKey: string | null;
+  newlyUnlockedBadge?: string;
 }): {
   totalPoints: number;
   carePointsToday: number;
@@ -92,11 +122,19 @@ export function computeRewardUpdate(params: {
 
   let nextStreak = params.streakDays;
   let streakBonus = 0;
+  let unlockedGift: string | undefined;
+  let unlockedStreakBadge: string | undefined;
   let unlockedReward: string | undefined;
 
   if (!params.lastActivityDateKey) {
     nextStreak = 1;
-    unlockedReward = 'Day 1 Streak started!';
+    const day1 = STREAK_REWARDS.find((r) => r.days === 1);
+    if (day1) {
+      streakBonus = day1.bonusPoints;
+      unlockedGift = day1.giftName;
+      unlockedStreakBadge = day1.badgeName;
+      unlockedReward = `${day1.title} · +${day1.bonusPoints} bonus pts`;
+    }
   } else if (params.lastActivityDateKey === todayKey) {
     nextStreak = Math.max(1, params.streakDays);
   } else if (params.lastActivityDateKey === yesterdayKey) {
@@ -104,10 +142,15 @@ export function computeRewardUpdate(params: {
     const hitStreak = STREAK_REWARDS.find((r) => r.days === nextStreak);
     if (hitStreak) {
       streakBonus = hitStreak.bonusPoints;
+      unlockedGift = hitStreak.giftName;
+      unlockedStreakBadge = hitStreak.badgeName;
       unlockedReward = `${hitStreak.title} (+${hitStreak.bonusPoints} bonus pts)`;
     }
   } else {
     nextStreak = 1;
+    const day1 = STREAK_REWARDS.find((r) => r.days === 1);
+    unlockedGift = day1?.giftName;
+    unlockedStreakBadge = day1?.badgeName;
     unlockedReward = 'New streak started!';
   }
 
@@ -121,6 +164,8 @@ export function computeRewardUpdate(params: {
   if (nextTier !== prevTier) {
     unlockedReward = `Level up: ${nextTier}!`;
   }
+
+  const finalBadge = params.newlyUnlockedBadge || unlockedStreakBadge;
 
   return {
     totalPoints: nextTotal,
@@ -136,8 +181,13 @@ export function computeRewardUpdate(params: {
         : params.actionSubtitle,
       pointsEarned: actualAdded,
       streakDays: nextStreak,
+      unlockedBadge: finalBadge,
+      unlockedGift,
       unlockedReward,
-      tone: unlockedReward || actualAdded >= 15 ? 'gold' : 'emerald',
+      tone:
+        finalBadge || unlockedGift || unlockedReward || actualAdded >= 15
+          ? 'gold'
+          : 'emerald',
     },
   };
 }

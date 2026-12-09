@@ -29,7 +29,7 @@ interface HubScreenProps {
   }) => void;
   onChangeReceivedPortions: (n: number) => void;
   onMarkArrivedAtHub: () => void;
-  onHubAcceptDonation?: () => void;
+  onHubAcceptDonation?: (hubOwnNeeded: number) => void;
   onConfirmCheckIn: () => void;
   onRejectCheckIn: (reason: string) => void;
   onHandOutByCode: (code: string) => { ok: boolean; message: string };
@@ -69,12 +69,16 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [receivedInput, setReceivedInput] = useState<string>(
     String(donation?.portionsConfirmed ?? 1)
   );
+  const [hubOwnInput, setHubOwnInput] = useState<string>(
+    String(donation?.hubOwnPortions ?? 0)
+  );
 
   useEffect(() => {
     if (donation) {
       setReceivedInput(String(donation.portionsConfirmed));
+      setHubOwnInput(String(donation.hubOwnPortions ?? 0));
     }
-  }, [donation?.id, donation?.portionsConfirmed]);
+  }, [donation?.id, donation?.portionsConfirmed, donation?.hubOwnPortions]);
   const [showRejectPicker, setShowRejectPicker] = useState(false);
   const [showPaperSheet, setShowPaperSheet] = useState(false);
 
@@ -129,9 +133,15 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const isBlocked = donation.stage === 'blocked_unsafe';
   const isPreArrival =
     donation.stage === 'searching_matches' ||
+    donation.stage === 'awaiting_hub_allocation' ||
     donation.stage === 'awaiting_receiver' ||
     donation.stage === 'offered_to_volunteer' ||
     donation.stage === 'picked_up';
+  const parsedHubOwn = Math.max(
+    0,
+    Math.min(donation.portionsPosted, Math.round(Number(hubOwnInput) || 0))
+  );
+  const outsiderRemaining = Math.max(0, donation.portionsPosted - parsedHubOwn);
   const isEnRoute = donation.stage === 'picked_up' && isHubAccepted;
   const locationArrived = hasLocationArrived(donation);
 
@@ -236,46 +246,121 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       ) : (
         <div className="space-y-6">
           {!isRejected && !isConfirmedReady && isPreArrival && (
-            <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-xs font-mono font-medium text-[#15693b]">
-                  {isHubAccepted ? 'HUB ACCEPTED ✓' : 'INCOMING FOOD REQUEST · ACTION NEEDED'}
-                </p>
-                <p className="text-base font-medium text-[#1f1b16]">
-                  {donation.title} ({donation.requestedPortions || donation.portionsPosted} meals from{' '}
-                  {donation.donorName})
-                </p>
-                <p className="text-xs text-[#5e554a]">
-                  Receiver:{' '}
-                  {donation.receiverDecision === 'accepted_full'
-                    ? `Accepted full portion (${donation.requestedPortions || donation.portionsPosted} meals)`
-                    : donation.receiverDecision === 'accepted_small'
-                    ? `Accepted small portion (${donation.requestedPortions || 1} meals)`
-                    : 'Reviewing food details'}{' '}
-                  · Volunteer:{' '}
-                  {donation.volunteerAccepted || donation.stage === 'picked_up'
-                    ? 'Accepted ride'
-                    : 'Pending'}
-                </p>
-              </div>
-              {!isHubAccepted && onHubAcceptDonation ? (
-                <button
-                  type="button"
-                  onClick={onHubAcceptDonation}
-                  disabled={isExpired}
-                  className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
-                >
-                  Accept delivery at Hub
-                </button>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#15693b]/10 text-[#15693b] text-xs font-medium">
-                  <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
-                  <span>
-                    {donation.stage === 'picked_up'
-                      ? 'Live tracker active'
-                      : 'Accepted · Waiting for Volunteer/Receiver'}
+            <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-xs font-mono font-medium text-[#15693b]">
+                    {isHubAccepted
+                      ? 'HUB PORTIONS CHECKED IN ✓'
+                      : 'STEP 0 · CHECK IN MEALS NEEDED FOR HUB'}
+                  </p>
+                  <p className="text-base font-medium text-[#1f1b16]">
+                    {donation.title} ({donation.portionsPosted} total meals from {donation.donorName})
+                  </p>
+                  <p className="text-xs text-[#5e554a]">
+                    {isHubAccepted
+                      ? `Hub reserved ${donation.hubOwnPortions ?? 0} · Available for outsiders: ${
+                          donation.outsiderPortionsAvailable ?? donation.portionsPosted
+                        } · Outsider: ${
+                          donation.receiverDecision === 'accepted_full'
+                            ? `Accepted (${donation.requestedPortions || donation.portionsPosted} meals)`
+                            : donation.receiverDecision === 'accepted_small'
+                            ? `Accepted small (${donation.requestedPortions || 1} meals)`
+                            : (donation.outsiderPortionsAvailable ?? donation.portionsPosted) === 0
+                            ? 'Not needed (all for Hub)'
+                            : 'Notified — checking portions'
+                        } · Volunteer: ${
+                          donation.volunteerAccepted || donation.stage === 'picked_up'
+                            ? 'Accepted ride'
+                            : 'Pending'
+                        }`
+                      : 'Choose how many meals your Hub needs for its own first. Outsiders will only be notified about the remaining meals.'}
+                  </p>
+                </div>
+
+                {isHubAccepted && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#15693b]/10 text-[#15693b] text-xs font-medium">
+                    <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                    <span>
+                      {donation.stage === 'picked_up'
+                        ? 'Live tracker active'
+                        : 'Outsiders notified · Waiting for delivery'}
+                    </span>
                   </span>
-                </span>
+                )}
+              </div>
+
+              {!isHubAccepted && onHubAcceptDonation && (
+                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="hub-own-portions-input" className="block text-xs font-medium text-[#1f1b16]">
+                      How many meals needed for Hub&apos;s own? (0–{donation.portionsPosted})
+                    </label>
+                    <div className="inline-flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11 overflow-hidden">
+                      <button
+                        type="button"
+                        aria-label="Decrease Hub own meals"
+                        onClick={() => setHubOwnInput(String(Math.max(0, parsedHubOwn - 1)))}
+                        className="w-10 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5"
+                      >
+                        −
+                      </button>
+                      <input
+                        id="hub-own-portions-input"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={hubOwnInput}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/\D/g, '');
+                          if (digits === '') {
+                            setHubOwnInput('');
+                          } else {
+                            setHubOwnInput(
+                              String(Math.max(0, Math.min(donation.portionsPosted, Number(digits))))
+                            );
+                          }
+                        }}
+                        onBlur={() => setHubOwnInput(String(parsedHubOwn))}
+                        className="w-16 h-8 mx-1 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16]"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Increase Hub own meals"
+                        onClick={() =>
+                          setHubOwnInput(
+                            String(Math.min(donation.portionsPosted, parsedHubOwn + 1))
+                          )
+                        }
+                        className="w-10 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 ml-auto">
+                    <div className="text-right">
+                      <span className="block text-[11px] text-[#5e554a]">
+                        Left for outsiders
+                      </span>
+                      <span className="font-mono text-lg font-semibold text-[#15693b]">
+                        {outsiderRemaining} {outsiderRemaining === 1 ? 'meal' : 'meals'}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onHubAcceptDonation(parsedHubOwn)}
+                      disabled={isExpired}
+                      className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
+                    >
+                      {outsiderRemaining > 0
+                        ? `Check In & Notify Outsiders (${outsiderRemaining})`
+                        : `Reserve All (${parsedHubOwn}) for Hub`}
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
           )}

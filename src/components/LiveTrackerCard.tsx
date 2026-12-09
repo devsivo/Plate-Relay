@@ -44,12 +44,17 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   }
 
   if (isSearching || (!isPickedUp && !isArrivedOrReady)) {
+    const outsiderAvailable = donation.outsiderPortionsAvailable ?? donation.portionsPosted;
     const recLabel =
-      donation.receiverDecision === 'accepted_full'
-        ? `Accepted full portion (${donation.requestedPortions || donation.portionsPosted} meals)`
+      !isHubAccepted
+        ? 'Notified after Hub checks in own portions'
+        : outsiderAvailable === 0
+        ? 'All portions reserved for Hub use'
+        : donation.receiverDecision === 'accepted_full'
+        ? `Accepted all available (${donation.requestedPortions || outsiderAvailable} meals)`
         : donation.receiverDecision === 'accepted_small'
         ? `Accepted small portion (${donation.requestedPortions || 1} meals)`
-        : 'Pending Receiver review (Full or Small portion)';
+        : `Reviewing ${outsiderAvailable} remaining meals`;
 
     return (
       <div className="rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-5 space-y-3.5">
@@ -66,28 +71,28 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div
             className={`rounded-xl border p-3 ${
-              receiverDone
-                ? 'border-[#15693b]/25 bg-[#15693b]/5 text-[#15693b]'
-                : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
-            }`}
-          >
-            <p className="font-medium">1. Food Receiver</p>
-            <p className="mt-0.5 leading-snug">{recLabel}</p>
-          </div>
-
-          <div
-            className={`rounded-xl border p-3 ${
               isHubAccepted
                 ? 'border-[#15693b]/25 bg-[#15693b]/5 text-[#15693b]'
                 : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
             }`}
           >
-            <p className="font-medium">2. Hub Approval</p>
+            <p className="font-medium">1. Hub Allocation</p>
             <p className="mt-0.5 leading-snug">
               {isHubAccepted
-                ? `Accepted by ${donation.hubName}`
-                : `Pending acceptance at ${donation.hubName}`}
+                ? `Kept ${donation.hubOwnPortions ?? 0} · ${outsiderAvailable} for outsiders`
+                : `Waiting for ${donation.hubName} to check in own portions`}
             </p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-3 ${
+              receiverDone || (isHubAccepted && outsiderAvailable === 0)
+                ? 'border-[#15693b]/25 bg-[#15693b]/5 text-[#15693b]'
+                : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
+            }`}
+          >
+            <p className="font-medium">2. Outsiders (Receiver)</p>
+            <p className="mt-0.5 leading-snug">{recLabel}</p>
           </div>
 
           <div
@@ -99,8 +104,8 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           >
             <p className="font-medium">3. Nearby Volunteer</p>
             <p className="mt-0.5 leading-snug">
-              {!receiverDone
-                ? 'Waiting for Receiver portion choice'
+              {!isHubAccepted || (!receiverDone && outsiderAvailable > 0)
+                ? 'Waiting for Hub & Outsider check'
                 : isVolunteerAccepted
                 ? `${assignedVolunteer?.name || 'Volunteer'} accepted ride`
                 : `Offer sent to ${assignedVolunteer?.name || 'nearby volunteers'}`}

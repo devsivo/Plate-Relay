@@ -16,8 +16,9 @@ export interface UserAccount {
 }
 
 const ACCOUNTS_KEY = 'plate_relay_accounts_v1';
-const CURRENT_USER_KEY = 'plate_relay_current_user_v1';
-const GUEST_USER_KEY = 'plate_relay_guest_user_v1';
+const GUEST_PROFILES_KEY = 'plate_relay_guests_v1';
+const LEGACY_GUEST_KEY = 'plate_relay_guest_user_v1';
+const TAB_SESSION_USER_KEY = 'plate_relay_tab_user_id_v1';
 
 async function hashPassword(password: string): Promise<string> {
   try {
@@ -58,50 +59,93 @@ function saveAccounts(accounts: UserAccount[]): void {
   }
 }
 
-function getOrCreateGuestAccount(): UserAccount {
+function loadGuests(): UserAccount[] {
   try {
-    const raw = localStorage.getItem(GUEST_USER_KEY);
+    const raw = localStorage.getItem(GUEST_PROFILES_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as UserAccount;
-      if (parsed?.id && parsed?.displayName) return parsed;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed as UserAccount[];
+    }
+    const legacyRaw = localStorage.getItem(LEGACY_GUEST_KEY);
+    if (legacyRaw) {
+      const parsedLegacy = JSON.parse(legacyRaw) as UserAccount;
+      if (parsedLegacy?.id && parsedLegacy?.displayName) {
+        return [{ ...parsedLegacy, isGuest: true }];
+      }
     }
   } catch {
     // ignore
   }
-  const tag = String(Math.floor(1000 + Math.random() * 8999));
+  return [];
+}
+
+function saveGuests(guests: UserAccount[]): void {
+  try {
+    // Keep up to 20 most recent individual guest profiles locally
+    localStorage.setItem(GUEST_PROFILES_KEY, JSON.stringify(guests.slice(0, 20)));
+  } catch {
+    // ignore
+  }
+}
+
+function setTabActiveUserId(id: string): void {
+  try {
+    sessionStorage.setItem(TAB_SESSION_USER_KEY, id);
+  } catch {
+    // ignore sessionStorage failure
+  }
+}
+
+function getTabActiveUserId(): string | null {
+  try {
+    return sessionStorage.getItem(TAB_SESSION_USER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function createNewGuestSession(): UserAccount {
+  const existing = loadGuests();
+  const usedIds = new Set(existing.map((g) => g.id));
+  let tag = String(Math.floor(1000 + Math.random() * 8999));
+  let attempts = 0;
+  while (usedIds.has(`guest-${tag}`) && attempts < 10) {
+    tag = String(Math.floor(1000 + Math.random() * 8999));
+    attempts += 1;
+  }
+  const uniqueSuffix = attempts >= 10 ? `-${Date.now().toString().slice(-3)}` : '';
   const guest: UserAccount = {
-    id: `guest-${tag}`,
+    id: `guest-${tag}${uniqueSuffix}`,
     isGuest: true,
     displayName: `Guest #${tag}`,
     dietaryPrefs: [],
     vehicle: 'Scooter',
     createdAtMs: Date.now(),
   };
-  try {
-    localStorage.setItem(GUEST_USER_KEY, JSON.stringify(guest));
-  } catch {
-    // ignore
-  }
+  saveGuests([guest, ...existing]);
+  setTabActiveUserId(guest.id);
   return guest;
 }
 
 export function getInitialSessionUser(): UserAccount {
-  try {
-    const currentId = localStorage.getItem(CURRENT_USER_KEY);
-    if (currentId) {
-      const found = loadAccounts().find((a) => a.id === currentId);
-      if (found) return found;
-    }
-  } catch {
-    // ignore
+  const tabId = getTabActiveUserId();
+  if (tabId) {
+    const registered = loadAccounts().find((a) => a.id === tabId);
+    if (registered) return registered;
+    const guest = loadGuests().find((g) => g.id === tabId);
+    if (guest) return guest;
   }
-  const guest = getOrCreateGuestAccount();
-  try {
-    localStorage.setItem(CURRENT_USER_KEY, guest.id);
-  } catch {
-    // ignore
-  }
-  return guest;
+  // Every new tab/browser window receives its own unique individual Guest identity
+  return createNewGuestSession();
+}
+
+export function listLocalProfiles(): UserAccount[] {
+  return [...loadAccounts(), ...loadGuests()];
+}
+
+export function switchActiveSessionUser(user: UserAccount): UserAccount {
+  setTabActiveUserId(user.id);
+  return user;
 }
 
 export async function signUpAccount(input: {
@@ -136,7 +180,7 @@ export async function signUpAccount(input: {
 
   const passwordHash = await hashPassword(input.password);
   const newUser: UserAccount = {
-    id: `user-${Date.now()}`,
+    id: `user-${Date.now()}-${Math.floor(100 + Math.random() * 899)}`,
     isGuest: false,
     displayName: cleanName,
     identifier: cleanId,
@@ -149,11 +193,7 @@ export async function signUpAccount(input: {
   };
 
   saveAccounts([newUser, ...accounts]);
-  try {
-    localStorage.setItem(CURRENT_USER_KEY, newUser.id);
-  } catch {
-    // ignore
-  }
+  setTabActiveUserId(newUser.id);
 
   return { ok: true, user: newUser };
 }
@@ -178,12 +218,7 @@ export async function signInAccount(
     return { ok: false, error: 'Incorrect password. Please try again.' };
   }
 
-  try {
-    localStorage.setItem(CURRENT_USER_KEY, matched.id);
-  } catch {
-    // ignore
-  }
-
+  setTabActiveUserId(matched.id);
   return { ok: true, user: matched };
 }
 
@@ -198,11 +233,12 @@ export function updateAccountProfile(
     ...patch,
   };
   if (user.isGuest) {
-    try {
-      localStorage.setItem(GUEST_USER_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
+    const guests = loadGuests();
+    const exists = guests.some((g) => g.id === user.id);
+    const next = exists
+      ? guests.map((g) => (g.id === user.id ? updated : g))
+      : [updated, ...guests];
+    saveGuests(next);
     return updated;
   }
 
@@ -213,11 +249,5 @@ export function updateAccountProfile(
 }
 
 export function signOutToGuest(): UserAccount {
-  const guest = getOrCreateGuestAccount();
-  try {
-    localStorage.setItem(CURRENT_USER_KEY, guest.id);
-  } catch {
-    // ignore
-  }
-  return guest;
+  return createNewGuestSession();
 }

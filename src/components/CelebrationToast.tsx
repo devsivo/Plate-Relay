@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Flame, Sparkle, X } from '@phosphor-icons/react';
+import { Trophy, Flame, Sparkle, X, Medal, Gift } from '@phosphor-icons/react';
 import type { CelebrationEvent } from '../types';
 
 interface CelebrationToastProps {
@@ -86,10 +86,26 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
               </span>
             </div>
 
-            {event.unlockedReward && (
-              <p className="text-xs font-medium text-[#4cc38a] pt-0.5">
-                🎉 {event.unlockedReward}
-              </p>
+            {(event.unlockedBadge || event.unlockedGift || event.unlockedReward) && (
+              <div className="space-y-1 pt-1">
+                {event.unlockedBadge && (
+                  <p className="text-xs font-medium text-[#fde68a] flex items-center gap-1.5">
+                    <Medal className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
+                    <span>Badge unlocked: {event.unlockedBadge}</span>
+                  </p>
+                )}
+                {event.unlockedGift && (
+                  <p className="text-xs font-medium text-[#4cc38a] flex items-center gap-1.5">
+                    <Gift className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
+                    <span>Streak Gift: {event.unlockedGift}</span>
+                  </p>
+                )}
+                {event.unlockedReward && (
+                  <p className="text-[11px] text-[#aaa398]">
+                    🎉 {event.unlockedReward}
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </div>

@@ -121,6 +121,7 @@ interface WorkingState {
   lastActivityDateKey: string | null;
   carePointsFrozenReason: string | null;
   foodHandlingLessonDone: boolean;
+  earnedBadgeIds?: string[];
 }
 
 function createCleanWorkingState(): WorkingState {
@@ -139,7 +140,64 @@ function createCleanWorkingState(): WorkingState {
     lastActivityDateKey: null,
     carePointsFrozenReason: null,
     foodHandlingLessonDone: true,
+    earnedBadgeIds: ['food-handling'],
   };
+}
+
+function computeBadgesForState(
+  donations: RelayDonation[],
+  volunteers: VolunteerCandidate[],
+  streakDays: number,
+  carePointsFrozenReason: string | null,
+  foodHandlingLessonDone: boolean
+): GamificationState['badges'] {
+  const confirmedBatches = donations.filter(
+    (d) => d.stage === 'ready_for_neighbour' || d.stage === 'collected'
+  );
+  const hasAnyDonation = donations.some((d) => d.stage !== 'blocked_unsafe');
+  const hasAnyDelivery =
+    donations.some(
+      (d) =>
+        d.stage === 'arrived_at_hub' ||
+        d.stage === 'ready_for_neighbour' ||
+        d.stage === 'collected'
+    ) || volunteers.some((v) => v.isUserProfile && v.legsThisWeek >= 1);
+  const hasAnyReceive = donations.some(
+    (d) =>
+      d.receiverDecision === 'accepted_full' ||
+      d.receiverDecision === 'accepted_small' ||
+      d.stage === 'collected' ||
+      d.neighbourStatus === 'collected' ||
+      d.neighbourStatus === 'on_the_way'
+  );
+  const hasHubCheck = confirmedBatches.length >= 1;
+
+  return INITIAL_BADGES.map((b) => {
+    switch (b.id) {
+      case 'first-donation':
+        return { ...b, earned: hasAnyDonation };
+      case 'first-receive':
+        return { ...b, earned: hasAnyReceive };
+      case 'first-delivery':
+        return { ...b, earned: hasAnyDelivery };
+      case 'first-hub-check':
+        return { ...b, earned: hasHubCheck };
+      case 'streak-day-1':
+        return { ...b, earned: streakDays >= 1 };
+      case 'streak-2':
+        return { ...b, earned: streakDays >= 2 };
+      case 'streak-3':
+        return { ...b, earned: streakDays >= 3 };
+      case 'streak-7':
+        return { ...b, earned: streakDays >= 7 };
+      case 'cold-chain':
+        return { ...b, earned: confirmedBatches.length >= 3 && !carePointsFrozenReason };
+      case 'food-handling':
+        return { ...b, earned: foodHandlingLessonDone };
+      default:
+        return b;
+    }
+  });
 }
 
 function loadWorkingStateForUser(user: UserAccount): WorkingState {
@@ -457,7 +515,7 @@ export function App() {
     );
   }, [activeDonation, workingState.volunteers]);
 
-  // Auto-advance "searching_matches" into "awaiting_receiver" (so Receiver & Hub review first)
+  // Auto-advance "searching_matches" into "awaiting_hub_allocation" (Hub allocates own portions before notifying outsiders)
   useEffect(() => {
     const searchingBatches = workingState.donations.filter(
       (d) => d.stage === 'searching_matches'
@@ -469,8 +527,11 @@ export function App() {
         ...prev,
         donations: prev.donations.map((d) => {
           if (d.stage !== 'searching_matches') return d;
+          const hubReady = d.hubAccepted === true;
           const receiverAlreadyAccepted = d.receiverDecision && d.receiverDecision !== 'pending';
-          const nextStage = receiverAlreadyAccepted
+          const nextStage = !hubReady
+            ? 'awaiting_hub_allocation'
+            : receiverAlreadyAccepted
             ? d.assignedVolunteerId
               ? 'offered_to_volunteer'
               : 'escalated_to_hub'
@@ -694,27 +755,13 @@ export function App() {
     );
     const verifiedHours = Number((confirmedBatches.length * 0.5 + totalLegsCompleted * 0.25).toFixed(1));
 
-    const badges = INITIAL_BADGES.map((b) => {
-      if (b.id === 'food-handling') {
-        return { ...b, earned: workingState.foodHandlingLessonDone };
-      }
-      if (b.id === 'first-leg') {
-        return { ...b, earned: confirmedBatches.length >= 1 };
-      }
-      if (b.id === 'cold-chain') {
-        return {
-          ...b,
-          earned: confirmedBatches.length >= 3 && !workingState.carePointsFrozenReason,
-        };
-      }
-      if (b.id === 'night-owl') {
-        return {
-          ...b,
-          earned: workingState.pledgedForecastIds.length > 0 || confirmedBatches.length >= 2,
-        };
-      }
-      return b;
-    });
+    const badges = computeBadgesForState(
+      liveDonations,
+      workingState.volunteers,
+      workingState.streakDays,
+      workingState.carePointsFrozenReason,
+      workingState.foodHandlingLessonDone
+    );
 
     const tier = getTierProgress(workingState.totalPoints);
     const streakRewards = STREAK_REWARDS.map((sr) => ({
@@ -751,6 +798,22 @@ export function App() {
   ) => {
     setWorkingState((prev) => {
       const merged = stateOverride ? { ...prev, ...stateOverride } : prev;
+      const previouslyEarned = new Set(merged.earnedBadgeIds || ['food-handling']);
+      const preStreakEstimate =
+        merged.lastActivityDateKey === getDateKey()
+          ? Math.max(1, merged.streakDays)
+          : merged.streakDays + 1;
+      const evaluatedPreBadges = computeBadgesForState(
+        merged.donations,
+        merged.volunteers,
+        preStreakEstimate,
+        merged.carePointsFrozenReason,
+        merged.foodHandlingLessonDone
+      );
+      const newlyUnlockedScenarioBadge = evaluatedPreBadges.find(
+        (b) => b.earned && !previouslyEarned.has(b.id) && b.category === 'scenario'
+      );
+
       const reward = computeRewardUpdate({
         basePoints,
         actionTitle,
@@ -761,7 +824,23 @@ export function App() {
         carePointsFrozenReason: merged.carePointsFrozenReason,
         streakDays: merged.streakDays,
         lastActivityDateKey: merged.lastActivityDateKey,
+        newlyUnlockedBadge: newlyUnlockedScenarioBadge?.name,
       });
+
+      const finalBadges = computeBadgesForState(
+        merged.donations,
+        merged.volunteers,
+        reward.streakDays,
+        merged.carePointsFrozenReason,
+        merged.foodHandlingLessonDone
+      );
+      const nextEarnedIds = Array.from(
+        new Set([
+          ...previouslyEarned,
+          ...finalBadges.filter((b) => b.earned).map((b) => b.id),
+        ])
+      );
+
       setCelebration(reward.celebration);
       return {
         ...merged,
@@ -770,6 +849,7 @@ export function App() {
         carePointsDateKey: reward.carePointsDateKey,
         streakDays: reward.streakDays,
         lastActivityDateKey: reward.lastActivityDateKey,
+        earnedBadgeIds: nextEarnedIds,
       };
     });
   };
@@ -938,16 +1018,6 @@ export function App() {
     const receiverDistance = Math.max(250, Math.round(userLocation.distanceMeters * 0.75));
     const nowTimeLabel = formatClockTime(now);
 
-    const receiverNotification = !safety.isBlocked
-      ? {
-          id: `recv-msg-${now}`,
-          title: `Food available: ${draft.title.trim()} (${draft.portions} meals)`,
-          body: `From ${draft.donorName.trim()} (${matchedDietary.join(', ')}). Review food details and accept Full or Small portion!`,
-          timestamp: nowTimeLabel,
-          read: false,
-        }
-      : undefined;
-
     const newDonation: RelayDonation = {
       id: batchId,
       createdAtMs: now,
@@ -985,10 +1055,12 @@ export function App() {
       assignedVolunteerId: firstEligible ? firstEligible.id : null,
       declinedVolunteerIds: [],
       hubAccepted: false,
+      hubOwnPortions: 0,
+      outsiderPortionsAvailable: 0,
       volunteerAccepted: false,
       receiverDecision: 'pending',
-      requestedPortions: draft.portions,
-      receiverNotification,
+      requestedPortions: 0,
+      receiverNotification: undefined,
       matchedReceiver: safety.isBlocked
         ? undefined
         : {
@@ -1036,7 +1108,7 @@ export function App() {
             : `Clock ${safety.clockState} · OK until ${safeUntilLabel}`,
           detail: safety.isBlocked
             ? safety.blockReason || 'Blocked'
-            : `Notified Food Receiver (${receiverAlias}) & Hub Steward. Tracker pending until Receiver, Hub & Volunteer accept.`,
+            : `Sent to ${userLocation.hubName} to check in portions needed before notifying outsiders.`,
         },
       ],
     };
@@ -1045,7 +1117,7 @@ export function App() {
       triggerReward(
         10,
         'Food shared!',
-        `Posted ${draft.portions} safe meals. Waiting for Receiver & Hub acceptance.`,
+        `Posted ${draft.portions} safe meals. ${userLocation.hubName} will allocate portions for outsiders next.`,
         {
           donations: [newDonation, ...workingState.donations],
           activeDonationId: newDonation.id,
@@ -1066,7 +1138,7 @@ export function App() {
     setAnnouncement(
       safety.isBlocked
         ? `Batch blocked by safety rule: ${safety.blockReason}`
-        : `Food posted. Notification sent to Food Receiver and Hub. Nearby volunteers will be notified once Receiver confirms portion.`
+        : `Food posted. Hub will check in how many meals are needed for Hub use, then outsiders will be notified.`
     );
   };
 
@@ -1164,16 +1236,24 @@ export function App() {
     customSmallPortions?: number
   ) => {
     if (!activeDonation) return;
+    if (activeDonation.hubAccepted === false) {
+      setAnnouncement('Please wait for the Hub to finish checking in its own portions first.');
+      return;
+    }
+    const maxOutsiderPortions = Math.max(
+      1,
+      activeDonation.outsiderPortionsAvailable ?? activeDonation.portionsPosted
+    );
     const now = Date.now();
     const nowLabel = formatClockTime(now);
     const chosenPortions =
       decision === 'accepted_full'
-        ? activeDonation.portionsPosted
+        ? maxOutsiderPortions
         : Math.max(
             1,
             Math.min(
-              activeDonation.portionsPosted,
-              customSmallPortions ?? Math.max(1, Math.floor(activeDonation.portionsPosted / 2))
+              maxOutsiderPortions,
+              customSmallPortions ?? Math.max(1, Math.floor(maxOutsiderPortions / 2))
             )
           );
 
@@ -1251,13 +1331,53 @@ export function App() {
     );
   };
 
-  const handleHubAcceptDonation = () => {
+  const handleHubAcceptDonation = (hubOwnNeeded = 0) => {
     if (!activeDonation) return;
     const now = Date.now();
+    const nowLabel = formatClockTime(now);
+    const safeHubOwn = Math.max(
+      0,
+      Math.min(activeDonation.portionsPosted, Math.round(hubOwnNeeded))
+    );
+    const outsiderLeft = Math.max(0, activeDonation.portionsPosted - safeHubOwn);
+    const ranked = rankVolunteerCandidates(
+      workingState.volunteers,
+      activeDonation.foodCategory,
+      activeDonation.declinedVolunteerIds
+    );
+    const firstEligible = ranked.find((v) => v.eligible) || null;
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
+
+    // If Hub reserved 100% (0 left for outsiders), send ride request directly to Volunteer for Hub delivery
+    const hubOnlyRideMsg =
+      outsiderLeft === 0 && firstEligible
+        ? {
+            id: `msg-hubonly-${now}`,
+            volunteerId: firstEligible.id,
+            volunteerName: firstEligible.name,
+            timestamp: nowLabel,
+            title: `Hub delivery request: ${safeHubOwn} portions from ${activeDonation.donorName}`,
+            body: `${activeDonation.title} (${activeDonation.dietaryTags.join(', ')}). Deliver directly to ${activeDonation.hubName} (${firstEligible.etaMinutes} min · ${firstEligible.distanceKm} km).`,
+            read: false,
+          }
+        : null;
+
+    const receiverNotification =
+      outsiderLeft > 0
+        ? {
+            id: `recv-msg-${now}`,
+            title: `Food available: ${activeDonation.title} (${outsiderLeft} meals for outsiders)`,
+            body: `From ${activeDonation.donorName} (${activeDonation.dietaryTags.join(', ')}). ${
+              safeHubOwn > 0 ? `Hub reserved ${safeHubOwn} for its own — ` : ''
+            }${outsiderLeft} meals remaining! Check & choose how many meals to receive.`,
+            timestamp: nowLabel,
+            read: false,
+          }
+        : undefined;
+
     const canStartTrackerNow = Boolean(
       activeDonation.volunteerAccepted &&
-        activeDonation.receiverDecision !== 'pending' &&
+        (outsiderLeft === 0 || activeDonation.receiverDecision !== 'pending') &&
         activeDonation.stage === 'offered_to_volunteer'
     );
     const hubCoords = getHubCoordinates(activeDonation.hubName);
@@ -1265,53 +1385,78 @@ export function App() {
     const startLat = pickupCoords.lat - 0.006;
     const startLng = pickupCoords.lng - 0.005;
 
-    updateActiveDonation((d) => ({
-      ...d,
-      hubAccepted: true,
-      deliveryPhase: canStartTrackerNow ? d.deliveryPhase || 'to_pickup' : d.deliveryPhase,
-      stage: canStartTrackerNow ? 'picked_up' : d.stage,
-      liveTracking: canStartTrackerNow
-        ? {
-            active: true,
-            usingRealGps: false,
-            lat: startLat,
-            lng: startLng,
-            pickupLat: pickupCoords.lat,
-            pickupLng: pickupCoords.lng,
-            dropoffLat: hubCoords.lat,
-            dropoffLng: hubCoords.lng,
-            locationLabel: `Driving to pickup (${d.donorName})`,
-            progressPct: 12,
-            etaMinutes: Math.max(2, Math.round(d.legEtaMinutes * 0.4)),
-            distanceRemainingKm: Number(Math.max(0.5, d.legDistanceKm * 0.45).toFixed(2)),
-            lastUpdatedLabel: formatClockTime(now),
-            lastUpdatedMs: now,
-          }
-        : d.liveTracking,
-      handoverLog: appendLog(
-        d.handoverLog,
-        'Hub Steward',
-        d.hubName,
-        canStartTrackerNow
-          ? 'Hub accepted · Live tracking started'
-          : 'Hub accepted delivery request',
-        canStartTrackerNow
-          ? `Both Hub and ${vol?.name || 'Volunteer'} accepted. Navigating to pickup point!`
-          : 'Hub accepted batch. Tracker will start once Receiver & Volunteer accept.'
+    setWorkingState((prev) => ({
+      ...prev,
+      volunteers: outsiderLeft === 0 ? ranked : prev.volunteers,
+      donations: prev.donations.map((d) =>
+        d.id === activeDonation.id
+          ? {
+              ...d,
+              hubAccepted: true,
+              hubOwnPortions: safeHubOwn,
+              outsiderPortionsAvailable: outsiderLeft,
+              portionsConfirmed: outsiderLeft > 0 ? outsiderLeft : safeHubOwn,
+              receiverNotification,
+              assignedVolunteerId:
+                outsiderLeft === 0 && firstEligible ? firstEligible.id : d.assignedVolunteerId,
+              volunteerMessages: hubOnlyRideMsg
+                ? [...(d.volunteerMessages || []), hubOnlyRideMsg]
+                : d.volunteerMessages,
+              deliveryPhase: canStartTrackerNow ? d.deliveryPhase || 'to_pickup' : d.deliveryPhase,
+              stage: canStartTrackerNow
+                ? 'picked_up'
+                : outsiderLeft === 0
+                ? firstEligible
+                  ? 'offered_to_volunteer'
+                  : 'escalated_to_hub'
+                : 'awaiting_receiver',
+              liveTracking: canStartTrackerNow
+                ? {
+                    active: true,
+                    usingRealGps: false,
+                    lat: startLat,
+                    lng: startLng,
+                    pickupLat: pickupCoords.lat,
+                    pickupLng: pickupCoords.lng,
+                    dropoffLat: hubCoords.lat,
+                    dropoffLng: hubCoords.lng,
+                    locationLabel: `Driving to pickup (${d.donorName})`,
+                    progressPct: 12,
+                    etaMinutes: Math.max(2, Math.round(d.legEtaMinutes * 0.4)),
+                    distanceRemainingKm: Number(Math.max(0.5, d.legDistanceKm * 0.45).toFixed(2)),
+                    lastUpdatedLabel: nowLabel,
+                    lastUpdatedMs: now,
+                  }
+                : d.liveTracking,
+              handoverLog: appendLog(
+                d.handoverLog,
+                'Hub Steward',
+                d.hubName,
+                outsiderLeft > 0
+                  ? `Hub kept ${safeHubOwn} · Notified outsiders (${outsiderLeft} meals left)`
+                  : `Hub reserved all ${safeHubOwn} meals`,
+                canStartTrackerNow
+                  ? `Both Hub and ${vol?.name || 'Volunteer'} accepted. Navigating to pickup point!`
+                  : outsiderLeft > 0
+                  ? `${outsiderLeft} meals available for outsiders. Notification sent to Food Receivers.`
+                  : 'All portions reserved for Hub community use.'
+              ),
+            }
+          : d
       ),
     }));
 
     triggerReward(
       5,
-      canStartTrackerNow ? 'Tracker started!' : 'Hub accepted!',
-      canStartTrackerNow
-        ? 'Hub & Volunteer both accepted — Google Maps pickup route active.'
-        : 'Waiting for Volunteer ride acceptance to start live tracking.'
+      outsiderLeft > 0 ? 'Outsiders notified!' : 'Hub allocation saved!',
+      outsiderLeft > 0
+        ? `Hub kept ${safeHubOwn} · ${outsiderLeft} meals available for Food Receivers.`
+        : `Reserved all ${safeHubOwn} meals for ${activeDonation.hubName}.`
     );
     setAnnouncement(
-      canStartTrackerNow
-        ? 'Hub accepted batch and live delivery tracking started!'
-        : 'Hub accepted incoming food request. Tracker remains pending until Volunteer accepts ride.'
+      outsiderLeft > 0
+        ? `Hub reserved ${safeHubOwn} meals. Outsiders notified that ${outsiderLeft} meals are available.`
+        : `Hub reserved all ${safeHubOwn} meals.`
     );
   };
 
@@ -2017,8 +2162,10 @@ export function App() {
     () =>
       liveDonations.filter(
         (d) =>
-          d.stage === 'awaiting_receiver' ||
-          (d.receiverNotification && !d.receiverNotification.read)
+          d.hubAccepted !== false &&
+          (d.outsiderPortionsAvailable ?? d.portionsPosted) > 0 &&
+          (d.stage === 'awaiting_receiver' ||
+            (d.receiverNotification && !d.receiverNotification.read))
       ).length,
     [liveDonations]
   );
@@ -2323,9 +2470,11 @@ export function App() {
                       >
                         {batch.title} ·{' '}
                         {batch.stage === 'searching_matches'
-                          ? 'Finding receiver'
+                          ? 'Preparing'
+                          : batch.stage === 'awaiting_hub_allocation'
+                          ? 'Hub check-in'
                           : batch.stage === 'awaiting_receiver'
-                          ? 'Waiting receiver'
+                          ? 'Waiting outsider'
                           : batch.stage === 'offered_to_volunteer'
                           ? batch.volunteerAccepted && batch.hubAccepted === false
                             ? 'Pending Hub'

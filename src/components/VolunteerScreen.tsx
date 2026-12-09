@@ -178,6 +178,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const isBlocked = donation.stage === 'blocked_unsafe';
   const isEscalated = donation.stage === 'escalated_to_hub';
   const isAwaitingReceiver =
+    donation.stage === 'awaiting_hub_allocation' ||
     donation.stage === 'awaiting_receiver' ||
     (donation.receiverDecision === 'pending' &&
       !isBlocked &&
@@ -364,14 +365,18 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </span>
             <div className="space-y-1">
               <p className="text-sm font-medium text-[#78350f]">
-                Food available nearby · Waiting for Receiver portion choice
+                {!isHubAccepted
+                  ? 'Food available nearby · Waiting for Hub check-in & Outsider portion choice'
+                  : 'Food available nearby · Waiting for Outsider to pick meals'}
               </p>
               <p className="text-sm text-[#1f1b16]">
                 <span className="font-medium">{donation.title}</span> ({donation.portionsPosted} meals from{' '}
                 {donation.donorName})
               </p>
               <p className="text-xs text-[#5e554a] leading-relaxed">
-                The Food Receiver has been notified first to review the food details and accept either a Full portion or Small portion. Your delivery ride request will arrive immediately after they accept.
+                {!isHubAccepted
+                  ? `${donation.hubName} is checking how many meals it needs for its own first, then remaining meals will be offered to outsiders.`
+                  : 'Food Receiver has been notified of the remaining meals to choose how many they need. Your delivery ride request will arrive immediately after they accept.'}
               </p>
             </div>
           </div>

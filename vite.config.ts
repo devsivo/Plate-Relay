@@ -2,8 +2,85 @@ import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
 // @ts-expect-error ESM helper shared with Vercel/Cloudflare serverless endpoints
 import { forwardVisionRequest } from './api/_visionHandler.js';
+
+const RELAY_STATE_FILE = path.resolve(process.cwd(), '.relay-state.json');
+let memoryRelayState: {
+  version: number;
+  updatedAtMs: number;
+  donations: unknown[];
+  volunteers: unknown[];
+  forecasts: unknown[];
+} | null = null;
+
+function readServerRelayState() {
+  if (memoryRelayState) return memoryRelayState;
+  try {
+    if (fs.existsSync(RELAY_STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(RELAY_STATE_FILE, 'utf8'));
+      if (parsed && Array.isArray(parsed.donations)) {
+        memoryRelayState = parsed;
+        return memoryRelayState;
+      }
+    }
+  } catch {
+    // ignore corrupt local relay cache
+  }
+  memoryRelayState = {
+    version: 0,
+    updatedAtMs: 0,
+    donations: [],
+    volunteers: [],
+    forecasts: [],
+  };
+  return memoryRelayState;
+}
+
+function attachRelayStateMiddleware(middlewares: Connect.Server) {
+  middlewares.use('/api/relay-state', async (req: IncomingMessage, res: ServerResponse) => {
+    res.setHeader('Content-Type', 'application/json');
+    if (req.method === 'GET') {
+      res.statusCode = 200;
+      res.end(JSON.stringify(readServerRelayState()));
+      return;
+    }
+    if (req.method === 'PUT' || req.method === 'POST') {
+      try {
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        }
+        const raw = Buffer.concat(chunks).toString('utf8');
+        const body = raw ? JSON.parse(raw) : {};
+        const current = readServerRelayState()!;
+        const nextState = {
+          version: (current.version || 0) + 1,
+          updatedAtMs: Date.now(),
+          donations: Array.isArray(body.donations) ? body.donations : current.donations,
+          volunteers: Array.isArray(body.volunteers) ? body.volunteers : current.volunteers,
+          forecasts: Array.isArray(body.forecasts) ? body.forecasts : current.forecasts,
+        };
+        memoryRelayState = nextState;
+        fs.writeFile(RELAY_STATE_FILE, JSON.stringify(nextState), () => {});
+        res.statusCode = 200;
+        res.end(JSON.stringify(nextState));
+      } catch (err) {
+        res.statusCode = 400;
+        res.end(
+          JSON.stringify({
+            error: err instanceof Error ? err.message : 'Invalid relay state payload',
+          })
+        );
+      }
+      return;
+    }
+    res.statusCode = 405;
+    res.end(JSON.stringify({ error: 'Use GET or PUT /api/relay-state' }));
+  });
+}
 
 function attachAnalyzeFoodMiddleware(
   middlewares: Connect.Server,
@@ -63,9 +140,11 @@ function cloudVisionProxyPlugin(mode: string): Plugin {
     name: 'plate-relay-cloud-vision-proxy',
     configureServer(server) {
       attachAnalyzeFoodMiddleware(server.middlewares, env);
+      attachRelayStateMiddleware(server.middlewares);
     },
     configurePreviewServer(server) {
       attachAnalyzeFoodMiddleware(server.middlewares, env);
+      attachRelayStateMiddleware(server.middlewares);
     },
   };
 }
