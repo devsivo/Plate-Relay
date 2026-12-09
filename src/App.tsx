@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BowlFood,
   Bicycle,
@@ -23,6 +23,7 @@ import type {
   FoodQualityAnalysis,
   GamificationState,
   Language,
+  LeaderboardEntry,
   PhotoPreset,
   RelayDonation,
   RoleTab,
@@ -80,9 +81,18 @@ import {
   resolveManualLocation,
   type ResolvedLocation,
 } from './logic/location';
+import {
+  fetchServerRelayState,
+  loadSharedNetworkState,
+  loadUserProfileState,
+  pushServerRelayState,
+  saveSharedNetworkLocal,
+  saveUserProfileState,
+  subscribeSharedNetwork,
+  upsertIndividualVolunteer,
+  upsertLeaderboardEntry,
+} from './logic/networkState';
 
-const STORAGE_KEY_PREFIX = 'plate_relay_working_state_v2_';
-const LEGACY_STORAGE_KEY = 'plate_relay_working_state_v2';
 const REAL_BACKUP_KEY = 'plate_relay_real_backup_v2';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
@@ -122,6 +132,7 @@ interface WorkingState {
   carePointsFrozenReason: string | null;
   foodHandlingLessonDone: boolean;
   earnedBadgeIds?: string[];
+  leaderboard: LeaderboardEntry[];
 }
 
 function createCleanWorkingState(): WorkingState {
@@ -141,6 +152,25 @@ function createCleanWorkingState(): WorkingState {
     carePointsFrozenReason: null,
     foodHandlingLessonDone: true,
     earnedBadgeIds: ['food-handling'],
+    leaderboard: [],
+  };
+}
+
+function buildLeaderboardEntryForUser(
+  user: UserAccount,
+  totalPoints: number,
+  streakDays: number,
+  badgesCount: number
+): LeaderboardEntry {
+  return {
+    userId: user.id,
+    displayName: user.displayName,
+    isGuest: user.isGuest,
+    totalPoints,
+    streakDays,
+    badgesCount,
+    currentTierTitle: getTierProgress(totalPoints).currentTierTitle,
+    updatedAtMs: Date.now(),
   };
 }
 
@@ -149,26 +179,42 @@ function computeBadgesForState(
   volunteers: VolunteerCandidate[],
   streakDays: number,
   carePointsFrozenReason: string | null,
-  foodHandlingLessonDone: boolean
+  foodHandlingLessonDone: boolean,
+  currentUserId?: string
 ): GamificationState['badges'] {
   const confirmedBatches = donations.filter(
-    (d) => d.stage === 'ready_for_neighbour' || d.stage === 'collected'
+    (d) =>
+      (d.stage === 'ready_for_neighbour' || d.stage === 'collected') &&
+      (!currentUserId || !d.hubUserId || d.hubUserId === currentUserId)
   );
-  const hasAnyDonation = donations.some((d) => d.stage !== 'blocked_unsafe');
+  const hasAnyDonation = donations.some(
+    (d) =>
+      d.stage !== 'blocked_unsafe' &&
+      (!currentUserId || !d.donorUserId || d.donorUserId === currentUserId)
+  );
   const hasAnyDelivery =
     donations.some(
       (d) =>
-        d.stage === 'arrived_at_hub' ||
-        d.stage === 'ready_for_neighbour' ||
-        d.stage === 'collected'
-    ) || volunteers.some((v) => v.isUserProfile && v.legsThisWeek >= 1);
+        (!currentUserId || !d.volunteerUserId || d.volunteerUserId === currentUserId) &&
+        (d.stage === 'arrived_at_hub' ||
+          d.stage === 'ready_for_neighbour' ||
+          d.stage === 'collected')
+    ) ||
+    volunteers.some(
+      (v) =>
+        (currentUserId ? v.userId === currentUserId : v.isUserProfile) &&
+        v.legsThisWeek >= 1
+    );
   const hasAnyReceive = donations.some(
     (d) =>
-      d.receiverDecision === 'accepted_full' ||
-      d.receiverDecision === 'accepted_small' ||
-      d.stage === 'collected' ||
-      d.neighbourStatus === 'collected' ||
-      d.neighbourStatus === 'on_the_way'
+      (!currentUserId ||
+        !d.acceptedReceiverUserId ||
+        d.acceptedReceiverUserId === currentUserId) &&
+      (d.receiverDecision === 'accepted_full' ||
+        d.receiverDecision === 'accepted_small' ||
+        d.stage === 'collected' ||
+        d.neighbourStatus === 'collected' ||
+        d.neighbourStatus === 'on_the_way')
   );
   const hasHubCheck = confirmedBatches.length >= 1;
 
@@ -200,51 +246,39 @@ function computeBadgesForState(
   });
 }
 
-function loadWorkingStateForUser(user: UserAccount): WorkingState {
-  try {
-    const key = `${STORAGE_KEY_PREFIX}${user.id}`;
-    const raw =
-      localStorage.getItem(key) ||
-      (user.isGuest ? localStorage.getItem(LEGACY_STORAGE_KEY) : null);
-    if (!raw) {
-      const clean = createCleanWorkingState();
-      return {
-        ...clean,
-        neighbourDietaryPrefs: user.dietaryPrefs || [],
-        volunteers: rankVolunteerCandidates(
-          clean.volunteers.map((v) =>
-            v.isUserProfile
-              ? { ...v, name: user.displayName, vehicle: user.vehicle }
-              : v
-          ),
-          'cooked'
-        ),
-      };
-    }
-    const parsed = JSON.parse(raw) as Partial<WorkingState>;
-    const base = createCleanWorkingState();
-    const rawVolunteers =
-      Array.isArray(parsed.volunteers) && parsed.volunteers.length > 0
-        ? parsed.volunteers
-        : base.volunteers;
-    return {
-      ...base,
-      ...parsed,
-      donations: Array.isArray(parsed.donations) ? parsed.donations : [],
-      volunteers: rawVolunteers.map((v) =>
-        v.isUserProfile
-          ? { ...v, name: user.displayName, vehicle: user.vehicle }
-          : v
-      ),
-      forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
-      neighbourDietaryPrefs:
-        Array.isArray(parsed.neighbourDietaryPrefs) && parsed.neighbourDietaryPrefs.length > 0
-          ? parsed.neighbourDietaryPrefs
-          : user.dietaryPrefs || [],
-    };
-  } catch {
-    return createCleanWorkingState();
-  }
+function loadWorkingStateForUser(user: UserAccount, areaLabel = 'Colombo 03'): WorkingState {
+  const shared = loadSharedNetworkState(rankVolunteerCandidates(INITIAL_VOLUNTEERS, 'cooked'));
+  const profile = loadUserProfileState(user);
+  const volunteers = rankVolunteerCandidates(
+    upsertIndividualVolunteer(shared.volunteers, user, areaLabel),
+    'cooked'
+  );
+  const entry = buildLeaderboardEntryForUser(
+    user,
+    profile.totalPoints,
+    profile.streakDays,
+    profile.earnedBadgeIds.length
+  );
+  const leaderboard = upsertLeaderboardEntry(shared.leaderboard, entry);
+
+  return {
+    donations: shared.donations,
+    activeDonationId: profile.activeDonationId,
+    volunteers,
+    forecasts: shared.forecasts,
+    pledgedForecastIds: profile.pledgedForecastIds,
+    lastPostedDraft: profile.lastPostedDraft,
+    neighbourDietaryPrefs: profile.neighbourDietaryPrefs,
+    carePointsToday: profile.carePointsToday,
+    carePointsDateKey: profile.carePointsDateKey,
+    totalPoints: profile.totalPoints,
+    streakDays: profile.streakDays,
+    lastActivityDateKey: profile.lastActivityDateKey,
+    carePointsFrozenReason: profile.carePointsFrozenReason,
+    foodHandlingLessonDone: profile.foodHandlingLessonDone,
+    earnedBadgeIds: profile.earnedBadgeIds,
+    leaderboard,
+  };
 }
 
 function loadSavedLocation(): ResolvedLocation | null {
@@ -385,48 +419,133 @@ export function App() {
   }, [language, themeMode, resolvedDark, largeText, highContrast, lowDataMode]);
 
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const lastRemoteSigRef = useRef<string>('');
 
-  // Persist real working state per user whenever not in demo mode
+  // Persist individual private profile + sync shared multi-user relay network
   useEffect(() => {
     if (demoMode) return;
-    try {
-      localStorage.setItem(
-        `${STORAGE_KEY_PREFIX}${currentUser.id}`,
-        JSON.stringify(workingState)
-      );
-    } catch {
-      // ignore quota errors
+    saveUserProfileState(currentUser.id, {
+      pledgedForecastIds: workingState.pledgedForecastIds,
+      lastPostedDraft: workingState.lastPostedDraft,
+      neighbourDietaryPrefs: workingState.neighbourDietaryPrefs,
+      carePointsToday: workingState.carePointsToday,
+      carePointsDateKey: workingState.carePointsDateKey,
+      totalPoints: workingState.totalPoints,
+      streakDays: workingState.streakDays,
+      lastActivityDateKey: workingState.lastActivityDateKey,
+      carePointsFrozenReason: workingState.carePointsFrozenReason,
+      foodHandlingLessonDone: workingState.foodHandlingLessonDone,
+      earnedBadgeIds: workingState.earnedBadgeIds || ['food-handling'],
+      activeDonationId: workingState.activeDonationId,
+    });
+
+    const myEntry = buildLeaderboardEntryForUser(
+      currentUser,
+      workingState.totalPoints,
+      workingState.streakDays,
+      (workingState.earnedBadgeIds || ['food-handling']).length
+    );
+    const nextLeaderboard = upsertLeaderboardEntry(workingState.leaderboard, myEntry);
+    const payload = {
+      version: 1,
+      updatedAtMs: Date.now(),
+      donations: workingState.donations,
+      volunteers: workingState.volunteers,
+      forecasts: workingState.forecasts,
+      leaderboard: nextLeaderboard,
+    };
+    const sig = JSON.stringify({
+      donations: payload.donations,
+      volunteers: payload.volunteers,
+      forecasts: payload.forecasts,
+      leaderboard: payload.leaderboard,
+    });
+    if (sig !== lastRemoteSigRef.current) {
+      lastRemoteSigRef.current = sig;
+      saveSharedNetworkLocal(payload);
+      void pushServerRelayState(payload);
     }
-  }, [workingState, demoMode, currentUser.id]);
+  }, [workingState, demoMode, currentUser]);
+
+  // Listen for live multi-tab (BroadcastChannel/storage) & cross-browser (/api/relay-state) updates
+  useEffect(() => {
+    if (demoMode) return;
+    const applyIncomingNetwork = (incoming: {
+      donations: RelayDonation[];
+      volunteers: VolunteerCandidate[];
+      forecasts: SurplusForecast[];
+      leaderboard: LeaderboardEntry[];
+    }) => {
+      const areaShort =
+        userLocation.areaLabel.split('·').pop()?.trim() || userLocation.areaLabel;
+      const mergedVolunteers =
+        incoming.volunteers.length > 0
+          ? upsertIndividualVolunteer(incoming.volunteers, currentUser, areaShort)
+          : upsertIndividualVolunteer(
+              rankVolunteerCandidates(INITIAL_VOLUNTEERS, 'cooked'),
+              currentUser,
+              areaShort
+            );
+      const mergedLeaderboard = upsertLeaderboardEntry(
+        incoming.leaderboard || [],
+        buildLeaderboardEntryForUser(
+          currentUser,
+          workingState.totalPoints,
+          workingState.streakDays,
+          (workingState.earnedBadgeIds || ['food-handling']).length
+        )
+      );
+      const sig = JSON.stringify({
+        donations: incoming.donations,
+        volunteers: mergedVolunteers,
+        forecasts: incoming.forecasts,
+        leaderboard: mergedLeaderboard,
+      });
+      if (sig === lastRemoteSigRef.current) return;
+      lastRemoteSigRef.current = sig;
+      setWorkingState((prev) => ({
+        ...prev,
+        donations: incoming.donations,
+        volunteers: mergedVolunteers,
+        forecasts: incoming.forecasts,
+        leaderboard: mergedLeaderboard,
+      }));
+    };
+
+    const unsub = subscribeSharedNetwork((s) => applyIncomingNetwork(s));
+    void fetchServerRelayState().then((s) => {
+      if (s && (s.donations.length > 0 || s.leaderboard.length > 0)) {
+        applyIncomingNetwork(s);
+      }
+    });
+    const poll = window.setInterval(() => {
+      void fetchServerRelayState().then((s) => {
+        if (s) applyIncomingNetwork(s);
+      });
+    }, 2000);
+
+    return () => {
+      unsub();
+      window.clearInterval(poll);
+    };
+  }, [
+    demoMode,
+    currentUser,
+    userLocation.areaLabel,
+    workingState.totalPoints,
+    workingState.streakDays,
+    workingState.earnedBadgeIds,
+  ]);
 
   const handleAuthSuccess = (nextUser: UserAccount, message: string) => {
-    const wasGuest = currentUser.isGuest;
-    const isNewSignup = wasGuest && !nextUser.isGuest;
-
+    const areaShort =
+      userLocation.areaLabel.split('·').pop()?.trim() || userLocation.areaLabel;
     setCurrentUser(nextUser);
     setAuthModalOpen(false);
     setAnnouncement(message);
+    setHasPostedCurrent(false);
 
-    // If signing up from an active guest session with real batches, carry them into the new account
-    const existingAccountRaw = localStorage.getItem(`${STORAGE_KEY_PREFIX}${nextUser.id}`);
-    let nextState: WorkingState;
-    if (isNewSignup && !existingAccountRaw && workingState.donations.length > 0) {
-      nextState = {
-        ...workingState,
-        neighbourDietaryPrefs:
-          nextUser.dietaryPrefs.length > 0
-            ? nextUser.dietaryPrefs
-            : workingState.neighbourDietaryPrefs,
-        volunteers: workingState.volunteers.map((v) =>
-          v.isUserProfile
-            ? { ...v, name: nextUser.displayName, vehicle: nextUser.vehicle }
-            : v
-        ),
-      };
-    } else {
-      nextState = loadWorkingStateForUser(nextUser);
-    }
-
+    const nextState = loadWorkingStateForUser(nextUser, areaShort);
     setWorkingState(nextState);
     setDraft((prev) => ({
       ...prev,
@@ -760,7 +879,8 @@ export function App() {
       workingState.volunteers,
       workingState.streakDays,
       workingState.carePointsFrozenReason,
-      workingState.foodHandlingLessonDone
+      workingState.foodHandlingLessonDone,
+      demoMode ? undefined : currentUser.id
     );
 
     const tier = getTierProgress(workingState.totalPoints);
@@ -808,7 +928,8 @@ export function App() {
         merged.volunteers,
         preStreakEstimate,
         merged.carePointsFrozenReason,
-        merged.foodHandlingLessonDone
+        merged.foodHandlingLessonDone,
+        demoMode ? undefined : currentUser.id
       );
       const newlyUnlockedScenarioBadge = evaluatedPreBadges.find(
         (b) => b.earned && !previouslyEarned.has(b.id) && b.category === 'scenario'
@@ -832,13 +953,23 @@ export function App() {
         merged.volunteers,
         reward.streakDays,
         merged.carePointsFrozenReason,
-        merged.foodHandlingLessonDone
+        merged.foodHandlingLessonDone,
+        demoMode ? undefined : currentUser.id
       );
       const nextEarnedIds = Array.from(
         new Set([
           ...previouslyEarned,
           ...finalBadges.filter((b) => b.earned).map((b) => b.id),
         ])
+      );
+      const updatedLeaderboard = upsertLeaderboardEntry(
+        merged.leaderboard,
+        buildLeaderboardEntryForUser(
+          currentUser,
+          reward.totalPoints,
+          reward.streakDays,
+          nextEarnedIds.length
+        )
       );
 
       setCelebration(reward.celebration);
@@ -850,6 +981,7 @@ export function App() {
         streakDays: reward.streakDays,
         lastActivityDateKey: reward.lastActivityDateKey,
         earnedBadgeIds: nextEarnedIds,
+        leaderboard: updatedLeaderboard,
       };
     });
   };
@@ -1058,6 +1190,7 @@ export function App() {
       hubOwnPortions: 0,
       outsiderPortionsAvailable: 0,
       volunteerAccepted: false,
+      donorUserId: demoMode ? undefined : currentUser.id,
       receiverDecision: 'pending',
       requestedPortions: 0,
       receiverNotification: undefined,
@@ -1291,6 +1424,7 @@ export function App() {
               receiverDecision: decision,
               requestedPortions: chosenPortions,
               portionsConfirmed: chosenPortions,
+              acceptedReceiverUserId: demoMode ? undefined : currentUser.id,
               receiverNotification: d.receiverNotification
                 ? { ...d.receiverNotification, read: true }
                 : undefined,
@@ -1393,6 +1527,7 @@ export function App() {
           ? {
               ...d,
               hubAccepted: true,
+              hubUserId: demoMode ? undefined : currentUser.id,
               hubOwnPortions: safeHubOwn,
               outsiderPortionsAvailable: outsiderLeft,
               portionsConfirmed: outsiderLeft > 0 ? outsiderLeft : safeHubOwn,
@@ -1463,7 +1598,10 @@ export function App() {
   const handleAcceptLeg = () => {
     if (!activeDonation) return;
     const now = Date.now();
-    const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
+    const myVol =
+      workingState.volunteers.find((v) => v.userId === currentUser.id) ||
+      workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
+    const vol = myVol;
     const hubReady = activeDonation.hubAccepted === true;
     const hubCoords = getHubCoordinates(activeDonation.hubName);
     const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
@@ -1472,6 +1610,8 @@ export function App() {
 
     updateActiveDonation((d) => ({
       ...d,
+      assignedVolunteerId: myVol ? myVol.id : d.assignedVolunteerId,
+      volunteerUserId: demoMode ? undefined : currentUser.id,
       volunteerAccepted: true,
       deliveryPhase: 'to_pickup',
       stage: hubReady ? 'picked_up' : d.stage,
@@ -2515,7 +2655,12 @@ export function App() {
                 activeDonation={activeDonation}
                 assignedVolunteer={assignedVolunteerForActive}
                 hasLastPost={Boolean(workingState.lastPostedDraft)}
-                hasPostedCurrent={hasPostedCurrent}
+                hasPostedCurrent={
+                  hasPostedCurrent &&
+                  (!activeDonation?.donorUserId ||
+                    demoMode ||
+                    activeDonation.donorUserId === currentUser.id)
+                }
                 lastPostedTitle={workingState.lastPostedDraft?.title}
                 onUpdateDraft={handleUpdateDraft}
                 onSelectPreset={handleSelectPreset}
@@ -2538,6 +2683,7 @@ export function App() {
               <VolunteerScreen
                 t={t}
                 donation={activeDonation}
+                currentUserId={demoMode ? undefined : currentUser.id}
                 volunteers={workingState.volunteers}
                 forecasts={workingState.forecasts}
                 pledgedForecastIds={workingState.pledgedForecastIds}
@@ -2587,6 +2733,7 @@ export function App() {
                 language={language}
                 onChangeLanguage={setLanguage}
                 donation={activeDonation}
+                currentUserId={demoMode ? undefined : currentUser.id}
                 assignedVolunteer={assignedVolunteerForActive}
                 neighbourDietaryPrefs={workingState.neighbourDietaryPrefs}
                 onToggleDietaryPref={(tag) =>
@@ -2613,6 +2760,16 @@ export function App() {
                 t={t}
                 gamification={gamification}
                 donations={liveDonations}
+                leaderboard={upsertLeaderboardEntry(
+                  workingState.leaderboard,
+                  buildLeaderboardEntryForUser(
+                    currentUser,
+                    workingState.totalPoints,
+                    workingState.streakDays,
+                    gamification.badges.filter((b) => b.earned).length
+                  )
+                )}
+                currentUserId={currentUser.id}
                 activeDonation={activeDonation}
                 volunteerName={
                   !currentUser.isGuest

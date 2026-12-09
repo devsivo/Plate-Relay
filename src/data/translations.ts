@@ -106,7 +106,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       paperBackupNote: 'Paper backup sheet',
       noPenaltyDecline: 'No penalty for declining',
       volunteerRecordedNote: 'Volunteer-recorded hours · Not an official certificate',
-      noRankingsNote: 'Shared neighbourhood goals · No individual rankings',
+      noRankingsNote: 'Shared neighbourhood goals & live points leaderboard',
     },
     donor: {
       heading: 'Post surplus food',
@@ -192,7 +192,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       paperBackupNote: 'කඩදාසි උපස්ථ පත්‍රය',
       noPenaltyDecline: 'ප්‍රතික්ෂේප කිරීමෙන් දඬුවමක් නැත',
       volunteerRecordedNote: 'ස්වේච්ඡා පැය සටහන · නිල සහතිකයක් නොවේ',
-      noRankingsNote: 'පොදු ප්‍රජා ඉලක්ක · පුද්ගල ශ්‍රේණිගත කිරීම් නොමැත',
+      noRankingsNote: 'පොදු ප්‍රජා ඉලක්ක සහ සජීවී ලකුණු පුවරුව',
     },
     donor: {
       heading: 'ඉතිරි ආහාර පළ කරන්න',
@@ -278,7 +278,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       paperBackupNote: 'காகித மாற்றுப் படிவம்',
       noPenaltyDecline: 'மறுப்பதால் எந்தத் தண்டனையும் இல்லை',
       volunteerRecordedNote: 'தன்னார்வ மணிநேரப் பதிவு · அதிகாரப்பூர்வ சான்றிதழ் அல்ல',
-      noRankingsNote: 'பொது அயலக இலக்குகள் · தனிநபர் தரவரிசை இல்லை',
+      noRankingsNote: 'பொது அயலக இலக்குகள் & நேரடி புள்ளிகள் தரவரிசை',
     },
     donor: {
       heading: 'மீதமுள்ள உணவைப் பதிவிடவும்',

@@ -12,7 +12,7 @@ import {
   Trophy,
   Gift,
 } from '@phosphor-icons/react';
-import type { GamificationState, RelayDonation } from '../types';
+import type { GamificationState, LeaderboardEntry, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { PlateRelayLogo } from './PlateRelayLogo';
 
@@ -20,6 +20,8 @@ interface CommunityScreenProps {
   t: TranslationPack;
   gamification: GamificationState;
   donations: RelayDonation[];
+  leaderboard: LeaderboardEntry[];
+  currentUserId: string;
   activeDonation: RelayDonation | null;
   volunteerName: string;
   areaLabel: string;
@@ -31,6 +33,8 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   t,
   gamification,
   donations,
+  leaderboard,
+  currentUserId,
   activeDonation,
   volunteerName,
   areaLabel,
@@ -271,6 +275,78 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   )}
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Points Leaderboard */}
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-[#a14d0a]" weight="fill" aria-hidden="true" />
+                <span>Points Leaderboard</span>
+              </h2>
+              <span className="text-xs font-mono text-[#5e554a]">
+                {leaderboard.length} {leaderboard.length === 1 ? 'helper' : 'helpers'}
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {leaderboard.map((entry, index) => {
+                const isMe = entry.userId === currentUserId;
+                const rank = index + 1;
+                return (
+                  <div
+                    key={entry.userId}
+                    className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-3 ${
+                      isMe
+                        ? 'border-[#15693b]/40 bg-[#15693b]/8'
+                        : 'border-[#1f1b16]/10 bg-[#f7f4ee]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-7 h-7 rounded-full font-mono text-xs font-semibold flex items-center justify-center shrink-0 ${
+                          rank === 1
+                            ? 'bg-[#fde68a] text-[#78350f]'
+                            : rank === 2
+                            ? 'bg-[#e5e0d5] text-[#1f1b16]'
+                            : rank === 3
+                            ? 'bg-[#fed7aa] text-[#7c2d12]'
+                            : 'bg-[#efe9df] text-[#5e554a]'
+                        }`}
+                      >
+                        #{rank}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#1f1b16] flex items-center gap-1.5 truncate">
+                          <span className="truncate">{entry.displayName}</span>
+                          {isMe && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#15693b] text-[#fdfbf7] text-[10px] font-medium shrink-0">
+                              You
+                            </span>
+                          )}
+                          {entry.isGuest && !isMe && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#efe9df] text-[#5e554a] text-[10px] font-mono shrink-0">
+                              Guest
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-[11px] text-[#5e554a] flex items-center gap-2">
+                          <span>{entry.currentTierTitle}</span>
+                          <span>·</span>
+                          <span>{entry.streakDays}d streak</span>
+                          <span>·</span>
+                          <span>{entry.badgesCount} badges</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="font-mono tabular-nums text-sm font-semibold text-[#15693b] shrink-0">
+                      {entry.totalPoints} pts
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

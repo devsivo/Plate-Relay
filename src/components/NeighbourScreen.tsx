@@ -22,6 +22,7 @@ interface NeighbourScreenProps {
   language: Language;
   onChangeLanguage: (lang: Language) => void;
   donation: RelayDonation | null;
+  currentUserId?: string;
   assignedVolunteer: VolunteerCandidate | null;
   neighbourDietaryPrefs: DietaryTag[];
   onToggleDietaryPref: (tag: DietaryTag) => void;
@@ -40,6 +41,7 @@ const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Por
 export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   t,
   donation,
+  currentUserId,
   assignedVolunteer,
   neighbourDietaryPrefs,
   onToggleDietaryPref,
@@ -108,6 +110,12 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     donation.stage === 'awaiting_hub_allocation';
   const outsiderAvailable = donation.outsiderPortionsAvailable ?? donation.portionsPosted;
   const isAllReservedForHub = !isWaitingForHubAllocation && outsiderAvailable <= 0;
+  const claimedByOther = Boolean(
+    currentUserId &&
+      donation.acceptedReceiverUserId &&
+      donation.acceptedReceiverUserId !== currentUserId &&
+      donation.stage !== 'collected'
+  );
   const isReceiverPending =
     !isWaitingForHubAllocation &&
     !isAllReservedForHub &&
@@ -229,6 +237,15 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           </p>
           <p className="text-sm text-[#5e554a]">
             The Hub needed all {donation.portionsPosted} meals from this batch for its own use. You will be notified when the next food share has leftover meals for outsiders.
+          </p>
+        </div>
+      ) : claimedByOther ? (
+        <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-2">
+          <p className="text-base font-medium text-[#1f1b16]">
+            Claimed by another individual neighbour
+          </p>
+          <p className="text-sm text-[#5e554a]">
+            Another community member has already claimed these {donation.requestedPortions || outsiderAvailable} meals and holds the private pickup code. Wait for the next food share!
           </p>
         </div>
       ) : !matchesDietaryPrefs && donation.stage !== 'collected' ? (

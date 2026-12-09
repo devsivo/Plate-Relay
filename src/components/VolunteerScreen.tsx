@@ -26,6 +26,7 @@ import { AiChecklistVerifier } from './AiChecklistVerifier';
 interface VolunteerScreenProps {
   t: TranslationPack;
   donation: RelayDonation | null;
+  currentUserId?: string;
   volunteers: VolunteerCandidate[];
   forecasts: SurplusForecast[];
   pledgedForecastIds: string[];
@@ -61,6 +62,7 @@ interface VolunteerScreenProps {
 export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   t,
   donation,
+  currentUserId,
   volunteers,
   forecasts,
   pledgedForecastIds,
@@ -189,6 +191,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const isPendingHubAfterVolAccept =
     isOffered && donation.volunteerAccepted === true && !isHubAccepted;
   const isPickedUp = donation.stage === 'picked_up' && isHubAccepted;
+  const acceptedByOtherVolunteer = Boolean(
+    currentUserId &&
+      donation.volunteerAccepted &&
+      donation.volunteerUserId &&
+      donation.volunteerUserId !== currentUserId
+  );
   const isAtOrPastHub =
     donation.stage === 'arrived_at_hub' ||
     donation.stage === 'hub_rejected' ||
@@ -335,7 +343,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isPendingHubAfterVolAccept && (
+      {(isPendingHubAfterVolAccept && !acceptedByOtherVolunteer) && (
         <LiveTrackerCard
           donation={donation}
           assignedVolunteer={assignedVolunteer}
@@ -345,13 +353,24 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         />
       )}
 
-      {isPickedUp && !isExpired && (
+      {isPickedUp && !isExpired && !acceptedByOtherVolunteer && (
         <UberMapDriveCard
           donation={donation}
           phase={donation.deliveryPhase || 'to_pickup'}
           onToggleRealGps={onToggleRealGps}
           gpsError={gpsError}
         />
+      )}
+
+      {acceptedByOtherVolunteer && !isAtOrPastHub && (
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
+          <p className="text-base font-medium text-[#1f1b16]">
+            Delivery accepted by {assignedVolunteer?.name || 'another volunteer'}
+          </p>
+          <p className="text-sm text-[#5e554a]">
+            Another volunteer in the network already accepted this delivery ride and is handling pickup and drop-off.
+          </p>
+        </div>
       )}
 
       {isAwaitingReceiver && !isAtOrPastHub && (
@@ -445,7 +464,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {!isBlocked && !isEscalated && !isSearching && !isAtOrPastHub && !isAwaitingReceiver && (
+      {!isBlocked &&
+        !isEscalated &&
+        !isSearching &&
+        !isAtOrPastHub &&
+        !isAwaitingReceiver &&
+        !acceptedByOtherVolunteer && (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
           {/* Simple Route Strip */}
           <div className="bg-[#1c1a18] text-[#efe9de] p-6">
