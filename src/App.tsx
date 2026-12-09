@@ -620,6 +620,24 @@ export function App() {
     activeDonation?.liveTracking?.usingRealGps,
   ]);
 
+  // Clear post-checkout tracker on Food Provider view once food is delivered
+  useEffect(() => {
+    if (
+      hasPostedCurrent &&
+      activeDonation &&
+      (activeDonation.stage === 'arrived_at_hub' ||
+        activeDonation.stage === 'ready_for_neighbour' ||
+        activeDonation.stage === 'collected')
+    ) {
+      setHasPostedCurrent(false);
+      setDraft((prev) => ({
+        ...EMPTY_DRAFT,
+        donorName: prev.donorName,
+        donorSource: prev.donorSource,
+      }));
+    }
+  }, [hasPostedCurrent, activeDonation?.id, activeDonation?.stage]);
+
   // Dynamically computed community & gamification metrics from actual batches
   const gamification: GamificationState = useMemo(() => {
     const confirmedBatches = liveDonations.filter(
@@ -1219,33 +1237,61 @@ export function App() {
     const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
     const hubCoords = getHubCoordinates(activeDonation.hubName);
-    updateActiveDonation((d) => ({
-      ...d,
-      stage: 'arrived_at_hub',
-      liveTracking: d.liveTracking
+    const updatedDonations = workingState.donations.map((d) =>
+      d.id === activeDonation.id
         ? {
-            ...d.liveTracking,
-            active: false,
-            usingRealGps: false,
-            lat: hubCoords.lat,
-            lng: hubCoords.lng,
-            locationLabel: `Arrived at ${d.hubName}`,
-            progressPct: 100,
-            etaMinutes: 0,
-            distanceRemainingKm: 0,
-            lastUpdatedLabel: formatClockTime(now),
-            lastUpdatedMs: now,
+            ...d,
+            stage: 'arrived_at_hub' as const,
+            liveTracking: d.liveTracking
+              ? {
+                  ...d.liveTracking,
+                  active: false,
+                  usingRealGps: false,
+                  lat: hubCoords.lat,
+                  lng: hubCoords.lng,
+                  locationLabel: `Arrived at ${d.hubName}`,
+                  progressPct: 100,
+                  etaMinutes: 0,
+                  distanceRemainingKm: 0,
+                  lastUpdatedLabel: formatClockTime(now),
+                  lastUpdatedMs: now,
+                }
+              : undefined,
+            handoverLog: appendLog(
+              d.handoverLog,
+              'Volunteer',
+              vol ? vol.name : 'Volunteer',
+              'Dropped off at Hub',
+              `Arrived at ${d.hubName}.`
+            ),
           }
-        : undefined,
-      handoverLog: appendLog(
-        d.handoverLog,
-        'Volunteer',
-        vol ? vol.name : 'Volunteer',
-        'Dropped off at Hub',
-        `Arrived at ${d.hubName}.`
-      ),
-    }));
-    triggerReward(15, 'Delivered to Hub!', `Great job bringing ${activeDonation.title} safely.`);
+        : d
+    );
+    const nextPendingDelivery = updatedDonations.find(
+      (d) =>
+        d.id !== activeDonation.id &&
+        (d.stage === 'searching_matches' ||
+          d.stage === 'offered_to_volunteer' ||
+          d.stage === 'picked_up')
+    );
+
+    triggerReward(
+      15,
+      'Delivered to Hub!',
+      nextPendingDelivery
+        ? `Great job delivering ${activeDonation.title}! Switching to next delivery: ${nextPendingDelivery.title}.`
+        : `Great job bringing ${activeDonation.title} safely.`,
+      {
+        donations: updatedDonations,
+        activeDonationId: nextPendingDelivery ? nextPendingDelivery.id : workingState.activeDonationId,
+      }
+    );
+    setHasPostedCurrent(false);
+    setAnnouncement(
+      nextPendingDelivery
+        ? `Delivered to Hub. Next delivery loaded: ${nextPendingDelivery.title}.`
+        : `Delivered to Hub. Ready for next delivery.`
+    );
   };
 
   const handleAddVolunteer = (input: {

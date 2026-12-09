@@ -182,7 +182,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         </div>
       ) : isAwaitingHub ? (
         <div className="max-w-3xl mx-auto space-y-5">
-          {(donation.stage === 'picked_up' || donation.stage === 'arrived_at_hub') && (
+          {donation.stage === 'picked_up' && (
             <LiveTrackerCard
               donation={donation}
               assignedVolunteer={assignedVolunteer}

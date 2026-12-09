@@ -213,21 +213,31 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     onSubmitPost();
   };
 
+  const isDelivered = Boolean(
+    activeDonation &&
+      (activeDonation.stage === 'arrived_at_hub' ||
+        activeDonation.stage === 'ready_for_neighbour' ||
+        activeDonation.stage === 'collected')
+  );
+  const showTracker = Boolean(
+    hasPostedCurrent && activeDonation && activeDonation.stage !== 'blocked_unsafe' && !isDelivered
+  );
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Friendly Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            {hasPostedCurrent ? 'Food shared · Live tracking' : t.donor.heading}
+            {showTracker ? 'Food shared · Live tracking' : t.donor.heading}
           </h1>
           <p className="text-sm text-[#5e554a] mt-1.5">
-            {hasPostedCurrent
+            {showTracker
               ? 'Your food batch is checked out. Track your helper below.'
               : '3 easy steps: 1. Take a photo · 2. Check details · 3. Share!'}
           </p>
         </div>
-        {hasPostedCurrent ? (
+        {showTracker ? (
           <button
             type="button"
             onClick={onStartNewPost}
@@ -250,8 +260,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
       </div>
 
-      {/* Live Delivery Tracker ONLY shown after food checkout */}
-      {hasPostedCurrent && activeDonation && activeDonation.stage !== 'blocked_unsafe' ? (
+      {/* Live Delivery Tracker ONLY shown after food checkout until delivered */}
+      {showTracker && activeDonation ? (
         <div className="space-y-4">
           <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -284,6 +294,18 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         </div>
       ) : (
         <>
+          {isDelivered && activeDonation && (
+            <div
+              role="status"
+              className="rounded-2xl border border-[#15693b]/25 bg-[#15693b]/8 px-5 py-3.5 flex items-center gap-3 text-sm text-[#15693b]"
+            >
+              <CheckCircle className="w-5 h-5 shrink-0" weight="fill" aria-hidden="true" />
+              <span>
+                <span className="font-medium">{activeDonation.title}</span> was delivered to{' '}
+                {activeDonation.hubName}! Ready for your next food share.
+              </span>
+            </div>
+          )}
 
       {/* STEP 1: Photo + AI Auto-Fill */}
       <section className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">

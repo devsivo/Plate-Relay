@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   MapPin,
   Clock,
+  CheckCircle,
   CheckSquare,
   Square,
   HandHeart,
@@ -263,15 +264,17 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </form>
       )}
 
-      <ClockBanner
-        clockState={donation.clockState}
-        minutesRemaining={donation.minutesRemaining}
-        safeUntilLabel={donation.safeUntilLabel}
-        okLabel={t.common.safeUntil}
-        compact
-      />
+      {!isAtOrPastHub && (
+        <ClockBanner
+          clockState={donation.clockState}
+          minutesRemaining={donation.minutesRemaining}
+          safeUntilLabel={donation.safeUntilLabel}
+          okLabel={t.common.safeUntil}
+          compact
+        />
+      )}
 
-      {latestMessage && (
+      {latestMessage && !isAtOrPastHub && (
         <div
           className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 ${
             latestMessage.read
@@ -309,7 +312,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {(isPickedUp || isAtOrPastHub) && (
+      {isPickedUp && (
         <LiveTrackerCard
           donation={donation}
           assignedVolunteer={assignedVolunteer}
@@ -317,6 +320,38 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           onToggleRealGps={onToggleRealGps}
           gpsError={gpsError}
         />
+      )}
+
+      {isAtOrPastHub && (
+        <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#15693b]/10 text-[#15693b] flex items-center justify-center mx-auto">
+            <CheckCircle className="w-7 h-7" weight="fill" aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-medium text-[#1f1b16]">
+              Delivered! Ready for your next delivery
+            </h2>
+            <p className="text-sm text-[#5e554a] max-w-md mx-auto">
+              You delivered {donation.title} safely to {donation.hubName}. New pickup alerts will appear here right away when more food is shared.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onGoToHub}
+              className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+            >
+              Open Hub view →
+            </button>
+            <button
+              type="button"
+              onClick={onGoToDonor}
+              className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
+            >
+              Share food instead
+            </button>
+          </div>
+        </div>
       )}
 
       {isBlocked && (
@@ -349,7 +384,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {!isBlocked && !isEscalated && !isSearching && (
+      {!isBlocked && !isEscalated && !isSearching && !isAtOrPastHub && (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
           {/* Simple Route Strip */}
           <div className="bg-[#1c1a18] text-[#efe9de] p-6">
