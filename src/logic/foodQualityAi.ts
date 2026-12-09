@@ -14,10 +14,17 @@ import {
 export type CloudAiProvider = 'cloud-proxy' | 'gemini' | 'groq' | 'openrouter' | 'local-siglip';
 
 const PROVIDER_STORAGE = 'plate_relay_ai_provider';
+const PROVIDER_MIGRATED_KEY = 'plate_relay_ai_migrated_v2';
 const KEY_STORAGE_PREFIX = 'plate_relay_ai_key_';
 
 export function getSavedAiConfig(): { provider: CloudAiProvider; apiKey: string } {
   try {
+    if (!localStorage.getItem(PROVIDER_MIGRATED_KEY)) {
+      localStorage.setItem(PROVIDER_MIGRATED_KEY, '1');
+      if (localStorage.getItem(PROVIDER_STORAGE) === 'local-siglip') {
+        localStorage.setItem(PROVIDER_STORAGE, 'cloud-proxy');
+      }
+    }
     const raw = localStorage.getItem(PROVIDER_STORAGE);
     const provider: CloudAiProvider =
       raw === 'cloud-proxy' ||
@@ -75,11 +82,18 @@ async function getSiglipVisionModel(
       try {
         transformers = await import('@huggingface/transformers');
       } catch {
-        const cdnUrl =
-          'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.js';
-        transformers = (await import(
-          /* @vite-ignore */ cdnUrl
-        )) as typeof import('@huggingface/transformers');
+        try {
+          const localStaticUrl = `${window.location.origin}/ort/transformers.min.js`;
+          transformers = (await import(
+            /* @vite-ignore */ localStaticUrl
+          )) as typeof import('@huggingface/transformers');
+        } catch {
+          const cdnUrl =
+            'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+          transformers = (await import(
+            /* @vite-ignore */ cdnUrl
+          )) as typeof import('@huggingface/transformers');
+        }
       }
       transformers.env.allowLocalModels = false;
       transformers.env.useBrowserCache = true;

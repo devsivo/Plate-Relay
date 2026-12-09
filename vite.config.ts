@@ -400,4 +400,12 @@ function cloudVisionProxyPlugin(mode: string): Plugin {
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode)],
+  resolve: {
+    alias: {
+      '@huggingface/transformers': path.resolve(
+        process.cwd(),
+        'node_modules/@huggingface/transformers/dist/transformers.min.js'
+      ),
+    },
+  },
 }));
