@@ -137,7 +137,14 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           <span>{donation.donorName}</span>
           <span>{donation.hubName}</span>
         </div>
-        <div className="relative h-2 rounded-full bg-[#262421] overflow-hidden">
+        <div
+          className="relative h-2 rounded-full bg-[#262421] overflow-hidden"
+          role="progressbar"
+          aria-label="Volunteer relay progress to Hub"
+          aria-valuenow={progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
           <div
             className="h-full rounded-full bg-[#4cc38a] transition-[width] duration-700"
             style={{ width: `${progressPct}%` }}

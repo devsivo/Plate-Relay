@@ -75,7 +75,14 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         <div className="md:col-span-7 space-y-6">
           {/* Weekly Mission Progress Ring */}
           <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 flex items-center gap-6">
-            <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <div
+              className="relative w-24 h-24 shrink-0 flex items-center justify-center"
+              role="progressbar"
+              aria-label={`Weekly neighbourhood mission: ${gamification.neighbourhoodConfirmedPlates} of ${gamification.neighbourhoodGoalPlates} plates confirmed`}
+              aria-valuenow={gamification.neighbourhoodConfirmedPlates}
+              aria-valuemin={0}
+              aria-valuemax={gamification.neighbourhoodGoalPlates}
+            >
               <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
                 <circle
                   cx="50"
@@ -189,6 +196,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               </div>
               <button
                 type="button"
+                aria-expanded={showCvLetter}
                 onClick={() => setShowCvLetter((v) => !v)}
                 className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530]"
               >
@@ -231,6 +239,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               </span>
               <button
                 type="button"
+                aria-expanded={showDonorCsr}
                 onClick={() => setShowDonorCsr((v) => !v)}
                 className="pr-btn h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
               >

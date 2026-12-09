@@ -34,8 +34,9 @@ import {
 } from '../logic/safetyAndMatching';
 import {
   analyzeFoodPhotoQuality,
-  getSavedGeminiApiKey,
-  saveGeminiApiKey,
+  getSavedAiConfig,
+  saveAiConfig,
+  type CloudAiProvider,
 } from '../logic/foodQualityAi';
 import { ClockBanner } from './ClockBanner';
 
@@ -119,10 +120,13 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
   const [analyzingAi, setAnalyzingAi] = useState(false);
+  const [aiStatusMsg, setAiStatusMsg] = useState<string>('Running AI food quality check…');
   const [aiError, setAiError] = useState<string | null>(null);
   const [showAiSettings, setShowAiSettings] = useState(false);
-  const [geminiKeyInput, setGeminiKeyInput] = useState(() => getSavedGeminiApiKey());
-  const [geminiSavedNote, setGeminiSavedNote] = useState(false);
+  const savedAi = getSavedAiConfig();
+  const [aiProvider, setAiProvider] = useState<CloudAiProvider>(savedAi.provider);
+  const [aiKeyInput, setAiKeyInput] = useState<string>(savedAi.apiKey);
+  const [aiSavedNote, setAiSavedNote] = useState(false);
 
   const activePreset =
     draft.presetId !== 'custom_upload'
@@ -159,16 +163,17 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     overrides?: Partial<Pick<DonorDraft, 'foodCategory' | 'donorSource' | 'minutesSinceCooked' | 'keptTempControlled' | 'containerSealedConfirmed' | 'title'>>
   ) => {
     setAnalyzingAi(true);
+    setAiStatusMsg('Starting intelligent Vision AI…');
     setAiError(null);
     try {
       const analysis = await analyzeFoodPhotoQuality({
         photoDataUrl,
-        fallbackCategory: overrides?.foodCategory ?? draft.foodCategory,
         donorSource: overrides?.donorSource ?? draft.donorSource,
         minutesSinceCooked: overrides?.minutesSinceCooked ?? draft.minutesSinceCooked,
         keptTempControlled: overrides?.keptTempControlled ?? draft.keptTempControlled,
         containerSealedConfirmed:
           overrides?.containerSealedConfirmed ?? draft.containerSealedConfirmed,
+        onStatus: (msg) => setAiStatusMsg(msg),
       });
 
       const currentTitle = overrides?.title ?? draft.title;
@@ -176,11 +181,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         photoDataUrl,
         presetId: 'custom_upload',
         aiAnalysis: analysis,
-        foodCategory: analysis.detectedCategory,
-        title: currentTitle.trim() ? currentTitle : analysis.detectedFoodTitle,
+        foodCategory: analysis.isFood ? analysis.detectedCategory : draft.foodCategory,
+        title:
+          analysis.isFood && !currentTitle.trim()
+            ? analysis.detectedFoodTitle
+            : currentTitle,
       });
     } catch {
-      setAiError('Free AI check could not load right now — using fixed safety rules instead.');
+      setAiError('Vision AI failed to load (check connection for first-time model download).');
     } finally {
       setAnalyzingAi(false);
     }
@@ -205,15 +213,24 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     }
   };
 
-  const handleSaveGeminiKey = (e: React.FormEvent) => {
+  const handleSaveAiConfig = (e: React.FormEvent) => {
     e.preventDefault();
-    saveGeminiApiKey(geminiKeyInput);
-    setGeminiSavedNote(true);
-    window.setTimeout(() => setGeminiSavedNote(false), 2000);
+    saveAiConfig(aiProvider, aiKeyInput);
+    setAiSavedNote(true);
+    window.setTimeout(() => setAiSavedNote(false), 2000);
     if (draft.photoDataUrl) {
       void runPhotoAiAnalysis(draft.photoDataUrl);
     }
   };
+
+  const activeProviderLabel =
+    aiProvider === 'gemini' && aiKeyInput
+      ? 'Gemini 2.5 Vision'
+      : aiProvider === 'groq' && aiKeyInput
+      ? 'Groq Llama 4 Vision'
+      : aiProvider === 'openrouter' && aiKeyInput
+      ? 'OpenRouter Gemma 3'
+      : 'CLIP Vision AI';
 
   const handleFormSubmit = () => {
     if (!draft.donorName.trim() || !draft.title.trim()) {
@@ -275,36 +292,51 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 title="Configure AI engine"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" weight="regular" />
-                <span>{getSavedGeminiApiKey() ? 'Gemini Free AI' : 'Free Local AI'}</span>
+                <span>{activeProviderLabel}</span>
               </button>
             </div>
 
             {showAiSettings && (
               <form
-                onSubmit={handleSaveGeminiKey}
+                onSubmit={handleSaveAiConfig}
                 className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 space-y-2.5 text-xs"
               >
-                <p className="font-medium text-[#1f1b16]">
-                  AI Quality Engine
-                </p>
-                <p className="text-[#5e554a] leading-relaxed">
-                  Built-in <span className="font-medium text-[#1f1b16]">TensorFlow.js MobileNet</span> runs free in your browser with no key. Optionally add a free Google AI Studio Gemini key for deeper dish &amp; packaging inspection:
-                </p>
-                <div className="flex gap-2">
-                  <input
-                    type="password"
-                    value={geminiKeyInput}
-                    onChange={(e) => setGeminiKeyInput(e.target.value)}
-                    placeholder="Optional free Gemini API key"
-                    className="flex-1 h-9 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-mono"
-                  />
-                  <button
-                    type="submit"
-                    className="h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium"
-                  >
-                    {geminiSavedNote ? 'Saved ✓' : 'Save'}
-                  </button>
-                </div>
+                <p className="font-medium text-[#1f1b16]">Vision AI Engine</p>
+                <select
+                  value={aiProvider}
+                  onChange={(e) => {
+                    const next = e.target.value as CloudAiProvider;
+                    setAiProvider(next);
+                    saveAiConfig(next, aiKeyInput);
+                  }}
+                  className="w-full h-9 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#1f1b16]"
+                >
+                  <option value="local-clip">CLIP ViT-B/32 Vision AI (Free On-Device · No Key)</option>
+                  <option value="gemini">Google Gemini 2.5 Flash (Free AI Studio Key)</option>
+                  <option value="groq">Groq Llama 4 Scout Vision (Free Tier Key)</option>
+                  <option value="openrouter">OpenRouter Gemma 3 27B Vision (Free Key)</option>
+                </select>
+                {aiProvider !== 'local-clip' ? (
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      value={aiKeyInput}
+                      onChange={(e) => setAiKeyInput(e.target.value)}
+                      placeholder={`Paste free ${aiProvider} API key`}
+                      className="flex-1 h-9 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-mono"
+                    />
+                    <button
+                      type="submit"
+                      className="h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium"
+                    >
+                      {aiSavedNote ? 'Saved ✓' : 'Save'}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-[#5e554a] leading-relaxed">
+                    Zero-shot Vision-Language AI detects non-food images, spoilage, raw meat/fish, and food type directly in your browser.
+                  </p>
+                )}
               </form>
             )}
 
@@ -382,7 +414,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             {analyzingAi && (
               <div className="rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-xs text-[#15693b]">
                 <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" />
-                <span>Running free AI food quality check and calculating safe time…</span>
+                <span>{aiStatusMsg}</span>
               </div>
             )}
 
@@ -413,8 +445,18 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     Detected: {draft.aiAnalysis.detectedFoodTitle} (
                     {Math.round(draft.aiAnalysis.confidence * 100)}%)
                   </span>
-                  <span className="font-medium text-[#15693b]">
-                    Safe time: {safety.minutesRemaining}m (until {safeUntilLabel})
+                  <span
+                    className={`font-medium ${
+                      draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
+                        ? 'text-[#dc2626]'
+                        : 'text-[#15693b]'
+                    }`}
+                  >
+                    {draft.aiAnalysis.isFood
+                      ? `Safe time: ${safety.minutesRemaining}m (${
+                          safety.minutesRemaining > 0 ? `until ${safeUntilLabel}` : 'blocked'
+                        })`
+                      : 'Safe time: 0m (Not food)'}
                   </span>
                 </div>
 
@@ -427,6 +469,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             {/* Container Seal Self-Check */}
             <button
               type="button"
+              role="checkbox"
+              aria-checked={draft.containerSealedConfirmed}
               onClick={() =>
                 onUpdateDraft({
                   containerSealedConfirmed: !draft.containerSealedConfirmed,
@@ -440,9 +484,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               }`}
             >
               {draft.containerSealedConfirmed ? (
-                <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" />
+                <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
               ) : (
-                <Square className="w-4 h-4 text-[#b45309] shrink-0" weight="regular" />
+                <Square className="w-4 h-4 text-[#b45309] shrink-0" weight="regular" aria-hidden="true" />
               )}
               <span>Containers sealed and covered</span>
             </button>
@@ -529,14 +573,16 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
 
           <div>
-            <span className="block text-xs font-medium text-[#5e554a] mb-2">
+            <span id="donor-category-label" className="block text-xs font-medium text-[#5e554a] mb-2">
               {t.donor.foodType}
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-labelledby="donor-category-label">
               {ALL_CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
+                  role="radio"
+                  aria-checked={draft.foodCategory === cat.id}
                   onClick={() => onUpdateDraft({ foodCategory: cat.id })}
                   className={`pr-btn h-11 px-3 rounded-[10px] text-sm font-medium border ${
                     draft.foodCategory === cat.id
@@ -551,14 +597,16 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
 
           <div>
-            <span className="block text-xs font-medium text-[#5e554a] mb-2">
+            <span id="donor-source-label" className="block text-xs font-medium text-[#5e554a] mb-2">
               {t.donor.sourceType}
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-labelledby="donor-source-label">
               {ALL_SOURCES.map((src) => (
                 <button
                   key={src.id}
                   type="button"
+                  role="radio"
+                  aria-checked={draft.donorSource === src.id}
                   onClick={() => onUpdateDraft({ donorSource: src.id })}
                   className={`pr-btn h-11 px-3 rounded-[10px] text-sm font-medium border ${
                     draft.donorSource === src.id
@@ -575,10 +623,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           {/* Portions & Cooked Time */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <span className="block text-xs font-medium text-[#5e554a] mb-2">
+              <span id="donor-portions-label" className="block text-xs font-medium text-[#5e554a] mb-2">
                 {t.donor.portionsLabel}
               </span>
-              <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-11">
+              <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-11" role="group" aria-labelledby="donor-portions-label">
                 <button
                   type="button"
                   aria-label="Decrease portions"
@@ -587,7 +635,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 >
                   −
                 </button>
-                <span className="flex-1 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16]">
+                <span className="flex-1 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16]" aria-live="polite">
                   {draft.portions}
                 </span>
                 <button
@@ -602,10 +650,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </div>
 
             <div>
-              <span className="block text-xs font-medium text-[#5e554a] mb-2">
+              <span id="donor-cooked-label" className="block text-xs font-medium text-[#5e554a] mb-2">
                 {t.donor.cookedAt}
               </span>
-              <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-11">
+              <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-11" role="group" aria-labelledby="donor-cooked-label">
                 <button
                   type="button"
                   aria-label="Decrease minutes since cooked"
@@ -616,7 +664,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 >
                   −
                 </button>
-                <span className="flex-1 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16]">
+                <span className="flex-1 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16]" aria-live="polite">
                   {draft.minutesSinceCooked}m
                 </span>
                 <button
@@ -635,28 +683,29 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
           <label className="h-12 flex items-center justify-between gap-3 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
             <span className="flex items-center gap-2.5 text-sm font-normal text-[#1f1b16]">
-              <ThermometerHot className="w-4 h-4 text-[#7b7266]" weight="regular" />
+              <ThermometerHot className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
               {t.donor.keptHotOrChilled}
             </span>
             <input
               type="checkbox"
               checked={draft.keptTempControlled}
               onChange={() => onUpdateDraft({ keptTempControlled: !draft.keptTempControlled })}
-              className="w-4 h-4 accent-[#15693b] rounded"
+              className="w-5 h-5 accent-[#15693b] rounded"
             />
           </label>
 
           <div>
-            <span className="block text-xs font-medium text-[#5e554a] mb-2">Dietary tags</span>
-            <div className="flex flex-wrap gap-2">
+            <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">Dietary tags</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-labelledby="donor-dietary-label">
               {ALL_DIETARY.map((tag) => {
                 const active = draft.dietaryTags.includes(tag);
                 return (
                   <button
                     key={tag}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => onToggleDietaryTag(tag)}
-                    className={`h-9 px-3 rounded-md text-xs font-medium border transition-colors ${
+                    className={`min-h-[40px] px-3 rounded-md text-xs font-medium border transition-colors ${
                       active
                         ? 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/30'
                         : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:bg-[#efe9df]'
@@ -671,14 +720,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
 
           {validationMsg && (
-            <div className="rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs font-medium text-[#78350f]">
+            <div role="alert" className="rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs font-medium text-[#78350f]">
               {validationMsg}
             </div>
           )}
 
           {safety.isBlocked && safety.blockReason && (
-            <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-4 flex items-start gap-2.5 text-[#7f1d1d]">
-              <WarningOctagon className="w-4 h-4 shrink-0 text-[#dc2626] mt-0.5" weight="regular" />
+            <div role="alert" className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-4 flex items-start gap-2.5 text-[#7f1d1d]">
+              <WarningOctagon className="w-4 h-4 shrink-0 text-[#dc2626] mt-0.5" weight="regular" aria-hidden="true" />
               <div className="text-xs">
                 <p className="font-medium">Blocked by safety rule</p>
                 <p className="mt-0.5">{safety.blockReason}</p>
@@ -687,8 +736,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           )}
 
           {!safety.isBlocked && safety.requiresStewardReview && (
-            <div className="rounded-lg border border-[#b45309]/20 bg-[#fffbeb] p-4 flex items-start gap-2.5 text-[#78350f]">
-              <Warning className="w-4 h-4 shrink-0 text-[#b45309] mt-0.5" weight="regular" />
+            <div role="status" className="rounded-lg border border-[#b45309]/20 bg-[#fffbeb] p-4 flex items-start gap-2.5 text-[#78350f]">
+              <Warning className="w-4 h-4 shrink-0 text-[#b45309] mt-0.5" weight="regular" aria-hidden="true" />
               <p className="text-xs font-medium">
                 {mergedFlags.find((f) => f.severity === 'review')?.message}
               </p>

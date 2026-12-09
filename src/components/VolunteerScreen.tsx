@@ -177,10 +177,11 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
         <button
           type="button"
+          aria-expanded={showAddVol}
           onClick={() => setShowAddVol((v) => !v)}
-          className="pr-btn h-10 inline-flex items-center gap-2 px-3.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+          className="pr-btn h-11 inline-flex items-center gap-2 px-3.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
         >
-          <UserPlus className="w-4 h-4 text-[#7b7266]" weight="regular" />
+          <UserPlus className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
           <span>Add volunteer</span>
         </button>
       </div>
@@ -191,21 +192,23 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
         >
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-[#5e554a] mb-1">Volunteer name</label>
+            <label htmlFor="add-vol-name" className="block text-xs font-medium text-[#5e554a] mb-1">Volunteer name</label>
             <input
+              id="add-vol-name"
               type="text"
               value={volName}
               onChange={(e) => setVolName(e.target.value)}
               placeholder="e.g. Dilshan K."
-              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5e554a] mb-1">Vehicle</label>
+            <label htmlFor="add-vol-vehicle" className="block text-xs font-medium text-[#5e554a] mb-1">Vehicle</label>
             <select
+              id="add-vol-vehicle"
               value={volVehicle}
               onChange={(e) => setVolVehicle(e.target.value as VolunteerCandidate['vehicle'])}
-              className="w-full h-10 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+              className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
             >
               <option value="Scooter">Scooter</option>
               <option value="Bicycle">Bicycle</option>
@@ -214,29 +217,30 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5e554a] mb-1">ETA (min)</label>
+            <label htmlFor="add-vol-eta" className="block text-xs font-medium text-[#5e554a] mb-1">ETA (min)</label>
             <input
+              id="add-vol-eta"
               type="number"
               min={1}
               max={45}
               value={volEta}
               onChange={(e) => setVolEta(Number(e.target.value))}
-              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm font-mono"
+              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm font-mono"
             />
           </div>
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs text-[#1f1b16]">
+            <label className="flex items-center gap-1.5 text-xs text-[#1f1b16] min-h-[44px]">
               <input
                 type="checkbox"
                 checked={volBadge}
                 onChange={(e) => setVolBadge(e.target.checked)}
-                className="accent-[#15693b]"
+                className="w-4 h-4 accent-[#15693b]"
               />
               <span>Safety badge</span>
             </label>
             <button
               type="submit"
-              className="pr-btn h-10 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium ml-auto"
+              className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium ml-auto"
             >
               Save
             </button>
@@ -429,6 +433,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <button
                       key={item.key}
                       type="button"
+                      role="checkbox"
+                      aria-checked={checked}
                       disabled={isAtOrPastHub || isExpired}
                       onClick={() => onToggleChecklist(item.key)}
                       className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm font-normal transition-colors ${
@@ -438,9 +444,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       }`}
                     >
                       {checked ? (
-                        <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" />
+                        <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
                       ) : (
-                        <Square className="w-4 h-4 text-[#7b7266] shrink-0" weight="regular" />
+                        <Square className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
                       )}
                       <span>{item.label}</span>
                     </button>
@@ -524,18 +530,20 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               <div className="pt-3 border-t border-[#1f1b16]/10">
                 <button
                   type="button"
+                  aria-expanded={showMatchInfo}
+                  aria-controls="match-breakdown-list"
                   onClick={() => setShowMatchInfo((v) => !v)}
-                  className="text-xs font-medium text-[#5e554a] hover:text-[#1f1b16] flex items-center gap-1.5 transition-colors"
+                  className="min-h-[36px] text-xs font-medium text-[#5e554a] hover:text-[#1f1b16] flex items-center gap-1.5 transition-colors"
                 >
                   <span>Why this match</span>
                   {showMatchInfo ? (
-                    <CaretUp className="w-4 h-4" weight="regular" />
+                    <CaretUp className="w-4 h-4" weight="regular" aria-hidden="true" />
                   ) : (
-                    <CaretDown className="w-4 h-4" weight="regular" />
+                    <CaretDown className="w-4 h-4" weight="regular" aria-hidden="true" />
                   )}
                 </button>
                 {showMatchInfo && (
-                  <div className="mt-3 space-y-2">
+                  <div id="match-breakdown-list" className="mt-3 space-y-2">
                     {volunteers.map((v) => (
                       <div
                         key={v.id}
@@ -546,7 +554,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                         </span>
                         <span
                           className={`font-mono tabular-nums ${
-                            v.eligible ? 'text-[#15693b] font-medium' : 'text-[#7b7266]'
+                            v.eligible ? 'text-[#15693b] font-medium' : 'text-[#5c5347]'
                           }`}
                         >
                           {v.eligible ? `${v.matchScore} pts` : v.ineligibleReason}

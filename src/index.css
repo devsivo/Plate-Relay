@@ -9,7 +9,7 @@
     --pr-raised: #efe9df;
     --pr-ink: #1f1b16;
     --pr-secondary: #5e554a;
-    --pr-muted: #7b7266;
+    --pr-muted: #5c5347;
     --pr-dark-card: #1c1a18;
     --pr-dark-raised: #262421;
     --pr-dark-ink: #efe9de;
@@ -17,6 +17,10 @@
     --pr-accent: #15693b;
     --pr-accent-hover: #115530;
     --pr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html.a11y-large-text {
+    font-size: 118.75%;
   }
 
   body {
@@ -31,7 +35,38 @@
 }
 
 *:focus-visible {
-  outline: 2px solid var(--pr-accent);
+  outline: 2.5px solid var(--pr-accent);
+  outline-offset: 2px;
+}
+
+/* High-contrast accessibility mode */
+html.a11y-high-contrast {
+  --pr-bg: #ffffff;
+  --pr-card: #ffffff;
+  --pr-raised: #f0ece3;
+  --pr-ink: #0f0d0a;
+  --pr-secondary: #2b2620;
+  --pr-muted: #2b2620;
+  --pr-accent: #0d502b;
+  --pr-accent-hover: #08381d;
+}
+
+html.a11y-high-contrast body {
+  background-color: #ffffff;
+  color: #0f0d0a;
+}
+
+html.a11y-high-contrast .border {
+  border-color: rgba(15, 13, 10, 0.38) !important;
+}
+
+html.a11y-high-contrast .text-\[\#5e554a\],
+html.a11y-high-contrast .text-\[\#7b7266\] {
+  color: #2b2620 !important;
+}
+
+html.a11y-high-contrast *:focus-visible {
+  outline: 3px solid #0d502b;
   outline-offset: 2px;
 }
 
@@ -76,14 +111,12 @@
   animation: prEnterUp 320ms var(--pr-ease) both;
 }
 
-.a11y-large-text {
-  font-size: 112.5%;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pr-enter,
   .pr-btn,
-  .pr-card-interactive {
+  .pr-card-interactive,
+  .animate-pulse,
+  .animate-spin {
     animation: none !important;
     transition: none !important;
     transform: none !important;

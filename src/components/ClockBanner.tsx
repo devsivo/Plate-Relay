@@ -60,8 +60,12 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
   return (
     <div
       className={`rounded-2xl ${s.card} ${compact ? 'px-5 py-3' : 'p-5'}`}
-      role="status"
-      aria-live="polite"
+      role="region"
+      aria-label={`Safe-Until Clock: ${clockState}, ${
+        clockState === 'RED'
+          ? 'expired, do not share or hand out'
+          : `${minutesRemaining} minutes remaining until ${safeUntilLabel}`
+      }`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">

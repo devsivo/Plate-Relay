@@ -134,8 +134,9 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             <button
               key={l.id}
               type="button"
+              aria-pressed={language === l.id}
               onClick={() => onChangeLanguage(l.id)}
-              className={`h-8 px-3 rounded-lg text-xs font-medium transition-colors ${
+              className={`h-9 px-3 rounded-lg text-xs font-medium transition-colors ${
                 language === l.id
                   ? 'bg-[#1f1b16] text-[#fdfbf7]'
                   : 'text-[#5e554a] hover:text-[#1f1b16]'
@@ -149,16 +150,17 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
 
       {/* Neighbour Dietary Filter */}
       <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-medium text-[#5e554a]">Your dietary needs</span>
-        <div className="flex flex-wrap gap-2">
+        <span id="neighbour-dietary-label" className="text-xs font-medium text-[#5e554a]">Your dietary needs</span>
+        <div className="flex flex-wrap gap-2" role="group" aria-labelledby="neighbour-dietary-label">
           {ALL_DIETARY.map((tag) => {
             const active = neighbourDietaryPrefs.includes(tag);
             return (
               <button
                 key={tag}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onToggleDietaryPref(tag)}
-                className={`h-8 px-3 rounded-md text-xs font-medium border transition-colors ${
+                className={`min-h-[40px] px-3 rounded-md text-xs font-medium border transition-colors ${
                   active
                     ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
                     : 'bg-[#f7f4ee] text-[#5e554a] border-[#1f1b16]/10 hover:bg-[#efe9df]'
@@ -247,7 +249,10 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
 
             {/* Warm Dark Plate Pass Ticket Moment */}
             <div className="rounded-xl bg-[#1c1a18] text-[#efe9de] py-7 px-4 text-center space-y-2">
-              <p className="font-mono tabular-nums text-4xl sm:text-5xl font-semibold tracking-[0.28em] pl-2">
+              <p
+                className="font-mono tabular-nums text-4xl sm:text-5xl font-semibold tracking-[0.28em] pl-2"
+                aria-label={`Your private Plate Pass code is ${spacedCode}`}
+              >
                 {spacedCode}
               </p>
               <p className="text-xs font-medium text-[#4cc38a]">{t.neighbour.showCodeHint}</p>
@@ -371,12 +376,13 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 value={smsText}
                 onChange={(e) => setSmsText(e.target.value.replace(/[^12]/g, ''))}
                 placeholder="Type 1 or 2..."
-                className="flex-1 h-10 px-3 rounded-lg bg-[#262421] border border-[#efe9de]/15 text-xs font-mono text-[#efe9de] placeholder:text-[#aaa398]"
+                aria-label="Enter SMS reply: 1 if coming, 2 to pass on"
+                className="flex-1 h-11 px-3 rounded-lg bg-[#262421] border border-[#efe9de]/15 text-xs font-mono text-[#efe9de] placeholder:text-[#aaa398]"
               />
               <button
                 type="submit"
                 disabled={!smsText || donation.stage === 'collected'}
-                className="h-10 px-3 rounded-lg bg-[#efe9de] text-[#1c1a18] text-xs font-medium disabled:opacity-40"
+                className="h-11 px-3.5 rounded-lg bg-[#efe9de] text-[#1c1a18] text-xs font-medium disabled:opacity-40"
               >
                 Send
               </button>

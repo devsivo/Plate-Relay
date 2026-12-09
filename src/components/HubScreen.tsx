@@ -127,10 +127,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         </div>
         <button
           type="button"
+          aria-expanded={showPaperSheet}
           onClick={() => setShowPaperSheet((v) => !v)}
           className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
         >
-          <Printer className="w-4 h-4 text-[#7b7266]" weight="regular" />
+          <Printer className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
           <span>{t.hub.paperBackupBtn}</span>
         </button>
       </div>
@@ -144,7 +145,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="pr-btn h-9 px-3 rounded-[10px] bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium"
+              className="pr-btn h-10 px-3 rounded-[10px] bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium"
             >
               Print
             </button>
@@ -156,13 +157,16 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse border border-[#1f1b16]/15 font-mono tabular-nums">
+                <caption className="sr-only">
+                  Offline Paper Backup Sheet for {donation.hubName}
+                </caption>
                 <thead>
                   <tr className="bg-[#efe9df] text-[#1f1b16]">
-                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Plate Pass</th>
-                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Portions</th>
-                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Diet</th>
-                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">OK Until</th>
-                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Given</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Plate Pass</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Portions</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Diet</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">OK Until</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Given</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -257,6 +261,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       <button
                         key={item.key}
                         type="button"
+                        role="checkbox"
+                        aria-checked={checked}
                         disabled={isConfirmedReady || isExpired}
                         onClick={() => onToggleHubCheck(item.key)}
                         className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm font-normal transition-colors ${
@@ -266,9 +272,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         }`}
                       >
                         {checked ? (
-                          <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" />
+                          <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
                         ) : (
-                          <Square className="w-4 h-4 text-[#7b7266] shrink-0" weight="regular" />
+                          <Square className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
                         )}
                         <span>{item.label}</span>
                       </button>
@@ -326,6 +332,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     </button>
                     <button
                       type="button"
+                      aria-expanded={showRejectPicker}
                       onClick={() => setShowRejectPicker((v) => !v)}
                       className="pr-btn h-12 px-4 rounded-[10px] border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2] flex items-center justify-center gap-2"
                     >
@@ -459,6 +466,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
               {handoutFeedback && (
                 <div
+                  role={handoutFeedback.ok ? 'status' : 'alert'}
+                  aria-live="polite"
                   className={`rounded-lg p-3 text-xs font-medium ${
                     handoutFeedback.ok
                       ? 'bg-[#15693b]/10 border border-[#15693b]/20 text-[#15693b]'

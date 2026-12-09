@@ -13,6 +13,7 @@ import {
   Play,
   X,
   Trash,
+  CircleHalf,
 } from '@phosphor-icons/react';
 import type {
   DietaryTag,
@@ -143,11 +144,38 @@ function loadSavedLocation(): ResolvedLocation | null {
 }
 
 export function App() {
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem('plate_relay_lang') as Language | null;
+      return saved === 'si' || saved === 'ta' || saved === 'en' ? saved : 'en';
+    } catch {
+      return 'en';
+    }
+  });
   const [activeRole, setActiveRole] = useState<RoleTab>('donor');
-  const [largeText, setLargeText] = useState(false);
-  const [lowDataMode, setLowDataMode] = useState(false);
+  const [largeText, setLargeText] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('plate_relay_large_text') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [highContrast, setHighContrast] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('plate_relay_high_contrast') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [lowDataMode, setLowDataMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('plate_relay_low_data') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [announcement, setAnnouncement] = useState<string>('');
 
   // Demo mode state
   const [demoMode, setDemoMode] = useState(false);
@@ -176,6 +204,21 @@ export function App() {
     const timer = window.setInterval(() => setNowMs(Date.now()), 15000);
     return () => window.clearInterval(timer);
   }, []);
+
+  // Sync root document accessibility attributes (lang, root font scaling, high contrast)
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.classList.toggle('a11y-large-text', largeText);
+    document.documentElement.classList.toggle('a11y-high-contrast', highContrast);
+    try {
+      localStorage.setItem('plate_relay_lang', language);
+      localStorage.setItem('plate_relay_large_text', String(largeText));
+      localStorage.setItem('plate_relay_high_contrast', String(highContrast));
+      localStorage.setItem('plate_relay_low_data', String(lowDataMode));
+    } catch {
+      // ignore storage errors
+    }
+  }, [language, largeText, highContrast, lowDataMode]);
 
   const [gpsError, setGpsError] = useState<string | null>(null);
 
@@ -528,11 +571,13 @@ export function App() {
     }
     setDemoMode(true);
     loadDemoScenario('normal');
+    setAnnouncement('Entered Demo mode with sample scenario.');
   };
 
   const handleExitDemo = () => {
     setDemoMode(false);
     setLowDataMode(false);
+    setAnnouncement('Exited Demo mode. Restored working model.');
     try {
       const backupRaw = localStorage.getItem(REAL_BACKUP_KEY);
       if (backupRaw) {
@@ -748,6 +793,11 @@ export function App() {
       lastPostedDraft: { ...draft },
     }));
     setHasPostedCurrent(true);
+    setAnnouncement(
+      safety.isBlocked
+        ? `Batch blocked by safety rule: ${safety.blockReason}`
+        : `Batch posted. Searching for nearest eligible volunteer and food receiver.`
+    );
   };
 
   // Helper to update the active donation in state
@@ -803,6 +853,7 @@ export function App() {
         `3-point pickup check passed. ETA ${d.legEtaMinutes} min to ${d.hubName}.`
       ),
     }));
+    setAnnouncement(`Leg accepted. Live volunteer location and ${activeDonation.legEtaMinutes}-minute ETA shared with Provider and Receiver.`);
   };
 
   const handleToggleRealGps = () => {
@@ -1271,9 +1322,22 @@ export function App() {
   return (
     <div
       className={`min-h-[100dvh] bg-[#f7f4ee] text-[#1f1b16] flex flex-col ${
-        largeText ? 'a11y-large-text' : ''
-      } ${lowDataMode ? 'low-data-mode' : ''}`}
+        lowDataMode ? 'low-data-mode' : ''
+      }`}
     >
+      {/* Skip to main content for keyboard & screen reader users */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-[#15693b] focus:text-[#fdfbf7] focus:text-sm focus:font-medium"
+      >
+        Skip to main content
+      </a>
+
+      {/* Screen reader polite status announcements */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
+
       {/* Opaque 64px header on warm ramp */}
       <header className="sticky top-0 z-30 bg-[#fdfbf7] border-b border-[#1f1b16]/10 no-print">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -1367,19 +1431,28 @@ export function App() {
               )}
             </button>
 
-            <div className="hidden sm:inline-flex rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] p-0.5">
+            <div
+              className="hidden sm:inline-flex rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] p-0.5"
+              role="group"
+              aria-label="Language"
+            >
               {(
                 [
-                  { id: 'en', label: 'EN' },
-                  { id: 'si', label: 'සිං' },
-                  { id: 'ta', label: 'தமி' },
+                  { id: 'en', label: 'EN', full: 'English' },
+                  { id: 'si', label: 'සිං', full: 'Sinhala' },
+                  { id: 'ta', label: 'தமி', full: 'Tamil' },
                 ] as const
               ).map((l) => (
                 <button
                   key={l.id}
                   type="button"
-                  onClick={() => setLanguage(l.id)}
-                  className={`h-8 px-2.5 rounded-lg text-xs font-medium transition-colors ${
+                  aria-label={`Switch language to ${l.full}`}
+                  aria-pressed={language === l.id}
+                  onClick={() => {
+                    setLanguage(l.id);
+                    setAnnouncement(`Language changed to ${l.full}`);
+                  }}
+                  className={`h-9 px-2.5 rounded-lg text-xs font-medium transition-colors ${
                     language === l.id
                       ? 'bg-[#1f1b16] text-[#fdfbf7]'
                       : 'text-[#5e554a] hover:text-[#1f1b16]'
@@ -1392,31 +1465,102 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => setLargeText((v) => !v)}
+              onClick={() => {
+                setLargeText((v) => {
+                  const next = !v;
+                  setAnnouncement(next ? 'Large text enabled' : 'Large text disabled');
+                  return next;
+                });
+              }}
+              aria-label="Toggle large text"
               title="Large text"
               aria-pressed={largeText}
-              className={`h-9 w-9 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
+              className={`h-10 w-10 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
                 largeText
                   ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
                   : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
               }`}
             >
-              <TextAa className="w-4 h-4" weight="regular" />
+              <TextAa className="w-4 h-4" weight="regular" aria-hidden="true" />
             </button>
 
             <button
               type="button"
-              onClick={() => setLowDataMode((v) => !v)}
+              onClick={() => {
+                setHighContrast((v) => {
+                  const next = !v;
+                  setAnnouncement(next ? 'High contrast mode enabled' : 'High contrast mode disabled');
+                  return next;
+                });
+              }}
+              aria-label="Toggle high contrast"
+              title="High contrast"
+              aria-pressed={highContrast}
+              className={`h-10 w-10 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
+                highContrast
+                  ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
+                  : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
+              }`}
+            >
+              <CircleHalf className="w-4 h-4" weight="regular" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setLowDataMode((v) => {
+                  const next = !v;
+                  setAnnouncement(next ? 'Low-data mode enabled' : 'Low-data mode disabled');
+                  return next;
+                });
+              }}
+              aria-label="Toggle low-data mode"
               title="Low-data mode"
               aria-pressed={lowDataMode}
-              className={`h-9 w-9 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
+              className={`h-10 w-10 inline-flex items-center justify-center rounded-[10px] border transition-colors ${
                 lowDataMode
                   ? 'bg-[#a14d0a] text-[#fdfbf7] border-[#a14d0a]'
                   : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
               }`}
             >
-              <WifiSlash className="w-4 h-4" weight="regular" />
+              <WifiSlash className="w-4 h-4" weight="regular" aria-hidden="true" />
             </button>
+          </div>
+        </div>
+
+        {/* Mobile compact language bar so Sinhala & Tamil stay 1-tap reachable */}
+        <div
+          className="sm:hidden border-t border-[#1f1b16]/10 px-4 py-1.5 flex items-center justify-between bg-[#f7f4ee]"
+          role="group"
+          aria-label="Mobile language switcher"
+        >
+          <span className="text-xs text-[#5e554a]">Language</span>
+          <div className="inline-flex rounded-lg border border-[#1f1b16]/10 bg-[#efe9df] p-0.5">
+            {(
+              [
+                { id: 'en', label: 'EN', full: 'English' },
+                { id: 'si', label: 'සිං', full: 'Sinhala' },
+                { id: 'ta', label: 'தமி', full: 'Tamil' },
+              ] as const
+            ).map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                aria-label={`Switch language to ${l.full}`}
+                aria-pressed={language === l.id}
+                onClick={() => {
+                  setLanguage(l.id);
+                  setAnnouncement(`Language changed to ${l.full}`);
+                }}
+                className={`h-8 px-2.5 rounded-md text-xs font-medium transition-colors ${
+                  language === l.id
+                    ? 'bg-[#1f1b16] text-[#fdfbf7]'
+                    : 'text-[#5e554a] hover:text-[#1f1b16]'
+                }`}
+              >
+                {l.label}
+              </button>
+            ))}
           </div>
         </div>
       </header>
@@ -1465,8 +1609,10 @@ export function App() {
 
       {/* Main Content Container */}
       <main
+        id="main-content"
+        tabIndex={-1}
         key={activeRole}
-        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 pb-24 md:pb-12 pr-enter"
+        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 pb-24 md:pb-12 pr-enter focus:outline-none"
       >
         {/* Active Batches Switcher when batches exist */}
         {liveDonations.length > 0 && activeRole !== 'donor' && (
