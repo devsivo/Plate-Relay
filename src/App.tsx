@@ -52,6 +52,8 @@ import { LocationModal } from './components/LocationModal';
 import { PlateRelayLogo } from './components/PlateRelayLogo';
 import {
   detectBrowserLocation,
+  getHubCoordinates,
+  haversineMeters,
   resolveManualLocation,
   type ResolvedLocation,
 } from './logic/location';
@@ -175,6 +177,8 @@ export function App() {
     return () => window.clearInterval(timer);
   }, []);
 
+  const [gpsError, setGpsError] = useState<string | null>(null);
+
   // Persist real working state whenever not in demo mode
   useEffect(() => {
     if (demoMode) return;
@@ -253,6 +257,178 @@ export function App() {
 
   const shortArea =
     userLocation.areaLabel.split('·').pop()?.trim() || userLocation.areaLabel;
+
+  const assignedVolunteerForActive = useMemo(() => {
+    if (!activeDonation?.assignedVolunteerId) return null;
+    return (
+      workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId) || null
+    );
+  }, [activeDonation, workingState.volunteers]);
+
+  // Auto-complete "searching for volunteer & food receiver" step after 1.1s
+  useEffect(() => {
+    const searchingBatches = workingState.donations.filter(
+      (d) => d.stage === 'searching_matches'
+    );
+    if (searchingBatches.length === 0) return;
+
+    const timer = window.setTimeout(() => {
+      setWorkingState((prev) => ({
+        ...prev,
+        donations: prev.donations.map((d) => {
+          if (d.stage !== 'searching_matches') return d;
+          const nextStage = d.assignedVolunteerId
+            ? 'offered_to_volunteer'
+            : 'escalated_to_hub';
+          return {
+            ...d,
+            stage: nextStage,
+          };
+        }),
+      }));
+    }, 1100);
+
+    return () => window.clearTimeout(timer);
+  }, [workingState.donations]);
+
+  // Live route telemetry progression while volunteer is in transit (unless real device GPS is active)
+  useEffect(() => {
+    if (
+      !activeDonation ||
+      activeDonation.stage !== 'picked_up' ||
+      !activeDonation.liveTracking?.active ||
+      activeDonation.liveTracking.usingRealGps
+    ) {
+      return;
+    }
+
+    const hubCoords = getHubCoordinates(activeDonation.hubName);
+    const interval = window.setInterval(() => {
+      const now = Date.now();
+      setWorkingState((prev) => ({
+        ...prev,
+        donations: prev.donations.map((d) => {
+          if (
+            d.id !== activeDonation.id ||
+            d.stage !== 'picked_up' ||
+            !d.liveTracking ||
+            d.liveTracking.usingRealGps
+          ) {
+            return d;
+          }
+          const nextPct = Math.min(95, d.liveTracking.progressPct + 6);
+          const ratioRemaining = Math.max(0.05, (100 - nextPct) / 100);
+          const nextLat = d.liveTracking.lat + (hubCoords.lat - d.liveTracking.lat) * 0.18;
+          const nextLng = d.liveTracking.lng + (hubCoords.lng - d.liveTracking.lng) * 0.18;
+          const nextDist = Number((d.legDistanceKm * ratioRemaining).toFixed(2));
+          const nextEta = Math.max(1, Math.ceil(d.legEtaMinutes * ratioRemaining));
+          const locationLabel =
+            nextPct < 35
+              ? `Departed ${d.donorName}`
+              : nextPct < 75
+              ? `En route through ${d.donorArea}`
+              : `Approaching ${d.hubName}`;
+
+          return {
+            ...d,
+            liveTracking: {
+              ...d.liveTracking,
+              lat: nextLat,
+              lng: nextLng,
+              locationLabel,
+              progressPct: nextPct,
+              etaMinutes: nextEta,
+              distanceRemainingKm: nextDist,
+              lastUpdatedLabel: formatClockTime(now),
+              lastUpdatedMs: now,
+            },
+          };
+        }),
+      }));
+    }, 2500);
+
+    return () => window.clearInterval(interval);
+  }, [
+    activeDonation?.id,
+    activeDonation?.stage,
+    activeDonation?.hubName,
+    activeDonation?.liveTracking?.active,
+    activeDonation?.liveTracking?.usingRealGps,
+  ]);
+
+  // Real device GPS watcher when volunteer enables "Share Live GPS"
+  useEffect(() => {
+    if (
+      !activeDonation ||
+      activeDonation.stage !== 'picked_up' ||
+      !activeDonation.liveTracking?.usingRealGps
+    ) {
+      return;
+    }
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setGpsError('Geolocation is not supported on this browser.');
+      return;
+    }
+
+    const hubCoords = getHubCoordinates(activeDonation.hubName);
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setGpsError(null);
+        const now = Date.now();
+        const { latitude, longitude } = pos.coords;
+        const metersToHub = haversineMeters(latitude, longitude, hubCoords.lat, hubCoords.lng);
+        const distKm = Number((metersToHub / 1000).toFixed(2));
+        const etaMin = Math.max(1, Math.ceil((distKm / 18) * 60)); // ~18 km/h urban relay speed
+        const totalMeters = Math.max(400, activeDonation.legDistanceKm * 1000);
+        const progressPct = Math.min(
+          98,
+          Math.max(10, Math.round((1 - metersToHub / totalMeters) * 100))
+        );
+
+        setWorkingState((prev) => ({
+          ...prev,
+          donations: prev.donations.map((d) =>
+            d.id === activeDonation.id && d.liveTracking
+              ? {
+                  ...d,
+                  liveTracking: {
+                    ...d.liveTracking,
+                    lat: latitude,
+                    lng: longitude,
+                    locationLabel: `Live GPS · ${distKm} km from ${d.hubName}`,
+                    progressPct,
+                    etaMinutes: etaMin,
+                    distanceRemainingKm: distKm,
+                    lastUpdatedLabel: formatClockTime(now),
+                    lastUpdatedMs: now,
+                  },
+                }
+              : d
+          ),
+        }));
+      },
+      () => {
+        setGpsError('Could not read live GPS — continuing with route estimate.');
+        setWorkingState((prev) => ({
+          ...prev,
+          donations: prev.donations.map((d) =>
+            d.id === activeDonation.id && d.liveTracking
+              ? { ...d, liveTracking: { ...d.liveTracking, usingRealGps: false } }
+              : d
+          ),
+        }));
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
+
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [
+    activeDonation?.id,
+    activeDonation?.stage,
+    activeDonation?.hubName,
+    activeDonation?.legDistanceKm,
+    activeDonation?.liveTracking?.usingRealGps,
+  ]);
 
   // Dynamically computed community & gamification metrics from actual batches
   const gamification: GamificationState = useMemo(() => {
@@ -454,6 +630,26 @@ export function App() {
       workingState.donations.length + 1
     ).padStart(2, '0')}`;
 
+    const matchedDietary = draft.dietaryTags.length ? draft.dietaryTags : (['Veg'] as DietaryTag[]);
+    const receiverAlias = `Neighbour #N-${11 + workingState.donations.length}`;
+    const receiverDistance = Math.max(250, Math.round(userLocation.distanceMeters * 0.75));
+    const nowTimeLabel = formatClockTime(now);
+
+    const initialVolunteerMessages =
+      !safety.isBlocked && firstEligible
+        ? [
+            {
+              id: `msg-${now}`,
+              volunteerId: firstEligible.id,
+              volunteerName: firstEligible.name,
+              timestamp: nowTimeLabel,
+              title: `Pickup request: ${draft.portions} portions from ${draft.donorName.trim()}`,
+              body: `${draft.title.trim()} (${matchedDietary.join(', ')}). Deliver to ${userLocation.hubName} (${firstEligible.etaMinutes} min · ${firstEligible.distanceKm} km). Safe until ${safeUntilLabel}.`,
+              read: false,
+            },
+          ]
+        : [];
+
     const newDonation: RelayDonation = {
       id: batchId,
       createdAtMs: now,
@@ -475,18 +671,14 @@ export function App() {
       minutesRemaining: safety.minutesRemaining,
       clockState: safety.clockState,
       keptTempControlled: draft.keptTempControlled,
-      dietaryTags: draft.dietaryTags.length ? draft.dietaryTags : ['Veg'],
+      dietaryTags: matchedDietary,
       photoPresetId: draft.presetId,
       photoDataUrl: draft.photoDataUrl,
       aiAnalysis: draft.aiAnalysis,
       aiSummary: draft.aiAnalysis?.summary || safety.ruleExplanation,
       aiConfidence: draft.aiAnalysis?.confidence ?? 1,
       aiFlags: safety.detectedFlags,
-      stage: safety.isBlocked
-        ? 'blocked_unsafe'
-        : firstEligible
-        ? 'offered_to_volunteer'
-        : 'escalated_to_hub',
+      stage: safety.isBlocked ? 'blocked_unsafe' : 'searching_matches',
       legNumber: 1,
       totalLegs: 1,
       legEtaMinutes: firstEligible ? firstEligible.etaMinutes : 15,
@@ -494,6 +686,17 @@ export function App() {
       deliverByLabel: formatClockTime(deliverByMs),
       assignedVolunteerId: firstEligible ? firstEligible.id : null,
       declinedVolunteerIds: [],
+      matchedReceiver: safety.isBlocked
+        ? undefined
+        : {
+            alias: receiverAlias,
+            area: shortArea,
+            distanceFromHubMeters: receiverDistance,
+            matchedDietaryTags: matchedDietary,
+            channel: lowDataMode ? 'Basic Phone SMS' : 'App + SMS',
+            matchedAtLabel: nowTimeLabel,
+          },
+      volunteerMessages: initialVolunteerMessages,
       pickupChecklist: {
         containerSealed: false,
         looksSmellsNormal: false,
@@ -509,12 +712,12 @@ export function App() {
       platePasses: [],
       collectWindowLabel: `${formatClockTime(now + 20 * 60000)} to ${safeUntilLabel}`,
       neighbourStatus: 'waiting',
-      neighbourCodeAlias: 'Pending Hub Check-in',
+      neighbourCodeAlias: safety.isBlocked ? 'Blocked' : receiverAlias,
       smsReplyHistory: [],
       handoverLog: [
         {
           id: `log-post-1-${now}`,
-          timestamp: formatClockTime(now),
+          timestamp: nowTimeLabel,
           actorRole: 'Donor',
           actorName: draft.donorName.trim(),
           action: 'Surplus posted',
@@ -522,7 +725,7 @@ export function App() {
         },
         {
           id: `log-post-2-${now}`,
-          timestamp: formatClockTime(now),
+          timestamp: nowTimeLabel,
           actorRole: 'System Rule',
           actorName: 'Safe-Until Clock',
           action: safety.isBlocked
@@ -531,8 +734,8 @@ export function App() {
           detail: safety.isBlocked
             ? safety.blockReason || 'Blocked'
             : firstEligible
-            ? `Offer sent to ${firstEligible.name}.`
-            : 'Escalated to Hub Steward.',
+            ? `Message sent to ${firstEligible.name}; matched receiver ${receiverAlias}.`
+            : `Escalated to Hub Steward; matched receiver ${receiverAlias}.`,
         },
       ],
     };
@@ -569,22 +772,68 @@ export function App() {
 
   const handleAcceptLeg = () => {
     if (!activeDonation) return;
+    const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
+    const hubCoords = getHubCoordinates(activeDonation.hubName);
+    // Start slightly offset from hub (~legDistanceKm away) and move live toward hub
+    const startLat = hubCoords.lat - 0.008;
+    const startLng = hubCoords.lng - 0.007;
+
     updateActiveDonation((d) => ({
       ...d,
       stage: 'picked_up',
+      volunteerMessages: (d.volunteerMessages || []).map((m) => ({ ...m, read: true })),
+      liveTracking: {
+        active: true,
+        usingRealGps: false,
+        lat: startLat,
+        lng: startLng,
+        locationLabel: `Picked up at ${d.donorName}`,
+        progressPct: 12,
+        etaMinutes: d.legEtaMinutes,
+        distanceRemainingKm: d.legDistanceKm,
+        lastUpdatedLabel: formatClockTime(now),
+        lastUpdatedMs: now,
+      },
       handoverLog: appendLog(
         d.handoverLog,
         'Volunteer',
         vol ? vol.name : 'Volunteer',
-        'Leg accepted',
-        '3-point pickup check passed.'
+        'Leg accepted · Live tracking started',
+        `3-point pickup check passed. ETA ${d.legEtaMinutes} min to ${d.hubName}.`
+      ),
+    }));
+  };
+
+  const handleToggleRealGps = () => {
+    if (!activeDonation?.liveTracking) return;
+    setGpsError(null);
+    updateActiveDonation((d) =>
+      d.liveTracking
+        ? {
+            ...d,
+            liveTracking: {
+              ...d.liveTracking,
+              usingRealGps: !d.liveTracking.usingRealGps,
+            },
+          }
+        : d
+    );
+  };
+
+  const handleMarkMessageRead = (messageId: string) => {
+    updateActiveDonation((d) => ({
+      ...d,
+      volunteerMessages: (d.volunteerMessages || []).map((m) =>
+        m.id === messageId ? { ...m, read: true } : m
       ),
     }));
   };
 
   const handleDeclineLeg = () => {
     if (!activeDonation) return;
+    const now = Date.now();
+    const nowLabel = formatClockTime(now);
     const currentId = activeDonation.assignedVolunteerId;
     const declinedName =
       workingState.volunteers.find((v) => v.id === currentId)?.name || 'Volunteer';
@@ -611,6 +860,22 @@ export function App() {
               legEtaMinutes: nextEligible ? nextEligible.etaMinutes : d.legEtaMinutes,
               legDistanceKm: nextEligible ? nextEligible.distanceKm : d.legDistanceKm,
               stage: nextEligible ? 'offered_to_volunteer' : 'escalated_to_hub',
+              volunteerMessages: [
+                ...(d.volunteerMessages || []).map((m) => ({ ...m, read: true })),
+                ...(nextEligible
+                  ? [
+                      {
+                        id: `msg-${now}`,
+                        volunteerId: nextEligible.id,
+                        volunteerName: nextEligible.name,
+                        timestamp: nowLabel,
+                        title: `Pickup request: ${d.portionsPosted} portions from ${d.donorName}`,
+                        body: `${d.title} (${d.dietaryTags.join(', ')}). Deliver to ${d.hubName} (${nextEligible.etaMinutes} min · ${nextEligible.distanceKm} km). Safe until ${d.safeUntilLabel}.`,
+                        read: false,
+                      },
+                    ]
+                  : []),
+              ],
               pickupChecklist: {
                 containerSealed: false,
                 looksSmellsNormal: false,
@@ -622,7 +887,7 @@ export function App() {
                 declinedName,
                 'Declined offer',
                 nextEligible
-                  ? `Zero penalty · Offered to ${nextEligible.name}.`
+                  ? `Zero penalty · Message sent to ${nextEligible.name}.`
                   : 'Zero penalty · Escalated to Hub Steward.'
               ),
             }
@@ -633,10 +898,27 @@ export function App() {
 
   const handleCompleteDropoff = () => {
     if (!activeDonation) return;
+    const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
+    const hubCoords = getHubCoordinates(activeDonation.hubName);
     updateActiveDonation((d) => ({
       ...d,
       stage: 'arrived_at_hub',
+      liveTracking: d.liveTracking
+        ? {
+            ...d.liveTracking,
+            active: false,
+            usingRealGps: false,
+            lat: hubCoords.lat,
+            lng: hubCoords.lng,
+            locationLabel: `Arrived at ${d.hubName}`,
+            progressPct: 100,
+            etaMinutes: 0,
+            distanceRemainingKm: 0,
+            lastUpdatedLabel: formatClockTime(now),
+            lastUpdatedMs: now,
+          }
+        : undefined,
       handoverLog: appendLog(
         d.handoverLog,
         'Volunteer',
@@ -976,6 +1258,16 @@ export function App() {
   const activeVolunteer =
     workingState.volunteers.find((v) => v.isUserProfile) || workingState.volunteers[0];
 
+  const unreadVolunteerMessagesCount = useMemo(
+    () =>
+      liveDonations.reduce(
+        (count, d) =>
+          count + (d.volunteerMessages || []).filter((m) => !m.read).length,
+        0
+      ),
+    [liveDonations]
+  );
+
   return (
     <div
       className={`min-h-[100dvh] bg-[#f7f4ee] text-[#1f1b16] flex flex-col ${
@@ -1031,6 +1323,14 @@ export function App() {
                   }`}
                 >
                   <span>{label}</span>
+                  {id === 'volunteer' && unreadVolunteerMessagesCount > 0 && (
+                    <span
+                      className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold"
+                      aria-label={`${unreadVolunteerMessagesCount} unread volunteer alerts`}
+                    >
+                      {unreadVolunteerMessagesCount}
+                    </span>
+                  )}
                   {active && (
                     <span
                       className="absolute bottom-0 inset-x-3 h-[2px] bg-[#15693b]"
@@ -1215,6 +1515,8 @@ export function App() {
             t={t}
             demoMode={demoMode}
             draft={draft}
+            activeDonation={activeDonation}
+            assignedVolunteer={assignedVolunteerForActive}
             hasLastPost={Boolean(workingState.lastPostedDraft)}
             hasPostedCurrent={hasPostedCurrent}
             lastPostedTitle={workingState.lastPostedDraft?.title}
@@ -1234,10 +1536,13 @@ export function App() {
             volunteers={workingState.volunteers}
             forecasts={workingState.forecasts}
             pledgedForecastIds={workingState.pledgedForecastIds}
+            gpsError={gpsError}
             onToggleChecklist={handleTogglePickupChecklist}
             onAcceptLeg={handleAcceptLeg}
             onDeclineLeg={handleDeclineLeg}
             onCompleteDropoff={handleCompleteDropoff}
+            onMarkMessageRead={handleMarkMessageRead}
+            onToggleRealGps={handleToggleRealGps}
             onTogglePledge={handleTogglePledge}
             onAddForecast={handleAddForecast}
             onAddVolunteer={handleAddVolunteer}
@@ -1272,6 +1577,7 @@ export function App() {
             language={language}
             onChangeLanguage={setLanguage}
             donation={activeDonation}
+            assignedVolunteer={assignedVolunteerForActive}
             neighbourDietaryPrefs={workingState.neighbourDietaryPrefs}
             onToggleDietaryPref={(tag) =>
               setWorkingState((prev) => ({
@@ -1335,7 +1641,17 @@ export function App() {
                   : 'text-[#5e554a] border-t-2 border-transparent'
               }`}
             >
-              <Icon className="w-4 h-4" weight="regular" />
+              <div className="relative">
+                <Icon className="w-4 h-4" weight="regular" />
+                {id === 'volunteer' && unreadVolunteerMessagesCount > 0 && (
+                  <span
+                    className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[9px] font-mono flex items-center justify-center"
+                    aria-hidden="true"
+                  >
+                    {unreadVolunteerMessagesCount}
+                  </span>
+                )}
+              </div>
               <span className="truncate max-w-full">{label}</span>
             </button>
           );

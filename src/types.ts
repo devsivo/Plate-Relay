@@ -19,6 +19,7 @@ export type DietaryTag = 'Veg' | 'Halal' | 'No Beef' | 'No Pork' | 'Dairy-Free';
 
 export type DonationStage =
   | 'draft'
+  | 'searching_matches'
   | 'blocked_unsafe'
   | 'offered_to_volunteer'
   | 'escalated_to_hub'
@@ -36,14 +37,22 @@ export type PhotoPresetId =
   | 'raw_fish_tray';
 
 export interface SafetyFlag {
-  code: 'open_lid' | 'raw_meat_fish' | 'partly_eaten' | 'mixed_raw_cooked' | 'household_cooked' | 'spoilage_risk';
+  code:
+    | 'not_food'
+    | 'open_lid'
+    | 'raw_meat_fish'
+    | 'partly_eaten'
+    | 'mixed_raw_cooked'
+    | 'household_cooked'
+    | 'spoilage_risk';
   severity: 'block' | 'review';
   message: string;
 }
 
 export interface FoodQualityAnalysis {
-  provider: 'mobilenet-local' | 'gemini-free';
+  provider: 'clip-vision-local' | 'gemini-free' | 'groq-free' | 'openrouter-free';
   modelLabel: string;
+  isFood: boolean;
   detectedFoodTitle: string;
   detectedCategory: FoodCategory;
   qualityGrade: 'Fresh / Safe' | 'Needs Check' | 'Unsafe / Blocked';
@@ -158,6 +167,38 @@ export interface PlatePass {
   collectedAtMs?: number;
 }
 
+export interface VolunteerMessage {
+  id: string;
+  volunteerId: string;
+  volunteerName: string;
+  timestamp: string;
+  title: string;
+  body: string;
+  read: boolean;
+}
+
+export interface MatchedReceiverInfo {
+  alias: string;
+  area: string;
+  distanceFromHubMeters: number;
+  matchedDietaryTags: DietaryTag[];
+  channel: 'App + SMS' | 'Basic Phone SMS';
+  matchedAtLabel: string;
+}
+
+export interface LiveTrackingState {
+  active: boolean;
+  usingRealGps: boolean;
+  lat: number;
+  lng: number;
+  locationLabel: string;
+  progressPct: number;
+  etaMinutes: number;
+  distanceRemainingKm: number;
+  lastUpdatedLabel: string;
+  lastUpdatedMs: number;
+}
+
 export interface RelayDonation {
   id: string;
   createdAtMs: number;
@@ -194,6 +235,9 @@ export interface RelayDonation {
   deliverByLabel: string;
   assignedVolunteerId: string | null;
   declinedVolunteerIds: string[];
+  matchedReceiver?: MatchedReceiverInfo;
+  volunteerMessages?: VolunteerMessage[];
+  liveTracking?: LiveTrackingState;
   pickupChecklist: PickupChecklist;
   hubChecklist: HubChecklist;
   rejectionReason: string | null;

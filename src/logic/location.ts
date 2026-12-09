@@ -58,7 +58,7 @@ export const COLOMBO_HUB_AREAS: NeighbourhoodHubOption[] = [
   },
 ];
 
-function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const R = 6371000;
   const dLat = toRad(lat2 - lat1);
@@ -67,6 +67,11 @@ function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number)
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function getHubCoordinates(hubName: string): { lat: number; lng: number } {
+  const found = COLOMBO_HUB_AREAS.find((h) => h.hubName === hubName);
+  return found ? { lat: found.lat, lng: found.lng } : { lat: 6.9106, lng: 79.8518 };
 }
 
 export interface ResolvedLocation {

@@ -21,7 +21,10 @@ import type {
   FoodCategory,
   PhotoPreset,
   PhotoPresetId,
+  RelayDonation,
+  VolunteerCandidate,
 } from '../types';
+import { LiveTrackerCard } from './LiveTrackerCard';
 import type { TranslationPack } from '../data/translations';
 import { PHOTO_PRESETS } from '../data/mockData';
 import {
@@ -40,6 +43,8 @@ interface DonorScreenProps {
   t: TranslationPack;
   demoMode: boolean;
   draft: DonorDraft;
+  activeDonation: RelayDonation | null;
+  assignedVolunteer: VolunteerCandidate | null;
   hasLastPost: boolean;
   hasPostedCurrent: boolean;
   lastPostedTitle?: string;
@@ -98,6 +103,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   t,
   demoMode,
   draft,
+  activeDonation,
+  assignedVolunteer,
   hasLastPost,
   hasPostedCurrent,
   lastPostedTitle,
@@ -244,6 +251,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       </div>
 
       {/* 12-column Layout */}
+      {activeDonation && activeDonation.stage !== 'blocked_unsafe' && (
+        <LiveTrackerCard
+          donation={activeDonation}
+          assignedVolunteer={assignedVolunteer}
+          viewerRole="donor"
+        />
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         {/* Left column: Real Photo Upload + Free AI Food Quality & Safe Time + Clock */}
         <div className="md:col-span-5 space-y-6">

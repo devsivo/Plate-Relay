@@ -595,6 +595,27 @@ export function createDemoScenario(
       deliverByLabel: formatClockTime(deliverByMs),
       assignedVolunteerId: firstEligible?.id || null,
       declinedVolunteerIds: [],
+      matchedReceiver: {
+        alias: 'Neighbour #N-14',
+        area: shortArea,
+        distanceFromHubMeters: Math.max(250, Math.round(location.distanceMeters * 0.75)),
+        matchedDietaryTags: preset.dietaryTags,
+        channel: 'App + SMS',
+        matchedAtLabel: formatClockTime(nowMs),
+      },
+      volunteerMessages: firstEligible
+        ? [
+            {
+              id: `msg-demo-${nowMs}`,
+              volunteerId: firstEligible.id,
+              volunteerName: firstEligible.name,
+              timestamp: formatClockTime(nowMs),
+              title: `Pickup request: ${preset.portions} portions from ${preset.donorName}`,
+              body: `${preset.title} (${preset.dietaryTags.join(', ')}). Deliver to ${location.hubName} (${firstEligible.etaMinutes} min · ${firstEligible.distanceKm} km). Safe until ${formatClockTime(safeUntilMs)}.`,
+              read: false,
+            },
+          ]
+        : [],
       pickupChecklist: { containerSealed: false, looksSmellsNormal: false, withinClock: false },
       hubChecklist: { sealedIntact: false, looksSmellsNormal: false, clockGreenOrAcceptable: false },
       rejectionReason: null,

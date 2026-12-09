@@ -8,15 +8,17 @@ import {
   DeviceMobile,
   ShieldCheck,
 } from '@phosphor-icons/react';
-import type { DietaryTag, Language, RelayDonation } from '../types';
+import type { DietaryTag, Language, RelayDonation, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { getActivePlatePass } from '../logic/safetyAndMatching';
+import { LiveTrackerCard } from './LiveTrackerCard';
 
 interface NeighbourScreenProps {
   t: TranslationPack;
   language: Language;
   onChangeLanguage: (lang: Language) => void;
   donation: RelayDonation | null;
+  assignedVolunteer: VolunteerCandidate | null;
   neighbourDietaryPrefs: DietaryTag[];
   onToggleDietaryPref: (tag: DietaryTag) => void;
   onMarkOnMyWay: () => void;
@@ -35,6 +37,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   language,
   onChangeLanguage,
   donation,
+  assignedVolunteer,
   neighbourDietaryPrefs,
   onToggleDietaryPref,
   onMarkOnMyWay,
@@ -87,6 +90,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     donation.clockState === 'RED';
 
   const isAwaitingHub =
+    donation.stage === 'searching_matches' ||
     donation.stage === 'offered_to_volunteer' ||
     donation.stage === 'escalated_to_hub' ||
     donation.stage === 'picked_up' ||
@@ -178,22 +182,32 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           </p>
         </div>
       ) : isAwaitingHub ? (
-        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-3">
-          <p className="text-base font-medium text-[#1f1b16]">Batch in transit — awaiting Hub check-in</p>
-          <p className="text-sm text-[#5e554a]">
-            {donation.title} ({donation.portionsPosted} portions) is currently at stage{' '}
-            <span className="font-mono text-xs bg-[#efe9df] px-2 py-0.5 rounded">
-              {donation.stage.replace(/_/g, ' ')}
-            </span>
-            . Once the Hub Steward confirms arrival, private Plate Passes are issued here.
-          </p>
-          <button
-            type="button"
-            onClick={onGoToHub}
-            className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
-          >
-            Go to Hub check-in →
-          </button>
+        <div className="space-y-5">
+          <LiveTrackerCard
+            donation={donation}
+            assignedVolunteer={assignedVolunteer}
+            viewerRole="neighbour"
+          />
+
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-3">
+            <p className="text-base font-medium text-[#1f1b16]">
+              {donation.stage === 'picked_up'
+                ? 'Your meal is on the way to the Hub'
+                : donation.stage === 'arrived_at_hub'
+                ? 'Meal arrived at Hub — Steward checking in now'
+                : 'Matching volunteer & preparing your Plate Pass'}
+            </p>
+            <p className="text-sm text-[#5e554a]">
+              {donation.title} ({donation.portionsPosted} portions · {donation.dietaryTags.join(', ')}) will unlock your private 4-digit Plate Pass as soon as {donation.hubName} confirms arrival.
+            </p>
+            <button
+              type="button"
+              onClick={onGoToHub}
+              className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+            >
+              Open Hub check-in →
+            </button>
+          </div>
         </div>
       ) : !matchesDietaryPrefs && donation.stage !== 'collected' ? (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">

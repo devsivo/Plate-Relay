@@ -13,10 +13,12 @@ import {
   CaretUp,
   Plus,
   UserPlus,
+  BellRinging,
 } from '@phosphor-icons/react';
 import type { RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
+import { LiveTrackerCard } from './LiveTrackerCard';
 
 interface VolunteerScreenProps {
   t: TranslationPack;
@@ -24,10 +26,13 @@ interface VolunteerScreenProps {
   volunteers: VolunteerCandidate[];
   forecasts: SurplusForecast[];
   pledgedForecastIds: string[];
+  gpsError?: string | null;
   onToggleChecklist: (key: keyof RelayDonation['pickupChecklist']) => void;
   onAcceptLeg: () => void;
   onDeclineLeg: () => void;
   onCompleteDropoff: () => void;
+  onMarkMessageRead: (messageId: string) => void;
+  onToggleRealGps: () => void;
   onTogglePledge: (forecastId: string) => void;
   onAddForecast: (forecast: Omit<SurplusForecast, 'id' | 'pledgedVolunteers'>) => void;
   onAddVolunteer: (vol: {
@@ -47,10 +52,13 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   volunteers,
   forecasts,
   pledgedForecastIds,
+  gpsError,
   onToggleChecklist,
   onAcceptLeg,
   onDeclineLeg,
   onCompleteDropoff,
+  onMarkMessageRead,
+  onToggleRealGps,
   onTogglePledge,
   onAddForecast,
   onAddVolunteer,
@@ -143,6 +151,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.pickupChecklist.withinClock;
 
   const isExpired = donation.clockState === 'RED';
+  const isSearching = donation.stage === 'searching_matches';
   const isBlocked = donation.stage === 'blocked_unsafe';
   const isEscalated = donation.stage === 'escalated_to_hub';
   const isOffered = donation.stage === 'offered_to_volunteer';
@@ -152,6 +161,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.stage === 'hub_rejected' ||
     donation.stage === 'ready_for_neighbour' ||
     donation.stage === 'collected';
+
+  const volunteerMessages = donation.volunteerMessages || [];
+  const latestMessage = volunteerMessages[volunteerMessages.length - 1] || null;
 
   return (
     <div className="space-y-6">
@@ -240,6 +252,54 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         compact
       />
 
+      {latestMessage && (
+        <div
+          className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 ${
+            latestMessage.read
+              ? 'border-[#1f1b16]/10 bg-[#fdfbf7]'
+              : 'border-[#15693b]/35 bg-[#15693b]/5'
+          }`}
+          role="status"
+        >
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <span className="w-9 h-9 rounded-full bg-[#15693b] text-[#fdfbf7] flex items-center justify-center shrink-0 mt-0.5">
+              <BellRinging className="w-4 h-4" weight="fill" />
+            </span>
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono font-medium text-[#15693b]">
+                  {latestMessage.read ? 'MESSAGE' : 'NEW VOLUNTEER MESSAGE'}
+                </span>
+                <span className="text-xs text-[#7b7266] font-mono">
+                  To: {latestMessage.volunteerName} · {latestMessage.timestamp}
+                </span>
+              </div>
+              <p className="text-sm font-medium text-[#1f1b16]">{latestMessage.title}</p>
+              <p className="text-xs text-[#5e554a] leading-relaxed">{latestMessage.body}</p>
+            </div>
+          </div>
+          {!latestMessage.read && (
+            <button
+              type="button"
+              onClick={() => onMarkMessageRead(latestMessage.id)}
+              className="h-9 px-3 rounded-lg border border-[#15693b]/25 bg-[#fdfbf7] text-xs font-medium text-[#15693b] hover:bg-[#15693b]/10 shrink-0"
+            >
+              Mark read
+            </button>
+          )}
+        </div>
+      )}
+
+      {(isSearching || isPickedUp || isAtOrPastHub) && (
+        <LiveTrackerCard
+          donation={donation}
+          assignedVolunteer={assignedVolunteer}
+          viewerRole="volunteer"
+          onToggleRealGps={onToggleRealGps}
+          gpsError={gpsError}
+        />
+      )}
+
       {isBlocked && (
         <div className="rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-[#7f1d1d] space-y-1">
           <p className="text-sm font-medium flex items-center gap-2">
@@ -272,7 +332,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {!isBlocked && !isEscalated && (
+      {!isBlocked && !isEscalated && !isSearching && (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Primary Single Offer Card */}
           <div className="md:col-span-7 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
