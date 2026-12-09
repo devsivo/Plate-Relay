@@ -13,8 +13,11 @@ import {
   Trash,
   SlidersHorizontal,
   ArrowsLeftRight,
+  UserCircle,
+  Flame,
 } from '@phosphor-icons/react';
 import type {
+  CelebrationEvent,
   DietaryTag,
   DonorDraft,
   FoodQualityAnalysis,
@@ -56,6 +59,18 @@ import {
   type OperationalRole,
 } from './components/RoleSelectorScreen';
 import { SettingsModal, type ThemeMode } from './components/SettingsModal';
+import { AuthModal } from './components/AuthModal';
+import { CelebrationToast } from './components/CelebrationToast';
+import {
+  getInitialSessionUser,
+  type UserAccount,
+} from './logic/auth';
+import {
+  STREAK_REWARDS,
+  computeRewardUpdate,
+  getDateKey,
+  getTierProgress,
+} from './logic/gamification';
 import {
   detectBrowserLocation,
   getHubCoordinates,
@@ -64,7 +79,8 @@ import {
   type ResolvedLocation,
 } from './logic/location';
 
-const STORAGE_KEY = 'plate_relay_working_state_v2';
+const STORAGE_KEY_PREFIX = 'plate_relay_working_state_v2_';
+const LEGACY_STORAGE_KEY = 'plate_relay_working_state_v2';
 const REAL_BACKUP_KEY = 'plate_relay_real_backup_v2';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
@@ -97,6 +113,10 @@ interface WorkingState {
   lastPostedDraft: DonorDraft | null;
   neighbourDietaryPrefs: DietaryTag[];
   carePointsToday: number;
+  carePointsDateKey: string;
+  totalPoints: number;
+  streakDays: number;
+  lastActivityDateKey: string | null;
   carePointsFrozenReason: string | null;
   foodHandlingLessonDone: boolean;
 }
@@ -111,25 +131,56 @@ function createCleanWorkingState(): WorkingState {
     lastPostedDraft: null,
     neighbourDietaryPrefs: [],
     carePointsToday: 0,
+    carePointsDateKey: getDateKey(),
+    totalPoints: 0,
+    streakDays: 0,
+    lastActivityDateKey: null,
     carePointsFrozenReason: null,
     foodHandlingLessonDone: true,
   };
 }
 
-function loadWorkingState(): WorkingState {
+function loadWorkingStateForUser(user: UserAccount): WorkingState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createCleanWorkingState();
+    const key = `${STORAGE_KEY_PREFIX}${user.id}`;
+    const raw =
+      localStorage.getItem(key) ||
+      (user.isGuest ? localStorage.getItem(LEGACY_STORAGE_KEY) : null);
+    if (!raw) {
+      const clean = createCleanWorkingState();
+      return {
+        ...clean,
+        neighbourDietaryPrefs: user.dietaryPrefs || [],
+        volunteers: rankVolunteerCandidates(
+          clean.volunteers.map((v) =>
+            v.isUserProfile
+              ? { ...v, name: user.displayName, vehicle: user.vehicle }
+              : v
+          ),
+          'cooked'
+        ),
+      };
+    }
     const parsed = JSON.parse(raw) as Partial<WorkingState>;
+    const base = createCleanWorkingState();
+    const rawVolunteers =
+      Array.isArray(parsed.volunteers) && parsed.volunteers.length > 0
+        ? parsed.volunteers
+        : base.volunteers;
     return {
-      ...createCleanWorkingState(),
+      ...base,
       ...parsed,
       donations: Array.isArray(parsed.donations) ? parsed.donations : [],
-      volunteers:
-        Array.isArray(parsed.volunteers) && parsed.volunteers.length > 0
-          ? parsed.volunteers
-          : rankVolunteerCandidates(INITIAL_VOLUNTEERS, 'cooked'),
+      volunteers: rawVolunteers.map((v) =>
+        v.isUserProfile
+          ? { ...v, name: user.displayName, vehicle: user.vehicle }
+          : v
+      ),
       forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
+      neighbourDietaryPrefs:
+        Array.isArray(parsed.neighbourDietaryPrefs) && parsed.neighbourDietaryPrefs.length > 0
+          ? parsed.neighbourDietaryPrefs
+          : user.dietaryPrefs || [],
     };
   } catch {
     return createCleanWorkingState();
@@ -194,6 +245,7 @@ export function App() {
   });
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [announcement, setAnnouncement] = useState<string>('');
+  const [celebration, setCelebration] = useState<CelebrationEvent | null>(null);
 
   // Demo mode state
   const [demoMode, setDemoMode] = useState(false);
@@ -206,17 +258,36 @@ export function App() {
   const [detectingLocation, setDetectingLocation] = useState(false);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
-  // Persisted working model state
-  const [workingState, setWorkingState] = useState<WorkingState>(() => loadWorkingState());
+  // Guest / Signed-in user session (automatically creates a Guest account on check-in)
+  const [currentUser, setCurrentUser] = useState<UserAccount>(() =>
+    getInitialSessionUser()
+  );
+
+  // Persisted working model state scoped to current user
+  const [workingState, setWorkingState] = useState<WorkingState>(() =>
+    loadWorkingStateForUser(currentUser)
+  );
   const [draft, setDraft] = useState<DonorDraft>(() => ({
     ...EMPTY_DRAFT,
-    donorName: workingState.lastPostedDraft?.donorName || '',
+    donorName:
+      currentUser.kitchenName ||
+      (!currentUser.isGuest ? currentUser.displayName : '') ||
+      workingState.lastPostedDraft?.donorName ||
+      '',
   }));
   const [hasPostedCurrent, setHasPostedCurrent] = useState<boolean>(false);
 
   const t = TRANSLATIONS[language];
+
+  // Auto-dismiss celebration toast after 4s
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = window.setTimeout(() => setCelebration(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [celebration]);
 
   // Live clock ticker every 15s
   useEffect(() => {
@@ -255,15 +326,58 @@ export function App() {
 
   const [gpsError, setGpsError] = useState<string | null>(null);
 
-  // Persist real working state whenever not in demo mode
+  // Persist real working state per user whenever not in demo mode
   useEffect(() => {
     if (demoMode) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(workingState));
+      localStorage.setItem(
+        `${STORAGE_KEY_PREFIX}${currentUser.id}`,
+        JSON.stringify(workingState)
+      );
     } catch {
       // ignore quota errors
     }
-  }, [workingState, demoMode]);
+  }, [workingState, demoMode, currentUser.id]);
+
+  const handleAuthSuccess = (nextUser: UserAccount, message: string) => {
+    const wasGuest = currentUser.isGuest;
+    const isNewSignup = wasGuest && !nextUser.isGuest;
+
+    setCurrentUser(nextUser);
+    setAuthModalOpen(false);
+    setAnnouncement(message);
+
+    // If signing up from an active guest session with real batches, carry them into the new account
+    const existingAccountRaw = localStorage.getItem(`${STORAGE_KEY_PREFIX}${nextUser.id}`);
+    let nextState: WorkingState;
+    if (isNewSignup && !existingAccountRaw && workingState.donations.length > 0) {
+      nextState = {
+        ...workingState,
+        neighbourDietaryPrefs:
+          nextUser.dietaryPrefs.length > 0
+            ? nextUser.dietaryPrefs
+            : workingState.neighbourDietaryPrefs,
+        volunteers: workingState.volunteers.map((v) =>
+          v.isUserProfile
+            ? { ...v, name: nextUser.displayName, vehicle: nextUser.vehicle }
+            : v
+        ),
+      };
+    } else {
+      nextState = loadWorkingStateForUser(nextUser);
+    }
+
+    setWorkingState(nextState);
+    setDraft((prev) => ({
+      ...prev,
+      donorName: nextUser.kitchenName || (!nextUser.isGuest ? nextUser.displayName : ''),
+    }));
+
+    if (!nextUser.isGuest && nextUser.preferredRole && !selectedUserRole) {
+      setSelectedUserRole(nextUser.preferredRole);
+      setActiveRole(nextUser.preferredRole);
+    }
+  };
 
   const applyLocation = (loc: ResolvedLocation) => {
     setUserLocation(loc);
@@ -618,7 +732,7 @@ export function App() {
         setWorkingState(restored);
         localStorage.removeItem(REAL_BACKUP_KEY);
       } else {
-        setWorkingState(loadWorkingState());
+        setWorkingState(loadWorkingStateForUser(currentUser));
       }
     } catch {
       setWorkingState(createCleanWorkingState());
@@ -1579,6 +1693,27 @@ export function App() {
 
             <button
               type="button"
+              onClick={() => setAuthModalOpen(true)}
+              aria-label={
+                currentUser.isGuest
+                  ? `Guest account (${currentUser.displayName}). Sign up or sign in`
+                  : `Account: ${currentUser.displayName}. View profile`
+              }
+              title={currentUser.isGuest ? 'Sign up / Sign in' : currentUser.displayName}
+              className={`pr-btn h-9 px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border text-xs font-medium transition-colors ${
+                currentUser.isGuest
+                  ? 'border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] hover:bg-[#efe9df]'
+                  : 'border-[#15693b]/35 bg-[#15693b]/10 text-[#15693b]'
+              }`}
+            >
+              <UserCircle className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
+              <span className="hidden sm:inline max-w-24 truncate">
+                {currentUser.isGuest ? 'Guest' : currentUser.displayName.split(' ')[0]}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setSettingsModalOpen(true)}
               aria-label="Open display and language settings"
               title="Display & language"
@@ -1643,10 +1778,12 @@ export function App() {
         {!demoMode && !selectedUserRole ? (
           <RoleSelectorScreen
             language={language}
+            currentUser={currentUser}
             activeBatchCount={liveDonations.length}
             unreadVolunteerAlerts={unreadVolunteerMessagesCount}
             areaLabel={shortArea}
             onSelectRole={handleSelectUserRole}
+            onOpenAuth={() => setAuthModalOpen(true)}
             onStartDemo={handleEnterDemo}
           />
         ) : (
@@ -1811,7 +1948,11 @@ export function App() {
                 gamification={gamification}
                 donations={liveDonations}
                 activeDonation={activeDonation}
-                volunteerName={activeVolunteer?.name || 'Active Volunteer'}
+                volunteerName={
+                  !currentUser.isGuest
+                    ? currentUser.displayName
+                    : activeVolunteer?.name || currentUser.displayName
+                }
                 areaLabel={shortArea}
                 onCompleteLesson={() =>
                   setWorkingState((prev) => ({
@@ -1871,6 +2012,14 @@ export function App() {
           })}
         </nav>
       )}
+
+      <AuthModal
+        isOpen={authModalOpen}
+        currentUser={currentUser}
+        defaultRole={selectedUserRole || undefined}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthSuccess={handleAuthSuccess}
+      />
 
       <LocationModal
         isOpen={locationModalOpen}

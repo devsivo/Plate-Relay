@@ -6,17 +6,21 @@ import {
   Ticket,
   ArrowRight,
   Play,
+  UserCircle,
 } from '@phosphor-icons/react';
 import type { Language } from '../types';
+import type { UserAccount } from '../logic/auth';
 
 export type OperationalRole = 'donor' | 'volunteer' | 'hub' | 'neighbour';
 
 interface RoleSelectorScreenProps {
   language: Language;
+  currentUser: UserAccount;
   activeBatchCount: number;
   unreadVolunteerAlerts: number;
   areaLabel: string;
   onSelectRole: (role: OperationalRole) => void;
+  onOpenAuth: () => void;
   onStartDemo: () => void;
 }
 
@@ -86,10 +90,12 @@ const ROLE_OPTIONS: {
 
 export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
   language,
+  currentUser,
   activeBatchCount,
   unreadVolunteerAlerts,
   areaLabel,
   onSelectRole,
+  onOpenAuth,
   onStartDemo,
 }) => {
   const headingText =
@@ -97,7 +103,9 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
       ? 'ඔබ අද කරන්නේ කුමක්ද?'
       : language === 'ta'
       ? 'இன்று நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?'
-      : 'Who are you today?';
+      : currentUser.isGuest
+      ? 'Who are you today?'
+      : `Hi ${currentUser.displayName.split(' ')[0]}, who are you today?`;
 
   const subheadText =
     language === 'si'
@@ -109,8 +117,38 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
   return (
     <section
       aria-labelledby="role-selector-heading"
-      className="max-w-2xl mx-auto py-4 sm:py-10 space-y-6"
+      className="max-w-2xl mx-auto py-4 sm:py-8 space-y-6"
     >
+      {/* Guest / Account Welcome Strip */}
+      <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <UserCircle className="w-6 h-6 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[#1f1b16] truncate">
+              {currentUser.isGuest
+                ? `Checked in as ${currentUser.displayName}`
+                : `Signed in as ${currentUser.displayName}`}
+            </p>
+            <p className="text-xs text-[#5e554a] truncate">
+              {currentUser.isGuest
+                ? 'Sign up or sign in to save your name, kitchen & preferences'
+                : `${currentUser.kitchenName ? `${currentUser.kitchenName} · ` : ''}${
+                    currentUser.dietaryPrefs.length
+                      ? currentUser.dietaryPrefs.join(', ')
+                      : 'Personalized profile active'
+                  }`}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenAuth}
+          className="pr-btn h-10 px-3.5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530] shrink-0"
+        >
+          {currentUser.isGuest ? 'Sign up / Sign in' : 'My profile'}
+        </button>
+      </div>
+
       <div className="space-y-2 text-center sm:text-left">
         <span className="inline-flex items-center gap-2 text-xs font-mono font-medium text-[#15693b]">
           <span>{areaLabel}</span>
@@ -132,18 +170,26 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {ROLE_OPTIONS.map(({ id, title, subtitle, Icon }) => {
           const hasAlerts = id === 'volunteer' && unreadVolunteerAlerts > 0;
+          const isPreferred = !currentUser.isGuest && currentUser.preferredRole === id;
           return (
             <button
               key={id}
               type="button"
               onClick={() => onSelectRole(id)}
-              className="pr-card-interactive group text-left rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 flex flex-col justify-between gap-4 hover:border-[#15693b]/50 min-h-[150px]"
+              className={`pr-card-interactive group text-left rounded-2xl border bg-[#fdfbf7] p-6 flex flex-col justify-between gap-4 hover:border-[#15693b]/50 min-h-[150px] ${
+                isPreferred ? 'border-[#15693b]/40' : 'border-[#1f1b16]/10'
+              }`}
             >
               <div className="flex items-center justify-between gap-3 w-full">
                 <span className="w-12 h-12 rounded-2xl bg-[#efe9df] border border-[#1f1b16]/10 flex items-center justify-center shrink-0">
                   <Icon className="w-6 h-6 text-[#15693b]" weight="regular" aria-hidden="true" />
                 </span>
                 <div className="flex items-center gap-2">
+                  {isPreferred && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#15693b]/10 text-[#15693b] text-[11px] font-medium">
+                      Your role
+                    </span>
+                  )}
                   {hasAlerts && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-medium">
                       {unreadVolunteerAlerts} new

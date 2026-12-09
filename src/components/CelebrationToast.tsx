@@ -1,0 +1,99 @@
+import React from 'react';
+import { Trophy, Flame, Sparkle, X } from '@phosphor-icons/react';
+import type { CelebrationEvent } from '../types';
+
+interface CelebrationToastProps {
+  event: CelebrationEvent | null;
+  onDismiss: () => void;
+}
+
+const CONFETTI_PARTICLES = [
+  { tx: '-56px', ty: '-44px', rot: '110deg', color: '#4cc38a' },
+  { tx: '-28px', ty: '-58px', rot: '-85deg', color: '#fbbf24' },
+  { tx: '10px', ty: '-64px', rot: '160deg', color: '#34d399' },
+  { tx: '48px', ty: '-48px', rot: '-120deg', color: '#f59e0b' },
+  { tx: '64px', ty: '-22px', rot: '75deg', color: '#a7f3d0' },
+  { tx: '-62px', ty: '-18px', rot: '-140deg', color: '#fde68a' },
+  { tx: '32px', ty: '-52px', rot: '200deg', color: '#15693b' },
+  { tx: '-14px', ty: '-48px', rot: '95deg', color: '#fbbf24' },
+];
+
+export const CelebrationToast: React.FC<CelebrationToastProps> = ({
+  event,
+  onDismiss,
+}) => {
+  if (!event) return null;
+
+  return (
+    <div
+      key={event.id}
+      className="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-40 pointer-events-none flex justify-center sm:justify-end no-print"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="pr-pop-bounce pointer-events-auto relative w-full rounded-2xl border border-[#4cc38a]/40 bg-[#1c1a18] text-[#efe9de] p-4 shadow-xl">
+        {/* Confetti burst from icon origin */}
+        <div className="absolute left-8 top-6 pointer-events-none" aria-hidden="true">
+          {CONFETTI_PARTICLES.map((p, idx) => (
+            <span
+              key={idx}
+              className="pr-confetti-dot absolute w-2 h-2 rounded-sm"
+              style={
+                {
+                  backgroundColor: p.color,
+                  '--tx': p.tx,
+                  '--ty': p.ty,
+                  '--rot': p.rot,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+
+        <div className="flex items-start gap-3">
+          <div className="pr-badge-pulse w-11 h-11 rounded-xl bg-[#15693b] text-[#fde68a] flex items-center justify-center shrink-0">
+            {event.unlockedReward ? (
+              <Trophy className="w-6 h-6" weight="fill" aria-hidden="true" />
+            ) : (
+              <Sparkle className="w-6 h-6" weight="fill" aria-hidden="true" />
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-[#fdfbf7] truncate">{event.title}</p>
+              <button
+                type="button"
+                onClick={onDismiss}
+                aria-label="Close reward notification"
+                className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#aaa398] hover:text-[#fdfbf7]"
+              >
+                <X className="w-3.5 h-3.5" weight="bold" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#aaa398]">{event.subtitle}</p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {event.pointsEarned > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold">
+                  +{event.pointsEarned} pts
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#262421] border border-[#efe9de]/15 text-[#fde68a] text-xs font-mono font-medium">
+                <Flame className="w-3.5 h-3.5 text-[#f59e0b]" weight="fill" aria-hidden="true" />
+                {event.streakDays}-day streak
+              </span>
+            </div>
+
+            {event.unlockedReward && (
+              <p className="text-xs font-medium text-[#4cc38a] pt-0.5">
+                🎉 {event.unlockedReward}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

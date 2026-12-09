@@ -258,9 +258,25 @@ export interface RelayDonation {
   handoverLog: HandoverLogEntry[];
 }
 
+export interface CelebrationEvent {
+  id: string;
+  title: string;
+  subtitle: string;
+  pointsEarned: number;
+  streakDays: number;
+  unlockedReward?: string;
+  tone: 'emerald' | 'gold';
+}
+
 export interface GamificationState {
   carePointsToday: number;
   dailyPointsCap: number;
+  totalPoints: number;
+  streakDays: number;
+  currentTierTitle: string;
+  nextTierTitle: string | null;
+  pointsToNextTier: number;
+  tierProgressPct: number;
   carePointsFrozenReason: string | null;
   verifiedHours: number;
   foodHandlingLessonDone: boolean;
@@ -268,6 +284,12 @@ export interface GamificationState {
   neighbourhoodGoalPlates: number;
   neighbourhoodConfirmedPlates: number;
   hubsServedThisWeek: number;
+  streakRewards: {
+    days: number;
+    title: string;
+    bonusPoints: number;
+    unlocked: boolean;
+  }[];
   badges: {
     id: string;
     name: string;

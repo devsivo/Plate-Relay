@@ -1,0 +1,223 @@
+import type { DietaryTag, VolunteerCandidate } from '../types';
+
+export type AccountRolePref = 'donor' | 'volunteer' | 'hub' | 'neighbour';
+
+export interface UserAccount {
+  id: string;
+  isGuest: boolean;
+  displayName: string;
+  identifier?: string;
+  passwordHash?: string;
+  kitchenName?: string;
+  preferredRole?: AccountRolePref;
+  dietaryPrefs: DietaryTag[];
+  vehicle: VolunteerCandidate['vehicle'];
+  createdAtMs: number;
+}
+
+const ACCOUNTS_KEY = 'plate_relay_accounts_v1';
+const CURRENT_USER_KEY = 'plate_relay_current_user_v1';
+const GUEST_USER_KEY = 'plate_relay_guest_user_v1';
+
+async function hashPassword(password: string): Promise<string> {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.subtle) {
+      const encoded = new TextEncoder().encode(`plate-relay:${password}`);
+      const buf = await crypto.subtle.digest('SHA-256', encoded);
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+  } catch {
+    // fallback for non-secure contexts
+  }
+  let hash = 0;
+  for (let i = 0; i < password.length; i += 1) {
+    hash = (hash << 5) - hash + password.charCodeAt(i);
+    hash |= 0;
+  }
+  return `fb-${Math.abs(hash).toString(16)}`;
+}
+
+function loadAccounts(): UserAccount[] {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as UserAccount[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAccounts(accounts: UserAccount[]): void {
+  try {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getOrCreateGuestAccount(): UserAccount {
+  try {
+    const raw = localStorage.getItem(GUEST_USER_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as UserAccount;
+      if (parsed?.id && parsed?.displayName) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  const tag = String(Math.floor(1000 + Math.random() * 8999));
+  const guest: UserAccount = {
+    id: `guest-${tag}`,
+    isGuest: true,
+    displayName: `Guest #${tag}`,
+    dietaryPrefs: [],
+    vehicle: 'Scooter',
+    createdAtMs: Date.now(),
+  };
+  try {
+    localStorage.setItem(GUEST_USER_KEY, JSON.stringify(guest));
+  } catch {
+    // ignore
+  }
+  return guest;
+}
+
+export function getInitialSessionUser(): UserAccount {
+  try {
+    const currentId = localStorage.getItem(CURRENT_USER_KEY);
+    if (currentId) {
+      const found = loadAccounts().find((a) => a.id === currentId);
+      if (found) return found;
+    }
+  } catch {
+    // ignore
+  }
+  const guest = getOrCreateGuestAccount();
+  try {
+    localStorage.setItem(CURRENT_USER_KEY, guest.id);
+  } catch {
+    // ignore
+  }
+  return guest;
+}
+
+export async function signUpAccount(input: {
+  displayName: string;
+  identifier: string;
+  password: string;
+  kitchenName?: string;
+  preferredRole?: AccountRolePref;
+  dietaryPrefs?: DietaryTag[];
+  vehicle?: VolunteerCandidate['vehicle'];
+}): Promise<{ ok: true; user: UserAccount } | { ok: false; error: string }> {
+  const cleanName = input.displayName.trim();
+  const cleanId = input.identifier.trim().toLowerCase();
+
+  if (!cleanName) {
+    return { ok: false, error: 'Please enter your name.' };
+  }
+  if (!cleanId || cleanId.length < 3) {
+    return { ok: false, error: 'Please enter a valid email or phone number.' };
+  }
+  if (input.password.length < 4) {
+    return { ok: false, error: 'Password must be at least 4 characters.' };
+  }
+
+  const accounts = loadAccounts();
+  if (accounts.some((a) => a.identifier === cleanId)) {
+    return {
+      ok: false,
+      error: 'An account with this email/phone already exists. Try signing in instead.',
+    };
+  }
+
+  const passwordHash = await hashPassword(input.password);
+  const newUser: UserAccount = {
+    id: `user-${Date.now()}`,
+    isGuest: false,
+    displayName: cleanName,
+    identifier: cleanId,
+    passwordHash,
+    kitchenName: input.kitchenName?.trim() || undefined,
+    preferredRole: input.preferredRole,
+    dietaryPrefs: input.dietaryPrefs || [],
+    vehicle: input.vehicle || 'Scooter',
+    createdAtMs: Date.now(),
+  };
+
+  saveAccounts([newUser, ...accounts]);
+  try {
+    localStorage.setItem(CURRENT_USER_KEY, newUser.id);
+  } catch {
+    // ignore
+  }
+
+  return { ok: true, user: newUser };
+}
+
+export async function signInAccount(
+  identifier: string,
+  password: string
+): Promise<{ ok: true; user: UserAccount } | { ok: false; error: string }> {
+  const cleanId = identifier.trim().toLowerCase();
+  if (!cleanId || !password) {
+    return { ok: false, error: 'Enter your email/phone and password.' };
+  }
+
+  const accounts = loadAccounts();
+  const matched = accounts.find((a) => a.identifier === cleanId);
+  if (!matched) {
+    return { ok: false, error: 'No account found with that email or phone.' };
+  }
+
+  const hash = await hashPassword(password);
+  if (matched.passwordHash !== hash) {
+    return { ok: false, error: 'Incorrect password. Please try again.' };
+  }
+
+  try {
+    localStorage.setItem(CURRENT_USER_KEY, matched.id);
+  } catch {
+    // ignore
+  }
+
+  return { ok: true, user: matched };
+}
+
+export function updateAccountProfile(
+  user: UserAccount,
+  patch: Partial<
+    Pick<UserAccount, 'displayName' | 'kitchenName' | 'preferredRole' | 'dietaryPrefs' | 'vehicle'>
+  >
+): UserAccount {
+  const updated: UserAccount = {
+    ...user,
+    ...patch,
+  };
+  if (user.isGuest) {
+    try {
+      localStorage.setItem(GUEST_USER_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    return updated;
+  }
+
+  const accounts = loadAccounts();
+  const next = accounts.map((a) => (a.id === user.id ? updated : a));
+  saveAccounts(next);
+  return updated;
+}
+
+export function signOutToGuest(): UserAccount {
+  const guest = getOrCreateGuestAccount();
+  try {
+    localStorage.setItem(CURRENT_USER_KEY, guest.id);
+  } catch {
+    // ignore
+  }
+  return guest;
+}

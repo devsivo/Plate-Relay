@@ -1,0 +1,503 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { X, UserCircle, SignOut, CheckCircle } from '@phosphor-icons/react';
+import type { DietaryTag, VolunteerCandidate } from '../types';
+import {
+  signInAccount,
+  signOutToGuest,
+  signUpAccount,
+  updateAccountProfile,
+  type AccountRolePref,
+  type UserAccount,
+} from '../logic/auth';
+
+interface AuthModalProps {
+  isOpen: boolean;
+  currentUser: UserAccount;
+  defaultRole?: AccountRolePref;
+  onClose: () => void;
+  onAuthSuccess: (user: UserAccount, message: string) => void;
+}
+
+const ALL_DIETARY: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
+
+const ROLE_LABELS: { id: AccountRolePref; label: string }[] = [
+  { id: 'donor', label: 'Share Food' },
+  { id: 'volunteer', label: 'Deliver Food' },
+  { id: 'hub', label: 'Hub Helper' },
+  { id: 'neighbour', label: 'Pick Up a Meal' },
+];
+
+export const AuthModal: React.FC<AuthModalProps> = ({
+  isOpen,
+  currentUser,
+  defaultRole,
+  onClose,
+  onAuthSuccess,
+}) => {
+  const [tab, setTab] = useState<'signup' | 'signin'>('signup');
+  const [displayName, setDisplayName] = useState('');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [kitchenName, setKitchenName] = useState('');
+  const [preferredRole, setPreferredRole] = useState<AccountRolePref>(defaultRole || 'donor');
+  const [vehicle, setVehicle] = useState<VolunteerCandidate['vehicle']>(currentUser.vehicle || 'Scooter');
+  const [dietaryPrefs, setDietaryPrefs] = useState<DietaryTag[]>(currentUser.dietaryPrefs || []);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg(null);
+    if (!currentUser.isGuest) {
+      setDisplayName(currentUser.displayName);
+      setKitchenName(currentUser.kitchenName || '');
+      setPreferredRole(currentUser.preferredRole || defaultRole || 'donor');
+      setVehicle(currentUser.vehicle || 'Scooter');
+      setDietaryPrefs(currentUser.dietaryPrefs || []);
+    } else if (defaultRole) {
+      setPreferredRole(defaultRole);
+    }
+
+    const prev = document.activeElement as HTMLElement | null;
+    const timer = window.setTimeout(() => closeRef.current?.focus(), 10);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('keydown', onKey);
+      prev?.focus();
+    };
+  }, [isOpen, currentUser, defaultRole, onClose]);
+
+  if (!isOpen) return null;
+
+  const toggleDiet = (tag: DietaryTag) => {
+    setDietaryPrefs((prev) =>
+      prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag]
+    );
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg(null);
+    const res = await signUpAccount({
+      displayName,
+      identifier,
+      password,
+      kitchenName,
+      preferredRole,
+      dietaryPrefs,
+      vehicle,
+    });
+    setSubmitting(false);
+    if (!res.ok) {
+      setErrorMsg(res.error);
+      return;
+    }
+    setPassword('');
+    onAuthSuccess(res.user, `Welcome, ${res.user.displayName}! Your account is ready.`);
+  };
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg(null);
+    const res = await signInAccount(identifier, password);
+    setSubmitting(false);
+    if (!res.ok) {
+      setErrorMsg(res.error);
+      return;
+    }
+    setPassword('');
+    onAuthSuccess(res.user, `Welcome back, ${res.user.displayName}!`);
+  };
+
+  const handleSaveProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!displayName.trim()) {
+      setErrorMsg('Name cannot be empty.');
+      return;
+    }
+    const updated = updateAccountProfile(currentUser, {
+      displayName: displayName.trim(),
+      kitchenName: kitchenName.trim() || undefined,
+      preferredRole,
+      vehicle,
+      dietaryPrefs,
+    });
+    onAuthSuccess(updated, 'Profile updated.');
+  };
+
+  const handleSignOut = () => {
+    const guest = signOutToGuest();
+    onAuthSuccess(guest, `Switched back to ${guest.displayName}.`);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-[#1f1b16]/45 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto bg-[#fdfbf7] rounded-t-2xl sm:rounded-2xl border border-[#1f1b16]/15 p-6 space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <UserCircle className="w-7 h-7 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+            <div>
+              <h2 id="auth-modal-title" className="text-lg font-medium text-[#1f1b16]">
+                {currentUser.isGuest ? 'Guest Account' : currentUser.displayName}
+              </h2>
+              <p className="text-xs text-[#5e554a]">
+                {currentUser.isGuest
+                  ? `Signed in as ${currentUser.displayName} · Save your profile anytime`
+                  : currentUser.identifier}
+              </p>
+            </div>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close account dialog"
+            className="h-11 w-11 inline-flex items-center justify-center rounded-[10px] text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
+          >
+            <X className="w-4 h-4" weight="regular" />
+          </button>
+        </div>
+
+        {currentUser.isGuest ? (
+          <>
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#efe9df] border border-[#1f1b16]/10" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'signup'}
+                onClick={() => {
+                  setTab('signup');
+                  setErrorMsg(null);
+                }}
+                className={`h-10 rounded-lg text-xs font-medium transition-colors ${
+                  tab === 'signup'
+                    ? 'bg-[#1f1b16] text-[#fdfbf7]'
+                    : 'text-[#5e554a] hover:text-[#1f1b16]'
+                }`}
+              >
+                Create account
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'signin'}
+                onClick={() => {
+                  setTab('signin');
+                  setErrorMsg(null);
+                }}
+                className={`h-10 rounded-lg text-xs font-medium transition-colors ${
+                  tab === 'signin'
+                    ? 'bg-[#1f1b16] text-[#fdfbf7]'
+                    : 'text-[#5e554a] hover:text-[#1f1b16]'
+                }`}
+              >
+                Sign in
+              </button>
+            </div>
+
+            {errorMsg && (
+              <div role="alert" className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 text-xs text-[#7f1d1d]">
+                {errorMsg}
+              </div>
+            )}
+
+            {tab === 'signup' ? (
+              <form onSubmit={(e) => void handleSignUp(e)} className="space-y-3.5">
+                <div>
+                  <label htmlFor="signup-name" className="block text-xs font-medium text-[#5e554a] mb-1">
+                    Your name
+                  </label>
+                  <input
+                    id="signup-name"
+                    type="text"
+                    required
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="e.g. Amara Silva"
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="signup-id" className="block text-xs font-medium text-[#5e554a] mb-1">
+                    Email or phone
+                  </label>
+                  <input
+                    id="signup-id"
+                    type="text"
+                    required
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="e.g. amara@example.com or 0771234567"
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="signup-pw" className="block text-xs font-medium text-[#5e554a] mb-1">
+                    Password
+                  </label>
+                  <input
+                    id="signup-pw"
+                    type="password"
+                    required
+                    minLength={4}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 4 characters"
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="signup-role" className="block text-xs font-medium text-[#5e554a] mb-1">
+                      Usual role
+                    </label>
+                    <select
+                      id="signup-role"
+                      value={preferredRole}
+                      onChange={(e) => setPreferredRole(e.target.value as AccountRolePref)}
+                      className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
+                    >
+                      {ROLE_LABELS.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="signup-kitchen" className="block text-xs font-medium text-[#5e554a] mb-1">
+                      Kitchen name (optional)
+                    </label>
+                    <input
+                      id="signup-kitchen"
+                      type="text"
+                      value={kitchenName}
+                      onChange={(e) => setKitchenName(e.target.value)}
+                      placeholder="e.g. Cinnamon Café"
+                      className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-[#5e554a] mb-1.5">
+                    Food preferences (optional)
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ALL_DIETARY.map((tag) => {
+                      const active = dietaryPrefs.includes(tag);
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => toggleDiet(tag)}
+                          className={`h-8 px-2.5 rounded-md text-xs font-medium border ${
+                            active
+                              ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                              : 'bg-[#f7f4ee] text-[#5e554a] border-[#1f1b16]/10'
+                          }`}
+                        >
+                          {active ? '✓ ' : ''}
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="pr-btn w-full h-12 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+                >
+                  {submitting ? 'Creating account…' : 'Sign up & personalize'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={(e) => void handleSignIn(e)} className="space-y-3.5">
+                <div>
+                  <label htmlFor="signin-id" className="block text-xs font-medium text-[#5e554a] mb-1">
+                    Email or phone
+                  </label>
+                  <input
+                    id="signin-id"
+                    type="text"
+                    required
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="Your email or phone"
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="signin-pw" className="block text-xs font-medium text-[#5e554a] mb-1">
+                    Password
+                  </label>
+                  <input
+                    id="signin-pw"
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Your password"
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="pr-btn w-full h-12 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+                >
+                  {submitting ? 'Signing in…' : 'Sign in'}
+                </button>
+              </form>
+            )}
+          </>
+        ) : (
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            {errorMsg && (
+              <div role="alert" className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 text-xs text-[#7f1d1d]">
+                {errorMsg}
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="prof-name" className="block text-xs font-medium text-[#5e554a] mb-1">
+                Your name
+              </label>
+              <input
+                id="prof-name"
+                type="text"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="prof-role" className="block text-xs font-medium text-[#5e554a] mb-1">
+                  Usual role
+                </label>
+                <select
+                  id="prof-role"
+                  value={preferredRole}
+                  onChange={(e) => setPreferredRole(e.target.value as AccountRolePref)}
+                  className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
+                >
+                  {ROLE_LABELS.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="prof-vehicle" className="block text-xs font-medium text-[#5e554a] mb-1">
+                  Delivery vehicle
+                </label>
+                <select
+                  id="prof-vehicle"
+                  value={vehicle}
+                  onChange={(e) => setVehicle(e.target.value as VolunteerCandidate['vehicle'])}
+                  className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
+                >
+                  <option value="Scooter">Scooter</option>
+                  <option value="Bicycle">Bicycle</option>
+                  <option value="Car">Car</option>
+                  <option value="Walking">Walking</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="prof-kitchen" className="block text-xs font-medium text-[#5e554a] mb-1">
+                Kitchen / place name (for sharing food)
+              </label>
+              <input
+                id="prof-kitchen"
+                type="text"
+                value={kitchenName}
+                onChange={(e) => setKitchenName(e.target.value)}
+                placeholder="e.g. Cinnamon Café"
+                className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+              />
+            </div>
+
+            <div>
+              <span className="block text-xs font-medium text-[#5e554a] mb-1.5">
+                Food preferences
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_DIETARY.map((tag) => {
+                  const active = dietaryPrefs.includes(tag);
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleDiet(tag)}
+                      className={`h-8 px-2.5 rounded-md text-xs font-medium border ${
+                        active
+                          ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                          : 'bg-[#f7f4ee] text-[#5e554a] border-[#1f1b16]/10'
+                      }`}
+                    >
+                      {active ? '✓ ' : ''}
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="submit"
+                className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-1.5"
+              >
+                <CheckCircle className="w-4 h-4" weight="regular" aria-hidden="true" />
+                <span>Save profile</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="pr-btn h-11 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df] inline-flex items-center justify-center gap-1.5"
+              >
+                <SignOut className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                <span>Sign out</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};

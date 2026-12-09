@@ -8,6 +8,8 @@ import {
   ClockCounterClockwise,
   WarningOctagon,
   CheckCircle,
+  Flame,
+  Trophy,
 } from '@phosphor-icons/react';
 import type { GamificationState, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
@@ -126,6 +128,77 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 {t.community.thisWeekLabel} · {gamification.neighbourhoodConfirmedPlates} plates shared ·{' '}
                 {gamification.hubsServedThisWeek} {gamification.hubsServedThisWeek === 1 ? 'hub' : 'hubs'}
               </p>
+            </div>
+          </div>
+
+          {/* Personal Points, Streak & Rewards */}
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-xl bg-[#15693b] text-[#fde68a] flex items-center justify-center shrink-0">
+                  <Trophy className="w-5 h-5" weight="fill" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="text-xs font-medium text-[#15693b]">
+                    {gamification.currentTierTitle}
+                  </span>
+                  <p className="font-mono tabular-nums text-xl font-semibold text-[#1f1b16]">
+                    {gamification.totalPoints} pts
+                  </p>
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#efe9df] border border-[#1f1b16]/10 text-xs font-mono font-medium text-[#1f1b16]">
+                <Flame className="w-4 h-4 text-[#a14d0a]" weight="fill" aria-hidden="true" />
+                <span>{gamification.streakDays}-day streak</span>
+              </div>
+            </div>
+
+            {gamification.nextTierTitle && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs text-[#5e554a]">
+                  <span>Next reward: {gamification.nextTierTitle}</span>
+                  <span className="font-mono tabular-nums">
+                    {gamification.pointsToNextTier} pts to go
+                  </span>
+                </div>
+                <div
+                  className="h-2 w-full rounded-full bg-[#efe9df] overflow-hidden"
+                  role="progressbar"
+                  aria-label="Progress to next reward level"
+                  aria-valuenow={gamification.tierProgressPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="h-full rounded-full bg-[#15693b] transition-[width] duration-300"
+                    style={{ width: `${gamification.tierProgressPct}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              {gamification.streakRewards.map((sr) => (
+                <div
+                  key={sr.days}
+                  className={`p-3 rounded-xl border text-xs ${
+                    sr.unlocked
+                      ? 'border-[#15693b]/35 bg-[#15693b]/10 text-[#1f1b16]'
+                      : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
+                  }`}
+                >
+                  <p className="font-medium flex items-center justify-between gap-1">
+                    <span>{sr.title}</span>
+                    {sr.unlocked && (
+                      <CheckCircle className="w-3.5 h-3.5 text-[#15693b] shrink-0" weight="fill" aria-hidden="true" />
+                    )}
+                  </p>
+                  <p className="font-mono text-[11px] opacity-85 mt-0.5">
+                    +{sr.bonusPoints} bonus pts
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
