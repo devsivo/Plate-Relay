@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckSquare,
   Square,
@@ -15,6 +15,7 @@ import { ClockBanner } from './ClockBanner';
 import { getActivePlatePass } from '../logic/safetyAndMatching';
 import { hasLocationArrived } from '../logic/location';
 import { AiChecklistVerifier } from './AiChecklistVerifier';
+import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 
 interface HubScreenProps {
   t: TranslationPack;
@@ -70,6 +71,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onGoToCommunity,
   onStartDemo,
 }) => {
+  const screenRef = useRef<HTMLDivElement | null>(null);
   const [codeInput, setCodeInput] = useState('');
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
     null
@@ -90,9 +92,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [showRejectPicker, setShowRejectPicker] = useState(false);
   const [showPaperSheet, setShowPaperSheet] = useState(false);
 
+  useScreenCardEffects(screenRef, [Boolean(donation), donation?.id, donation?.stage]);
+
   if (!donation) {
     return (
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div ref={screenRef} className="max-w-2xl mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             Hub helper desk
@@ -164,7 +168,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={screenRef} className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
@@ -186,7 +190,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       </div>
 
       {showPaperSheet && (
-        <div className="rounded-2xl border border-dashed border-[#1f1b16]/25 bg-[#fdfbf7] p-6 space-y-3">
+        <div className="pr-card-reveal rounded-2xl border border-dashed border-[#1f1b16]/25 bg-[#fdfbf7] p-6 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-[#1f1b16] font-mono">
               Paper Backup Sheet · {donation.hubName}

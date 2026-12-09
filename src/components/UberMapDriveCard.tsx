@@ -76,7 +76,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
       : `Delivery point · ${donation.hubArea}`;
 
   return (
-    <div className="rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] overflow-hidden">
+    <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] overflow-hidden">
       {/* Top 3-session bar */}
       <div className="px-5 pt-4 pb-3 border-b border-[#efe9de]/10 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

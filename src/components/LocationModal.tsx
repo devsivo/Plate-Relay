@@ -94,7 +94,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className="w-full sm:max-w-md bg-[#fdfbf7] rounded-t-2xl sm:rounded-2xl border border-[#1f1b16]/15 p-6 space-y-5"
+        className="pr-modal-enter w-full sm:max-w-md bg-[#fdfbf7] rounded-t-2xl sm:rounded-2xl border border-[#1f1b16]/15 p-6 space-y-5"
       >
         <div className="flex items-start justify-between gap-3">
           <div>

@@ -42,6 +42,7 @@ import {
 } from '../logic/foodQualityAi';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
+import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 
 interface DonorScreenProps {
   t: TranslationPack;
@@ -94,6 +95,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   onStartNewPost,
   onGoToVolunteer,
 }) => {
+  const screenRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
@@ -251,9 +253,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const showTracker = Boolean(
     hasPostedCurrent && activeDonation && activeDonation.stage !== 'blocked_unsafe' && !isDelivered
   );
+  useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div ref={screenRef} className="max-w-3xl mx-auto space-y-6">
       {/* Friendly Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -298,7 +301,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       {/* Live Delivery Tracker ONLY shown after food checkout until delivered */}
       {showTracker && activeDonation ? (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-[#15693b] flex items-center gap-2">
                 <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
@@ -332,7 +335,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           {isDelivered && activeDonation && (
             <div
               role="status"
-              className="rounded-2xl border border-[#15693b]/25 bg-[#15693b]/8 px-5 py-3.5 flex items-center gap-3 text-sm text-[#15693b]"
+              className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#15693b]/8 px-5 py-3.5 flex items-center gap-3 text-sm text-[#15693b]"
             >
               <CheckCircle className="w-5 h-5 shrink-0" weight="fill" aria-hidden="true" />
               <span>

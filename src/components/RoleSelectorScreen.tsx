@@ -123,8 +123,16 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(
           '.pr-role-slice',
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5, stagger: 0.06, ease: 'power3.out' }
+          { y: 18, scale: 0.985, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.48,
+            stagger: 0.055,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          }
         );
       });
       return () => mm.revert();
@@ -274,7 +282,7 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
       </div>
 
       {/* Compact Single-Row Utility Bar Inside Viewport */}
-      <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#1c1a18] text-[#efe9de] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="pr-role-slice rounded-2xl border border-[#1f1b16]/10 bg-[#1c1a18] text-[#efe9de] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <RoleEmblemLogo role="trust" size={28} className="shrink-0" />
           <p className="text-xs sm:text-sm text-[#cfc7ba]">

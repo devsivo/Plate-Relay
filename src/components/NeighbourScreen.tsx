@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   MapPin,
   Clock,
@@ -25,6 +25,7 @@ import {
   hasLocationArrived,
 } from '../logic/location';
 import { LiveTrackerCard } from './LiveTrackerCard';
+import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 
 interface NeighbourScreenProps {
   t: TranslationPack;
@@ -71,6 +72,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onGoToCommunity,
   onStartDemo,
 }) => {
+  const screenRef = useRef<HTMLDivElement | null>(null);
   const [smsText, setSmsText] = useState('');
   const [showDietFilter, setShowDietFilter] = useState(false);
   const [smallPortions, setSmallPortions] = useState<number>(2);
@@ -79,9 +81,11 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const [showDeliveryForm, setShowDeliveryForm] = useState(false);
   const [outsiderGpsStatus, setOutsiderGpsStatus] = useState<string | null>(null);
 
+  useScreenCardEffects(screenRef, [Boolean(donation), donation?.id, donation?.stage, donation?.receiverDecision]);
+
   if (!donation) {
     return (
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div ref={screenRef} className="max-w-2xl mx-auto space-y-6">
         <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
           Pick up a meal
         </h1>
@@ -382,7 +386,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={screenRef} className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
@@ -412,7 +416,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       </div>
 
       {showDietFilter && (
-        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
           <span id="neighbour-dietary-label" className="text-xs font-medium text-[#5e554a]">
             Only show meals with:
           </span>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   MapPin,
   Clock,
@@ -30,6 +30,7 @@ import {
   getHubCoordinates,
   getPickupCoordinates,
 } from '../logic/location';
+import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 
 interface VolunteerScreenProps {
   t: TranslationPack;
@@ -105,6 +106,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onGoToHub,
   onStartDemo,
 }) => {
+  const screenRef = useRef<HTMLDivElement | null>(null);
   const [showExtras, setShowExtras] = useState(false);
   const [showAddVol, setShowAddVol] = useState(false);
   const [volName, setVolName] = useState('');
@@ -147,9 +149,11 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     setShowAddForecast(false);
   };
 
+  useScreenCardEffects(screenRef, [Boolean(donation), donation?.id, donation?.stage]);
+
   if (!donation) {
     return (
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div ref={screenRef} className="max-w-2xl mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             Deliver food nearby
@@ -261,7 +265,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   });
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div ref={screenRef} className="max-w-3xl mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
@@ -284,7 +288,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       {showAddVol && (
         <form
           onSubmit={handleCreateVolunteer}
-          className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+          className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
         >
           <div className="sm:col-span-2 lg:col-span-2">
             <label htmlFor="add-vol-name" className="block text-xs font-medium text-[#5e554a] mb-1">
@@ -465,7 +469,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       )}
 
       {isPlaceAccessible && outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
-        <div className="rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
+        <div className="pr-card-reveal rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
           <div className="bg-[#1c1a18] text-[#efe9de] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <NavigationArrow className="w-4 h-4 text-[#fbbf24]" weight="fill" aria-hidden="true" />

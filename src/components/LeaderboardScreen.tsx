@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Trophy,
   Crown,
@@ -8,6 +8,7 @@ import {
   Sparkle,
 } from '@phosphor-icons/react';
 import type { LeaderboardEntry } from '../types';
+import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 
 interface LeaderboardScreenProps {
   leaderboard: LeaderboardEntry[];
@@ -26,6 +27,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   onGoToCommunity,
   onGoToShareFood,
 }) => {
+  const screenRef = useRef<HTMLDivElement | null>(null);
   const [filter, setFilter] = useState<LeaderboardFilter>('all');
 
   const myIndex = leaderboard.findIndex((e) => e.userId === currentUserId);
@@ -42,9 +44,10 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
     if (filter === 'members') return !entry.isGuest;
     return true;
   });
+  useScreenCardEffects(screenRef, [filter]);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div ref={screenRef} className="max-w-4xl mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#15693b]">
@@ -137,7 +140,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
             return (
               <div
                 key={entry.userId}
-                className={`rounded-2xl border p-5 space-y-3 ${cardTone} ${
+                className={`pr-card-interactive pr-card-anim rounded-2xl border p-5 space-y-3 ${cardTone} ${
                   isMe ? 'ring-2 ring-[#15693b]' : ''
                 }`}
               >
@@ -239,7 +242,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
               return (
                 <div
                   key={entry.userId}
-                  className={`rounded-xl border px-4 py-3 space-y-2 ${
+                  className={`pr-card pr-card-interactive pr-card-anim rounded-xl border px-4 py-3 space-y-2 ${
                     isMe
                       ? 'border-[#15693b]/45 bg-[#15693b]/8'
                       : 'border-[#1f1b16]/10 bg-[#f7f4ee]'

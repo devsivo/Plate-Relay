@@ -352,9 +352,22 @@ html.a11y-high-contrast *:focus-visible {
   .pr-btn:not(:disabled):hover {
     transform: translateY(-1px);
   }
+  #main-content :is(section, div, form).rounded-2xl.border:hover,
+  .pr-card:hover {
+    box-shadow: 0 12px 26px -14px rgba(28, 26, 24, 0.14);
+  }
+  html.dark #main-content :is(section, div, form).rounded-2xl.border:hover,
+  html.dark .pr-card:hover {
+    box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.52);
+  }
   .pr-card-interactive:hover {
-    transform: translateY(-2px);
-    border-color: rgba(31, 27, 22, 0.18);
+    transform: translateY(-2.5px);
+    border-color: rgba(21, 105, 59, 0.36);
+    box-shadow: 0 14px 28px -12px rgba(21, 105, 59, 0.16), 0 4px 10px -4px rgba(28, 26, 24, 0.08);
+  }
+  html.dark .pr-card-interactive:hover {
+    border-color: rgba(76, 195, 138, 0.42);
+    box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(76, 195, 138, 0.18);
   }
 }
 
@@ -362,10 +375,52 @@ html.a11y-high-contrast *:focus-visible {
   transform: translateY(1px) scale(0.98);
 }
 
-.pr-card-interactive {
-  transition-property: border-color, background-color, transform;
-  transition-duration: 160ms;
+.pr-card-interactive:not(:disabled):active {
+  transform: translateY(-0.5px) scale(0.988);
+}
+
+#main-content :is(section, div, form).rounded-2xl.border,
+.pr-card {
+  transition-property: transform, box-shadow, border-color, background-color, opacity;
+  transition-duration: 240ms;
   transition-timing-function: var(--pr-ease);
+}
+
+.pr-card-interactive {
+  transition-property: transform, box-shadow, border-color, background-color;
+  transition-duration: 240ms;
+  transition-timing-function: var(--pr-ease);
+  will-change: transform;
+}
+
+@keyframes prCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pr-card-reveal {
+  animation: prCardReveal 360ms var(--pr-ease) both;
+}
+
+@keyframes prModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pr-modal-enter {
+  animation: prModalEnter 280ms var(--pr-ease) both;
 }
 
 @keyframes prEnterUp {
@@ -451,11 +506,15 @@ html.a11y-high-contrast *:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .pr-enter,
+  .pr-card-reveal,
+  .pr-modal-enter,
   .pr-pop-bounce,
   .pr-confetti-dot,
   .pr-badge-pulse,
   .pr-btn,
+  .pr-card,
   .pr-card-interactive,
+  #main-content :is(section, div, form).rounded-2xl.border,
   .pr-marquee-track,
   .animate-pulse,
   .animate-spin {

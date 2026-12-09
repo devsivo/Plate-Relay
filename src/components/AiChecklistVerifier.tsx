@@ -111,7 +111,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
   );
 
   return (
-    <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 space-y-3">
+    <div className="pr-card pr-card-reveal rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-[#1f1b16] flex items-center gap-1.5">
           <Sparkle className="w-3.5 h-3.5 text-[#15693b]" weight="fill" aria-hidden="true" />

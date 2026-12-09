@@ -57,7 +57,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         : `Reviewing ${outsiderAvailable} remaining meals`;
 
     return (
-      <div className="rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-5 space-y-3.5">
+      <div className="pr-card-reveal rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-medium text-[#78350f]">
             <Clock className="w-4 h-4 text-[#a14d0a] shrink-0" weight="fill" aria-hidden="true" />
@@ -125,7 +125,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
     : 0;
 
   return (
-    <div className="rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-5 space-y-4">
+    <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Broadcast
