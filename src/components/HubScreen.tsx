@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckSquare,
   Square,
@@ -63,6 +63,15 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
     null
   );
+  const [receivedInput, setReceivedInput] = useState<string>(
+    String(donation?.portionsConfirmed ?? 1)
+  );
+
+  useEffect(() => {
+    if (donation) {
+      setReceivedInput(String(donation.portionsConfirmed));
+    }
+  }, [donation?.id, donation?.portionsConfirmed]);
   const [showRejectPicker, setShowRejectPicker] = useState(false);
   const [showPaperSheet, setShowPaperSheet] = useState(false);
 
@@ -306,30 +315,53 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               {!isRejected && !isConfirmedReady && (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-[#1f1b16]">
+                    <label htmlFor="hub-portions-input" className="text-sm font-medium text-[#1f1b16]">
                       How many meals arrived?
-                    </span>
-                    <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11">
+                    </label>
+                    <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11 overflow-hidden">
                       <button
                         type="button"
                         aria-label="Decrease received meals"
                         onClick={() =>
                           onChangeReceivedPortions(Math.max(1, donation.portionsConfirmed - 1))
                         }
-                        className="w-11 h-11 text-base font-medium text-[#1f1b16]"
+                        className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
                       >
                         −
                       </button>
-                      <span className="px-4 font-mono tabular-nums text-base font-medium text-[#1f1b16]" aria-live="polite">
-                        {donation.portionsConfirmed}
-                      </span>
+                      <input
+                        id="hub-portions-input"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={receivedInput}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/\D/g, '');
+                          setReceivedInput(digits);
+                          if (digits !== '') {
+                            const clamped = Math.max(1, Math.min(500, Number(digits)));
+                            onChangeReceivedPortions(clamped);
+                          }
+                        }}
+                        onBlur={() => {
+                          if (receivedInput === '' || Number(receivedInput) < 1) {
+                            onChangeReceivedPortions(1);
+                            setReceivedInput('1');
+                          } else {
+                            const clamped = Math.max(1, Math.min(500, Number(receivedInput)));
+                            onChangeReceivedPortions(clamped);
+                            setReceivedInput(String(clamped));
+                          }
+                        }}
+                        className="w-16 h-8 mx-1 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16] focus:outline-none focus:ring-2 focus:ring-[#15693b]/40"
+                      />
                       <button
                         type="button"
                         aria-label="Increase received meals"
                         onClick={() =>
-                          onChangeReceivedPortions(Math.min(120, donation.portionsConfirmed + 1))
+                          onChangeReceivedPortions(Math.min(500, donation.portionsConfirmed + 1))
                         }
-                        className="w-11 h-11 text-base font-medium text-[#1f1b16]"
+                        className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
                       >
                         +
                       </button>
