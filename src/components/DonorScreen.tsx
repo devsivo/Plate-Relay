@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowsClockwise,
   WarningOctagon,
@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   CaretDown,
   CaretUp,
+  Clock,
 } from '@phosphor-icons/react';
 import type {
   DietaryTag,
@@ -74,7 +75,7 @@ const ALL_SOURCES: { id: DonorSource; label: string }[] = [
   { id: 'household', label: 'Home' },
 ];
 
-const ALL_DIETARY: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
+const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
 
 export const DonorScreen: React.FC<DonorScreenProps> = ({
   t,
@@ -101,6 +102,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [aiError, setAiError] = useState<string | null>(null);
   const [showAiSettings, setShowAiSettings] = useState(false);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
+  const [portionsInput, setPortionsInput] = useState<string>(String(draft.portions));
+
+  useEffect(() => {
+    setPortionsInput(String(draft.portions));
+  }, [draft.portions]);
 
   const savedAi = getSavedAiConfig();
   const [aiProvider, setAiProvider] = useState<CloudAiProvider>(savedAi.provider);
@@ -205,6 +211,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   };
 
   const isSamplePreset = draft.presetId !== 'custom_upload';
+  const showSafetyClock = !analyzingAi && Boolean(draft.aiAnalysis || isSamplePreset);
   const donorPhotoAiPassed = Boolean(
     draft.photoDataUrl &&
       draft.aiAnalysis &&
@@ -365,17 +372,37 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               onChange={(e) => {
                 const next = e.target.value as CloudAiProvider;
                 setAiProvider(next);
-                saveAiConfig(next, aiKeyInput);
+                saveAiConfig(next);
+                const reloaded = getSavedAiConfig();
+                setAiKeyInput(reloaded.apiKey);
+                if (
+                  draft.photoDataUrl &&
+                  (next === 'cloud-proxy' || next === 'local-siglip' || Boolean(reloaded.apiKey))
+                ) {
+                  void runPhotoAiAnalysis(draft.photoDataUrl);
+                }
               }}
               aria-label="Choose AI Vision Helper"
               className="w-full h-10 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#1f1b16]"
             >
-              <option value="local-siglip">Built-in Free AI (Google SigLIP · No key needed)</option>
-              <option value="gemini">Google Gemini 2.5 Flash (Free key)</option>
-              <option value="groq">Groq Llama 4 Vision (Free key)</option>
-              <option value="openrouter">OpenRouter Gemma 3 Vision (Free key)</option>
+              <option value="cloud-proxy">
+                Instant Cloud AI Proxy (0 MB Download · No Key Prompt)
+              </option>
+              <option value="gemini">Google Gemini 2.5 Flash (Free API Key · 0 MB)</option>
+              <option value="groq">Groq Llama 4 Vision (Free API Key · 0 MB)</option>
+              <option value="openrouter">OpenRouter Gemma 3 Vision (Free API Key · 0 MB)</option>
+              <option value="local-siglip">
+                Built-in Offline AI (Google SigLIP · Downloads Once)
+              </option>
             </select>
-            {aiProvider !== 'local-siglip' && (
+            {aiProvider === 'cloud-proxy' && (
+              <p className="text-[11px] text-[#5e554a] leading-relaxed">
+                Sends compressed photo to <code className="font-mono">/api/analyze-food</code> using
+                a single server key (<code className="font-mono">.env.local</code> / Vercel /
+                Cloudflare Worker) — 0 MB downloaded in the browser.
+              </p>
+            )}
+            {(aiProvider === 'gemini' || aiProvider === 'groq' || aiProvider === 'openrouter') && (
               <div className="flex gap-2">
                 <input
                   type="password"
@@ -465,7 +492,21 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
 
         {photoError && <p role="alert" className="text-xs text-[#dc2626]">{photoError}</p>}
-        {aiError && <p role="alert" className="text-xs text-[#b45309]">{aiError}</p>}
+        {aiError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-2"
+          >
+            <span>{aiError}</span>
+            <button
+              type="button"
+              onClick={() => setShowAiSettings(true)}
+              className="h-8 px-2.5 rounded-lg border border-[#b45309]/30 bg-[#fdfbf7] text-[11px] font-medium text-[#78350f] hover:bg-[#efe9df] shrink-0"
+            >
+              Open AI settings
+            </button>
+          </div>
+        )}
 
         {analyzingAi && (
           <div
@@ -508,9 +549,25 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </span>
             </div>
             <p className="leading-relaxed opacity-90">{draft.aiAnalysis.summary}</p>
+            {draft.aiAnalysis.isFood && draft.aiAnalysis.suggestedDietaryTags.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                {draft.aiAnalysis.suggestedDietaryTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                      tag === 'Non-Veg'
+                        ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
+                        : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/25'
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
             {draft.aiAnalysis.isFood && (
               <p className="text-[11px] font-medium text-[#15693b]">
-                Filled in food name, meal count &amp; safe time below — just add your name!
+                Filled in food name, Veg/Non-Veg labels, meal count &amp; safe time below — just add your name!
               </p>
             )}
           </div>
@@ -590,33 +647,56 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         {/* Big Friendly Meal Counter + Seal Check */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <div>
-            <span id="donor-portions-label" className="block text-xs font-medium text-[#5e554a] mb-1.5">
+            <label htmlFor="donor-portions-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
               How many meals?
-            </span>
+            </label>
             <div
               className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-12"
               role="group"
-              aria-labelledby="donor-portions-label"
+              aria-label="Number of meals"
             >
               <button
                 type="button"
                 aria-label="Decrease meals"
                 onClick={() => onUpdateDraft({ portions: Math.max(1, draft.portions - 1) })}
-                className="w-12 h-12 text-lg font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5"
+                className="w-12 h-12 text-lg font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
               >
                 −
               </button>
-              <span
-                className="flex-1 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16]"
-                aria-live="polite"
-              >
-                {draft.portions} meals
-              </span>
+              <div className="flex-1 flex items-center justify-center gap-1.5 px-2 min-w-0">
+                <input
+                  id="donor-portions-input"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={portionsInput}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '');
+                    setPortionsInput(digits);
+                    if (digits !== '') {
+                      const clamped = Math.max(1, Math.min(500, Number(digits)));
+                      onUpdateDraft({ portions: clamped });
+                    }
+                  }}
+                  onBlur={() => {
+                    if (portionsInput === '' || Number(portionsInput) < 1) {
+                      onUpdateDraft({ portions: 1 });
+                      setPortionsInput('1');
+                    } else {
+                      const clamped = Math.max(1, Math.min(500, Number(portionsInput)));
+                      onUpdateDraft({ portions: clamped });
+                      setPortionsInput(String(clamped));
+                    }
+                  }}
+                  className="w-16 h-9 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16] focus:outline-none focus:ring-2 focus:ring-[#15693b]/40"
+                />
+                <span className="text-sm font-medium text-[#5e554a] select-none">meals</span>
+              </div>
               <button
                 type="button"
                 aria-label="Increase meals"
-                onClick={() => onUpdateDraft({ portions: Math.min(120, draft.portions + 1) })}
-                className="w-12 h-12 text-lg font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5"
+                onClick={() => onUpdateDraft({ portions: Math.min(500, draft.portions + 1) })}
+                className="w-12 h-12 text-lg font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
               >
                 +
               </button>
@@ -646,6 +726,35 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             )}
             <span>Food is covered &amp; sealed</span>
           </button>
+        </div>
+
+        <div>
+          <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">
+            Food labels (Veg / Non-Veg &amp; diet info — auto-filled by AI)
+          </span>
+          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="donor-dietary-label">
+            {ALL_DIETARY.map((tag) => {
+              const active = draft.dietaryTags.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onToggleDietaryTag(tag)}
+                  className={`min-h-[38px] px-3 rounded-md text-xs font-medium border transition-colors ${
+                    active
+                      ? tag === 'Non-Veg'
+                        ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/30'
+                        : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/30'
+                      : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10'
+                  }`}
+                >
+                  {active ? '✓ ' : ''}
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Collapsible Extra Details so screen stays clean */}
@@ -759,33 +868,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   />
                 </label>
               </div>
-
-              <div>
-                <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                  Food labels (who can eat this)
-                </span>
-                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="donor-dietary-label">
-                  {ALL_DIETARY.map((tag) => {
-                    const active = draft.dietaryTags.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => onToggleDietaryTag(tag)}
-                        className={`min-h-[38px] px-3 rounded-md text-xs font-medium border transition-colors ${
-                          active
-                            ? 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/30'
-                            : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10'
-                        }`}
-                      >
-                        {active ? '✓ ' : ''}
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
             </div>
           )}
         </div>
@@ -793,12 +875,23 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
       {/* STEP 3: Clock & Share Button */}
       <section className="space-y-3">
-        <ClockBanner
-          clockState={safety.clockState}
-          minutesRemaining={safety.minutesRemaining}
-          safeUntilLabel={safeUntilLabel}
-          okLabel={t.donor.okToShareUntil}
-        />
+        {showSafetyClock ? (
+          <ClockBanner
+            clockState={safety.clockState}
+            minutesRemaining={safety.minutesRemaining}
+            safeUntilLabel={safeUntilLabel}
+            okLabel={draft.aiAnalysis ? 'AI safe until' : t.donor.okToShareUntil}
+          />
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[#1f1b16]/15 bg-[#f7f4ee] px-5 py-3.5 text-xs text-[#5e554a] flex items-center gap-2.5">
+            <Clock className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
+            <span>
+              {analyzingAi
+                ? 'Calculating AI safe time from your food photo…'
+                : 'Safe-Until Clock will appear here after the AI food photo check.'}
+            </span>
+          </div>
+        )}
 
         {validationMsg && (
           <div role="alert" className="rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs font-medium text-[#78350f]">
@@ -806,7 +899,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
         )}
 
-        {safety.isBlocked && safety.blockReason && (
+        {showSafetyClock && safety.isBlocked && safety.blockReason && (
           <div role="alert" className="rounded-xl border border-[#dc2626]/20 bg-[#fef2f2] p-4 flex items-start gap-2.5 text-[#7f1d1d]">
             <WarningOctagon className="w-4 h-4 shrink-0 text-[#dc2626] mt-0.5" weight="regular" aria-hidden="true" />
             <div className="text-xs">
@@ -816,7 +909,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
         )}
 
-        {!safety.isBlocked && safety.requiresStewardReview && (
+        {showSafetyClock && !safety.isBlocked && safety.requiresStewardReview && (
           <div role="status" className="rounded-xl border border-[#b45309]/20 bg-[#fffbeb] p-3.5 flex items-start gap-2.5 text-[#78350f]">
             <Warning className="w-4 h-4 shrink-0 text-[#b45309] mt-0.5" weight="regular" aria-hidden="true" />
             <p className="text-xs font-medium">

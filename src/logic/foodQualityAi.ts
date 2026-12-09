@@ -11,7 +11,7 @@ import {
   formatClockTime,
 } from './safetyAndMatching';
 
-export type CloudAiProvider = 'local-siglip' | 'gemini' | 'groq' | 'openrouter';
+export type CloudAiProvider = 'cloud-proxy' | 'gemini' | 'groq' | 'openrouter' | 'local-siglip';
 
 const PROVIDER_STORAGE = 'plate_relay_ai_provider';
 const KEY_STORAGE_PREFIX = 'plate_relay_ai_key_';
@@ -20,21 +20,30 @@ export function getSavedAiConfig(): { provider: CloudAiProvider; apiKey: string 
   try {
     const raw = localStorage.getItem(PROVIDER_STORAGE);
     const provider: CloudAiProvider =
-      raw === 'gemini' || raw === 'groq' || raw === 'openrouter' ? raw : 'local-siglip';
+      raw === 'cloud-proxy' ||
+      raw === 'gemini' ||
+      raw === 'groq' ||
+      raw === 'openrouter' ||
+      raw === 'local-siglip'
+        ? raw
+        : 'cloud-proxy';
     const apiKey =
-      provider === 'local-siglip'
-        ? ''
-        : localStorage.getItem(`${KEY_STORAGE_PREFIX}${provider}`) || '';
+      provider === 'gemini' || provider === 'groq' || provider === 'openrouter'
+        ? localStorage.getItem(`${KEY_STORAGE_PREFIX}${provider}`) || ''
+        : '';
     return { provider, apiKey };
   } catch {
-    return { provider: 'local-siglip', apiKey: '' };
+    return { provider: 'cloud-proxy', apiKey: '' };
   }
 }
 
-export function saveAiConfig(provider: CloudAiProvider, apiKey: string): void {
+export function saveAiConfig(provider: CloudAiProvider, apiKey?: string): void {
   try {
     localStorage.setItem(PROVIDER_STORAGE, provider);
-    if (provider !== 'local-siglip') {
+    if (
+      apiKey !== undefined &&
+      (provider === 'gemini' || provider === 'groq' || provider === 'openrouter')
+    ) {
       const cleaned = apiKey.trim();
       if (cleaned) {
         localStorage.setItem(`${KEY_STORAGE_PREFIX}${provider}`, cleaned);
@@ -349,6 +358,29 @@ interface CloudVisionJson {
   summary?: string;
 }
 
+const DIETARY_ORDER: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
+
+function normalizeSuggestedDietaryTags(tags: DietaryTag[], preferNonVeg = false): DietaryTag[] {
+  const unique = new Set<DietaryTag>();
+  for (const tag of tags) {
+    if (DIETARY_ORDER.includes(tag)) {
+      unique.add(tag);
+    }
+  }
+  if (unique.has('Veg') && unique.has('Non-Veg')) {
+    if (preferNonVeg) unique.delete('Veg');
+    else unique.delete('Non-Veg');
+  }
+  if (!unique.has('Veg') && !unique.has('Non-Veg')) {
+    unique.add(preferNonVeg ? 'Non-Veg' : 'Veg');
+  }
+  if (unique.has('Veg')) {
+    unique.add('No Beef');
+    unique.add('No Pork');
+  }
+  return DIETARY_ORDER.filter((tag) => unique.has(tag));
+}
+
 const VISION_JSON_PROMPT = [
   'You are an expert food safety inspector for a community surplus food relay.',
   'First verify if the image actually shows real food (not a screenshot, certificate, text, or random object).',
@@ -360,7 +392,7 @@ const VISION_JSON_PROMPT = [
   '  "estimatedPortions": number (1 to 60, estimated servings visible in image),',
   '  "estimatedMinutesSinceCooked": number (0 for produce/packaged, 15-60 for fresh cooked/bakery),',
   '  "keptTempControlled": boolean (true if hot warmer, insulated box, or chilled display visible),',
-  '  "suggestedDietaryTags": array of strings from ["Veg", "Halal", "No Beef", "No Pork", "Dairy-Free"],',
+  '  "suggestedDietaryTags": array including either "Veg" or "Non-Veg", plus applicable labels from ["Veg", "Non-Veg", "Halal", "No Beef", "No Pork", "Dairy-Free"],',
   '  "qualityScore": number (0 if not food or spoiled, 1-100 if food),',
   '  "spoilageRisk": "low" | "moderate" | "high",',
   '  "isRawProhibited": boolean (true if raw fish, raw meat, or raw seafood),',
@@ -457,6 +489,21 @@ async function analyzeWithCloudVlm(params: {
   if (!jsonMatch) throw new Error('Model did not return structured JSON.');
   const parsed = JSON.parse(jsonMatch[0]) as CloudVisionJson;
 
+  return buildAnalysisFromCloudJson({
+    parsed,
+    providerId,
+    modelLabel,
+    donorSource: params.donorSource,
+  });
+}
+
+function buildAnalysisFromCloudJson(params: {
+  parsed: CloudVisionJson;
+  providerId: FoodQualityAnalysis['provider'];
+  modelLabel: string;
+  donorSource: DonorSource;
+}): FoodQualityAnalysis {
+  const { parsed, providerId, modelLabel, donorSource } = params;
   const isFood = parsed.isFood !== false;
   const category: FoodCategory =
     parsed.detectedCategory &&
@@ -464,9 +511,16 @@ async function analyzeWithCloudVlm(params: {
       ? parsed.detectedCategory
       : 'cooked';
 
-  const allowedTags: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
+  const allowedTags: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
   const validSuggestedTags = Array.isArray(parsed.suggestedDietaryTags)
     ? parsed.suggestedDietaryTags.filter((t): t is DietaryTag => allowedTags.includes(t))
+    : [];
+  const rawTitleLower = (parsed.detectedFoodTitle || '').toLowerCase();
+  const titleLooksNonVeg = /\b(chicken|fish|beef|pork|mutton|lamb|shrimp|prawn|seafood|egg|meat|bacon|ham|steak)\b/.test(
+    rawTitleLower
+  );
+  const normalizedTags = isFood
+    ? normalizeSuggestedDietaryTags(validSuggestedTags, titleLooksNonVeg || validSuggestedTags.includes('Non-Veg'))
     : [];
   const estimatedPortions = Math.max(1, Math.min(80, Math.round(parsed.estimatedPortions ?? 8)));
   const estimatedMinutesSinceCooked = Math.max(
@@ -497,7 +551,7 @@ async function analyzeWithCloudVlm(params: {
     estimatedPortions,
     estimatedMinutesSinceCooked,
     estimatedTempControlled,
-    suggestedDietaryTags: validSuggestedTags.length ? validSuggestedTags : ['Veg'],
+    suggestedDietaryTags: normalizedTags,
     qualityScore: isFood ? Math.max(0, Math.min(100, Math.round(parsed.qualityScore ?? 80))) : 0,
     confidence: 0.92,
     topLabels: [{ label: parsed.detectedFoodTitle || category, probability: 0.92 }],
@@ -512,6 +566,44 @@ async function analyzeWithCloudVlm(params: {
     isRawProhibited: Boolean(parsed.isRawProhibited),
     isPartlyEaten: Boolean(parsed.isPartlyEaten),
     summary: parsed.summary || 'Completed multimodal food quality analysis.',
+    donorSource,
+  });
+}
+
+async function analyzeWithCloudProxy(params: {
+  photoDataUrl: string;
+  donorSource: DonorSource;
+}): Promise<FoodQualityAnalysis> {
+  const customProxyUrl = (import.meta as { env?: Record<string, string | undefined> }).env
+    ?.VITE_AI_PROXY_URL;
+  const endpoint = customProxyUrl || '/api/analyze-food';
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ photoDataUrl: params.photoDataUrl }),
+  });
+
+  const payload = (await res.json().catch(() => null)) as {
+    error?: string;
+    message?: string;
+    provider?: FoodQualityAnalysis['provider'];
+    modelLabel?: string;
+    result?: CloudVisionJson;
+  } | null;
+
+  if (!res.ok || !payload?.result) {
+    if (payload?.error === 'NO_SERVER_KEY') {
+      throw new Error(
+        'Cloud proxy key not configured yet. Add GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY to .env.local, or paste a free key in AI settings.'
+      );
+    }
+    throw new Error(payload?.message || `Cloud AI proxy error (${res.status}).`);
+  }
+
+  return buildAnalysisFromCloudJson({
+    parsed: payload.result,
+    providerId: payload.provider || 'gemini-free',
+    modelLabel: payload.modelLabel || 'Cloud Vision AI Proxy (0 MB Download)',
     donorSource: params.donorSource,
   });
 }
@@ -592,7 +684,9 @@ async function analyzeWithSiglipLocal(params: {
   const CAT_RAW = 'raw uncooked meat or raw fish';
 
   const DISH_LABELS = [
-    'rice and curry',
+    'vegetable rice and curry',
+    'chicken rice and curry',
+    'fish or seafood curry',
     'fried rice or biryani',
     'noodles or pasta',
     'bread or bakery buns',
@@ -614,22 +708,37 @@ async function analyzeWithSiglipLocal(params: {
   const LABEL_MEDIUM = 'a medium tray or several packs of 6 to 10 servings';
   const LABEL_LARGE = 'a large catering tray of 12 to 20 servings';
 
-  const LABEL_VEG = 'vegetarian food without meat';
-  const LABEL_MEAT = 'meat, chicken, or fish dish';
+  const LABEL_VEG = 'vegetarian plant-based food without meat, chicken, fish, or egg';
+  const LABEL_NON_VEG = 'non-vegetarian dish with meat, chicken, fish, seafood, or egg';
+  const LABEL_BEEF = 'food dish containing beef or red meat';
+  const LABEL_PORK = 'food dish containing pork, bacon, or ham';
+  const LABEL_CHICKEN_FISH_VEG = 'food dish with chicken, fish, eggs, grains, or vegetables';
+  const LABEL_DAIRY = 'food containing milk, cheese, cream, butter, or yogurt';
+  const LABEL_DAIRY_FREE = 'dairy-free food without milk, cheese, butter, or cream';
 
-  const [catResults, dishResults, spoilResults, sealResults, portionResults, dietResults] =
-    await Promise.all([
-      classifier(
-        params.photoDataUrl,
-        [CAT_COOKED, CAT_BAKERY, CAT_PRODUCE, CAT_PACKAGED, CAT_RAW],
-        siglipOpts
-      ),
-      classifier(params.photoDataUrl, DISH_LABELS, siglipOpts),
-      classifier(params.photoDataUrl, [LABEL_MOLDY, LABEL_ROTTEN], siglipOpts),
-      classifier(params.photoDataUrl, [LABEL_SEALED, LABEL_OPEN], siglipOpts),
-      classifier(params.photoDataUrl, [LABEL_SMALL, LABEL_MEDIUM, LABEL_LARGE], siglipOpts),
-      classifier(params.photoDataUrl, [LABEL_VEG, LABEL_MEAT], siglipOpts),
-    ]);
+  const [
+    catResults,
+    dishResults,
+    spoilResults,
+    sealResults,
+    portionResults,
+    dietResults,
+    proteinResults,
+    dairyResults,
+  ] = await Promise.all([
+    classifier(
+      params.photoDataUrl,
+      [CAT_COOKED, CAT_BAKERY, CAT_PRODUCE, CAT_PACKAGED, CAT_RAW],
+      siglipOpts
+    ),
+    classifier(params.photoDataUrl, DISH_LABELS, siglipOpts),
+    classifier(params.photoDataUrl, [LABEL_MOLDY, LABEL_ROTTEN], siglipOpts),
+    classifier(params.photoDataUrl, [LABEL_SEALED, LABEL_OPEN], siglipOpts),
+    classifier(params.photoDataUrl, [LABEL_SMALL, LABEL_MEDIUM, LABEL_LARGE], siglipOpts),
+    classifier(params.photoDataUrl, [LABEL_VEG, LABEL_NON_VEG], siglipOpts),
+    classifier(params.photoDataUrl, [LABEL_BEEF, LABEL_PORK, LABEL_CHICKEN_FISH_VEG], siglipOpts),
+    classifier(params.photoDataUrl, [LABEL_DAIRY, LABEL_DAIRY_FREE], siglipOpts),
+  ]);
 
   const topCat = catResults[0]?.label || CAT_COOKED;
   let detectedCategory: FoodCategory = 'cooked';
@@ -668,17 +777,43 @@ async function analyzeWithSiglipLocal(params: {
     topPortionLabel === LABEL_LARGE ? 14 : topPortionLabel === LABEL_MEDIUM ? 8 : 4;
 
   const vegScore = dietResults.find((r) => r.label === LABEL_VEG)?.score ?? 0;
-  const meatScore = dietResults.find((r) => r.label === LABEL_MEAT)?.score ?? 0;
+  const nonVegScore = dietResults.find((r) => r.label === LABEL_NON_VEG)?.score ?? 0;
+  const topDishLabel = dishResults[0]?.label || '';
+  const dishClearlyNonVeg =
+    topDishLabel === 'chicken rice and curry' ||
+    topDishLabel === 'fish or seafood curry' ||
+    topDishLabel === 'raw uncooked fish or raw meat' ||
+    isRawProhibited;
   const isVegLikely =
-    detectedCategory === 'produce' ||
-    detectedCategory === 'bakery' ||
-    vegScore >= meatScore;
+    !dishClearlyNonVeg &&
+    (detectedCategory === 'produce' ||
+      (vegScore >= nonVegScore && topDishLabel !== 'fried rice or biryani') ||
+      (topDishLabel === 'fried rice or biryani' && vegScore > nonVegScore * 1.15));
 
-  const suggestedDietaryTags: DietaryTag[] = isVegLikely
-    ? detectedCategory === 'produce' || detectedCategory === 'bakery'
-      ? ['Veg', 'Halal', 'Dairy-Free']
-      : ['Veg', 'Halal', 'No Beef', 'No Pork']
-    : ['Halal', 'No Pork'];
+  const beefScore = proteinResults.find((r) => r.label === LABEL_BEEF)?.score ?? 0;
+  const porkScore = proteinResults.find((r) => r.label === LABEL_PORK)?.score ?? 0;
+  const safeProteinScore =
+    proteinResults.find((r) => r.label === LABEL_CHICKEN_FISH_VEG)?.score ?? 0;
+  const hasBeef = !isVegLikely && beefScore > safeProteinScore && beefScore >= porkScore;
+  const hasPork = !isVegLikely && porkScore > safeProteinScore && porkScore > beefScore;
+
+  const dairyScore = dairyResults.find((r) => r.label === LABEL_DAIRY)?.score ?? 0;
+  const dairyFreeScore = dairyResults.find((r) => r.label === LABEL_DAIRY_FREE)?.score ?? 0;
+  const isDairyFree =
+    detectedCategory === 'produce' ||
+    (dairyFreeScore >= dairyScore &&
+      topDishLabel !== 'pastries or cake' &&
+      topDishLabel !== 'bread or bakery buns');
+
+  const rawDietTags: DietaryTag[] = isVegLikely ? ['Veg', 'Halal', 'No Beef', 'No Pork'] : ['Non-Veg'];
+  if (!isVegLikely) {
+    if (!hasPork) rawDietTags.push('Halal', 'No Pork');
+    if (!hasBeef) rawDietTags.push('No Beef');
+  }
+  if (isDairyFree) {
+    rawDietTags.push('Dairy-Free');
+  }
+  const suggestedDietaryTags = normalizeSuggestedDietaryTags(rawDietTags, !isVegLikely);
 
   const estimatedMinutesSinceCooked =
     detectedCategory === 'produce' || detectedCategory === 'packaged'
@@ -716,11 +851,12 @@ async function analyzeWithSiglipLocal(params: {
     rawSafeMinutes = Math.round(ceiling * 0.85);
   }
 
+  const remainingSafePreview = Math.max(0, rawSafeMinutes - estimatedMinutesSinceCooked);
   const summary = isRawProhibited
     ? `Detected raw uncooked fish or meat (${detectedFoodTitle}). Blocked by food-safety rules.`
     : spoilageRisk === 'high'
     ? `Visual inspection flagged possible spoilage or mold. Do not share.`
-    : `Identified "${detectedFoodTitle}" (${detectedCategory}, ~${estimatedPortions} portions) · Safe window ${rawSafeMinutes}m max.`;
+    : `Identified "${detectedFoodTitle}" (${detectedCategory}, ~${estimatedPortions} portions) · AI safe time ${remainingSafePreview}m remaining.`;
 
   return finalizeBoundedAnalysis({
     provider: 'clip-vision-local',
@@ -789,18 +925,28 @@ export async function analyzeFoodPhotoQuality(params: {
   onStatus?: (msg: string) => void;
 }): Promise<FoodQualityAnalysis> {
   const { provider, apiKey } = getSavedAiConfig();
-  if (provider !== 'local-siglip' && apiKey) {
-    try {
-      params.onStatus?.(`Analyzing food quality with ${provider} Vision AI…`);
-      return await analyzeWithCloudVlm({
-        provider,
-        apiKey,
-        photoDataUrl: params.photoDataUrl,
-        donorSource: params.donorSource,
-      });
-    } catch {
-      params.onStatus?.('Cloud AI unreachable — switching to Google SigLIP Vision AI…');
+
+  if (provider === 'cloud-proxy') {
+    params.onStatus?.('Checking food quality with Cloud Vision AI (0 MB download)…');
+    return analyzeWithCloudProxy({
+      photoDataUrl: params.photoDataUrl,
+      donorSource: params.donorSource,
+    });
+  }
+
+  if (provider === 'gemini' || provider === 'groq' || provider === 'openrouter') {
+    if (!apiKey) {
+      throw new Error(
+        `Please paste your free ${provider} API key in AI settings (or switch to Instant Cloud AI Proxy).`
+      );
     }
+    params.onStatus?.(`Analyzing food quality with ${provider} Vision AI (0 MB download)…`);
+    return analyzeWithCloudVlm({
+      provider,
+      apiKey,
+      photoDataUrl: params.photoDataUrl,
+      donorSource: params.donorSource,
+    });
   }
 
   return analyzeWithSiglipLocal(params);

@@ -45,7 +45,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
 
   const runCheck = async (imgDataUrl: string) => {
     setAnalyzing(true);
-    setStatusMsg('Starting Google SigLIP Vision AI…');
+    setStatusMsg('Checking food photo with Vision AI (0 MB download)…');
     setErrorMsg(null);
     try {
       const result = await analyzeFoodPhotoQuality({
@@ -218,6 +218,22 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
                 </span>
               </div>
               <p className="text-[11px] opacity-90 mt-0.5 leading-snug">{analysis.summary}</p>
+              {analysis.isFood && analysis.suggestedDietaryTags.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-1.5">
+                  {analysis.suggestedDietaryTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                        tag === 'Non-Veg'
+                          ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
+                          : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/25'
+                      }`}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           <p className="text-[11px] opacity-75">
