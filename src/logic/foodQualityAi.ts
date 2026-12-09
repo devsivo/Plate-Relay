@@ -71,7 +71,16 @@ async function getSiglipVisionModel(
   if (!cachedVisionPromise) {
     cachedVisionPromise = (async () => {
       onStatus?.('Initializing Google SigLIP Vision AI…');
-      const transformers = await import('@huggingface/transformers');
+      let transformers: typeof import('@huggingface/transformers');
+      try {
+        transformers = await import('@huggingface/transformers');
+      } catch {
+        const cdnUrl =
+          'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.js';
+        transformers = (await import(
+          /* @vite-ignore */ cdnUrl
+        )) as typeof import('@huggingface/transformers');
+      }
       transformers.env.allowLocalModels = false;
       transformers.env.useBrowserCache = true;
 
@@ -952,6 +961,19 @@ export async function analyzeFoodPhotoQuality(params: {
       photoDataUrl: params.photoDataUrl,
       donorSource: params.donorSource,
     });
+  }
+
+  if (provider === 'local-siglip') {
+    try {
+      return await analyzeWithSiglipLocal(params);
+    } catch {
+      params.onStatus?.('On-device module unavailable — checking with Server AI (0 MB)…');
+      return analyzeWithCloudProxy({
+        photoDataUrl: params.photoDataUrl,
+        donorSource: params.donorSource,
+        keptTempControlled: params.keptTempControlled,
+      });
+    }
   }
 
   return analyzeWithSiglipLocal(params);
