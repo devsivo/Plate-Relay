@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Camera,
   ArrowsClockwise,
@@ -6,13 +6,17 @@ import {
   Warning,
   CheckCircle,
   ThermometerHot,
-  BowlFood,
-  Bread,
-  Fish,
-  CookingPot,
+  UploadSimple,
+  Trash,
+  CheckSquare,
+  Square,
+  Sparkle,
+  CircleNotch,
+  SlidersHorizontal,
 } from '@phosphor-icons/react';
 import type {
   DietaryTag,
+  DonorDraft,
   DonorSource,
   FoodCategory,
   PhotoPreset,
@@ -20,25 +24,27 @@ import type {
 } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { PHOTO_PRESETS } from '../data/mockData';
-import { evaluateSafetyRules, formatTimeOffsetFromBase } from '../logic/safetyAndMatching';
+import {
+  deriveSafetyFlags,
+  evaluateSafetyRules,
+  formatTimeOffsetFromNow,
+} from '../logic/safetyAndMatching';
+import {
+  analyzeFoodPhotoQuality,
+  getSavedGeminiApiKey,
+  saveGeminiApiKey,
+} from '../logic/foodQualityAi';
 import { ClockBanner } from './ClockBanner';
 
 interface DonorScreenProps {
   t: TranslationPack;
-  selectedPresetId: PhotoPresetId;
-  foodCategory: FoodCategory;
-  donorSource: DonorSource;
-  portions: number;
-  minutesSinceCooked: number;
-  keptTempControlled: boolean;
-  dietaryTags: DietaryTag[];
+  demoMode: boolean;
+  draft: DonorDraft;
+  hasLastPost: boolean;
   hasPostedCurrent: boolean;
+  lastPostedTitle?: string;
+  onUpdateDraft: (patch: Partial<DonorDraft>) => void;
   onSelectPreset: (preset: PhotoPreset) => void;
-  onChangeCategory: (cat: FoodCategory) => void;
-  onChangeSource: (src: DonorSource) => void;
-  onChangePortions: (n: number) => void;
-  onChangeMinutesSinceCooked: (m: number) => void;
-  onToggleTempControlled: () => void;
   onToggleDietaryTag: (tag: DietaryTag) => void;
   onRepeatLastPost: () => void;
   onSubmitPost: () => void;
@@ -61,52 +67,155 @@ const ALL_SOURCES: { id: DonorSource; label: string }[] = [
 
 const ALL_DIETARY: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
 
-function getPresetIcon(id: PhotoPresetId) {
-  switch (id) {
-    case 'rice_curry_sealed':
-      return BowlFood;
-    case 'bakery_buns_sealed':
-      return Bread;
-    case 'open_lid_mixed':
-      return CookingPot;
-    case 'raw_fish_tray':
-      return Fish;
-  }
+async function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read photo file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const maxWidth = 640;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 export const DonorScreen: React.FC<DonorScreenProps> = ({
   t,
-  selectedPresetId,
-  foodCategory,
-  donorSource,
-  portions,
-  minutesSinceCooked,
-  keptTempControlled,
-  dietaryTags,
+  demoMode,
+  draft,
+  hasLastPost,
   hasPostedCurrent,
+  lastPostedTitle,
+  onUpdateDraft,
   onSelectPreset,
-  onChangeCategory,
-  onChangeSource,
-  onChangePortions,
-  onChangeMinutesSinceCooked,
-  onToggleTempControlled,
   onToggleDietaryTag,
   onRepeatLastPost,
   onSubmitPost,
   onGoToVolunteer,
 }) => {
-  const activePreset =
-    PHOTO_PRESETS.find((p) => p.id === selectedPresetId) || PHOTO_PRESETS[0];
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [validationMsg, setValidationMsg] = useState<string | null>(null);
+  const [analyzingAi, setAnalyzingAi] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [showAiSettings, setShowAiSettings] = useState(false);
+  const [geminiKeyInput, setGeminiKeyInput] = useState(() => getSavedGeminiApiKey());
+  const [geminiSavedNote, setGeminiSavedNote] = useState(false);
 
-  const safety = evaluateSafetyRules({
-    foodCategory,
-    donorSource,
-    minutesSinceCooked,
-    keptTempControlled,
-    aiFlags: activePreset.aiFlags,
+  const activePreset =
+    draft.presetId !== 'custom_upload'
+      ? PHOTO_PRESETS.find((p) => p.id === (draft.presetId as Exclude<PhotoPresetId, 'custom_upload'>))
+      : undefined;
+
+  const baseFlags = deriveSafetyFlags({
+    title: draft.title,
+    containerSealedConfirmed: draft.containerSealedConfirmed,
+    presetFlags: activePreset?.aiFlags,
   });
 
-  const safeUntilLabel = formatTimeOffsetFromBase(19, 30, safety.minutesRemaining);
+  // Merge AI-detected safety flags if a real photo was analyzed
+  const mergedFlags = draft.aiAnalysis
+    ? [
+        ...draft.aiAnalysis.flags.filter((f) => f.code !== 'open_lid'),
+        ...baseFlags,
+      ]
+    : baseFlags;
+
+  const safety = evaluateSafetyRules({
+    foodCategory: draft.foodCategory,
+    donorSource: draft.donorSource,
+    minutesSinceCooked: draft.minutesSinceCooked,
+    keptTempControlled: draft.keptTempControlled,
+    aiFlags: mergedFlags,
+    aiSafeMinutesCap: draft.aiAnalysis?.aiSafeMinutes,
+  });
+
+  const safeUntilLabel = formatTimeOffsetFromNow(safety.minutesRemaining);
+
+  const runPhotoAiAnalysis = async (
+    photoDataUrl: string,
+    overrides?: Partial<Pick<DonorDraft, 'foodCategory' | 'donorSource' | 'minutesSinceCooked' | 'keptTempControlled' | 'containerSealedConfirmed' | 'title'>>
+  ) => {
+    setAnalyzingAi(true);
+    setAiError(null);
+    try {
+      const analysis = await analyzeFoodPhotoQuality({
+        photoDataUrl,
+        fallbackCategory: overrides?.foodCategory ?? draft.foodCategory,
+        donorSource: overrides?.donorSource ?? draft.donorSource,
+        minutesSinceCooked: overrides?.minutesSinceCooked ?? draft.minutesSinceCooked,
+        keptTempControlled: overrides?.keptTempControlled ?? draft.keptTempControlled,
+        containerSealedConfirmed:
+          overrides?.containerSealedConfirmed ?? draft.containerSealedConfirmed,
+      });
+
+      const currentTitle = overrides?.title ?? draft.title;
+      onUpdateDraft({
+        photoDataUrl,
+        presetId: 'custom_upload',
+        aiAnalysis: analysis,
+        foodCategory: analysis.detectedCategory,
+        title: currentTitle.trim() ? currentTitle : analysis.detectedFoodTitle,
+      });
+    } catch {
+      setAiError('Free AI check could not load right now — using fixed safety rules instead.');
+    } finally {
+      setAnalyzingAi(false);
+    }
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError(null);
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      onUpdateDraft({
+        photoDataUrl: dataUrl,
+        presetId: 'custom_upload',
+        aiAnalysis: undefined,
+      });
+      await runPhotoAiAnalysis(dataUrl);
+    } catch {
+      setPhotoError('Could not process that image. Please try a JPG or PNG.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveGeminiKey = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveGeminiApiKey(geminiKeyInput);
+    setGeminiSavedNote(true);
+    window.setTimeout(() => setGeminiSavedNote(false), 2000);
+    if (draft.photoDataUrl) {
+      void runPhotoAiAnalysis(draft.photoDataUrl);
+    }
+  };
+
+  const handleFormSubmit = () => {
+    if (!draft.donorName.trim() || !draft.title.trim()) {
+      setValidationMsg('Enter both your kitchen/donor name and what food you are sharing.');
+      return;
+    }
+    setValidationMsg(null);
+    onSubmitPost();
+  };
 
   return (
     <div className="space-y-6">
@@ -120,8 +229,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         </div>
         <button
           type="button"
+          disabled={!hasLastPost}
           onClick={onRepeatLastPost}
-          className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+          title={hasLastPost ? `Fill from ${lastPostedTitle || 'last post'}` : 'Post a batch once to enable Repeat last'}
+          className={`pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border text-sm font-medium ${
+            hasLastPost
+              ? 'border-[#1f1b16]/10 bg-[#fdfbf7] text-[#1f1b16] hover:bg-[#efe9df]'
+              : 'border-[#1f1b16]/10 bg-[#efe9df]/60 text-[#7b7266] cursor-not-allowed'
+          }`}
         >
           <ArrowsClockwise className="w-4 h-4 text-[#7b7266]" weight="regular" />
           <span>{t.donor.repeatLast}</span>
@@ -130,71 +245,225 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
       {/* 12-column Layout */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        {/* Left column: Batch Photo & Clock */}
+        {/* Left column: Real Photo Upload + Free AI Food Quality & Safe Time + Clock */}
         <div className="md:col-span-5 space-y-6">
           <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-medium text-[#1f1b16] flex items-center gap-2">
                 <Camera className="w-4 h-4 text-[#7b7266]" weight="regular" />
                 {t.donor.photoLabel}
               </span>
-              <span className="font-mono text-xs text-[#7b7266]">
-                {t.donor.aiCheckTitle}
-              </span>
+              <button
+                type="button"
+                onClick={() => setShowAiSettings((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#5e554a] hover:text-[#15693b] transition-colors"
+                title="Configure AI engine"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" weight="regular" />
+                <span>{getSavedGeminiApiKey() ? 'Gemini Free AI' : 'Free Local AI'}</span>
+              </button>
             </div>
 
-            <div className="space-y-2">
-              {PHOTO_PRESETS.map((preset) => {
-                const active = preset.id === selectedPresetId;
-                const Icon = getPresetIcon(preset.id);
-                const statusDot =
-                  preset.visualTone === 'rose'
-                    ? 'bg-[#dc2626]'
-                    : preset.visualTone === 'amber'
-                    ? 'bg-[#b45309]'
-                    : 'bg-[#16a34a]';
-                return (
+            {showAiSettings && (
+              <form
+                onSubmit={handleSaveGeminiKey}
+                className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 space-y-2.5 text-xs"
+              >
+                <p className="font-medium text-[#1f1b16]">
+                  AI Quality Engine
+                </p>
+                <p className="text-[#5e554a] leading-relaxed">
+                  Built-in <span className="font-medium text-[#1f1b16]">TensorFlow.js MobileNet</span> runs free in your browser with no key. Optionally add a free Google AI Studio Gemini key for deeper dish &amp; packaging inspection:
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="password"
+                    value={geminiKeyInput}
+                    onChange={(e) => setGeminiKeyInput(e.target.value)}
+                    placeholder="Optional free Gemini API key"
+                    className="flex-1 h-9 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-mono"
+                  />
                   <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => onSelectPreset(preset)}
-                    className={`pr-card-interactive w-full h-14 flex items-center justify-between gap-3 px-3 rounded-lg border text-left ${
-                      active
-                        ? 'border-[#15693b] bg-[#efe9df]'
-                        : 'border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df]/60'
-                    }`}
+                    type="submit"
+                    className="h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-8 h-8 rounded-md bg-[#fdfbf7] border border-[#1f1b16]/10 flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4 text-[#5e554a]" weight="regular" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#1f1b16] truncate">
-                          {preset.title}
-                        </p>
-                        <p className="text-xs text-[#5e554a] truncate">{preset.donorName}</p>
-                      </div>
-                    </div>
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${statusDot}`} />
+                    {geminiSavedNote ? 'Saved ✓' : 'Save'}
                   </button>
-                );
-              })}
-            </div>
+                </div>
+              </form>
+            )}
 
-            <div
-              className={`rounded-lg p-3 text-xs border ${
-                activePreset.visualTone === 'rose'
-                  ? 'bg-[#fef2f2] border-[#dc2626]/20 text-[#7f1d1d]'
-                  : activePreset.visualTone === 'amber'
-                  ? 'bg-[#fffbeb] border-[#b45309]/20 text-[#78350f]'
-                  : 'bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16]'
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => void handlePhotoUpload(e)}
+              className="hidden"
+            />
+
+            {draft.photoDataUrl ? (
+              <div className="relative rounded-xl overflow-hidden border border-[#1f1b16]/10 bg-[#efe9df]">
+                <img
+                  src={draft.photoDataUrl}
+                  alt="Uploaded surplus batch"
+                  className="w-full h-44 object-cover"
+                />
+                <div className="p-2.5 bg-[#fdfbf7] border-t border-[#1f1b16]/10 flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[#15693b] truncate">
+                    {analyzingAi ? 'Inspecting food quality…' : 'Batch photo attached'}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={analyzingAi}
+                      onClick={() => draft.photoDataUrl && void runPhotoAiAnalysis(draft.photoDataUrl)}
+                      className="h-8 px-2.5 rounded-lg border border-[#15693b]/25 bg-[#15693b]/10 text-xs font-medium text-[#15693b] hover:bg-[#15693b]/15 disabled:opacity-50"
+                    >
+                      Re-check AI
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="h-8 px-2.5 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                    >
+                      Replace
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined })}
+                      aria-label="Remove photo"
+                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-[#7b7266] hover:text-[#dc2626]"
+                    >
+                      <Trash className="w-3.5 h-3.5" weight="regular" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full h-36 rounded-xl border border-dashed border-[#1f1b16]/25 bg-[#f7f4ee] hover:bg-[#efe9df]/70 transition-colors flex flex-col items-center justify-center gap-2 p-4 text-center"
+              >
+                <span className="w-10 h-10 rounded-full bg-[#fdfbf7] border border-[#1f1b16]/10 flex items-center justify-center">
+                  <UploadSimple className="w-5 h-5 text-[#15693b]" weight="regular" />
+                </span>
+                <div>
+                  <p className="text-sm font-medium text-[#1f1b16]">
+                    Upload food photo for AI quality check
+                  </p>
+                  <p className="text-xs text-[#5e554a] mt-0.5">
+                    Detects food type, visual quality &amp; safe time
+                  </p>
+                </div>
+              </button>
+            )}
+
+            {photoError && <p className="text-xs text-[#dc2626]">{photoError}</p>}
+            {aiError && <p className="text-xs text-[#b45309]">{aiError}</p>}
+
+            {/* Live AI Quality & Safe-Time Result */}
+            {analyzingAi && (
+              <div className="rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-xs text-[#15693b]">
+                <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" />
+                <span>Running free AI food quality check and calculating safe time…</span>
+              </div>
+            )}
+
+            {!analyzingAi && draft.aiAnalysis && (
+              <div
+                className={`rounded-xl border p-4 space-y-2.5 text-xs ${
+                  draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
+                    ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
+                    : draft.aiAnalysis.qualityGrade === 'Needs Check'
+                    ? 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
+                    : 'bg-[#f7f4ee] border-[#15693b]/25 text-[#1f1b16]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium inline-flex items-center gap-1.5">
+                    <Sparkle className="w-3.5 h-3.5 text-[#15693b]" weight="fill" />
+                    <span>{draft.aiAnalysis.qualityGrade}</span>
+                  </span>
+                  <span className="font-mono tabular-nums font-medium px-2 py-0.5 rounded bg-black/5">
+                    Quality {draft.aiAnalysis.qualityScore}/100
+                  </span>
+                </div>
+
+                <p className="leading-relaxed">{draft.aiAnalysis.summary}</p>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/10 font-mono tabular-nums">
+                  <span>
+                    Detected: {draft.aiAnalysis.detectedFoodTitle} (
+                    {Math.round(draft.aiAnalysis.confidence * 100)}%)
+                  </span>
+                  <span className="font-medium text-[#15693b]">
+                    Safe time: {safety.minutesRemaining}m (until {safeUntilLabel})
+                  </span>
+                </div>
+
+                <p className="text-[11px] opacity-75">
+                  {draft.aiAnalysis.modelLabel} · {draft.aiAnalysis.visualChecks.note}
+                </p>
+              </div>
+            )}
+
+            {/* Container Seal Self-Check */}
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateDraft({
+                  containerSealedConfirmed: !draft.containerSealedConfirmed,
+                  presetId: 'custom_upload',
+                })
+              }
+              className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors ${
+                draft.containerSealedConfirmed
+                  ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
+                  : 'border-[#b45309]/30 bg-[#fffbeb] text-[#78350f]'
               }`}
             >
-              <p className="font-medium">{activePreset.aiDetectedLabel}</p>
+              {draft.containerSealedConfirmed ? (
+                <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" />
+              ) : (
+                <Square className="w-4 h-4 text-[#b45309] shrink-0" weight="regular" />
+              )}
+              <span>Containers sealed and covered</span>
+            </button>
+
+            <div className="rounded-lg p-3 text-xs border bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16]">
+              <p className="font-medium">{safety.ruleExplanation}</p>
               <p className="text-xs text-[#5e554a] mt-1">
-                Checks photo only — cannot detect temperature or allergens
+                AI can shorten or block unsafe batches; fixed safety rules cap maximum safe time
               </p>
             </div>
+
+            {/* Compact quick-fill presets only in Demo Mode */}
+            {demoMode && (
+              <div className="pt-2 border-t border-[#1f1b16]/10 space-y-2">
+                <span className="block text-xs text-[#7b7266]">Demo quick-fill presets</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {PHOTO_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setValidationMsg(null);
+                        onSelectPreset(preset);
+                      }}
+                      className={`h-8 px-2.5 rounded-lg border text-xs transition-colors ${
+                        draft.presetId === preset.id
+                          ? 'border-[#15693b] bg-[#15693b]/10 text-[#15693b] font-medium'
+                          : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a] hover:text-[#1f1b16]'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <ClockBanner
@@ -207,6 +476,43 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
         {/* Right column: Batch Details */}
         <div className="md:col-span-7 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
+          {/* Donor Name & Food Item Title */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="donor-name-input" className="block text-xs font-medium text-[#5e554a] mb-2">
+                Kitchen / Donor name
+              </label>
+              <input
+                id="donor-name-input"
+                type="text"
+                value={draft.donorName}
+                onChange={(e) => {
+                  setValidationMsg(null);
+                  onUpdateDraft({ donorName: e.target.value, presetId: 'custom_upload' });
+                }}
+                placeholder="e.g. Cinnamon Café"
+                className="w-full h-11 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#7b7266]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="food-title-input" className="block text-xs font-medium text-[#5e554a] mb-2">
+                Food batch title
+              </label>
+              <input
+                id="food-title-input"
+                type="text"
+                value={draft.title}
+                onChange={(e) => {
+                  setValidationMsg(null);
+                  onUpdateDraft({ title: e.target.value, presetId: 'custom_upload' });
+                }}
+                placeholder="e.g. Vegetable Rice & Curry Packs"
+                className="w-full h-11 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#7b7266]"
+              />
+            </div>
+          </div>
+
           <div>
             <span className="block text-xs font-medium text-[#5e554a] mb-2">
               {t.donor.foodType}
@@ -216,9 +522,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => onChangeCategory(cat.id)}
+                  onClick={() => onUpdateDraft({ foodCategory: cat.id })}
                   className={`pr-btn h-11 px-3 rounded-[10px] text-sm font-medium border ${
-                    foodCategory === cat.id
+                    draft.foodCategory === cat.id
                       ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
                       : 'bg-[#efe9df] text-[#1f1b16] border-transparent hover:border-[#1f1b16]/15'
                   }`}
@@ -238,9 +544,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <button
                   key={src.id}
                   type="button"
-                  onClick={() => onChangeSource(src.id)}
+                  onClick={() => onUpdateDraft({ donorSource: src.id })}
                   className={`pr-btn h-11 px-3 rounded-[10px] text-sm font-medium border ${
-                    donorSource === src.id
+                    draft.donorSource === src.id
                       ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
                       : 'bg-[#efe9df] text-[#1f1b16] border-transparent hover:border-[#1f1b16]/15'
                   }`}
@@ -261,18 +567,18 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <button
                   type="button"
                   aria-label="Decrease portions"
-                  onClick={() => onChangePortions(Math.max(1, portions - 2))}
+                  onClick={() => onUpdateDraft({ portions: Math.max(1, draft.portions - 1) })}
                   className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
                 >
                   −
                 </button>
                 <span className="flex-1 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16]">
-                  {portions}
+                  {draft.portions}
                 </span>
                 <button
                   type="button"
                   aria-label="Increase portions"
-                  onClick={() => onChangePortions(Math.min(80, portions + 2))}
+                  onClick={() => onUpdateDraft({ portions: Math.min(120, draft.portions + 1) })}
                   className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
                 >
                   +
@@ -288,18 +594,22 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <button
                   type="button"
                   aria-label="Decrease minutes since cooked"
-                  onClick={() => onChangeMinutesSinceCooked(Math.max(0, minutesSinceCooked - 15))}
+                  onClick={() =>
+                    onUpdateDraft({ minutesSinceCooked: Math.max(0, draft.minutesSinceCooked - 15) })
+                  }
                   className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
                 >
                   −
                 </button>
                 <span className="flex-1 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16]">
-                  {minutesSinceCooked}m
+                  {draft.minutesSinceCooked}m
                 </span>
                 <button
                   type="button"
                   aria-label="Increase minutes since cooked"
-                  onClick={() => onChangeMinutesSinceCooked(Math.min(300, minutesSinceCooked + 15))}
+                  onClick={() =>
+                    onUpdateDraft({ minutesSinceCooked: Math.min(360, draft.minutesSinceCooked + 15) })
+                  }
                   className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
                 >
                   +
@@ -315,8 +625,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </span>
             <input
               type="checkbox"
-              checked={keptTempControlled}
-              onChange={onToggleTempControlled}
+              checked={draft.keptTempControlled}
+              onChange={() => onUpdateDraft({ keptTempControlled: !draft.keptTempControlled })}
               className="w-4 h-4 accent-[#15693b] rounded"
             />
           </label>
@@ -325,7 +635,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <span className="block text-xs font-medium text-[#5e554a] mb-2">Dietary tags</span>
             <div className="flex flex-wrap gap-2">
               {ALL_DIETARY.map((tag) => {
-                const active = dietaryTags.includes(tag);
+                const active = draft.dietaryTags.includes(tag);
                 return (
                   <button
                     key={tag}
@@ -345,6 +655,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </div>
           </div>
 
+          {validationMsg && (
+            <div className="rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs font-medium text-[#78350f]">
+              {validationMsg}
+            </div>
+          )}
+
           {safety.isBlocked && safety.blockReason && (
             <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-4 flex items-start gap-2.5 text-[#7f1d1d]">
               <WarningOctagon className="w-4 h-4 shrink-0 text-[#dc2626] mt-0.5" weight="regular" />
@@ -359,7 +675,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <div className="rounded-lg border border-[#b45309]/20 bg-[#fffbeb] p-4 flex items-start gap-2.5 text-[#78350f]">
               <Warning className="w-4 h-4 shrink-0 text-[#b45309] mt-0.5" weight="regular" />
               <p className="text-xs font-medium">
-                {activePreset.aiFlags.find((f) => f.severity === 'review')?.message}
+                {mergedFlags.find((f) => f.severity === 'review')?.message}
               </p>
             </div>
           )}
@@ -368,7 +684,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <button
               type="button"
               disabled={safety.isBlocked}
-              onClick={onSubmitPost}
+              onClick={handleFormSubmit}
               className={`pr-btn w-full h-12 px-5 rounded-[10px] font-medium text-sm flex items-center justify-center gap-2 ${
                 safety.isBlocked
                   ? 'bg-[#efe9df] text-[#7b7266] cursor-not-allowed'

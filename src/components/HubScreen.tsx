@@ -12,17 +12,21 @@ import {
 import type { RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
+import { getActivePlatePass } from '../logic/safetyAndMatching';
 
 interface HubScreenProps {
   t: TranslationPack;
-  donation: RelayDonation;
+  donation: RelayDonation | null;
   onToggleHubCheck: (key: keyof RelayDonation['hubChecklist']) => void;
   onChangeReceivedPortions: (n: number) => void;
+  onMarkArrivedAtHub: () => void;
   onConfirmCheckIn: () => void;
   onRejectCheckIn: (reason: string) => void;
   onHandOutByCode: (code: string) => { ok: boolean; message: string };
+  onGoToDonor: () => void;
   onGoToNeighbour: () => void;
   onGoToCommunity: () => void;
+  onStartDemo: () => void;
 }
 
 const REJECTION_REASONS = [
@@ -37,11 +41,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   donation,
   onToggleHubCheck,
   onChangeReceivedPortions,
+  onMarkArrivedAtHub,
   onConfirmCheckIn,
   onRejectCheckIn,
   onHandOutByCode,
+  onGoToDonor,
   onGoToNeighbour,
   onGoToCommunity,
+  onStartDemo,
 }) => {
   const [codeInput, setCodeInput] = useState('');
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
@@ -50,15 +57,57 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [showRejectPicker, setShowRejectPicker] = useState(false);
   const [showPaperSheet, setShowPaperSheet] = useState(false);
 
+  if (!donation) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+            {t.hub.heading}
+          </h1>
+          <p className="text-sm text-[#5e554a] mt-2">{t.hub.subhead}</p>
+        </div>
+
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-4">
+          <p className="text-base font-medium text-[#1f1b16]">No batches waiting at the Hub</p>
+          <p className="text-sm text-[#5e554a] max-w-md mx-auto">
+            Post surplus food or complete a volunteer drop-off to verify and issue Plate Passes, or load the interactive Demo.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onGoToDonor}
+              className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+            >
+              Post surplus food
+            </button>
+            <button
+              type="button"
+              onClick={onStartDemo}
+              className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
+            >
+              Load Demo
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const allChecked =
     donation.hubChecklist.sealedIntact &&
     donation.hubChecklist.looksSmellsNormal &&
     donation.hubChecklist.clockGreenOrAcceptable;
 
+  const isExpired = donation.clockState === 'RED';
   const isConfirmedReady =
     donation.stage === 'ready_for_neighbour' || donation.stage === 'collected';
   const isRejected = donation.stage === 'hub_rejected';
   const isBlocked = donation.stage === 'blocked_unsafe';
+  const isEnRoute =
+    donation.stage === 'offered_to_volunteer' || donation.stage === 'picked_up';
+
+  const activePass = getActivePlatePass(donation);
+  const uncollectedPasses = donation.platePasses.filter((p) => p.status !== 'collected');
 
   const handleCodeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,28 +149,40 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               Print
             </button>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse border border-[#1f1b16]/15 font-mono tabular-nums">
-              <thead>
-                <tr className="bg-[#efe9df] text-[#1f1b16]">
-                  <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Plate Pass</th>
-                  <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Diet</th>
-                  <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">OK Until</th>
-                  <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Given</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="border border-[#1f1b16]/15 p-2 font-medium">{donation.platePassCode}</td>
-                  <td className="border border-[#1f1b16]/15 p-2">{donation.dietaryTags.join(', ')}</td>
-                  <td className="border border-[#1f1b16]/15 p-2">{donation.safeUntilLabel}</td>
-                  <td className="border border-[#1f1b16]/15 p-2">
-                    {donation.stage === 'collected' ? '[ ✓ ]' : '[   ]'}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          {donation.platePasses.length === 0 ? (
+            <p className="text-xs text-[#5e554a]">
+              Confirm batch arrival first to generate Plate Pass codes for the paper sheet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs border-collapse border border-[#1f1b16]/15 font-mono tabular-nums">
+                <thead>
+                  <tr className="bg-[#efe9df] text-[#1f1b16]">
+                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Plate Pass</th>
+                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Portions</th>
+                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Diet</th>
+                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">OK Until</th>
+                    <th className="border border-[#1f1b16]/15 p-2 text-left font-medium">Given</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {donation.platePasses.map((pass) => (
+                    <tr key={pass.code}>
+                      <td className="border border-[#1f1b16]/15 p-2 font-medium">{pass.code}</td>
+                      <td className="border border-[#1f1b16]/15 p-2">{pass.portions}</td>
+                      <td className="border border-[#1f1b16]/15 p-2">
+                        {donation.dietaryTags.join(', ')}
+                      </td>
+                      <td className="border border-[#1f1b16]/15 p-2">{donation.safeUntilLabel}</td>
+                      <td className="border border-[#1f1b16]/15 p-2">
+                        {pass.status === 'collected' ? '[ ✓ ]' : '[   ]'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -146,6 +207,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <p className="text-xs font-mono text-[#4cc38a]">
                   {donation.stage === 'escalated_to_hub'
                     ? 'Direct Hub Pickup'
+                    : isEnRoute
+                    ? `En route · Leg ${donation.legNumber}`
                     : `${t.hub.arrivingLabel} · Leg ${donation.legNumber}`}
                 </p>
                 <p className="text-base font-medium mt-1">{donation.title}</p>
@@ -157,6 +220,23 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             </div>
 
             <div className="p-6 space-y-5">
+              {isEnRoute && (
+                <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-3.5 flex items-center justify-between gap-3">
+                  <span className="text-xs text-[#5e554a]">
+                    {donation.stage === 'offered_to_volunteer'
+                      ? 'Waiting for volunteer pickup'
+                      : 'Volunteer in transit to Hub'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onMarkArrivedAtHub}
+                    className="h-9 px-3 rounded-lg bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium hover:bg-[#342e27] shrink-0"
+                  >
+                    Mark arrived
+                  </button>
+                </div>
+              )}
+
               {!isRejected && (
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-[#1f1b16]">
@@ -177,7 +257,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       <button
                         key={item.key}
                         type="button"
-                        disabled={isConfirmedReady}
+                        disabled={isConfirmedReady || isExpired}
                         onClick={() => onToggleHubCheck(item.key)}
                         className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm font-normal transition-colors ${
                           checked
@@ -221,7 +301,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         type="button"
                         aria-label="Increase received count"
                         onClick={() =>
-                          onChangeReceivedPortions(Math.min(80, donation.portionsConfirmed + 1))
+                          onChangeReceivedPortions(Math.min(120, donation.portionsConfirmed + 1))
                         }
                         className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 transition-colors"
                       >
@@ -233,10 +313,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      disabled={!allChecked}
+                      disabled={!allChecked || isExpired}
                       onClick={onConfirmCheckIn}
                       className={`pr-btn h-12 px-4 rounded-[10px] text-sm font-medium flex items-center justify-center gap-2 ${
-                        allChecked
+                        allChecked && !isExpired
                           ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                           : 'bg-[#efe9df] text-[#7b7266] cursor-not-allowed'
                       }`}
@@ -275,6 +355,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     </div>
                   )}
                 </>
+              )}
+
+              {isConfirmedReady && (
+                <div className="rounded-lg bg-[#15693b]/10 border border-[#15693b]/20 p-3.5 text-xs text-[#15693b] font-medium">
+                  Confirmed {donation.portionsConfirmed} portions · {donation.platePasses.length} Plate Passes active
+                </div>
               )}
 
               {isRejected && (
@@ -317,40 +403,59 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 />
               </div>
 
-              <form onSubmit={handleCodeSubmit} className="flex gap-2">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ''))}
-                  placeholder={t.hub.enterCodePlaceholder}
-                  aria-label="Enter 4-digit Plate Pass code"
-                  className="flex-1 h-12 px-4 rounded-[10px] border border-[#1f1b16]/15 font-mono tabular-nums text-lg font-medium tracking-[0.28em] text-center text-[#1f1b16] bg-[#efe9df]"
-                />
-                <button
-                  type="submit"
-                  className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
-                >
-                  {t.hub.goBtn}
-                </button>
-              </form>
+              {!isConfirmedReady ? (
+                <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 text-xs text-[#5e554a]">
+                  Complete the arrival check on the left and tap <span className="font-medium text-[#1f1b16]">{t.hub.confirmBtn}</span> to issue 4-digit Plate Passes.
+                </div>
+              ) : (
+                <>
+                  <form onSubmit={handleCodeSubmit} className="flex gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      disabled={isExpired || donation.stage === 'collected'}
+                      value={codeInput}
+                      onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ''))}
+                      placeholder={t.hub.enterCodePlaceholder}
+                      aria-label="Enter 4-digit Plate Pass code"
+                      className="flex-1 h-12 px-4 rounded-[10px] border border-[#1f1b16]/15 font-mono tabular-nums text-lg font-medium tracking-[0.28em] text-center text-[#1f1b16] bg-[#efe9df] disabled:opacity-50"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isExpired || donation.stage === 'collected'}
+                      className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#7b7266]"
+                    >
+                      {t.hub.goBtn}
+                    </button>
+                  </form>
 
-              <div className="flex items-center justify-between text-xs text-[#5e554a]">
-                <span>
-                  Current pass{' '}
-                  <span className="font-mono tabular-nums font-medium text-[#1f1b16]">
-                    {donation.platePassCode}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setCodeInput(donation.platePassCode)}
-                  className="h-9 px-3 rounded-lg bg-[#efe9df] text-[#1f1b16] font-medium hover:bg-[#e4dccf] transition-colors"
-                >
-                  Fill {donation.platePassCode}
-                </button>
-              </div>
+                  {uncollectedPasses.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="block text-xs text-[#5e554a]">
+                        Active passes ({uncollectedPasses.length} remaining)
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {uncollectedPasses.map((pass) => (
+                          <button
+                            key={pass.code}
+                            type="button"
+                            onClick={() => setCodeInput(pass.code)}
+                            className={`h-9 px-3 rounded-lg text-xs font-mono tabular-nums border transition-colors ${
+                              activePass?.code === pass.code
+                                ? 'bg-[#15693b]/10 border-[#15693b]/30 text-[#15693b] font-medium'
+                                : 'bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16] hover:bg-[#e4dccf]'
+                            }`}
+                          >
+                            #{pass.code} ({pass.portions}p)
+                            {pass.status === 'on_the_way' ? ' · coming' : ''}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
 
               {handoutFeedback && (
                 <div

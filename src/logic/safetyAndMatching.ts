@@ -2,14 +2,16 @@ import type {
   ClockState,
   DonorSource,
   FoodCategory,
-  PhotoPreset,
+  PlatePass,
+  RelayDonation,
+  SafetyFlag,
   VolunteerCandidate,
 } from '../types';
 
 /**
  * Fixed food-safety rule table (deterministic, transparent, human-editable).
- * Placeholder limits from USDA Danger Zone consumer guidance as cited in Round 1 [10],
- * clearly labeled as placeholders pending Sri Lankan Ministry of Health / SLSI validation.
+ * Limits based on USDA Danger Zone consumer guidance, pending Sri Lankan
+ * Ministry of Health / SLSI validation.
  */
 export const FIXED_MAX_WINDOW_MINUTES: Record<
   FoodCategory,
@@ -18,7 +20,7 @@ export const FIXED_MAX_WINDOW_MINUTES: Record<
   cooked: {
     ambient: 120,
     tempControlled: 180,
-    label: 'Cooked meal (2h ambient / 3h hot or chilled placeholder)',
+    label: 'Cooked meal (2h ambient / 3h hot or chilled)',
   },
   bakery: {
     ambient: 240,
@@ -44,29 +46,100 @@ export interface SafetyEvaluation {
   blockReason: string | null;
   requiresStewardReview: boolean;
   ruleExplanation: string;
+  detectedFlags: SafetyFlag[];
+}
+
+const RAW_PROHIBITED_TERMS = [
+  'raw fish',
+  'raw meat',
+  'raw chicken',
+  'raw beef',
+  'raw pork',
+  'raw prawn',
+  'raw shrimp',
+  'uncooked meat',
+  'uncooked fish',
+  'sashimi',
+  'sushi',
+];
+
+const PARTLY_EATEN_TERMS = ['leftover plate', 'half eaten', 'half-eaten', 'bitten', 'table scrap'];
+
+/**
+ * Evaluates listing title + seal confirmation + fixed rules to produce deterministic flags.
+ */
+export function deriveSafetyFlags(params: {
+  title: string;
+  containerSealedConfirmed: boolean;
+  presetFlags?: SafetyFlag[];
+}): SafetyFlag[] {
+  if (params.presetFlags && params.presetFlags.length > 0) {
+    return params.presetFlags;
+  }
+
+  const flags: SafetyFlag[] = [];
+  const lowerTitle = params.title.toLowerCase();
+
+  if (RAW_PROHIBITED_TERMS.some((term) => lowerTitle.includes(term))) {
+    flags.push({
+      code: 'raw_meat_fish',
+      severity: 'block',
+      message: 'Raw meat, fish, and shellfish cannot be shared through Plate Relay.',
+    });
+  }
+
+  if (PARTLY_EATEN_TERMS.some((term) => lowerTitle.includes(term))) {
+    flags.push({
+      code: 'partly_eaten',
+      severity: 'block',
+      message: 'Previously served or partly eaten food cannot be shared.',
+    });
+  }
+
+  if (!params.containerSealedConfirmed) {
+    flags.push({
+      code: 'open_lid',
+      severity: 'review',
+      message: 'Container not yet marked sealed — seal before pickup for Hub Steward check.',
+    });
+  }
+
+  return flags;
 }
 
 /**
  * Evaluates food safety strictly via plain deterministic rules.
- * AI can suggest tags or flag visible issues, NEVER extend a clock or override a block.
+ * Checks and photo hints can flag issues, NEVER extend a clock or override a block.
  */
 export function evaluateSafetyRules(params: {
   foodCategory: FoodCategory;
   donorSource: DonorSource;
   minutesSinceCooked: number;
   keptTempControlled: boolean;
-  aiFlags: PhotoPreset['aiFlags'];
+  aiFlags: SafetyFlag[];
+  aiSafeMinutesCap?: number;
 }): SafetyEvaluation {
-  const { foodCategory, donorSource, minutesSinceCooked, keptTempControlled, aiFlags } = params;
+  const {
+    foodCategory,
+    donorSource,
+    minutesSinceCooked,
+    keptTempControlled,
+    aiFlags,
+    aiSafeMinutesCap,
+  } = params;
 
   const windowSpec = FIXED_MAX_WINDOW_MINUTES[foodCategory];
-  const maxMinutes = keptTempControlled ? windowSpec.tempControlled : windowSpec.ambient;
+  const ruleMaxMinutes = keptTempControlled ? windowSpec.tempControlled : windowSpec.ambient;
+  const maxMinutes =
+    typeof aiSafeMinutesCap === 'number'
+      ? Math.min(ruleMaxMinutes, Math.max(0, aiSafeMinutesCap))
+      : ruleMaxMinutes;
   const minutesRemaining = Math.max(0, maxMinutes - minutesSinceCooked);
 
   const blockingFlag = aiFlags.find((f) => f.severity === 'block');
   const reviewFlag = aiFlags.find((f) => f.severity === 'review');
 
-  // Hard household safety rule from Round 1: households start with sealed food & whole produce only
+  // Hard household safety rule: households start with sealed food & whole produce only
   if (donorSource === 'household' && foodCategory === 'cooked') {
     return {
       minutesRemaining: 0,
@@ -75,7 +148,8 @@ export function evaluateSafetyRules(params: {
       blockReason:
         'Rule: Households may only donate sealed packaged food or whole produce — not home-cooked meals.',
       requiresStewardReview: false,
-      ruleExplanation: 'Household cooked-food restriction (Round 1 safety rule).',
+      ruleExplanation: 'Household cooked-food restriction.',
+      detectedFlags: aiFlags,
     };
   }
 
@@ -87,6 +161,7 @@ export function evaluateSafetyRules(params: {
       blockReason: blockingFlag.message,
       requiresStewardReview: false,
       ruleExplanation: 'Blocked by zero-tolerance food-safety rule (raw meat/fish or opened food).',
+      detectedFlags: aiFlags,
     };
   }
 
@@ -98,6 +173,7 @@ export function evaluateSafetyRules(params: {
       blockReason: `Safe-Until Clock expired (${minutesSinceCooked} min elapsed exceeds ${maxMinutes} min rule limit).`,
       requiresStewardReview: false,
       ruleExplanation: windowSpec.label,
+      detectedFlags: aiFlags,
     };
   }
 
@@ -110,25 +186,50 @@ export function evaluateSafetyRules(params: {
     blockReason: null,
     requiresStewardReview: Boolean(reviewFlag),
     ruleExplanation: windowSpec.label,
+    detectedFlags: aiFlags,
+  };
+}
+
+/**
+ * Computes live remaining minutes and clock state from an absolute epoch timestamp.
+ */
+export function computeLiveClockState(
+  safeUntilMs: number,
+  nowMs: number,
+  isBlockedOrRejected = false
+): { minutesRemaining: number; clockState: ClockState } {
+  if (isBlockedOrRejected) {
+    return { minutesRemaining: 0, clockState: 'RED' };
+  }
+  const diffMs = safeUntilMs - nowMs;
+  const minutesRemaining = Math.max(0, Math.ceil(diffMs / 60000));
+  if (minutesRemaining <= 0) {
+    return { minutesRemaining: 0, clockState: 'RED' };
+  }
+  return {
+    minutesRemaining,
+    clockState: minutesRemaining > 60 ? 'GREEN' : 'AMBER',
   };
 }
 
 /**
  * Ranks volunteers using hard safety filters first, then simple transparent scoring:
  * 1) Must have completed Food-Handling Lesson for cooked food.
- * 2) Leg ETA must be <= 20 minutes (Round 1 core constraint).
+ * 2) Leg ETA must be <= 20 minutes (core relay constraint).
  * 3) Rotation fairness bonus: volunteers with fewer legs this week are prioritized
  *    so a handful of people do not carry everything.
  */
 export function rankVolunteerCandidates(
   candidates: VolunteerCandidate[],
-  foodCategory: FoodCategory
+  foodCategory: FoodCategory,
+  declinedIds: string[] = []
 ): VolunteerCandidate[] {
   return candidates
     .map((c) => {
-      if (c.acceptedThisSession === 'declined') {
+      if (c.acceptedThisSession === 'declined' || declinedIds.includes(c.id)) {
         return {
           ...c,
+          acceptedThisSession: 'declined' as const,
           eligible: false,
           ineligibleReason: 'Declined this offer (no penalty)',
           matchScore: -1,
@@ -167,11 +268,63 @@ export function rankVolunteerCandidates(
     });
 }
 
-export function formatTimeOffsetFromBase(baseHour: number, baseMin: number, addMinutes: number): string {
-  const total = baseHour * 60 + baseMin + addMinutes;
-  const h24 = Math.floor(total / 60) % 24;
-  const m = total % 60;
+export function formatClockTime(ms: number): string {
+  const date = new Date(ms);
+  const h24 = date.getHours();
+  const m = date.getMinutes();
   const period = h24 >= 12 ? 'pm' : 'am';
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   return `${h12}:${m.toString().padStart(2, '0')} ${period}`;
+}
+
+export function formatTimeOffsetFromNow(addMinutes: number, nowMs = Date.now()): string {
+  return formatClockTime(nowMs + addMinutes * 60000);
+}
+
+export function generatePlatePasses(
+  totalPortions: number,
+  nowMs: number,
+  existingCodes: Set<string> = new Set()
+): PlatePass[] {
+  const passes: PlatePass[] = [];
+  let remaining = Math.max(1, totalPortions);
+  let index = 1;
+
+  while (remaining > 0) {
+    const chunk = remaining >= 4 ? 3 : remaining;
+    remaining -= chunk;
+
+    let code = String(Math.floor(1000 + Math.random() * 8999));
+    while (existingCodes.has(code)) {
+      code = String(Math.floor(1000 + Math.random() * 8999));
+    }
+    existingCodes.add(code);
+
+    passes.push({
+      code,
+      portions: chunk,
+      status: 'active',
+      neighbourAlias: `Neighbour #N-${10 + index}`,
+      issuedAtMs: nowMs,
+    });
+    index += 1;
+  }
+
+  return passes;
+}
+
+export function generateUniquePassCode(existingCodes: Set<string>): string {
+  let code = String(Math.floor(1000 + Math.random() * 8999));
+  while (existingCodes.has(code)) {
+    code = String(Math.floor(1000 + Math.random() * 8999));
+  }
+  return code;
+}
+
+export function getActivePlatePass(donation: RelayDonation): PlatePass | null {
+  return (
+    donation.platePasses.find((p) => p.status === 'on_the_way') ||
+    donation.platePasses.find((p) => p.status === 'active') ||
+    null
+  );
 }

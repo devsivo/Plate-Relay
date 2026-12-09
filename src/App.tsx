@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BowlFood,
   Bicycle,
@@ -10,30 +10,37 @@ import {
   MapPin,
   CaretDown,
   CircleNotch,
+  Play,
+  X,
+  Trash,
 } from '@phosphor-icons/react';
 import type {
   DietaryTag,
-  DonorSource,
-  FoodCategory,
+  DonorDraft,
   GamificationState,
   Language,
   PhotoPreset,
-  PhotoPresetId,
   RelayDonation,
   RoleTab,
+  ScenarioId,
+  SurplusForecast,
   VolunteerCandidate,
 } from './types';
 import { TRANSLATIONS } from './data/translations';
 import {
-  INITIAL_GAMIFICATION,
+  INITIAL_BADGES,
   INITIAL_VOLUNTEERS,
-  PHOTO_PRESETS,
   SURPLUS_FORECASTS,
-  createInitialDonation,
+  createDemoScenario,
 } from './data/mockData';
 import {
+  computeLiveClockState,
+  deriveSafetyFlags,
   evaluateSafetyRules,
-  formatTimeOffsetFromBase,
+  formatClockTime,
+  generatePlatePasses,
+  generateUniquePassCode,
+  getActivePlatePass,
   rankVolunteerCandidates,
 } from './logic/safetyAndMatching';
 import { DonorScreen } from './components/DonorScreen';
@@ -49,12 +56,77 @@ import {
   type ResolvedLocation,
 } from './logic/location';
 
+const STORAGE_KEY = 'plate_relay_working_state_v2';
+const REAL_BACKUP_KEY = 'plate_relay_real_backup_v2';
+
 const DEFAULT_LOCATION: ResolvedLocation = {
   areaLabel: 'Colombo 03 · Kollupitiya',
   hubName: 'Kollupitiya Community Hall',
   distanceMeters: 600,
   source: 'manual',
 };
+
+const EMPTY_DRAFT: DonorDraft = {
+  donorName: '',
+  title: '',
+  foodCategory: 'cooked',
+  donorSource: 'cafe',
+  portions: 10,
+  minutesSinceCooked: 15,
+  keptTempControlled: false,
+  dietaryTags: ['Veg'],
+  photoDataUrl: undefined,
+  containerSealedConfirmed: true,
+  presetId: 'custom_upload',
+};
+
+interface WorkingState {
+  donations: RelayDonation[];
+  activeDonationId: string | null;
+  volunteers: VolunteerCandidate[];
+  forecasts: SurplusForecast[];
+  pledgedForecastIds: string[];
+  lastPostedDraft: DonorDraft | null;
+  neighbourDietaryPrefs: DietaryTag[];
+  carePointsToday: number;
+  carePointsFrozenReason: string | null;
+  foodHandlingLessonDone: boolean;
+}
+
+function createCleanWorkingState(): WorkingState {
+  return {
+    donations: [],
+    activeDonationId: null,
+    volunteers: rankVolunteerCandidates(INITIAL_VOLUNTEERS, 'cooked'),
+    forecasts: [],
+    pledgedForecastIds: [],
+    lastPostedDraft: null,
+    neighbourDietaryPrefs: [],
+    carePointsToday: 0,
+    carePointsFrozenReason: null,
+    foodHandlingLessonDone: true,
+  };
+}
+
+function loadWorkingState(): WorkingState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createCleanWorkingState();
+    const parsed = JSON.parse(raw) as Partial<WorkingState>;
+    return {
+      ...createCleanWorkingState(),
+      ...parsed,
+      donations: Array.isArray(parsed.donations) ? parsed.donations : [],
+      volunteers:
+        Array.isArray(parsed.volunteers) && parsed.volunteers.length > 0
+          ? parsed.volunteers
+          : rankVolunteerCandidates(INITIAL_VOLUNTEERS, 'cooked'),
+      forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
+    };
+  } catch {
+    return createCleanWorkingState();
+  }
+}
 
 function loadSavedLocation(): ResolvedLocation | null {
   try {
@@ -73,8 +145,13 @@ export function App() {
   const [activeRole, setActiveRole] = useState<RoleTab>('donor');
   const [largeText, setLargeText] = useState(false);
   const [lowDataMode, setLowDataMode] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
-  // Location state (auto-fetched on first load or entered by user)
+  // Demo mode state
+  const [demoMode, setDemoMode] = useState(false);
+  const [activeScenario, setActiveScenario] = useState<ScenarioId>('normal');
+
+  // Location state
   const [userLocation, setUserLocation] = useState<ResolvedLocation>(
     () => loadSavedLocation() || DEFAULT_LOCATION
   );
@@ -82,25 +159,31 @@ export function App() {
   const [locationModalOpen, setLocationModalOpen] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
-  // Donor form state
-  const [selectedPresetId, setSelectedPresetId] = useState<PhotoPresetId>('rice_curry_sealed');
-  const [foodCategory, setFoodCategory] = useState<FoodCategory>('cooked');
-  const [donorSource, setDonorSource] = useState<DonorSource>('cafe');
-  const [portions, setPortions] = useState<number>(12);
-  const [minutesSinceCooked, setMinutesSinceCooked] = useState<number>(20);
-  const [keptTempControlled, setKeptTempControlled] = useState<boolean>(false);
-  const [dietaryTags, setDietaryTags] = useState<DietaryTag[]>(['Veg', 'Halal']);
+  // Persisted working model state
+  const [workingState, setWorkingState] = useState<WorkingState>(() => loadWorkingState());
+  const [draft, setDraft] = useState<DonorDraft>(() => ({
+    ...EMPTY_DRAFT,
+    donorName: workingState.lastPostedDraft?.donorName || '',
+  }));
   const [hasPostedCurrent, setHasPostedCurrent] = useState<boolean>(false);
 
-  // Live relay state
-  const [donation, setDonation] = useState<RelayDonation>(createInitialDonation);
-  const [volunteers, setVolunteers] = useState<VolunteerCandidate[]>(() =>
-    rankVolunteerCandidates(INITIAL_VOLUNTEERS, 'cooked')
-  );
-  const [gamification, setGamification] = useState<GamificationState>(INITIAL_GAMIFICATION);
-  const [pledgedForecastIds, setPledgedForecastIds] = useState<string[]>([]);
-
   const t = TRANSLATIONS[language];
+
+  // Live clock ticker every 15s
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Persist real working state whenever not in demo mode
+  useEffect(() => {
+    if (demoMode) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(workingState));
+    } catch {
+      // ignore quota errors
+    }
+  }, [workingState, demoMode]);
 
   const applyLocation = (loc: ResolvedLocation) => {
     setUserLocation(loc);
@@ -111,18 +194,6 @@ export function App() {
     } catch {
       // ignore storage errors
     }
-    const shortArea = loc.areaLabel.split('·').pop()?.trim() || loc.areaLabel;
-    setDonation((prev) => ({
-      ...prev,
-      donorArea: shortArea,
-      hubArea: shortArea,
-      hubName: loc.hubName,
-      hubDistanceMeters: loc.distanceMeters,
-    }));
-    setGamification((prev) => ({
-      ...prev,
-      neighbourhoodMissionTitle: `Zero-Bin Friday · ${shortArea}`,
-    }));
   };
 
   const handleAutoDetectLocation = async (openPromptOnFail = true) => {
@@ -154,10 +225,83 @@ export function App() {
       applyLocation(saved);
       return;
     }
-    void handleAutoDetectLocation(true);
+    void handleAutoDetectLocation(false);
     // Run once on initial mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Live-computed active donation with real wall-clock countdown
+  const liveDonations = useMemo(() => {
+    return workingState.donations.map((d) => {
+      const locked = d.stage === 'blocked_unsafe' || d.stage === 'hub_rejected';
+      const live = computeLiveClockState(d.safeUntilMs, nowMs, locked);
+      return {
+        ...d,
+        minutesRemaining: live.minutesRemaining,
+        clockState: live.clockState,
+      };
+    });
+  }, [workingState.donations, nowMs]);
+
+  const activeDonation = useMemo(() => {
+    if (liveDonations.length === 0) return null;
+    return (
+      liveDonations.find((d) => d.id === workingState.activeDonationId) ||
+      liveDonations[0]
+    );
+  }, [liveDonations, workingState.activeDonationId]);
+
+  const shortArea =
+    userLocation.areaLabel.split('·').pop()?.trim() || userLocation.areaLabel;
+
+  // Dynamically computed community & gamification metrics from actual batches
+  const gamification: GamificationState = useMemo(() => {
+    const confirmedBatches = liveDonations.filter(
+      (d) => d.stage === 'ready_for_neighbour' || d.stage === 'collected'
+    );
+    const confirmedPlates = confirmedBatches.reduce((sum, d) => sum + d.portionsConfirmed, 0);
+    const uniqueHubs = new Set(confirmedBatches.map((d) => d.hubName)).size;
+    const totalLegsCompleted = workingState.volunteers.reduce(
+      (sum, v) => sum + (v.isUserProfile ? v.legsThisWeek : 0),
+      0
+    );
+    const verifiedHours = Number((confirmedBatches.length * 0.5 + totalLegsCompleted * 0.25).toFixed(1));
+
+    const badges = INITIAL_BADGES.map((b) => {
+      if (b.id === 'food-handling') {
+        return { ...b, earned: workingState.foodHandlingLessonDone };
+      }
+      if (b.id === 'first-leg') {
+        return { ...b, earned: confirmedBatches.length >= 1 };
+      }
+      if (b.id === 'cold-chain') {
+        return {
+          ...b,
+          earned: confirmedBatches.length >= 3 && !workingState.carePointsFrozenReason,
+        };
+      }
+      if (b.id === 'night-owl') {
+        return {
+          ...b,
+          earned: workingState.pledgedForecastIds.length > 0 || confirmedBatches.length >= 2,
+        };
+      }
+      return b;
+    });
+
+    return {
+      carePointsToday: workingState.carePointsToday,
+      dailyPointsCap: 100,
+      carePointsFrozenReason: workingState.carePointsFrozenReason,
+      verifiedHours,
+      foodHandlingLessonDone: workingState.foodHandlingLessonDone,
+      neighbourhoodMissionTitle: `Zero-Waste Relay · ${shortArea}`,
+      neighbourhoodGoalPlates: 40,
+      neighbourhoodConfirmedPlates: confirmedPlates,
+      hubsServedThisWeek: uniqueHubs,
+      badges,
+    };
+  }, [liveDonations, workingState, shortArea]);
 
   const appendLog = (
     current: RelayDonation['handoverLog'],
@@ -165,7 +309,7 @@ export function App() {
     actorName: string,
     action: string,
     detail: string,
-    timestamp = '8:05 pm'
+    timestamp = formatClockTime(Date.now())
   ) => [
     ...current,
     {
@@ -178,73 +322,178 @@ export function App() {
     },
   ];
 
+  // Demo Mode controls
+  const loadDemoScenario = (scenarioId: ScenarioId) => {
+    const result = createDemoScenario(scenarioId, userLocation, Date.now());
+    setActiveScenario(scenarioId);
+    setLowDataMode(result.lowDataMode);
+    setWorkingState((prev) => ({
+      ...prev,
+      donations: [result.donation],
+      activeDonationId: result.donation.id,
+      volunteers: result.volunteers,
+      forecasts: SURPLUS_FORECASTS,
+      carePointsToday: result.carePointsToday,
+      carePointsFrozenReason: result.carePointsFrozenReason,
+    }));
+    setActiveRole(result.recommendedRole);
+    setHasPostedCurrent(false);
+  };
+
+  const handleEnterDemo = () => {
+    if (demoMode) {
+      handleExitDemo();
+      return;
+    }
+    try {
+      localStorage.setItem(REAL_BACKUP_KEY, JSON.stringify(workingState));
+    } catch {
+      // ignore storage errors
+    }
+    setDemoMode(true);
+    loadDemoScenario('normal');
+  };
+
+  const handleExitDemo = () => {
+    setDemoMode(false);
+    setLowDataMode(false);
+    try {
+      const backupRaw = localStorage.getItem(REAL_BACKUP_KEY);
+      if (backupRaw) {
+        const restored = JSON.parse(backupRaw) as WorkingState;
+        setWorkingState(restored);
+        localStorage.removeItem(REAL_BACKUP_KEY);
+      } else {
+        setWorkingState(loadWorkingState());
+      }
+    } catch {
+      setWorkingState(createCleanWorkingState());
+    }
+    setActiveRole('donor');
+  };
+
+  // Donor Actions
+  const handleUpdateDraft = (patch: Partial<DonorDraft>) => {
+    setDraft((prev) => ({ ...prev, ...patch }));
+    setHasPostedCurrent(false);
+  };
+
   const handleSelectPreset = (preset: PhotoPreset) => {
-    setSelectedPresetId(preset.id);
-    setFoodCategory(preset.foodCategory);
-    setDonorSource(preset.donorSource);
-    setPortions(preset.portions);
-    setMinutesSinceCooked(preset.minutesSinceCooked);
-    setKeptTempControlled(preset.keptTempControlled);
-    setDietaryTags(preset.dietaryTags);
+    setDraft({
+      donorName: preset.donorName,
+      title: preset.title,
+      foodCategory: preset.foodCategory,
+      donorSource: preset.donorSource,
+      portions: preset.portions,
+      minutesSinceCooked: preset.minutesSinceCooked,
+      keptTempControlled: preset.keptTempControlled,
+      dietaryTags: preset.dietaryTags,
+      photoDataUrl: undefined,
+      containerSealedConfirmed: !preset.aiFlags.some((f) => f.code === 'open_lid'),
+      presetId: preset.id,
+    });
     setHasPostedCurrent(false);
   };
 
   const handleRepeatLastPost = () => {
-    handleSelectPreset(PHOTO_PRESETS[0]);
+    if (!workingState.lastPostedDraft) return;
+    setDraft({
+      ...workingState.lastPostedDraft,
+      minutesSinceCooked: 10,
+    });
+    setHasPostedCurrent(false);
   };
 
   const handleToggleDietaryTag = (tag: DietaryTag) => {
-    setDietaryTags((prev) =>
-      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
-    );
+    setDraft((prev) => ({
+      ...prev,
+      dietaryTags: prev.dietaryTags.includes(tag)
+        ? prev.dietaryTags.filter((item) => item !== tag)
+        : [...prev.dietaryTags, tag],
+    }));
   };
 
   const handleSubmitPost = () => {
-    const preset = PHOTO_PRESETS.find((p) => p.id === selectedPresetId) || PHOTO_PRESETS[0];
+    const now = Date.now();
+    const baseFlags = deriveSafetyFlags({
+      title: draft.title,
+      containerSealedConfirmed: draft.containerSealedConfirmed,
+    });
+    const flags = draft.aiAnalysis
+      ? [
+          ...draft.aiAnalysis.flags.filter((f) => f.code !== 'open_lid'),
+          ...baseFlags,
+        ]
+      : baseFlags;
+
     const safety = evaluateSafetyRules({
-      foodCategory,
-      donorSource,
-      minutesSinceCooked,
-      keptTempControlled,
-      aiFlags: preset.aiFlags,
+      foodCategory: draft.foodCategory,
+      donorSource: draft.donorSource,
+      minutesSinceCooked: draft.minutesSinceCooked,
+      keptTempControlled: draft.keptTempControlled,
+      aiFlags: flags,
+      aiSafeMinutesCap: draft.aiAnalysis?.aiSafeMinutes,
     });
 
-    const ranked = rankVolunteerCandidates(
-      INITIAL_VOLUNTEERS.map((v) => ({ ...v, acceptedThisSession: 'pending' })),
-      foodCategory
+    const resetVolunteers = rankVolunteerCandidates(
+      workingState.volunteers.map((v) => ({
+        ...v,
+        area: v.isUserProfile ? shortArea : v.area,
+        acceptedThisSession: 'pending',
+      })),
+      draft.foodCategory
     );
-    const firstEligible = ranked.find((v) => v.eligible) || null;
-    const safeUntilLabel = formatTimeOffsetFromBase(19, 30, safety.minutesRemaining);
+    const firstEligible = resetVolunteers.find((v) => v.eligible) || null;
 
-    setVolunteers(ranked);
-    setHasPostedCurrent(true);
+    const cookedAtMs = now - draft.minutesSinceCooked * 60000;
+    const safeUntilMs = now + safety.minutesRemaining * 60000;
+    const deliverByMs = now + Math.min(safety.minutesRemaining, 45) * 60000;
+    const cookedAtLabel = formatClockTime(cookedAtMs);
+    const safeUntilLabel = formatClockTime(safeUntilMs);
+    const batchId = `PR-${new Date(now).toISOString().slice(0, 10).replace(/-/g, '')}-${String(
+      workingState.donations.length + 1
+    ).padStart(2, '0')}`;
 
-    setDonation((prev) => ({
-      ...prev,
-      donorName: preset.donorName,
-      donorSource,
-      title: preset.title,
-      foodCategory,
-      portionsPosted: portions,
-      portionsConfirmed: portions,
+    const newDonation: RelayDonation = {
+      id: batchId,
+      createdAtMs: now,
+      cookedAtMs,
+      safeUntilMs,
+      donorName: draft.donorName.trim(),
+      donorArea: shortArea,
+      donorSource: draft.donorSource,
+      hubName: userLocation.hubName,
+      hubArea: shortArea,
+      hubDistanceMeters: userLocation.distanceMeters,
+      title: draft.title.trim(),
+      foodCategory: draft.foodCategory,
+      portionsPosted: draft.portions,
+      portionsConfirmed: draft.portions,
       portionsHandedOut: 0,
+      cookedAtLabel,
+      safeUntilLabel,
       minutesRemaining: safety.minutesRemaining,
       clockState: safety.clockState,
-      keptTempControlled,
-      dietaryTags: dietaryTags.length ? dietaryTags : ['Veg'],
-      photoPresetId: preset.id,
-      aiSummary: preset.aiDetectedLabel,
-      aiConfidence: preset.aiConfidence,
-      aiFlags: preset.aiFlags,
-      safeUntilLabel,
+      keptTempControlled: draft.keptTempControlled,
+      dietaryTags: draft.dietaryTags.length ? draft.dietaryTags : ['Veg'],
+      photoPresetId: draft.presetId,
+      photoDataUrl: draft.photoDataUrl,
+      aiAnalysis: draft.aiAnalysis,
+      aiSummary: draft.aiAnalysis?.summary || safety.ruleExplanation,
+      aiConfidence: draft.aiAnalysis?.confidence ?? 1,
+      aiFlags: safety.detectedFlags,
       stage: safety.isBlocked
         ? 'blocked_unsafe'
         : firstEligible
         ? 'offered_to_volunteer'
         : 'escalated_to_hub',
-      assignedVolunteerId: firstEligible ? firstEligible.id : null,
+      legNumber: 1,
+      totalLegs: 1,
       legEtaMinutes: firstEligible ? firstEligible.etaMinutes : 15,
       legDistanceKm: firstEligible ? firstEligible.distanceKm : 2.0,
+      deliverByLabel: formatClockTime(deliverByMs),
+      assignedVolunteerId: firstEligible ? firstEligible.id : null,
+      declinedVolunteerIds: [],
       pickupChecklist: {
         containerSealed: false,
         looksSmellsNormal: false,
@@ -255,20 +504,25 @@ export function App() {
         looksSmellsNormal: false,
         clockGreenOrAcceptable: false,
       },
-      rejectionReason: null,
+      rejectionReason: safety.blockReason,
+      platePassCode: '0000',
+      platePasses: [],
+      collectWindowLabel: `${formatClockTime(now + 20 * 60000)} to ${safeUntilLabel}`,
       neighbourStatus: 'waiting',
+      neighbourCodeAlias: 'Pending Hub Check-in',
+      smsReplyHistory: [],
       handoverLog: [
         {
-          id: 'log-post-1',
-          timestamp: '7:30 pm',
+          id: `log-post-1-${now}`,
+          timestamp: formatClockTime(now),
           actorRole: 'Donor',
-          actorName: preset.donorName,
+          actorName: draft.donorName.trim(),
           action: 'Surplus posted',
-          detail: `${portions} portions (${preset.title}).`,
+          detail: `${draft.portions} portions (${draft.title.trim()}).`,
         },
         {
-          id: 'log-post-2',
-          timestamp: '7:30 pm',
+          id: `log-post-2-${now}`,
+          timestamp: formatClockTime(now),
           actorRole: 'System Rule',
           actorName: 'Safe-Until Clock',
           action: safety.isBlocked
@@ -281,221 +535,430 @@ export function App() {
             : 'Escalated to Hub Steward.',
         },
       ],
+    };
+
+    setWorkingState((prev) => ({
+      ...prev,
+      donations: [newDonation, ...prev.donations],
+      activeDonationId: newDonation.id,
+      volunteers: resetVolunteers,
+      lastPostedDraft: { ...draft },
+    }));
+    setHasPostedCurrent(true);
+  };
+
+  // Helper to update the active donation in state
+  const updateActiveDonation = (updater: (current: RelayDonation) => RelayDonation) => {
+    if (!activeDonation) return;
+    setWorkingState((prev) => ({
+      ...prev,
+      donations: prev.donations.map((d) => (d.id === activeDonation.id ? updater(d) : d)),
     }));
   };
 
+  // Volunteer Actions
   const handleTogglePickupChecklist = (key: keyof RelayDonation['pickupChecklist']) => {
-    setDonation((prev) => ({
-      ...prev,
+    updateActiveDonation((d) => ({
+      ...d,
       pickupChecklist: {
-        ...prev.pickupChecklist,
-        [key]: !prev.pickupChecklist[key],
+        ...d.pickupChecklist,
+        [key]: !d.pickupChecklist[key],
       },
     }));
   };
 
   const handleAcceptLeg = () => {
-    const vol = volunteers.find((v) => v.id === donation.assignedVolunteerId);
-    setDonation((prev) => ({
-      ...prev,
+    if (!activeDonation) return;
+    const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
+    updateActiveDonation((d) => ({
+      ...d,
       stage: 'picked_up',
       handoverLog: appendLog(
-        prev.handoverLog,
+        d.handoverLog,
         'Volunteer',
-        vol ? vol.name : 'Aisha R.',
+        vol ? vol.name : 'Volunteer',
         'Leg accepted',
-        '3-point pickup check passed.',
-        '7:42 pm'
+        '3-point pickup check passed.'
       ),
     }));
   };
 
   const handleDeclineLeg = () => {
-    const currentId = donation.assignedVolunteerId;
-    const declinedName = volunteers.find((v) => v.id === currentId)?.name || 'Volunteer';
+    if (!activeDonation) return;
+    const currentId = activeDonation.assignedVolunteerId;
+    const declinedName =
+      workingState.volunteers.find((v) => v.id === currentId)?.name || 'Volunteer';
+    const nextDeclined = currentId
+      ? [...activeDonation.declinedVolunteerIds, currentId]
+      : activeDonation.declinedVolunteerIds;
 
     const updated = rankVolunteerCandidates(
-      volunteers.map((v) =>
-        v.id === currentId ? { ...v, acceptedThisSession: 'declined' } : v
-      ),
-      donation.foodCategory
+      workingState.volunteers,
+      activeDonation.foodCategory,
+      nextDeclined
     );
     const nextEligible = updated.find((v) => v.eligible) || null;
-    setVolunteers(updated);
 
-    setDonation((prev) => ({
+    setWorkingState((prev) => ({
       ...prev,
-      assignedVolunteerId: nextEligible ? nextEligible.id : null,
-      legEtaMinutes: nextEligible ? nextEligible.etaMinutes : prev.legEtaMinutes,
-      legDistanceKm: nextEligible ? nextEligible.distanceKm : prev.legDistanceKm,
-      stage: nextEligible ? 'offered_to_volunteer' : 'escalated_to_hub',
-      pickupChecklist: {
-        containerSealed: false,
-        looksSmellsNormal: false,
-        withinClock: false,
-      },
-      handoverLog: appendLog(
-        prev.handoverLog,
-        'Volunteer',
-        declinedName,
-        'Declined offer',
-        nextEligible
-          ? `Offered to ${nextEligible.name}.`
-          : 'Escalated to Hub Steward.',
-        '7:45 pm'
+      volunteers: updated,
+      donations: prev.donations.map((d) =>
+        d.id === activeDonation.id
+          ? {
+              ...d,
+              assignedVolunteerId: nextEligible ? nextEligible.id : null,
+              declinedVolunteerIds: nextDeclined,
+              legEtaMinutes: nextEligible ? nextEligible.etaMinutes : d.legEtaMinutes,
+              legDistanceKm: nextEligible ? nextEligible.distanceKm : d.legDistanceKm,
+              stage: nextEligible ? 'offered_to_volunteer' : 'escalated_to_hub',
+              pickupChecklist: {
+                containerSealed: false,
+                looksSmellsNormal: false,
+                withinClock: false,
+              },
+              handoverLog: appendLog(
+                d.handoverLog,
+                'Volunteer',
+                declinedName,
+                'Declined offer',
+                nextEligible
+                  ? `Zero penalty · Offered to ${nextEligible.name}.`
+                  : 'Zero penalty · Escalated to Hub Steward.'
+              ),
+            }
+          : d
       ),
     }));
   };
 
   const handleCompleteDropoff = () => {
-    const vol = volunteers.find((v) => v.id === donation.assignedVolunteerId);
-    setDonation((prev) => ({
-      ...prev,
+    if (!activeDonation) return;
+    const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
+    updateActiveDonation((d) => ({
+      ...d,
       stage: 'arrived_at_hub',
       handoverLog: appendLog(
-        prev.handoverLog,
+        d.handoverLog,
         'Volunteer',
-        vol ? vol.name : 'Aisha R.',
+        vol ? vol.name : 'Volunteer',
         'Dropped off at Hub',
-        `Arrived at ${prev.hubName}.`,
-        '8:05 pm'
+        `Arrived at ${d.hubName}.`
       ),
     }));
   };
 
-  const handleToggleHubChecklist = (key: keyof RelayDonation['hubChecklist']) => {
-    setDonation((prev) => ({
+  const handleAddVolunteer = (input: {
+    name: string;
+    vehicle: VolunteerCandidate['vehicle'];
+    etaMinutes: number;
+    hasFoodHandlingBadge: boolean;
+  }) => {
+    const newVol: VolunteerCandidate = {
+      id: `vol-${Date.now()}`,
+      name: input.name,
+      area: shortArea,
+      vehicle: input.vehicle,
+      etaMinutes: input.etaMinutes,
+      distanceKm: Number((input.etaMinutes * 0.14).toFixed(1)),
+      freeWindow: 'Available now',
+      hasFoodHandlingBadge: input.hasFoodHandlingBadge,
+      legsThisWeek: 0,
+      acceptedThisSession: 'pending',
+      eligible: true,
+      matchScore: 0,
+      isUserProfile: true,
+    };
+
+    const category = activeDonation?.foodCategory || 'cooked';
+    const nextVolunteers = rankVolunteerCandidates(
+      [newVol, ...workingState.volunteers],
+      category,
+      activeDonation?.declinedVolunteerIds || []
+    );
+
+    setWorkingState((prev) => ({
       ...prev,
+      volunteers: nextVolunteers,
+    }));
+  };
+
+  const handleAddForecast = (fc: Omit<SurplusForecast, 'id' | 'pledgedVolunteers'>) => {
+    const created: SurplusForecast = {
+      ...fc,
+      id: `fc-${Date.now()}`,
+      area: shortArea,
+      pledgedVolunteers: 0,
+    };
+    setWorkingState((prev) => ({
+      ...prev,
+      forecasts: [created, ...prev.forecasts],
+    }));
+  };
+
+  const handleTogglePledge = (forecastId: string) => {
+    setWorkingState((prev) => {
+      const already = prev.pledgedForecastIds.includes(forecastId);
+      return {
+        ...prev,
+        pledgedForecastIds: already
+          ? prev.pledgedForecastIds.filter((id) => id !== forecastId)
+          : [...prev.pledgedForecastIds, forecastId],
+        forecasts: prev.forecasts.map((f) =>
+          f.id === forecastId
+            ? {
+                ...f,
+                pledgedVolunteers: Math.max(0, f.pledgedVolunteers + (already ? -1 : 1)),
+              }
+            : f
+        ),
+      };
+    });
+  };
+
+  // Hub Actions
+  const handleToggleHubChecklist = (key: keyof RelayDonation['hubChecklist']) => {
+    updateActiveDonation((d) => ({
+      ...d,
       hubChecklist: {
-        ...prev.hubChecklist,
-        [key]: !prev.hubChecklist[key],
+        ...d.hubChecklist,
+        [key]: !d.hubChecklist[key],
       },
     }));
   };
 
-  const handleConfirmCheckIn = () => {
-    setDonation((prev) => ({
-      ...prev,
-      stage: 'ready_for_neighbour',
+  const handleMarkArrivedAtHub = () => {
+    updateActiveDonation((d) => ({
+      ...d,
+      stage: 'arrived_at_hub',
       handoverLog: appendLog(
-        prev.handoverLog,
+        d.handoverLog,
         'Hub Steward',
-        prev.hubName,
-        'Hub check-in confirmed',
-        `${prev.portionsConfirmed} portions confirmed. Plate Pass ${prev.platePassCode} issued.`,
-        '8:06 pm'
+        d.hubName,
+        'Marked arrived at Hub',
+        'Batch received at Hub counter for safety check.'
       ),
     }));
+  };
 
-    setGamification((prev) => ({
+  const handleConfirmCheckIn = () => {
+    if (!activeDonation) return;
+    const now = Date.now();
+    const existingCodes = new Set(
+      workingState.donations.flatMap((d) => d.platePasses.map((p) => p.code))
+    );
+    const passes = generatePlatePasses(activeDonation.portionsConfirmed, now, existingCodes);
+    const firstPass = passes[0];
+
+    setWorkingState((prev) => ({
       ...prev,
-      carePointsToday: Math.min(prev.dailyPointsCap, prev.carePointsToday + 15),
+      carePointsToday: Math.min(100, prev.carePointsToday + 15),
       carePointsFrozenReason: null,
-      verifiedHours: prev.verifiedHours + 0.5,
-      neighbourhoodConfirmedPlates:
-        prev.neighbourhoodConfirmedPlates + donation.portionsConfirmed,
+      volunteers: prev.volunteers.map((v) =>
+        v.id === activeDonation.assignedVolunteerId
+          ? { ...v, legsThisWeek: v.legsThisWeek + 1 }
+          : v
+      ),
+      donations: prev.donations.map((d) =>
+        d.id === activeDonation.id
+          ? {
+              ...d,
+              stage: 'ready_for_neighbour',
+              platePasses: passes,
+              platePassCode: firstPass ? firstPass.code : '0000',
+              neighbourCodeAlias: firstPass ? firstPass.neighbourAlias : 'Neighbour #N-11',
+              collectWindowLabel: `${formatClockTime(now)} to ${d.safeUntilLabel}`,
+              smsReplyHistory: firstPass
+                ? [
+                    {
+                      sender: 'system',
+                      text: `Plate ready: ${d.hubName}, until ${d.safeUntilLabel}. Code ${firstPass.code} (${firstPass.portions} portions). ${d.dietaryTags.join(', ')}. Reply 1 if coming, 2 to pass on.`,
+                      time: formatClockTime(now),
+                    },
+                  ]
+                : d.smsReplyHistory,
+              handoverLog: appendLog(
+                d.handoverLog,
+                'Hub Steward',
+                d.hubName,
+                'Hub check-in confirmed',
+                `${d.portionsConfirmed} portions confirmed. Issued ${passes.length} Plate Passes (first #${firstPass?.code}).`,
+                formatClockTime(now)
+              ),
+            }
+          : d
+      ),
     }));
   };
 
   const handleRejectCheckIn = (reason: string) => {
-    setDonation((prev) => ({
-      ...prev,
-      stage: 'hub_rejected',
-      rejectionReason: reason,
-      handoverLog: appendLog(
-        prev.handoverLog,
-        'Hub Steward',
-        prev.hubName,
-        'Batch rejected',
-        reason,
-        '8:06 pm'
-      ),
-    }));
-
-    setGamification((prev) => ({
+    if (!activeDonation) return;
+    setWorkingState((prev) => ({
       ...prev,
       carePointsFrozenReason: `Care Points paused: Hub rejected (${reason}).`,
+      donations: prev.donations.map((d) =>
+        d.id === activeDonation.id
+          ? {
+              ...d,
+              stage: 'hub_rejected',
+              rejectionReason: reason,
+              handoverLog: appendLog(
+                d.handoverLog,
+                'Hub Steward',
+                d.hubName,
+                'Batch rejected',
+                reason
+              ),
+            }
+          : d
+      ),
     }));
   };
 
   const handleHandOutByCode = (code: string): { ok: boolean; message: string } => {
-    if (code !== donation.platePassCode) {
+    if (!activeDonation) {
+      return { ok: false, message: 'No active batch.' };
+    }
+    if (activeDonation.clockState === 'RED') {
+      return { ok: false, message: 'Safe-Until Clock expired. Cannot hand out.' };
+    }
+
+    const matchedPass = activeDonation.platePasses.find(
+      (p) => p.code === code && p.status !== 'collected'
+    );
+    if (!matchedPass) {
       return {
         ok: false,
-        message: `Code "${code || 'empty'}" does not match an active pass.`,
+        message: `Code "${code || 'empty'}" does not match an active uncollected Plate Pass.`,
       };
     }
 
-    const nextHanded = Math.min(donation.portionsConfirmed, donation.portionsHandedOut + 1);
-    setDonation((prev) => ({
-      ...prev,
+    const now = Date.now();
+    const nextHanded = Math.min(
+      activeDonation.portionsConfirmed,
+      activeDonation.portionsHandedOut + matchedPass.portions
+    );
+    const allCollected = nextHanded >= activeDonation.portionsConfirmed;
+
+    const updatedPasses = activeDonation.platePasses.map((p) =>
+      p.code === code ? { ...p, status: 'collected' as const, collectedAtMs: now } : p
+    );
+    const nextActivePass =
+      updatedPasses.find((p) => p.status === 'on_the_way') ||
+      updatedPasses.find((p) => p.status === 'active') ||
+      null;
+
+    updateActiveDonation((d) => ({
+      ...d,
       portionsHandedOut: nextHanded,
-      stage: 'collected',
-      neighbourStatus: 'collected',
+      platePasses: updatedPasses,
+      platePassCode: nextActivePass ? nextActivePass.code : code,
+      stage: allCollected ? 'collected' : 'ready_for_neighbour',
+      neighbourStatus: allCollected ? 'collected' : 'waiting',
+      smsReplyHistory:
+        !allCollected && nextActivePass
+          ? [
+              ...d.smsReplyHistory,
+              {
+                sender: 'system',
+                text: `Next pass ready: ${d.hubName}, until ${d.safeUntilLabel}. Code ${nextActivePass.code} (${nextActivePass.portions} portions). Reply 1 if coming, 2 to pass on.`,
+                time: formatClockTime(now),
+              },
+            ]
+          : d.smsReplyHistory,
       handoverLog: appendLog(
-        prev.handoverLog,
+        d.handoverLog,
         'Hub Steward',
-        prev.hubName,
+        d.hubName,
         `Handed out (#${code})`,
-        `Private pickup complete (${nextHanded}/${prev.portionsConfirmed}).`,
-        '8:22 pm'
+        `Verified ${matchedPass.portions} portions (${nextHanded}/${d.portionsConfirmed} handed out).`,
+        formatClockTime(now)
       ),
     }));
 
     return {
       ok: true,
-      message: `Verified code ${code}. Handed out (${nextHanded} of ${donation.portionsConfirmed}).`,
+      message: `Verified code ${code} (${matchedPass.portions} portions). Handed out ${nextHanded} of ${activeDonation.portionsConfirmed}.`,
     };
   };
 
+  // Neighbour Actions
   const handleMarkOnMyWay = () => {
-    setDonation((prev) => ({
-      ...prev,
+    if (!activeDonation) return;
+    const activePass = getActivePlatePass(activeDonation);
+    const code = activePass?.code || activeDonation.platePassCode;
+    const nowLabel = formatClockTime(Date.now());
+
+    updateActiveDonation((d) => ({
+      ...d,
       neighbourStatus: 'on_the_way',
+      platePasses: d.platePasses.map((p) =>
+        p.code === code ? { ...p, status: 'on_the_way' as const } : p
+      ),
       smsReplyHistory: [
-        ...prev.smsReplyHistory,
-        { sender: 'neighbour', text: '1', time: '8:10 pm' },
+        ...d.smsReplyHistory,
+        { sender: 'neighbour', text: '1', time: nowLabel },
         {
           sender: 'system',
-          text: `Confirmed: holding your meal until 9:00 pm. Show code ${prev.platePassCode}.`,
-          time: '8:10 pm',
+          text: `Confirmed: holding ${activePass?.portions || 1} portions until ${d.safeUntilLabel}. Show code ${code}.`,
+          time: nowLabel,
         },
       ],
       handoverLog: appendLog(
-        prev.handoverLog,
+        d.handoverLog,
         'Neighbour',
         'Private Pass',
-        'Neighbour on the way',
+        `Neighbour on the way (#${code})`,
         'Hub notified privately.',
-        '8:10 pm'
+        nowLabel
       ),
     }));
   };
 
   const handlePassItOn = () => {
-    const newCode = String(Math.floor(1000 + Math.random() * 8999));
-    setDonation((prev) => ({
-      ...prev,
+    if (!activeDonation) return;
+    const activePass = getActivePlatePass(activeDonation);
+    const oldCode = activePass?.code || activeDonation.platePassCode;
+    const existingCodes = new Set(activeDonation.platePasses.map((p) => p.code));
+    const newCode = generateUniquePassCode(existingCodes);
+    const nowLabel = formatClockTime(Date.now());
+
+    updateActiveDonation((d) => ({
+      ...d,
       platePassCode: newCode,
       neighbourStatus: 'passed_on',
+      platePasses: d.platePasses.map((p) =>
+        p.code === oldCode ? { ...p, code: newCode, status: 'active' as const } : p
+      ),
       smsReplyHistory: [
-        ...prev.smsReplyHistory,
-        { sender: 'neighbour', text: '2', time: '8:11 pm' },
+        ...d.smsReplyHistory,
+        { sender: 'neighbour', text: '2', time: nowLabel },
         {
           sender: 'system',
-          text: `Passed on quietly. New code ${newCode} sent to next matching neighbour.`,
-          time: '8:11 pm',
+          text: `Passed on quietly. New code ${newCode} (${activePass?.portions || 1} portions) sent to next matching neighbour.`,
+          time: nowLabel,
         },
       ],
       handoverLog: appendLog(
-        prev.handoverLog,
+        d.handoverLog,
         'Neighbour',
         'Private Pass',
         'Plate passed on',
-        `New private code ${newCode} issued.`,
-        '8:11 pm'
+        `Old code ${oldCode} rotated to new private code ${newCode}.`,
+        nowLabel
       ),
     }));
+  };
+
+  const handleRemoveBatch = (id: string) => {
+    setWorkingState((prev) => {
+      const remaining = prev.donations.filter((d) => d.id !== id);
+      return {
+        ...prev,
+        donations: remaining,
+        activeDonationId:
+          prev.activeDonationId === id ? remaining[0]?.id || null : prev.activeDonationId,
+      };
+    });
   };
 
   const navItems: {
@@ -510,6 +973,9 @@ export function App() {
     { id: 'community', label: t.nav.community, Icon: UsersThree },
   ];
 
+  const activeVolunteer =
+    workingState.volunteers.find((v) => v.isUserProfile) || workingState.volunteers[0];
+
   return (
     <div
       className={`min-h-[100dvh] bg-[#f7f4ee] text-[#1f1b16] flex flex-col ${
@@ -517,8 +983,8 @@ export function App() {
       } ${lowDataMode ? 'low-data-mode' : ''}`}
     >
       {/* Opaque 64px header on warm ramp */}
-      <header className="sticky top-0 z-30 bg-[#fdfbf7] border-b border-[#1f1b16]/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 bg-[#fdfbf7] border-b border-[#1f1b16]/10 no-print">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-center gap-3 shrink-0">
             <PlateRelayLogo size={32} className="shrink-0" />
@@ -529,7 +995,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-normal text-[#5e554a] hover:text-[#15693b] mt-1 max-w-48 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-normal text-[#5e554a] hover:text-[#15693b] mt-1 max-w-44 transition-colors"
                 title="Change neighbourhood"
               >
                 {detectingLocation ? (
@@ -545,7 +1011,7 @@ export function App() {
             </div>
           </div>
 
-          {/* Desktop Navigation: quiet links with 2px underline */}
+          {/* Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-1 h-full"
@@ -576,9 +1042,32 @@ export function App() {
             })}
           </nav>
 
-          {/* Language & Accessibility Controls */}
+          {/* Demo button + Language & Accessibility Controls */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] p-0.5">
+            <button
+              type="button"
+              onClick={handleEnterDemo}
+              aria-pressed={demoMode}
+              className={`pr-btn h-9 px-3 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                demoMode
+                  ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b] hover:bg-[#115530]'
+                  : 'bg-[#efe9df] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#e5ddd0]'
+              }`}
+            >
+              {demoMode ? (
+                <>
+                  <X className="w-3.5 h-3.5" weight="bold" />
+                  <span>Exit Demo</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 text-[#15693b]" weight="fill" />
+                  <span>Demo</span>
+                </>
+              )}
+            </button>
+
+            <div className="hidden sm:inline-flex rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] p-0.5">
               {(
                 [
                   { id: 'en', label: 'EN' },
@@ -632,34 +1121,105 @@ export function App() {
         </div>
       </header>
 
+      {/* Interactive Demo Scenario Bar (only shown when Demo Mode is active) */}
+      {demoMode && (
+        <div className="bg-[#1c1a18] text-[#efe9de] border-b border-[#efe9de]/10 no-print">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs font-medium text-[#4cc38a] mr-1">
+                DEMO SCENARIOS:
+              </span>
+              {(
+                [
+                  { id: 'normal', label: '1. Normal flow' },
+                  { id: 'unsafe_listing', label: '2. Unsafe blocked' },
+                  { id: 'no_volunteer', label: '3. No volunteer' },
+                  { id: 'hub_reject', label: '4. Hub rejects' },
+                  { id: 'poor_connectivity', label: '5. Offline / SMS' },
+                ] as const
+              ).map((sc) => (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => loadDemoScenario(sc.id)}
+                  className={`h-8 px-2.5 rounded-lg text-xs font-medium transition-colors ${
+                    activeScenario === sc.id
+                      ? 'bg-[#15693b] text-[#fdfbf7]'
+                      : 'bg-[#262421] text-[#efe9de] hover:bg-[#34302b]'
+                  }`}
+                >
+                  {sc.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleExitDemo}
+              className="text-xs text-[#aaa398] hover:text-[#fdfbf7] underline underline-offset-2"
+            >
+              Return to working model
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main Content Container */}
       <main
         key={activeRole}
         className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 pb-24 md:pb-12 pr-enter"
       >
+        {/* Active Batches Switcher when batches exist */}
+        {liveDonations.length > 0 && activeRole !== 'donor' && (
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-[#5e554a] mr-1">
+              Active batches ({liveDonations.length}):
+            </span>
+            {liveDonations.map((batch) => {
+              const selected = activeDonation?.id === batch.id;
+              return (
+                <div
+                  key={batch.id}
+                  className={`inline-flex items-center rounded-lg border text-xs overflow-hidden ${
+                    selected
+                      ? 'border-[#15693b] bg-[#15693b]/10 text-[#15693b]'
+                      : 'border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWorkingState((prev) => ({ ...prev, activeDonationId: batch.id }))
+                    }
+                    className="h-8 px-3 font-medium truncate max-w-56"
+                  >
+                    {batch.title} ({batch.stage.replace(/_/g, ' ')})
+                  </button>
+                  {!demoMode && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveBatch(batch.id)}
+                      aria-label={`Remove ${batch.title}`}
+                      className="h-8 w-7 inline-flex items-center justify-center border-l border-[#1f1b16]/10 hover:text-[#dc2626]"
+                    >
+                      <Trash className="w-3.5 h-3.5" weight="regular" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         {activeRole === 'donor' && (
           <DonorScreen
             t={t}
-            selectedPresetId={selectedPresetId}
-            foodCategory={foodCategory}
-            donorSource={donorSource}
-            portions={portions}
-            minutesSinceCooked={minutesSinceCooked}
-            keptTempControlled={keptTempControlled}
-            dietaryTags={dietaryTags}
+            demoMode={demoMode}
+            draft={draft}
+            hasLastPost={Boolean(workingState.lastPostedDraft)}
             hasPostedCurrent={hasPostedCurrent}
+            lastPostedTitle={workingState.lastPostedDraft?.title}
+            onUpdateDraft={handleUpdateDraft}
             onSelectPreset={handleSelectPreset}
-            onChangeCategory={(c) => {
-              setFoodCategory(c);
-              setHasPostedCurrent(false);
-            }}
-            onChangeSource={(s) => {
-              setDonorSource(s);
-              setHasPostedCurrent(false);
-            }}
-            onChangePortions={setPortions}
-            onChangeMinutesSinceCooked={setMinutesSinceCooked}
-            onToggleTempControlled={() => setKeptTempControlled((v) => !v)}
             onToggleDietaryTag={handleToggleDietaryTag}
             onRepeatLastPost={handleRepeatLastPost}
             onSubmitPost={handleSubmitPost}
@@ -670,36 +1230,39 @@ export function App() {
         {activeRole === 'volunteer' && (
           <VolunteerScreen
             t={t}
-            donation={donation}
-            volunteers={volunteers}
-            forecasts={SURPLUS_FORECASTS}
-            pledgedForecastIds={pledgedForecastIds}
+            donation={activeDonation}
+            volunteers={workingState.volunteers}
+            forecasts={workingState.forecasts}
+            pledgedForecastIds={workingState.pledgedForecastIds}
             onToggleChecklist={handleTogglePickupChecklist}
             onAcceptLeg={handleAcceptLeg}
             onDeclineLeg={handleDeclineLeg}
             onCompleteDropoff={handleCompleteDropoff}
-            onTogglePledge={(id) =>
-              setPledgedForecastIds((prev) =>
-                prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-              )
-            }
+            onTogglePledge={handleTogglePledge}
+            onAddForecast={handleAddForecast}
+            onAddVolunteer={handleAddVolunteer}
+            onGoToDonor={() => setActiveRole('donor')}
             onGoToHub={() => setActiveRole('hub')}
+            onStartDemo={handleEnterDemo}
           />
         )}
 
         {activeRole === 'hub' && (
           <HubScreen
             t={t}
-            donation={donation}
+            donation={activeDonation}
             onToggleHubCheck={handleToggleHubChecklist}
             onChangeReceivedPortions={(n) =>
-              setDonation((prev) => ({ ...prev, portionsConfirmed: n }))
+              updateActiveDonation((d) => ({ ...d, portionsConfirmed: n }))
             }
+            onMarkArrivedAtHub={handleMarkArrivedAtHub}
             onConfirmCheckIn={handleConfirmCheckIn}
             onRejectCheckIn={handleRejectCheckIn}
             onHandOutByCode={handleHandOutByCode}
+            onGoToDonor={() => setActiveRole('donor')}
             onGoToNeighbour={() => setActiveRole('neighbour')}
             onGoToCommunity={() => setActiveRole('community')}
+            onStartDemo={handleEnterDemo}
           />
         )}
 
@@ -708,11 +1271,23 @@ export function App() {
             t={t}
             language={language}
             onChangeLanguage={setLanguage}
-            donation={donation}
+            donation={activeDonation}
+            neighbourDietaryPrefs={workingState.neighbourDietaryPrefs}
+            onToggleDietaryPref={(tag) =>
+              setWorkingState((prev) => ({
+                ...prev,
+                neighbourDietaryPrefs: prev.neighbourDietaryPrefs.includes(tag)
+                  ? prev.neighbourDietaryPrefs.filter((x) => x !== tag)
+                  : [...prev.neighbourDietaryPrefs, tag],
+              }))
+            }
             onMarkOnMyWay={handleMarkOnMyWay}
             onPassItOn={handlePassItOn}
             onSendSmsReply={(r) => (r === '1' ? handleMarkOnMyWay() : handlePassItOn())}
+            onGoToDonor={() => setActiveRole('donor')}
+            onGoToHub={() => setActiveRole('hub')}
             onGoToCommunity={() => setActiveRole('community')}
+            onStartDemo={handleEnterDemo}
           />
         )}
 
@@ -720,13 +1295,20 @@ export function App() {
           <CommunityScreen
             t={t}
             gamification={gamification}
-            donation={donation}
+            donations={liveDonations}
+            activeDonation={activeDonation}
+            volunteerName={activeVolunteer?.name || 'Active Volunteer'}
+            areaLabel={shortArea}
             onCompleteLesson={() =>
-              setGamification((prev) => ({
+              setWorkingState((prev) => ({
                 ...prev,
                 foodHandlingLessonDone: true,
-                badges: prev.badges.map((b) =>
-                  b.id === 'food-handling' ? { ...b, earned: true } : b
+                volunteers: rankVolunteerCandidates(
+                  prev.volunteers.map((v) =>
+                    v.isUserProfile ? { ...v, hasFoodHandlingBadge: true } : v
+                  ),
+                  activeDonation?.foodCategory || 'cooked',
+                  activeDonation?.declinedVolunteerIds || []
                 ),
               }))
             }
@@ -737,7 +1319,7 @@ export function App() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fdfbf7] border-t border-[#1f1b16]/10 grid grid-cols-5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fdfbf7] border-t border-[#1f1b16]/10 grid grid-cols-5 no-print"
       >
         {navItems.map(({ id, label, Icon }) => {
           const active = activeRole === id;

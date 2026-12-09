@@ -29,13 +29,45 @@ export type DonationStage =
   | 'collected';
 
 export type PhotoPresetId =
+  | 'custom_upload'
   | 'rice_curry_sealed'
   | 'bakery_buns_sealed'
   | 'open_lid_mixed'
   | 'raw_fish_tray';
 
+export interface SafetyFlag {
+  code: 'open_lid' | 'raw_meat_fish' | 'partly_eaten' | 'mixed_raw_cooked' | 'household_cooked' | 'spoilage_risk';
+  severity: 'block' | 'review';
+  message: string;
+}
+
+export interface FoodQualityAnalysis {
+  provider: 'mobilenet-local' | 'gemini-free';
+  modelLabel: string;
+  detectedFoodTitle: string;
+  detectedCategory: FoodCategory;
+  qualityGrade: 'Fresh / Safe' | 'Needs Check' | 'Unsafe / Blocked';
+  qualityScore: number;
+  confidence: number;
+  topLabels: { label: string; probability: number }[];
+  visualChecks: {
+    lightingOk: boolean;
+    sharpnessOk: boolean;
+    spoilageRisk: 'low' | 'moderate' | 'high';
+    note: string;
+  };
+  aiSafeMinutes: number;
+  boundedSafeMinutes: number;
+  safeUntilLabel: string;
+  clockState: ClockState;
+  containerSealedLikely: boolean;
+  flags: SafetyFlag[];
+  summary: string;
+  analyzedAtMs: number;
+}
+
 export interface PhotoPreset {
-  id: PhotoPresetId;
+  id: Exclude<PhotoPresetId, 'custom_upload'>;
   label: string;
   donorName: string;
   donorSource: DonorSource;
@@ -45,15 +77,26 @@ export interface PhotoPreset {
   minutesSinceCooked: number;
   keptTempControlled: boolean;
   dietaryTags: DietaryTag[];
-  /** Simulated CV detection result */
+  /** Simulated CV detection result for sample demo presets */
   aiDetectedLabel: string;
   aiConfidence: number;
-  aiFlags: {
-    code: 'open_lid' | 'raw_meat_fish' | 'partly_eaten' | 'mixed_raw_cooked' | 'household_cooked';
-    severity: 'block' | 'review';
-    message: string;
-  }[];
+  aiFlags: SafetyFlag[];
   visualTone: 'emerald' | 'amber' | 'rose';
+}
+
+export interface DonorDraft {
+  donorName: string;
+  title: string;
+  foodCategory: FoodCategory;
+  donorSource: DonorSource;
+  portions: number;
+  minutesSinceCooked: number;
+  keptTempControlled: boolean;
+  dietaryTags: DietaryTag[];
+  photoDataUrl?: string;
+  containerSealedConfirmed: boolean;
+  presetId: PhotoPresetId;
+  aiAnalysis?: FoodQualityAnalysis;
 }
 
 export interface VolunteerCandidate {
@@ -71,6 +114,7 @@ export interface VolunteerCandidate {
   eligible: boolean;
   ineligibleReason?: string;
   matchScore: number;
+  isUserProfile?: boolean;
 }
 
 export interface HandoverLogEntry {
@@ -105,8 +149,20 @@ export interface SurplusForecast {
   basisNote: string;
 }
 
+export interface PlatePass {
+  code: string;
+  portions: number;
+  status: 'active' | 'on_the_way' | 'passed_on' | 'collected';
+  neighbourAlias: string;
+  issuedAtMs: number;
+  collectedAtMs?: number;
+}
+
 export interface RelayDonation {
   id: string;
+  createdAtMs: number;
+  cookedAtMs: number;
+  safeUntilMs: number;
   donorName: string;
   donorArea: string;
   donorSource: DonorSource;
@@ -125,9 +181,11 @@ export interface RelayDonation {
   keptTempControlled: boolean;
   dietaryTags: DietaryTag[];
   photoPresetId: PhotoPresetId;
+  photoDataUrl?: string;
+  aiAnalysis?: FoodQualityAnalysis;
   aiSummary: string;
   aiConfidence: number;
-  aiFlags: PhotoPreset['aiFlags'];
+  aiFlags: SafetyFlag[];
   stage: DonationStage;
   legNumber: 1 | 2;
   totalLegs: 1 | 2;
@@ -135,10 +193,12 @@ export interface RelayDonation {
   legDistanceKm: number;
   deliverByLabel: string;
   assignedVolunteerId: string | null;
+  declinedVolunteerIds: string[];
   pickupChecklist: PickupChecklist;
   hubChecklist: HubChecklist;
   rejectionReason: string | null;
   platePassCode: string;
+  platePasses: PlatePass[];
   collectWindowLabel: string;
   neighbourStatus: 'waiting' | 'on_the_way' | 'passed_on' | 'collected';
   neighbourCodeAlias: string;

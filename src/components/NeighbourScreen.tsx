@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   MapPin,
   Clock,
@@ -8,34 +8,106 @@ import {
   DeviceMobile,
   ShieldCheck,
 } from '@phosphor-icons/react';
-import type { Language, RelayDonation } from '../types';
+import type { DietaryTag, Language, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
+import { getActivePlatePass } from '../logic/safetyAndMatching';
 
 interface NeighbourScreenProps {
   t: TranslationPack;
   language: Language;
   onChangeLanguage: (lang: Language) => void;
-  donation: RelayDonation;
+  donation: RelayDonation | null;
+  neighbourDietaryPrefs: DietaryTag[];
+  onToggleDietaryPref: (tag: DietaryTag) => void;
   onMarkOnMyWay: () => void;
   onPassItOn: () => void;
   onSendSmsReply: (reply: '1' | '2') => void;
+  onGoToDonor: () => void;
+  onGoToHub: () => void;
   onGoToCommunity: () => void;
+  onStartDemo: () => void;
 }
+
+const ALL_DIETARY: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
 
 export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   t,
   language,
   onChangeLanguage,
   donation,
+  neighbourDietaryPrefs,
+  onToggleDietaryPref,
   onMarkOnMyWay,
   onPassItOn,
   onSendSmsReply,
+  onGoToDonor,
+  onGoToHub,
   onGoToCommunity,
+  onStartDemo,
 }) => {
-  const isUnavailable =
-    donation.stage === 'blocked_unsafe' || donation.stage === 'hub_rejected';
+  const [smsText, setSmsText] = useState('');
 
-  const spacedCode = donation.platePassCode.split('').join(' ');
+  if (!donation) {
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+            {t.neighbour.heading}
+          </h1>
+        </div>
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-4">
+          <p className="text-base font-medium text-[#1f1b16]">No Plate Pass ready right now</p>
+          <p className="text-sm text-[#5e554a] max-w-md mx-auto">
+            Private 4-digit codes are issued automatically as soon as a Hub Steward verifies arriving surplus food.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onGoToDonor}
+              className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+            >
+              Post surplus food
+            </button>
+            <button
+              type="button"
+              onClick={onStartDemo}
+              className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
+            >
+              Load Demo
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const isUnavailable =
+    donation.stage === 'blocked_unsafe' ||
+    donation.stage === 'hub_rejected' ||
+    donation.clockState === 'RED';
+
+  const isAwaitingHub =
+    donation.stage === 'offered_to_volunteer' ||
+    donation.stage === 'escalated_to_hub' ||
+    donation.stage === 'picked_up' ||
+    donation.stage === 'arrived_at_hub';
+
+  const activePass = getActivePlatePass(donation);
+  const displayCode = activePass?.code || donation.platePassCode;
+  const spacedCode = displayCode.split('').join(' ');
+
+  const matchesDietaryPrefs = neighbourDietaryPrefs.every((pref) =>
+    donation.dietaryTags.includes(pref)
+  );
+
+  const handleSmsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = smsText.trim();
+    if (cleaned === '1' || cleaned === '2') {
+      onSendSmsReply(cleaned);
+      setSmsText('');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -71,11 +143,65 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         </div>
       </div>
 
+      {/* Neighbour Dietary Filter */}
+      <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <span className="text-xs font-medium text-[#5e554a]">Your dietary needs</span>
+        <div className="flex flex-wrap gap-2">
+          {ALL_DIETARY.map((tag) => {
+            const active = neighbourDietaryPrefs.includes(tag);
+            return (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => onToggleDietaryPref(tag)}
+                className={`h-8 px-3 rounded-md text-xs font-medium border transition-colors ${
+                  active
+                    ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                    : 'bg-[#f7f4ee] text-[#5e554a] border-[#1f1b16]/10 hover:bg-[#efe9df]'
+                }`}
+              >
+                {active ? '✓ ' : ''}
+                {tag}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {isUnavailable ? (
         <div className="rounded-2xl border border-[#b45309]/20 bg-[#fffbeb] p-6 text-sm text-[#78350f] space-y-1">
           <p className="font-medium">No plate available right now</p>
           <p className="text-xs">
-            A recent batch did not pass safety checks, so no pickup alert was sent
+            {donation.clockState === 'RED'
+              ? 'The Safe-Until Clock expired, so passes are locked.'
+              : 'This batch did not pass safety checks, so no pickup alert was sent.'}
+          </p>
+        </div>
+      ) : isAwaitingHub ? (
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-3">
+          <p className="text-base font-medium text-[#1f1b16]">Batch in transit — awaiting Hub check-in</p>
+          <p className="text-sm text-[#5e554a]">
+            {donation.title} ({donation.portionsPosted} portions) is currently at stage{' '}
+            <span className="font-mono text-xs bg-[#efe9df] px-2 py-0.5 rounded">
+              {donation.stage.replace(/_/g, ' ')}
+            </span>
+            . Once the Hub Steward confirms arrival, private Plate Passes are issued here.
+          </p>
+          <button
+            type="button"
+            onClick={onGoToHub}
+            className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+          >
+            Go to Hub check-in →
+          </button>
+        </div>
+      ) : !matchesDietaryPrefs && donation.stage !== 'collected' ? (
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
+          <p className="text-base font-medium text-[#1f1b16]">
+            No pass matched your dietary filter
+          </p>
+          <p className="text-sm text-[#5e554a]">
+            Current batch at {donation.hubName} has tags ({donation.dietaryTags.join(', ')}), which does not match all of your selected needs ({neighbourDietaryPrefs.join(', ')}). Pass was routed quietly to the next matching neighbour.
           </p>
         </div>
       ) : (
@@ -86,6 +212,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#15693b]">
                 <LockKey className="w-4 h-4" weight="regular" />
                 {t.neighbour.readyNearYou}
+                {activePass ? ` · ${activePass.portions} portions` : ''}
               </span>
               <p className="text-lg font-medium text-[#1f1b16] flex items-center gap-2 pt-1">
                 <MapPin className="w-4 h-4 text-[#7b7266] shrink-0" weight="regular" />
@@ -130,7 +257,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               <div className="rounded-lg bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-center space-y-3">
                 <p className="text-sm font-medium text-[#15693b] flex items-center justify-center gap-2">
                   <CheckCircle className="w-4 h-4" weight="regular" />
-                  Collected privately
+                  All portions collected privately ({donation.portionsHandedOut}/{donation.portionsConfirmed})
                 </p>
                 <button
                   type="button"
@@ -146,14 +273,14 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                   type="button"
                   onClick={onMarkOnMyWay}
                   className={`pr-btn h-12 px-4 rounded-[10px] text-sm font-medium flex items-center justify-center gap-2 ${
-                    donation.neighbourStatus === 'on_the_way'
+                    activePass?.status === 'on_the_way'
                       ? 'bg-[#115530] text-[#fdfbf7]'
                       : 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                   }`}
                 >
                   <CheckCircle className="w-4 h-4" weight="regular" />
                   <span>
-                    {donation.neighbourStatus === 'on_the_way'
+                    {activePass?.status === 'on_the_way'
                       ? `${t.neighbour.onMyWayBtn} ✓`
                       : t.neighbour.onMyWayBtn}
                   </span>
@@ -205,19 +332,41 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
+                disabled={donation.stage === 'collected'}
                 onClick={() => onSendSmsReply('1')}
-                className="pr-btn h-11 px-3 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-medium hover:bg-[#115530]"
+                className="pr-btn h-11 px-3 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-medium hover:bg-[#115530] disabled:opacity-50"
               >
                 Reply &ldquo;1&rdquo;
               </button>
               <button
                 type="button"
+                disabled={donation.stage === 'collected'}
                 onClick={() => onSendSmsReply('2')}
-                className="pr-btn h-11 px-3 rounded-[10px] bg-[#262421] border border-[#efe9de]/15 text-[#efe9de] text-xs font-mono font-medium hover:bg-[#322f2b]"
+                className="pr-btn h-11 px-3 rounded-[10px] bg-[#262421] border border-[#efe9de]/15 text-[#efe9de] text-xs font-mono font-medium hover:bg-[#322f2b] disabled:opacity-50"
               >
                 Reply &ldquo;2&rdquo;
               </button>
             </div>
+
+            <form onSubmit={handleSmsSubmit} className="flex gap-2">
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={1}
+                disabled={donation.stage === 'collected'}
+                value={smsText}
+                onChange={(e) => setSmsText(e.target.value.replace(/[^12]/g, ''))}
+                placeholder="Type 1 or 2..."
+                className="flex-1 h-10 px-3 rounded-lg bg-[#262421] border border-[#efe9de]/15 text-xs font-mono text-[#efe9de] placeholder:text-[#aaa398]"
+              />
+              <button
+                type="submit"
+                disabled={!smsText || donation.stage === 'collected'}
+                className="h-10 px-3 rounded-lg bg-[#efe9de] text-[#1c1a18] text-xs font-medium disabled:opacity-40"
+              >
+                Send
+              </button>
+            </form>
           </div>
         </div>
       )}

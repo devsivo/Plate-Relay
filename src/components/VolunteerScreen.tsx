@@ -11,6 +11,8 @@ import {
   ArrowRight,
   CaretDown,
   CaretUp,
+  Plus,
+  UserPlus,
 } from '@phosphor-icons/react';
 import type { RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
@@ -18,7 +20,7 @@ import { ClockBanner } from './ClockBanner';
 
 interface VolunteerScreenProps {
   t: TranslationPack;
-  donation: RelayDonation;
+  donation: RelayDonation | null;
   volunteers: VolunteerCandidate[];
   forecasts: SurplusForecast[];
   pledgedForecastIds: string[];
@@ -27,7 +29,16 @@ interface VolunteerScreenProps {
   onDeclineLeg: () => void;
   onCompleteDropoff: () => void;
   onTogglePledge: (forecastId: string) => void;
+  onAddForecast: (forecast: Omit<SurplusForecast, 'id' | 'pledgedVolunteers'>) => void;
+  onAddVolunteer: (vol: {
+    name: string;
+    vehicle: VolunteerCandidate['vehicle'];
+    etaMinutes: number;
+    hasFoodHandlingBadge: boolean;
+  }) => void;
+  onGoToDonor: () => void;
   onGoToHub: () => void;
+  onStartDemo: () => void;
 }
 
 export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
@@ -41,9 +52,89 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onDeclineLeg,
   onCompleteDropoff,
   onTogglePledge,
+  onAddForecast,
+  onAddVolunteer,
+  onGoToDonor,
   onGoToHub,
+  onStartDemo,
 }) => {
   const [showMatchInfo, setShowMatchInfo] = useState(false);
+  const [showAddVol, setShowAddVol] = useState(false);
+  const [volName, setVolName] = useState('');
+  const [volVehicle, setVolVehicle] = useState<VolunteerCandidate['vehicle']>('Scooter');
+  const [volEta, setVolEta] = useState(10);
+  const [volBadge, setVolBadge] = useState(true);
+
+  const [showAddForecast, setShowAddForecast] = useState(false);
+  const [fcDonor, setFcDonor] = useState('');
+  const [fcWindow, setFcWindow] = useState('');
+  const [fcItem, setFcItem] = useState('');
+
+  const handleCreateVolunteer = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!volName.trim()) return;
+    onAddVolunteer({
+      name: volName.trim(),
+      vehicle: volVehicle,
+      etaMinutes: volEta,
+      hasFoodHandlingBadge: volBadge,
+    });
+    setVolName('');
+    setShowAddVol(false);
+  };
+
+  const handleCreateForecast = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fcDonor.trim() || !fcWindow.trim() || !fcItem.trim()) return;
+    onAddForecast({
+      donorName: fcDonor.trim(),
+      area: 'Local area',
+      typicalWindow: fcWindow.trim(),
+      typicalItem: fcItem.trim(),
+      likelyPortions: 'Likely 10–15 portions',
+      basisNote: 'Donor-scheduled recurring window',
+    });
+    setFcDonor('');
+    setFcWindow('');
+    setFcItem('');
+    setShowAddForecast(false);
+  };
+
+  if (!donation) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+            {t.volunteer.heading}
+          </h1>
+          <p className="text-sm text-[#5e554a] mt-2">{t.volunteer.subhead}</p>
+        </div>
+
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-4">
+          <p className="text-base font-medium text-[#1f1b16]">No active surplus batch yet</p>
+          <p className="text-sm text-[#5e554a] max-w-md mx-auto">
+            Post a real batch from the Donor tab to match the nearest eligible volunteer, or load an interactive demo scenario.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onGoToDonor}
+              className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+            >
+              Post surplus food
+            </button>
+            <button
+              type="button"
+              onClick={onStartDemo}
+              className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
+            >
+              Load Demo
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const assignedVolunteer = volunteers.find((v) => v.id === donation.assignedVolunteerId) || null;
   const allThreeChecked =
@@ -51,6 +142,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.pickupChecklist.looksSmellsNormal &&
     donation.pickupChecklist.withinClock;
 
+  const isExpired = donation.clockState === 'RED';
   const isBlocked = donation.stage === 'blocked_unsafe';
   const isEscalated = donation.stage === 'escalated_to_hub';
   const isOffered = donation.stage === 'offered_to_volunteer';
@@ -63,12 +155,82 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-          {t.volunteer.heading}
-        </h1>
-        <p className="text-sm text-[#5e554a] mt-2">{t.volunteer.subhead}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+            {t.volunteer.heading}
+          </h1>
+          <p className="text-sm text-[#5e554a] mt-2">{t.volunteer.subhead}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAddVol((v) => !v)}
+          className="pr-btn h-10 inline-flex items-center gap-2 px-3.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+        >
+          <UserPlus className="w-4 h-4 text-[#7b7266]" weight="regular" />
+          <span>Add volunteer</span>
+        </button>
       </div>
+
+      {showAddVol && (
+        <form
+          onSubmit={handleCreateVolunteer}
+          className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+        >
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-medium text-[#5e554a] mb-1">Volunteer name</label>
+            <input
+              type="text"
+              value={volName}
+              onChange={(e) => setVolName(e.target.value)}
+              placeholder="e.g. Dilshan K."
+              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#5e554a] mb-1">Vehicle</label>
+            <select
+              value={volVehicle}
+              onChange={(e) => setVolVehicle(e.target.value as VolunteerCandidate['vehicle'])}
+              className="w-full h-10 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+            >
+              <option value="Scooter">Scooter</option>
+              <option value="Bicycle">Bicycle</option>
+              <option value="Car">Car</option>
+              <option value="Walking">Walking</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#5e554a] mb-1">ETA (min)</label>
+            <input
+              type="number"
+              min={1}
+              max={45}
+              value={volEta}
+              onChange={(e) => setVolEta(Number(e.target.value))}
+              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm font-mono"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-1.5 text-xs text-[#1f1b16]">
+              <input
+                type="checkbox"
+                checked={volBadge}
+                onChange={(e) => setVolBadge(e.target.checked)}
+                className="accent-[#15693b]"
+              />
+              <span>Safety badge</span>
+            </label>
+            <button
+              type="submit"
+              className="pr-btn h-10 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium ml-auto"
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      )}
 
       <ClockBanner
         clockState={donation.clockState}
@@ -98,7 +260,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           </p>
           <p className="text-sm leading-relaxed">
             No nearby volunteer was available. No penalty was recorded, and{' '}
-            <span className="font-medium">{donation.hubName}</span> has been notified.
+            <span className="font-medium">{donation.hubName}</span> has been notified for direct pickup.
           </p>
           <button
             type="button"
@@ -166,6 +328,29 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               </div>
             </div>
 
+            {donation.photoDataUrl && (
+              <div className="border-b border-[#1f1b16]/10 bg-[#f7f4ee] p-3 flex items-center gap-3">
+                <img
+                  src={donation.photoDataUrl}
+                  alt={donation.title}
+                  className="w-16 h-12 rounded-lg object-cover border border-[#1f1b16]/10 shrink-0"
+                />
+                <div className="text-xs text-[#5e554a] min-w-0">
+                  <p className="font-medium text-[#1f1b16] truncate">
+                    Donor batch photo
+                    {donation.aiAnalysis
+                      ? ` · ${donation.aiAnalysis.qualityGrade} (${donation.aiAnalysis.qualityScore}/100)`
+                      : ''}
+                  </p>
+                  <p className="truncate">
+                    {donation.aiAnalysis
+                      ? donation.aiAnalysis.summary
+                      : 'Verify seal and smell in person before picking up'}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* 3-Point Pickup Checklist & Actions */}
             <div className="p-6 space-y-5">
               <div className="space-y-2">
@@ -184,7 +369,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <button
                       key={item.key}
                       type="button"
-                      disabled={isAtOrPastHub}
+                      disabled={isAtOrPastHub || isExpired}
                       onClick={() => onToggleChecklist(item.key)}
                       className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm font-normal transition-colors ${
                         checked
@@ -203,7 +388,13 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 })}
               </div>
 
-              {isOffered && (
+              {isExpired && !isAtOrPastHub && (
+                <div className="rounded-lg bg-[#fef2f2] border border-[#dc2626]/20 p-3 text-xs text-[#7f1d1d]">
+                  Safe-Until Clock expired — this batch cannot be picked up or delivered.
+                </div>
+              )}
+
+              {isOffered && !isExpired && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-3">
                     <button
@@ -236,7 +427,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 </div>
               )}
 
-              {isPickedUp && (
+              {isPickedUp && !isExpired && (
                 <div className="space-y-3">
                   <div className="rounded-lg bg-[#efe9df] border border-[#1f1b16]/10 p-3 text-sm text-[#1f1b16] flex items-center gap-2.5">
                     <MapPin className="w-4 h-4 text-[#15693b] shrink-0" weight="regular" />
@@ -293,7 +484,11 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                         <span className="font-medium text-[#1f1b16]">
                           {v.name} ({v.etaMinutes}m · {v.legsThisWeek} legs/wk)
                         </span>
-                        <span className={`font-mono tabular-nums ${v.eligible ? 'text-[#15693b] font-medium' : 'text-[#7b7266]'}`}>
+                        <span
+                          className={`font-mono tabular-nums ${
+                            v.eligible ? 'text-[#15693b] font-medium' : 'text-[#7b7266]'
+                          }`}
+                        >
                           {v.eligible ? `${v.matchScore} pts` : v.ineligibleReason}
                         </span>
                       </div>
@@ -311,38 +506,85 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 <CalendarCheck className="w-4 h-4 text-[#7b7266]" weight="regular" />
                 {t.volunteer.forecastTitle}
               </h2>
-              <span className="font-mono text-xs text-[#7b7266]">Likely times</span>
+              <button
+                type="button"
+                onClick={() => setShowAddForecast((v) => !v)}
+                className="h-8 px-2.5 rounded-lg bg-[#efe9df] text-xs font-medium text-[#1f1b16] hover:bg-[#e4dccf] inline-flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5" weight="regular" />
+                <span>Add</span>
+              </button>
             </div>
 
-            <div className="space-y-3">
-              {forecasts.map((fc) => {
-                const pledged = pledgedForecastIds.includes(fc.id);
-                return (
-                  <div
-                    key={fc.id}
-                    className="pr-card-interactive p-4 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] flex items-center justify-between gap-3"
+            {showAddForecast && (
+              <form onSubmit={handleCreateForecast} className="p-3 rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 space-y-2">
+                <input
+                  type="text"
+                  value={fcDonor}
+                  onChange={(e) => setFcDonor(e.target.value)}
+                  placeholder="Donor name"
+                  className="w-full h-9 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs"
+                />
+                <input
+                  type="text"
+                  value={fcWindow}
+                  onChange={(e) => setFcWindow(e.target.value)}
+                  placeholder="Window (e.g. Saturdays · 8:00 pm)"
+                  className="w-full h-9 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={fcItem}
+                    onChange={(e) => setFcItem(e.target.value)}
+                    placeholder="Typical item"
+                    className="flex-1 h-9 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium"
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#1f1b16]">{fc.donorName}</p>
-                      <p className="text-xs text-[#5e554a] mt-1">{fc.typicalWindow}</p>
-                      <p className="text-xs text-[#15693b] font-medium mt-1">
-                        {fc.likelyPortions} · {fc.typicalItem}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onTogglePledge(fc.id)}
-                      className={`pr-btn shrink-0 h-11 px-4 rounded-[10px] text-xs font-medium border ${
-                        pledged
-                          ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                          : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
-                      }`}
+                    Save
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="space-y-3">
+              {forecasts.length === 0 ? (
+                <p className="text-xs text-[#5e554a] rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4">
+                  No recurring surplus schedules yet. Tap Add to schedule a regular pickup window.
+                </p>
+              ) : (
+                forecasts.map((fc) => {
+                  const pledged = pledgedForecastIds.includes(fc.id);
+                  return (
+                    <div
+                      key={fc.id}
+                      className="pr-card-interactive p-4 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] flex items-center justify-between gap-3"
                     >
-                      {pledged ? 'Pledged ✓' : 'Pledge'}
-                    </button>
-                  </div>
-                );
-              })}
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#1f1b16]">{fc.donorName}</p>
+                        <p className="text-xs text-[#5e554a] mt-1">{fc.typicalWindow}</p>
+                        <p className="text-xs text-[#15693b] font-medium mt-1">
+                          {fc.likelyPortions} · {fc.typicalItem} · {fc.pledgedVolunteers} pledged
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onTogglePledge(fc.id)}
+                        className={`pr-btn shrink-0 h-11 px-4 rounded-[10px] text-xs font-medium border ${
+                          pledged
+                            ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                            : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
+                        }`}
+                      >
+                        {pledged ? 'Pledged ✓' : 'Pledge'}
+                      </button>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

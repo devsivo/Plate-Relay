@@ -16,14 +16,21 @@ import { PlateRelayLogo } from './PlateRelayLogo';
 interface CommunityScreenProps {
   t: TranslationPack;
   gamification: GamificationState;
-  donation: RelayDonation;
+  donations: RelayDonation[];
+  activeDonation: RelayDonation | null;
+  volunteerName: string;
+  areaLabel: string;
   onCompleteLesson: () => void;
+  onResetLesson?: () => void;
 }
 
 export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   t,
   gamification,
-  donation,
+  donations,
+  activeDonation,
+  volunteerName,
+  areaLabel,
   onCompleteLesson,
 }) => {
   const [showCvLetter, setShowCvLetter] = useState(false);
@@ -36,6 +43,23 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - progressRatio);
+
+  // Dynamically aggregate confirmed batches by donor
+  const confirmedBatches = donations.filter(
+    (d) => d.stage === 'ready_for_neighbour' || d.stage === 'collected'
+  );
+  const donorTotals = confirmedBatches.reduce<Record<string, { portions: number; posts: number }>>(
+    (acc, batch) => {
+      const existing = acc[batch.donorName] || { portions: 0, posts: 0 };
+      acc[batch.donorName] = {
+        portions: existing.portions + batch.portionsConfirmed,
+        posts: existing.posts + 1,
+      };
+      return acc;
+    },
+    {}
+  );
+  const donorSummaryEntries = Object.entries(donorTotals);
 
   return (
     <div className="space-y-6">
@@ -92,7 +116,8 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 Only plates confirmed inside the Safe-Until Clock count
               </p>
               <p className="text-xs font-mono tabular-nums text-[#7b7266] pt-1">
-                {t.community.thisWeekLabel} · 212 plates shared · {gamification.hubsServedThisWeek} hubs
+                {t.community.thisWeekLabel} · {gamification.neighbourhoodConfirmedPlates} plates shared ·{' '}
+                {gamification.hubsServedThisWeek} {gamification.hubsServedThisWeek === 1 ? 'hub' : 'hubs'}
               </p>
             </div>
           </div>
@@ -187,11 +212,11 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   </button>
                 </div>
                 <p className="text-[#1f1b16] leading-relaxed">
-                  <span className="font-medium">Aisha R.</span> completed{' '}
+                  <span className="font-medium">{volunteerName}</span> completed{' '}
                   <span className="font-medium">
                     {gamification.verifiedHours} hub-confirmed hours
                   </span>{' '}
-                  of food relay in Colombo 03 via Plate Relay.
+                  of food relay in {areaLabel} via Plate Relay.
                 </p>
                 <p className="text-xs text-[#5e554a]">
                   Volunteer-recorded hours for CV reference · Not a government certificate
@@ -214,11 +239,22 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             </div>
 
             {showDonorCsr && (
-              <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 text-xs text-[#1f1b16] space-y-1">
-                <p className="font-medium">Cinnamon Café — Monthly Summary</p>
-                <p className="text-[#5e554a]">
-                  124 confirmed portions shared inside the Safe-Until Clock across 11 posts
-                </p>
+              <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 text-xs text-[#1f1b16] space-y-2">
+                {donorSummaryEntries.length === 0 ? (
+                  <p className="text-[#5e554a]">
+                    No hub-confirmed donor batches recorded yet in this session.
+                  </p>
+                ) : (
+                  donorSummaryEntries.map(([donor, stats]) => (
+                    <div key={donor} className="space-y-0.5">
+                      <p className="font-medium">{donor} — Verified Summary</p>
+                      <p className="text-[#5e554a]">
+                        {stats.portions} confirmed portions shared inside the Safe-Until Clock across{' '}
+                        {stats.posts} {stats.posts === 1 ? 'post' : 'posts'}
+                      </p>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>
@@ -236,20 +272,26 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               </span>
             </div>
 
-            <ol className="space-y-3 border-l border-[#1f1b16]/15 pl-4 ml-1">
-              {donation.handoverLog.map((entry) => (
-                <li key={entry.id} className="text-xs relative">
-                  <span className="absolute -left-5 top-1 w-2 h-2 rounded-full bg-[#15693b] ring-4 ring-[#fdfbf7]" />
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono tabular-nums text-xs text-[#5e554a]">
-                      {entry.timestamp}
-                    </span>
-                    <span className="font-medium text-[#1f1b16]">{entry.action}</span>
-                  </div>
-                  <p className="text-xs text-[#5e554a] mt-0.5">{entry.detail}</p>
-                </li>
-              ))}
-            </ol>
+            {!activeDonation || activeDonation.handoverLog.length === 0 ? (
+              <p className="text-xs text-[#5e554a]">
+                No handover events recorded yet. Post a batch to start the timestamped audit trail.
+              </p>
+            ) : (
+              <ol className="space-y-3 border-l border-[#1f1b16]/15 pl-4 ml-1">
+                {activeDonation.handoverLog.map((entry) => (
+                  <li key={entry.id} className="text-xs relative">
+                    <span className="absolute -left-5 top-1 w-2 h-2 rounded-full bg-[#15693b] ring-4 ring-[#fdfbf7]" />
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono tabular-nums text-xs text-[#5e554a]">
+                        {entry.timestamp}
+                      </span>
+                      <span className="font-medium text-[#1f1b16]">{entry.action}</span>
+                    </div>
+                    <p className="text-xs text-[#5e554a] mt-0.5">{entry.detail}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         </div>
       </div>
