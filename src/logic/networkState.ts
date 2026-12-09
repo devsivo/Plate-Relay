@@ -38,7 +38,123 @@ const PROFILE_PREFIX = 'plate_relay_user_profile_v1_';
 const LEGACY_STATE_PREFIX = 'plate_relay_working_state_v2_';
 const CHANNEL_NAME = 'plate_relay_network_channel_v1';
 
-export function loadSharedNetworkState(fallbackVolunteers: VolunteerCandidate[]): SharedNetworkState {
+const DEMO_VOLUNTEER_IDS = new Set([
+  'vol-you',
+  'vol-aisha',
+  'vol-kavinda',
+  'vol-dinesh',
+  'vol-priya',
+]);
+
+export function stripDemoVolunteers(list: VolunteerCandidate[]): VolunteerCandidate[] {
+  return list.filter((v) => !DEMO_VOLUNTEER_IDS.has(v.id));
+}
+
+function getDonationProgressScore(d: RelayDonation): number {
+  const stageWeights: Record<RelayDonation['stage'], number> = {
+    draft: 0,
+    blocked_unsafe: 1,
+    searching_matches: 1,
+    awaiting_hub_allocation: 2,
+    awaiting_receiver: 3,
+    escalated_to_hub: 4,
+    offered_to_volunteer: 5,
+    picked_up: 6,
+    arrived_at_hub: 7,
+    hub_rejected: 8,
+    ready_for_neighbour: 8,
+    collected: 10,
+  };
+  const outWeight =
+    d.outsiderDeliveryStatus === 'delivered'
+      ? 4
+      : d.outsiderDeliveryStatus === 'picked_up'
+      ? 3
+      : d.outsiderDeliveryStatus === 'requested'
+      ? 2
+      : 0;
+  return (
+    (stageWeights[d.stage] || 0) * 100 +
+    (d.hubAccepted ? 20 : 0) +
+    (d.volunteerAccepted ? 20 : 0) +
+    outWeight * 15 +
+    (d.receiverClaims?.length || 0) * 10 +
+    d.portionsHandedOut * 5 +
+    d.handoverLog.length
+  );
+}
+
+export function mergeSharedNetworkStates(
+  base: SharedNetworkState,
+  incoming: SharedNetworkState,
+  deletedIds: Set<string> = new Set()
+): SharedNetworkState {
+  const donationMap = new Map<string, RelayDonation>();
+  for (const d of base.donations) {
+    if (!deletedIds.has(d.id)) donationMap.set(d.id, d);
+  }
+  for (const d of incoming.donations) {
+    if (deletedIds.has(d.id)) continue;
+    const prev = donationMap.get(d.id);
+    if (!prev) {
+      donationMap.set(d.id, d);
+    } else {
+      donationMap.set(
+        d.id,
+        getDonationProgressScore(d) >= getDonationProgressScore(prev) ? d : prev
+      );
+    }
+  }
+  const mergedDonations = Array.from(donationMap.values()).sort(
+    (a, b) => b.createdAtMs - a.createdAtMs
+  );
+
+  const volMap = new Map<string, VolunteerCandidate>();
+  for (const v of stripDemoVolunteers(base.volunteers)) {
+    volMap.set(v.id, v);
+  }
+  for (const v of stripDemoVolunteers(incoming.volunteers)) {
+    const prev = volMap.get(v.id);
+    volMap.set(v.id, !prev || v.legsThisWeek >= prev.legsThisWeek ? v : prev);
+  }
+
+  const lbMap = new Map<string, LeaderboardEntry>();
+  for (const entry of base.leaderboard) {
+    lbMap.set(entry.userId, entry);
+  }
+  for (const entry of incoming.leaderboard) {
+    const prev = lbMap.get(entry.userId);
+    if (
+      !prev ||
+      entry.totalPoints > prev.totalPoints ||
+      (entry.totalPoints === prev.totalPoints && entry.updatedAtMs >= prev.updatedAtMs)
+    ) {
+      lbMap.set(entry.userId, entry);
+    }
+  }
+  const mergedLeaderboard = Array.from(lbMap.values()).sort((a, b) => {
+    if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+    if (b.streakDays !== a.streakDays) return b.streakDays - a.streakDays;
+    return b.badgesCount - a.badgesCount;
+  });
+
+  const fcMap = new Map<string, SurplusForecast>();
+  for (const f of base.forecasts) fcMap.set(f.id, f);
+  for (const f of incoming.forecasts) fcMap.set(f.id, f);
+
+  return {
+    version: Math.max(base.version, incoming.version),
+    updatedAtMs: Math.max(base.updatedAtMs, incoming.updatedAtMs),
+    donations: mergedDonations,
+    volunteers: Array.from(volMap.values()),
+    forecasts: Array.from(fcMap.values()),
+    leaderboard: mergedLeaderboard,
+  };
+}
+
+export function loadSharedNetworkState(
+  fallbackVolunteers: VolunteerCandidate[] = []
+): SharedNetworkState {
   try {
     const raw = localStorage.getItem(SHARED_NETWORK_KEY);
     if (raw) {
@@ -47,10 +163,9 @@ export function loadSharedNetworkState(fallbackVolunteers: VolunteerCandidate[])
         version: typeof parsed.version === 'number' ? parsed.version : 1,
         updatedAtMs: typeof parsed.updatedAtMs === 'number' ? parsed.updatedAtMs : Date.now(),
         donations: Array.isArray(parsed.donations) ? parsed.donations : [],
-        volunteers:
-          Array.isArray(parsed.volunteers) && parsed.volunteers.length > 0
-            ? parsed.volunteers
-            : fallbackVolunteers,
+        volunteers: Array.isArray(parsed.volunteers)
+          ? stripDemoVolunteers(parsed.volunteers)
+          : stripDemoVolunteers(fallbackVolunteers),
         forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
         leaderboard: Array.isArray(parsed.leaderboard) ? parsed.leaderboard : [],
       };
@@ -62,7 +177,7 @@ export function loadSharedNetworkState(fallbackVolunteers: VolunteerCandidate[])
     version: 0,
     updatedAtMs: 0,
     donations: [],
-    volunteers: fallbackVolunteers,
+    volunteers: stripDemoVolunteers(fallbackVolunteers),
     forecasts: [],
     leaderboard: [],
   };
@@ -145,20 +260,35 @@ export async function fetchServerRelayState(): Promise<SharedNetworkState | null
   }
 }
 
-export async function pushServerRelayState(state: SharedNetworkState): Promise<void> {
+export async function pushServerRelayState(
+  state: SharedNetworkState,
+  deletedDonationIds: string[] = []
+): Promise<SharedNetworkState | null> {
   try {
-    await fetch('/api/relay-state', {
+    const res = await fetch('/api/relay-state', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         donations: state.donations,
-        volunteers: state.volunteers,
+        volunteers: stripDemoVolunteers(state.volunteers),
         forecasts: state.forecasts,
         leaderboard: state.leaderboard,
+        deletedDonationIds,
       }),
     });
+    if (!res.ok) return null;
+    const data = (await res.json()) as Partial<SharedNetworkState>;
+    if (!Array.isArray(data.donations)) return null;
+    return {
+      version: typeof data.version === 'number' ? data.version : state.version,
+      updatedAtMs: typeof data.updatedAtMs === 'number' ? data.updatedAtMs : Date.now(),
+      donations: data.donations,
+      volunteers: stripDemoVolunteers(Array.isArray(data.volunteers) ? data.volunteers : []),
+      forecasts: Array.isArray(data.forecasts) ? data.forecasts : [],
+      leaderboard: Array.isArray(data.leaderboard) ? data.leaderboard : [],
+    };
   } catch {
-    // ignore offline/static host errors
+    return null;
   }
 }
 

@@ -37,7 +37,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onAuthSuccess,
 }) => {
-  const [tab, setTab] = useState<'signup' | 'signin'>('signup');
+  const [tab, setTab] = useState<'guest' | 'signup' | 'signin'>('guest');
+  const [guestNameInput, setGuestNameInput] = useState(currentUser.displayName);
   const [displayName, setDisplayName] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -59,8 +60,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setPreferredRole(currentUser.preferredRole || defaultRole || 'donor');
       setVehicle(currentUser.vehicle || 'Scooter');
       setDietaryPrefs(currentUser.dietaryPrefs || []);
-    } else if (defaultRole) {
-      setPreferredRole(defaultRole);
+    } else {
+      setTab('guest');
+      setGuestNameInput(currentUser.displayName);
+      setKitchenName(currentUser.kitchenName || '');
+      setPreferredRole(currentUser.preferredRole || defaultRole || 'donor');
+      setVehicle(currentUser.vehicle || 'Scooter');
+      setDietaryPrefs(currentUser.dietaryPrefs || []);
     }
 
     const prev = document.activeElement as HTMLElement | null;
@@ -125,18 +131,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!displayName.trim()) {
+    const rawName = currentUser.isGuest ? guestNameInput : displayName;
+    if (!rawName.trim()) {
       setErrorMsg('Name cannot be empty.');
       return;
     }
     const updated = updateAccountProfile(currentUser, {
-      displayName: displayName.trim(),
+      displayName: rawName.trim(),
       kitchenName: kitchenName.trim() || undefined,
       preferredRole,
       vehicle,
       dietaryPrefs,
     });
-    onAuthSuccess(updated, 'Profile updated.');
+    onAuthSuccess(
+      updated,
+      currentUser.isGuest
+        ? `Saved guest profile as ${updated.displayName}.`
+        : 'Profile updated.'
+    );
   };
 
   const handleSignOut = () => {
@@ -194,7 +206,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {currentUser.isGuest ? (
           <>
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#efe9df] border border-[#1f1b16]/10" role="tablist">
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#efe9df] border border-[#1f1b16]/10" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'guest'}
+                onClick={() => {
+                  setTab('guest');
+                  setErrorMsg(null);
+                }}
+                className={`h-10 rounded-lg text-xs font-medium transition-colors ${
+                  tab === 'guest'
+                    ? 'bg-[#1f1b16] text-[#fdfbf7]'
+                    : 'text-[#5e554a] hover:text-[#1f1b16]'
+                }`}
+              >
+                My guest
+              </button>
               <button
                 type="button"
                 role="tab"
@@ -235,7 +263,112 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             )}
 
-            {tab === 'signup' ? (
+            {tab === 'guest' ? (
+              <form onSubmit={handleSaveProfile} className="space-y-3.5">
+                <p className="text-xs text-[#5e554a] leading-relaxed">
+                  You are signed in as an independent individual (<span className="font-mono text-[#1f1b16]">{currentUser.id}</span>). Customize your guest name, vehicle, or kitchen below without a password:
+                </p>
+
+                <div>
+                  <label htmlFor="guest-name-input" className="block text-xs font-medium text-[#5e554a] mb-1">
+                    Guest display name
+                  </label>
+                  <input
+                    id="guest-name-input"
+                    type="text"
+                    value={guestNameInput}
+                    onChange={(e) => setGuestNameInput(e.target.value)}
+                    placeholder="e.g. Guest #4821 or Kavi"
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="guest-role" className="block text-xs font-medium text-[#5e554a] mb-1">
+                      Usual role
+                    </label>
+                    <select
+                      id="guest-role"
+                      value={preferredRole}
+                      onChange={(e) => setPreferredRole(e.target.value as AccountRolePref)}
+                      className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
+                    >
+                      {ROLE_LABELS.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="guest-vehicle" className="block text-xs font-medium text-[#5e554a] mb-1">
+                      Delivery vehicle
+                    </label>
+                    <select
+                      id="guest-vehicle"
+                      value={vehicle}
+                      onChange={(e) => setVehicle(e.target.value as VolunteerCandidate['vehicle'])}
+                      className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
+                    >
+                      <option value="Scooter">Scooter</option>
+                      <option value="Bicycle">Bicycle</option>
+                      <option value="Car">Car</option>
+                      <option value="Walking">Walking</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="guest-kitchen" className="block text-xs font-medium text-[#5e554a] mb-1">
+                    Kitchen / organization name (optional)
+                  </label>
+                  <input
+                    id="guest-kitchen"
+                    type="text"
+                    value={kitchenName}
+                    onChange={(e) => setKitchenName(e.target.value)}
+                    placeholder="e.g. Green Spoon Kitchen"
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
+                  />
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-[#5e554a] mb-1.5">
+                    Food preferences
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ALL_DIETARY.map((tag) => {
+                      const active = dietaryPrefs.includes(tag);
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => toggleDiet(tag)}
+                          className={`h-8 px-2.5 rounded-md text-xs font-medium border ${
+                            active
+                              ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                              : 'bg-[#f7f4ee] text-[#5e554a] border-[#1f1b16]/10'
+                          }`}
+                        >
+                          {active ? '✓ ' : ''}
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="pr-btn w-full h-11 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+                >
+                  Save my guest profile
+                </button>
+              </form>
+            ) : tab === 'signup' ? (
               <form onSubmit={(e) => void handleSignUp(e)} className="space-y-3.5">
                 <div>
                   <label htmlFor="signup-name" className="block text-xs font-medium text-[#5e554a] mb-1">
@@ -538,7 +671,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="h-8 px-2.5 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-[11px] font-medium text-[#1f1b16] inline-flex items-center gap-1"
                 >
                   <ArrowsLeftRight className="w-3 h-3 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                  <span>{prof.displayName}</span>
+                  <span className="inline-flex items-center gap-1">
+                    {prof.displayName}
+                    <span className="text-[9px] font-mono uppercase px-1 py-0.5 rounded bg-[#efe9df] text-[#5e554a]">
+                      {prof.isGuest ? 'Guest' : 'Member'}
+                    </span>
+                  </span>
                 </button>
               ))}
             </div>

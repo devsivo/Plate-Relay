@@ -170,8 +170,18 @@ export interface PlatePass {
   portions: number;
   status: 'active' | 'on_the_way' | 'passed_on' | 'collected';
   neighbourAlias: string;
+  userId?: string;
   issuedAtMs: number;
   collectedAtMs?: number;
+}
+
+export interface ReceiverClaim {
+  userId: string;
+  userName: string;
+  decision: 'accepted_full' | 'accepted_small';
+  portions: number;
+  passCode: string;
+  claimedAtMs: number;
 }
 
 export interface VolunteerMessage {
@@ -265,10 +275,20 @@ export interface RelayDonation {
   donorUserId?: string;
   hubUserId?: string;
   acceptedReceiverUserId?: string;
+  receiverClaims?: ReceiverClaim[];
   volunteerUserId?: string;
   deliveryPhase?: DeliveryLegPhase;
   volunteerMessages?: VolunteerMessage[];
   liveTracking?: LiveTrackingState;
+  outsiderPickupUnable?: boolean;
+  outsiderDeliveryStatus?: 'none' | 'requested' | 'picked_up' | 'delivered';
+  outsiderDeliveryArea?: string;
+  outsiderDeliveryLat?: number;
+  outsiderDeliveryLng?: number;
+  outsiderDeliveryVolunteerId?: string | null;
+  outsiderDeliveryVolunteerUserId?: string;
+  outsiderDeliveryMessages?: VolunteerMessage[];
+  outsiderDeliveryTracking?: LiveTrackingState;
   pickupChecklist: PickupChecklist;
   pickupPhotoDataUrl?: string;
   pickupAiAnalysis?: FoodQualityAnalysis;

@@ -48,6 +48,66 @@ function readServerRelayState() {
   return memoryRelayState;
 }
 
+const DEMO_BOT_VOLUNTEER_IDS = new Set([
+  'vol-you',
+  'vol-aisha',
+  'vol-kavinda',
+  'vol-dinesh',
+  'vol-priya',
+]);
+
+function donationScore(d: Record<string, unknown>): number {
+  const stageWeights: Record<string, number> = {
+    draft: 0,
+    blocked_unsafe: 1,
+    searching_matches: 1,
+    awaiting_hub_allocation: 2,
+    awaiting_receiver: 3,
+    escalated_to_hub: 4,
+    offered_to_volunteer: 5,
+    picked_up: 6,
+    arrived_at_hub: 7,
+    hub_rejected: 8,
+    ready_for_neighbour: 8,
+    collected: 10,
+  };
+  const stage = stageWeights[String(d.stage || '')] || 0;
+  const logLen = Array.isArray(d.handoverLog) ? d.handoverLog.length : 0;
+  const claimsLen = Array.isArray(d.receiverClaims) ? d.receiverClaims.length : 0;
+  const handed = Number(d.portionsHandedOut || 0);
+  const hubAcc = d.hubAccepted ? 2 : 0;
+  const volAcc = d.volunteerAccepted ? 2 : 0;
+  const outStatus =
+    d.outsiderDeliveryStatus === 'delivered'
+      ? 4
+      : d.outsiderDeliveryStatus === 'picked_up'
+      ? 3
+      : d.outsiderDeliveryStatus === 'requested'
+      ? 2
+      : 0;
+  return stage * 100 + hubAcc * 20 + volAcc * 20 + outStatus * 15 + claimsLen * 10 + handed * 5 + logLen;
+}
+
+function mergeArrayByKey<T extends Record<string, unknown>>(
+  existing: T[],
+  incoming: T[],
+  keyField: string,
+  pick: (a: T, b: T) => T
+): T[] {
+  const map = new Map<string, T>();
+  for (const item of existing) {
+    const k = String(item[keyField] || '');
+    if (k) map.set(k, item);
+  }
+  for (const item of incoming) {
+    const k = String(item[keyField] || '');
+    if (!k) continue;
+    const prev = map.get(k);
+    map.set(k, prev ? pick(prev, item) : item);
+  }
+  return Array.from(map.values());
+}
+
 function attachRelayStateMiddleware(middlewares: Connect.Server) {
   middlewares.use('/api/relay-state', async (req: IncomingMessage, res: ServerResponse) => {
     res.setHeader('Content-Type', 'application/json');
@@ -65,13 +125,74 @@ function attachRelayStateMiddleware(middlewares: Connect.Server) {
         const raw = Buffer.concat(chunks).toString('utf8');
         const body = raw ? JSON.parse(raw) : {};
         const current = readServerRelayState()!;
+        const deletedIds = new Set<string>(
+          Array.isArray(body.deletedDonationIds) ? body.deletedDonationIds.map(String) : []
+        );
+
+        const baseDonations = (Array.isArray(current.donations) ? current.donations : []).filter(
+          (d: Record<string, unknown>) => !deletedIds.has(String(d.id || ''))
+        );
+        const incomingDonations = (
+          Array.isArray(body.donations) ? body.donations : []
+        ).filter((d: Record<string, unknown>) => !deletedIds.has(String(d.id || '')));
+
+        const mergedDonations = mergeArrayByKey(
+          baseDonations as Record<string, unknown>[],
+          incomingDonations as Record<string, unknown>[],
+          'id',
+          (a, b) => (donationScore(b) >= donationScore(a) ? b : a)
+        ).sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+
+        const cleanVols = (list: unknown[]) =>
+          (list as Record<string, unknown>[]).filter(
+            (v) => !DEMO_BOT_VOLUNTEER_IDS.has(String(v.id || ''))
+          );
+        const mergedVolunteers = mergeArrayByKey(
+          cleanVols(Array.isArray(current.volunteers) ? current.volunteers : []),
+          cleanVols(Array.isArray(body.volunteers) ? body.volunteers : []),
+          'id',
+          (a, b) =>
+            Number(b.legsThisWeek || 0) >= Number(a.legsThisWeek || 0) ? b : a
+        );
+
+        const mergedLeaderboard = mergeArrayByKey(
+          (Array.isArray(current.leaderboard) ? current.leaderboard : []) as Record<
+            string,
+            unknown
+          >[],
+          (Array.isArray(body.leaderboard) ? body.leaderboard : []) as Record<
+            string,
+            unknown
+          >[],
+          'userId',
+          (a, b) =>
+            Number(b.totalPoints || 0) > Number(a.totalPoints || 0) ||
+            (Number(b.totalPoints || 0) === Number(a.totalPoints || 0) &&
+              Number(b.updatedAtMs || 0) >= Number(a.updatedAtMs || 0))
+              ? b
+              : a
+        );
+
+        const mergedForecasts = mergeArrayByKey(
+          (Array.isArray(current.forecasts) ? current.forecasts : []) as Record<
+            string,
+            unknown
+          >[],
+          (Array.isArray(body.forecasts) ? body.forecasts : []) as Record<
+            string,
+            unknown
+          >[],
+          'id',
+          (_a, b) => b
+        );
+
         const nextState = {
           version: (current.version || 0) + 1,
           updatedAtMs: Date.now(),
-          donations: Array.isArray(body.donations) ? body.donations : current.donations,
-          volunteers: Array.isArray(body.volunteers) ? body.volunteers : current.volunteers,
-          forecasts: Array.isArray(body.forecasts) ? body.forecasts : current.forecasts,
-          leaderboard: Array.isArray(body.leaderboard) ? body.leaderboard : current.leaderboard,
+          donations: mergedDonations,
+          volunteers: mergedVolunteers,
+          forecasts: mergedForecasts,
+          leaderboard: mergedLeaderboard,
         };
         memoryRelayState = nextState;
         fs.writeFile(RELAY_STATE_FILE, JSON.stringify(nextState), () => {});
