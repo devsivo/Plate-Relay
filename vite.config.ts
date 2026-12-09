@@ -28,11 +28,21 @@ function attachAnalyzeFoodMiddleware(
         chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
       }
       const raw = Buffer.concat(chunks).toString('utf8');
-      const body = raw ? (JSON.parse(raw) as { photoDataUrl?: string }) : {};
-      const outcome = await forwardVisionRequest({
+      const body = raw
+        ? (JSON.parse(raw) as { photoDataUrl?: string; keptTempControlled?: boolean })
+        : {};
+      let outcome = await forwardVisionRequest({
         photoDataUrl: body.photoDataUrl,
         env: { ...process.env, ...env },
       });
+      if (outcome.status === 503 && outcome.body?.error === 'NO_SERVER_KEY') {
+        // @ts-expect-error Node-only fallback module when no cloud API key is configured
+        const { analyzeWithNodeSiglip } = await import('./api/_nodeLocalVision.js');
+        outcome = await analyzeWithNodeSiglip({
+          photoDataUrl: body.photoDataUrl,
+          keptTempControlled: Boolean(body.keptTempControlled),
+        });
+      }
       res.statusCode = outcome.status;
       res.end(JSON.stringify(outcome.body));
     } catch (err) {

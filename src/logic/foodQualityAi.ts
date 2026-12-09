@@ -573,6 +573,7 @@ function buildAnalysisFromCloudJson(params: {
 async function analyzeWithCloudProxy(params: {
   photoDataUrl: string;
   donorSource: DonorSource;
+  keptTempControlled: boolean;
 }): Promise<FoodQualityAnalysis> {
   const customProxyUrl = (import.meta as { env?: Record<string, string | undefined> }).env
     ?.VITE_AI_PROXY_URL;
@@ -580,7 +581,10 @@ async function analyzeWithCloudProxy(params: {
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ photoDataUrl: params.photoDataUrl }),
+    body: JSON.stringify({
+      photoDataUrl: params.photoDataUrl,
+      keptTempControlled: params.keptTempControlled,
+    }),
   });
 
   const payload = (await res.json().catch(() => null)) as {
@@ -592,12 +596,7 @@ async function analyzeWithCloudProxy(params: {
   } | null;
 
   if (!res.ok || !payload?.result) {
-    if (payload?.error === 'NO_SERVER_KEY') {
-      throw new Error(
-        'Cloud proxy key not configured yet. Add GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY to .env.local, or paste a free key in AI settings.'
-      );
-    }
-    throw new Error(payload?.message || `Cloud AI proxy error (${res.status}).`);
+    throw new Error(payload?.error || payload?.message || `Cloud AI proxy error (${res.status}).`);
   }
 
   return buildAnalysisFromCloudJson({
@@ -927,11 +926,17 @@ export async function analyzeFoodPhotoQuality(params: {
   const { provider, apiKey } = getSavedAiConfig();
 
   if (provider === 'cloud-proxy') {
-    params.onStatus?.('Checking food quality with Cloud Vision AI (0 MB download)…');
-    return analyzeWithCloudProxy({
-      photoDataUrl: params.photoDataUrl,
-      donorSource: params.donorSource,
-    });
+    params.onStatus?.('Checking food quality with Server AI (0 MB download)…');
+    try {
+      return await analyzeWithCloudProxy({
+        photoDataUrl: params.photoDataUrl,
+        donorSource: params.donorSource,
+        keptTempControlled: params.keptTempControlled,
+      });
+    } catch {
+      params.onStatus?.('Server proxy unavailable — running built-in on-device Vision AI…');
+      return analyzeWithSiglipLocal(params);
+    }
   }
 
   if (provider === 'gemini' || provider === 'groq' || provider === 'openrouter') {

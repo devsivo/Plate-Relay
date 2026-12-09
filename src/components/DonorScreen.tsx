@@ -397,9 +397,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </select>
             {aiProvider === 'cloud-proxy' && (
               <p className="text-[11px] text-[#5e554a] leading-relaxed">
-                Sends compressed photo to <code className="font-mono">/api/analyze-food</code> using
-                a single server key (<code className="font-mono">.env.local</code> / Vercel /
-                Cloudflare Worker) — 0 MB downloaded in the browser.
+                Sends compressed photo to <code className="font-mono">/api/analyze-food</code> with
+                0 MB browser download — uses your Cloud API key (<code className="font-mono">.env.local</code>)
+                if configured, or built-in server AI automatically with no key needed.
               </p>
             )}
             {(aiProvider === 'gemini' || aiProvider === 'groq' || aiProvider === 'openrouter') && (
