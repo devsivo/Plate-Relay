@@ -15,7 +15,7 @@ export type FoodCategory = 'cooked' | 'bakery' | 'packaged' | 'produce';
 
 export type DonorSource = 'cafe' | 'bakery' | 'hotel' | 'household';
 
-export type DietaryTag = 'Veg' | 'Halal' | 'No Beef' | 'No Pork' | 'Dairy-Free';
+export type DietaryTag = 'Veg' | 'Non-Veg' | 'Halal' | 'No Beef' | 'No Pork' | 'Dairy-Free';
 
 export type DonationStage =
   | 'draft'

@@ -18,7 +18,7 @@ interface AuthModalProps {
   onAuthSuccess: (user: UserAccount, message: string) => void;
 }
 
-const ALL_DIETARY: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
+const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
 
 const ROLE_LABELS: { id: AccountRolePref; label: string }[] = [
   { id: 'donor', label: 'Share Food' },

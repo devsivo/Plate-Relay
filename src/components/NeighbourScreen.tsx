@@ -32,7 +32,7 @@ interface NeighbourScreenProps {
   onStartDemo: () => void;
 }
 
-const ALL_DIETARY: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
+const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
 
 export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   t,

@@ -835,12 +835,18 @@ export function App() {
   };
 
   const handleToggleDietaryTag = (tag: DietaryTag) => {
-    setDraft((prev) => ({
-      ...prev,
-      dietaryTags: prev.dietaryTags.includes(tag)
+    setDraft((prev) => {
+      const exists = prev.dietaryTags.includes(tag);
+      let next = exists
         ? prev.dietaryTags.filter((item) => item !== tag)
-        : [...prev.dietaryTags, tag],
-    }));
+        : [...prev.dietaryTags, tag];
+      if (!exists && tag === 'Veg') {
+        next = next.filter((item) => item !== 'Non-Veg');
+      } else if (!exists && tag === 'Non-Veg') {
+        next = next.filter((item) => item !== 'Veg');
+      }
+      return { ...prev, dietaryTags: next };
+    });
   };
 
   const handleSubmitPost = () => {
@@ -1045,6 +1051,10 @@ export function App() {
       ...d,
       pickupPhotoDataUrl: result.photoDataUrl,
       pickupAiAnalysis: result.analysis,
+      dietaryTags:
+        result.analysis.isFood && result.analysis.suggestedDietaryTags.length > 0
+          ? result.analysis.suggestedDietaryTags
+          : d.dietaryTags,
       pickupChecklist: {
         containerSealed: result.sealedOk,
         looksSmellsNormal: result.looksOk,
@@ -1075,6 +1085,10 @@ export function App() {
       ...d,
       hubPhotoDataUrl: result.photoDataUrl,
       hubAiAnalysis: result.analysis,
+      dietaryTags:
+        result.analysis.isFood && result.analysis.suggestedDietaryTags.length > 0
+          ? result.analysis.suggestedDietaryTags
+          : d.dietaryTags,
       hubChecklist: {
         sealedIntact: result.sealedOk,
         looksSmellsNormal: result.looksOk,

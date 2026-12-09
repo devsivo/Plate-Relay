@@ -57,7 +57,7 @@ export const PHOTO_PRESETS: PhotoPreset[] = [
     portions: 10,
     minutesSinceCooked: 75,
     keptTempControlled: false,
-    dietaryTags: ['No Pork'],
+    dietaryTags: ['Non-Veg', 'No Pork'],
     aiDetectedLabel: 'Open lid visible · condensation risk',
     aiConfidence: 0.78,
     aiFlags: [
@@ -79,7 +79,7 @@ export const PHOTO_PRESETS: PhotoPreset[] = [
     portions: 15,
     minutesSinceCooked: 30,
     keptTempControlled: false,
-    dietaryTags: ['Halal'],
+    dietaryTags: ['Non-Veg', 'Halal'],
     aiDetectedLabel: 'Raw fish detected · prohibited item',
     aiConfidence: 0.89,
     aiFlags: [
