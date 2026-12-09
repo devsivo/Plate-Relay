@@ -2689,6 +2689,14 @@ export function App() {
     setAnnouncement(`Opened ${roleDisplayName(role)} workspace.`);
   };
 
+  const handleReturnToRoleSelector = () => {
+    if (demoMode) {
+      handleExitDemo();
+    }
+    setSelectedUserRole(null);
+    setAnnouncement('Returned to role selection screen.');
+  };
+
   const navigateToRole = (target: RoleTab) => {
     setActiveRole(target);
     if (!demoMode && target !== 'community' && target !== 'leaderboard') {
@@ -2778,11 +2786,24 @@ export function App() {
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
-            <PlateRelayLogo size={34} className="shrink-0" />
+            <button
+              type="button"
+              onClick={handleReturnToRoleSelector}
+              aria-label="Return to role selection screen"
+              title="Back to role selection"
+              className="shrink-0 rounded-xl transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+            >
+              <PlateRelayLogo size={34} />
+            </button>
             <div className="min-w-0">
-              <span className="font-brand text-xl sm:text-[22px] text-[#1f1b16] block leading-none truncate">
+              <button
+                type="button"
+                onClick={handleReturnToRoleSelector}
+                title="Back to role selection"
+                className="font-brand text-xl sm:text-[22px] text-[#1f1b16] hover:text-[#15693b] block leading-none truncate text-left transition-colors cursor-pointer"
+              >
                 {t.appName}
-              </span>
+              </button>
               <button
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
