@@ -15,6 +15,7 @@ import {
   ArrowsLeftRight,
   UserCircle,
   Flame,
+  Trophy,
 } from '@phosphor-icons/react';
 import type {
   CelebrationEvent,
@@ -53,6 +54,7 @@ import { VolunteerScreen } from './components/VolunteerScreen';
 import { HubScreen } from './components/HubScreen';
 import { NeighbourScreen } from './components/NeighbourScreen';
 import { CommunityScreen } from './components/CommunityScreen';
+import { LeaderboardScreen } from './components/LeaderboardScreen';
 import { LocationModal } from './components/LocationModal';
 import { PlateRelayLogo } from './components/PlateRelayLogo';
 import {
@@ -2654,13 +2656,17 @@ export function App() {
     { id: 'hub', label: t.nav.hub, Icon: Storefront },
     { id: 'neighbour', label: t.nav.neighbour, Icon: Ticket },
     { id: 'community', label: t.nav.community, Icon: UsersThree },
+    { id: 'leaderboard', label: 'Leaderboard', Icon: Trophy },
   ];
 
   const visibleNavItems = useMemo(() => {
     if (demoMode) return navItems;
     if (!selectedUserRole) return [];
     return navItems.filter(
-      (item) => item.id === selectedUserRole || item.id === 'community'
+      (item) =>
+        item.id === selectedUserRole ||
+        item.id === 'community' ||
+        item.id === 'leaderboard'
     );
   }, [demoMode, selectedUserRole, navItems]);
 
@@ -2685,7 +2691,7 @@ export function App() {
 
   const navigateToRole = (target: RoleTab) => {
     setActiveRole(target);
-    if (!demoMode && target !== 'community') {
+    if (!demoMode && target !== 'community' && target !== 'leaderboard') {
       setSelectedUserRole(target);
     }
   };
@@ -2995,7 +3001,11 @@ export function App() {
         id="main-content"
         tabIndex={-1}
         key={demoMode ? `demo-${activeRole}` : selectedUserRole ? `${selectedUserRole}-${activeRole}` : 'role-picker'}
-        className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-24 lg:pb-12 pr-enter focus:outline-none"
+        className={`flex-1 overflow-x-hidden w-full mx-auto px-3 sm:px-6 pr-enter focus:outline-none ${
+          !demoMode && !selectedUserRole
+            ? 'max-w-7xl py-3 sm:py-5 pb-5 flex flex-col'
+            : 'max-w-6xl py-6 sm:py-8 pb-24 lg:pb-12'
+        }`}
       >
         {!demoMode && !selectedUserRole ? (
           <RoleSelectorScreen
@@ -3008,6 +3018,15 @@ export function App() {
             areaLabel={shortArea}
             onSelectRole={handleSelectUserRole}
             onOpenAuth={() => setAuthModalOpen(true)}
+            onOpenCommunity={() => {
+              setSelectedUserRole('donor');
+              setActiveRole('community');
+            }}
+            onOpenLeaderboard={() => {
+              setSelectedUserRole('donor');
+              setActiveRole('leaderboard');
+            }}
+            onOpenSettings={() => setSettingsModalOpen(true)}
             onStartDemo={handleEnterDemo}
           />
         ) : (
@@ -3240,6 +3259,24 @@ export function App() {
                 }
               />
             )}
+
+            {activeRole === 'leaderboard' && (
+              <LeaderboardScreen
+                leaderboard={upsertLeaderboardEntry(
+                  workingState.leaderboard,
+                  buildLeaderboardEntryForUser(
+                    currentUser,
+                    workingState.totalPoints,
+                    workingState.streakDays,
+                    gamification.badges.filter((b) => b.earned).length
+                  )
+                )}
+                currentUserId={currentUser.id}
+                areaLabel={shortArea}
+                onGoToCommunity={() => navigateToRole('community')}
+                onGoToShareFood={() => navigateToRole('donor')}
+              />
+            )}
           </>
         )}
       </main>
@@ -3249,7 +3286,11 @@ export function App() {
         <nav
           aria-label="Mobile navigation"
           className={`lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fdfbf7] border-t border-[#1f1b16]/10 grid pb-[env(safe-area-inset-bottom)] no-print ${
-            visibleNavItems.length === 2 ? 'grid-cols-2' : 'grid-cols-5'
+            visibleNavItems.length === 2
+              ? 'grid-cols-2'
+              : visibleNavItems.length === 3
+              ? 'grid-cols-3'
+              : 'grid-cols-6'
           }`}
         >
           {visibleNavItems.map(({ id, label, Icon }) => {

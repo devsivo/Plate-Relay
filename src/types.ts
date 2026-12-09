@@ -1,6 +1,6 @@
 export type Language = 'en' | 'si' | 'ta';
 
-export type RoleTab = 'donor' | 'volunteer' | 'hub' | 'neighbour' | 'community';
+export type RoleTab = 'donor' | 'volunteer' | 'hub' | 'neighbour' | 'community' | 'leaderboard';
 
 export type ScenarioId =
   | 'normal'

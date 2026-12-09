@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import {
-  BowlFood,
-  Bicycle,
-  Storefront,
-  Ticket,
   ArrowRight,
   Play,
   UserCircle,
+  Trophy,
+  Medal,
+  SlidersHorizontal,
 } from '@phosphor-icons/react';
 import type { Language } from '../types';
 import type { UserAccount } from '../logic/auth';
+import { RoleEmblemLogo } from './RoleEmblemLogo';
+
+gsap.registerPlugin(useGSAP);
 
 export type OperationalRole = 'donor' | 'volunteer' | 'hub' | 'neighbour';
 
@@ -23,6 +27,9 @@ interface RoleSelectorScreenProps {
   areaLabel: string;
   onSelectRole: (role: OperationalRole) => void;
   onOpenAuth: () => void;
+  onOpenCommunity?: () => void;
+  onOpenLeaderboard?: () => void;
+  onOpenSettings?: () => void;
   onStartDemo: () => void;
 }
 
@@ -30,7 +37,7 @@ const ROLE_OPTIONS: {
   id: OperationalRole;
   title: Record<Language, string>;
   subtitle: Record<Language, string>;
-  Icon: typeof BowlFood;
+  hint: string;
 }[] = [
   {
     id: 'donor',
@@ -40,11 +47,11 @@ const ROLE_OPTIONS: {
       ta: 'உணவு பகிரவும்',
     },
     subtitle: {
-      en: 'I have extra food to give. Take a photo and AI fills the rest.',
-      si: 'මට බෙදාගැනීමට අතිරික්ත ආහාර ඇත. ඡායාරූපයක් ගන්න.',
-      ta: 'என்னிடம் பகிர உணவு உள்ளது. படம் எடுத்தால் AI நிரப்பும்.',
+      en: 'Post extra food with one photo. Vision AI checks freshness and fills details for you.',
+      si: 'ඡායාරූපයක් ගෙන අතිරික්ත ආහාර බෙදාගන්න. AI විසින් විස්තර පුරවයි.',
+      ta: 'படம் எடுத்து அதிகப்படியான உணவைப் பகிரவும். AI விவரங்களை நிரப்பும்.',
     },
-    Icon: BowlFood,
+    hint: 'Post surplus & track ETA',
   },
   {
     id: 'volunteer',
@@ -54,11 +61,11 @@ const ROLE_OPTIONS: {
       ta: 'உணவு கொண்டு செல்லவும்',
     },
     subtitle: {
-      en: 'I can pick up food and take it to the nearby community hall.',
-      si: 'මට ආහාර ලබාගෙන ප්‍රජා ශාලාවට ගෙන යා හැක.',
-      ta: 'உணவை எடுத்து அருகிலுள்ள மையத்திற்கு கொண்டு செல்லலாம்.',
+      en: 'Accept nearby Hub rides or optional home deliveries with Google Maps routing.',
+      si: 'ආසන්න ප්‍රජා මධ්‍යස්ථානයට ගෙන යාමේ ගමන් Google Maps සමඟ භාර ගන්න.',
+      ta: 'Google Maps வழிகாட்டுதலுடன் உணவுப் பயணங்களை ஏற்றுக்கொள்ளுங்கள்.',
     },
-    Icon: Bicycle,
+    hint: 'Short trips with Maps',
   },
   {
     id: 'hub',
@@ -68,25 +75,25 @@ const ROLE_OPTIONS: {
       ta: 'மைய உதவியாளர்',
     },
     subtitle: {
-      en: 'I check food arriving at the hall and give meals by secret code.',
-      si: 'ශාලාවට එන ආහාර පරීක්ෂා කර රහස් කේතයෙන් ලබා දෙමි.',
-      ta: 'வரும் உணவைச் சரிபார்த்து இரகசிய குறியீட்டால் வழங்குவேன்.',
+      en: 'Reserve Hub portions first, inspect arriving food, and hand out meals by 4-digit code.',
+      si: 'මධ්‍යස්ථාන කොටස වෙන් කර, පැමිණෙන ආහාර පරීක්ෂා කර කේතයෙන් ලබා දෙන්න.',
+      ta: 'மையப் பங்கை ஒதுக்கி, உணவைச் சரிபார்த்து 4 இலக்க குறியீட்டால் வழங்கவும்.',
     },
-    Icon: Storefront,
+    hint: 'Check in & hand out plates',
   },
   {
     id: 'neighbour',
     title: {
-      en: 'Pick Up a Meal',
+      en: 'Collect Meal',
       si: 'ආහාර වේලක් ගන්න',
       ta: 'உணவு பெறவும்',
     },
     subtitle: {
-      en: 'I want to collect a free meal nearby using a secret 4-digit code.',
-      si: 'අසල ඇති ආහාර වේලක් රහස් අංක 4 කේතයෙන් ලබා ගන්න.',
-      ta: 'அருகில் உள்ள இலவச உணவை 4 இலக்க குறியீட்டால் பெறவும்.',
+      en: 'Claim open meals nearby, follow Google Maps to the Hub, or request delivery if needed.',
+      si: 'අසල ඇති ආහාර බලන්න, Google Maps මඟින් ලබාගන්න හෝ බෙදාහැරීම ඉල්ලන්න.',
+      ta: 'உணவைத் தேர்ந்தெடுத்து Google Maps மூலம் பெறவும் அல்லது வீட்டு விநியோகம் கோரவும்.',
     },
-    Icon: Ticket,
+    hint: 'Reserve & pickup by code',
   },
 ];
 
@@ -100,8 +107,31 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
   areaLabel,
   onSelectRole,
   onOpenAuth,
+  onOpenCommunity,
+  onOpenLeaderboard,
+  onOpenSettings,
   onStartDemo,
 }) => {
+  const containerRef = useRef<HTMLElement | null>(null);
+  const [hoveredRole, setHoveredRole] = useState<OperationalRole>(
+    (!currentUser.isGuest && currentUser.preferredRole) || 'donor'
+  );
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '.pr-role-slice',
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, stagger: 0.06, ease: 'power3.out' }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: containerRef }
+  );
+
   const headingText =
     language === 'si'
       ? 'ඔබ අද කරන්නේ කුමක්ද?'
@@ -109,70 +139,76 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
       ? 'இன்று நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?'
       : currentUser.isGuest
       ? 'Who are you today?'
-      : `Hi ${currentUser.displayName.split(' ')[0]}, who are you today?`;
-
-  const subheadText =
-    language === 'si'
-      ? 'පහත බොත්තමක් තෝරන්න. ඕනෑම වේලාවක මාරු කළ හැක.'
-      : language === 'ta'
-      ? 'கீழே ஒன்றைத் தேர்ந்தெடுக்கவும். எப்போது வேண்டுமானாலும் மாற்றலாம்.'
-      : 'Pick one card to start. You can switch anytime.';
+      : `Hi ${currentUser.displayName.split(' ')[0]}, pick your role`;
 
   return (
     <section
+      ref={containerRef}
       aria-labelledby="role-selector-heading"
-      className="max-w-2xl mx-auto py-4 sm:py-8 space-y-6"
+      className="flex-1 flex flex-col justify-between gap-4 lg:gap-5 lg:min-h-[calc(100dvh-7rem)]"
     >
-      {/* Guest / Account Welcome Strip */}
-      <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <UserCircle className="w-6 h-6 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-[#1f1b16] truncate">
-              {currentUser.isGuest
-                ? `Checked in as ${currentUser.displayName}`
-                : `Signed in as ${currentUser.displayName}`}
-            </p>
-            <p className="text-xs text-[#5e554a] truncate">
-              {currentUser.isGuest
-                ? 'Sign up or sign in to save your name, kitchen & preferences'
-                : `${currentUser.kitchenName ? `${currentUser.kitchenName} · ` : ''}${
-                    currentUser.dietaryPrefs.length
-                      ? currentUser.dietaryPrefs.join(', ')
-                      : 'Personalized profile active'
-                  }`}
-            </p>
-          </div>
+      {/* Top Bar: Wide concise Headline + Individual Account Pill */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0 space-y-1 max-w-2xl">
+          <h1
+            id="role-selector-heading"
+            className="font-display font-bold tracking-[-0.025em] text-[#1f1b16]"
+            style={{ fontSize: 'clamp(1.75rem, 3.1vw, 2.75rem)', lineHeight: 1.08 }}
+          >
+            {language === 'en' ? (
+              <>
+                {headingText}
+                <span
+                  className="inline-block w-14 sm:w-20 h-6 sm:h-8 rounded-full align-middle bg-cover bg-center mx-2 border border-[#1f1b16]/15 shadow-xs"
+                  style={{
+                    backgroundImage:
+                      "url('https://picsum.photos/seed/colombomeals/480/240')",
+                  }}
+                  aria-hidden="true"
+                />
+                {areaLabel}
+              </>
+            ) : (
+              headingText
+            )}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5e554a]">
+            {activeBatchCount > 0
+              ? `${activeBatchCount} active surplus ${activeBatchCount === 1 ? 'relay' : 'relays'} open nearby — tap any role below to start without scrolling.`
+              : 'Tap any workspace card below to jump straight in — switch roles anytime.'}
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={onOpenAuth}
-          className="pr-btn h-10 px-3.5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530] shrink-0"
-        >
-          {currentUser.isGuest ? 'Sign up / Sign in' : 'My profile'}
-        </button>
+
+        {/* Guest / Signed-in Quick Control */}
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-3.5 py-2.5 flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <UserCircle
+              className="w-6 h-6 text-[#15693b] shrink-0"
+              weight="regular"
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#1f1b16] truncate">
+                {currentUser.displayName}
+              </p>
+              <p className="text-[11px] text-[#5e554a] truncate">
+                {currentUser.isGuest ? 'Guest ID · Sign up anytime' : 'Personal Account'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="pr-btn h-9 px-3.5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-semibold hover:bg-[#115530] shrink-0"
+          >
+            {currentUser.isGuest ? 'Sign up / Sign in' : 'My profile'}
+          </button>
+        </div>
       </div>
 
-      <div className="space-y-2 text-center sm:text-left">
-        <span className="inline-flex items-center gap-2 text-xs font-mono font-medium text-[#15693b]">
-          <span>{areaLabel}</span>
-          {activeBatchCount > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-[#15693b]/10 border border-[#15693b]/20">
-              {activeBatchCount} active {activeBatchCount === 1 ? 'food share' : 'food shares'}
-            </span>
-          )}
-        </span>
-        <h1
-          id="role-selector-heading"
-          className="text-3xl sm:text-4xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]"
-        >
-          {headingText}
-        </h1>
-        <p className="text-sm text-[#5e554a]">{subheadText}</p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {ROLE_OPTIONS.map(({ id, title, subtitle, Icon }, idx) => {
+      {/* Main Viewport Area: Full-Height 4-Role Interactive Horizontal Accordion */}
+      <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-3 lg:min-h-[340px]">
+        {ROLE_OPTIONS.map(({ id, title, subtitle, hint }) => {
           const alertCount =
             id === 'volunteer'
               ? unreadVolunteerAlerts
@@ -181,68 +217,112 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
               : id === 'hub'
               ? pendingHubAlerts
               : 0;
+          const expanded = hoveredRole === id;
           const isPreferred = !currentUser.isGuest && currentUser.preferredRole === id;
-          const iconBg =
-            idx === 0
-              ? 'bg-gradient-to-br from-[#ff6e27] to-[#fa3823] text-white shadow-[0_6px_14px_-4px_rgba(250,56,35,0.42)]'
-              : idx === 1
-              ? 'bg-gradient-to-br from-[#1ecb6b] to-[#10a352] text-white shadow-[0_6px_14px_-4px_rgba(16,163,82,0.42)]'
-              : idx === 2
-              ? 'bg-gradient-to-br from-[#ffd43b] to-[#ffa914] text-[#451a03] shadow-[0_6px_14px_-4px_rgba(255,169,20,0.42)]'
-              : 'bg-gradient-to-br from-[#ff7a2f] to-[#f9531e] text-white shadow-[0_6px_14px_-4px_rgba(249,83,30,0.42)]';
+
           return (
             <button
               key={id}
               type="button"
+              onMouseEnter={() => setHoveredRole(id)}
+              onFocus={() => setHoveredRole(id)}
               onClick={() => onSelectRole(id)}
-              className={`pr-card-interactive group text-left rounded-2xl border bg-[#fdfbf7] p-6 flex flex-col justify-between gap-4 hover:border-[#15693b]/50 min-h-[150px] ${
-                isPreferred ? 'border-[#15693b]/40' : 'border-[#1f1b16]/10'
+              className={`pr-role-slice pr-card-interactive group text-left rounded-2xl border p-5 lg:p-6 flex flex-col justify-between gap-4 transition-all duration-300 ease-out overflow-hidden ${
+                expanded
+                  ? 'lg:flex-[1.65] bg-[#fdfbf7] border-[#15693b]/50 shadow-md'
+                  : 'lg:flex-1 bg-[#fdfbf7] border-[#1f1b16]/12 hover:border-[#15693b]/35'
               }`}
             >
-              <div className="flex items-center justify-between gap-3 w-full">
-                <span
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${iconBg}`}
-                >
-                  <Icon className="w-6 h-6" weight="fill" aria-hidden="true" />
-                </span>
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-2 w-full">
+                <div className="shrink-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_6px_12px_rgba(24,24,27,0.14)]">
+                  <RoleEmblemLogo role={id} size={62} />
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap justify-end">
                   {isPreferred && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#15693b]/10 text-[#15693b] text-[11px] font-medium">
+                    <span className="px-2 py-0.5 rounded-full bg-[#15693b]/12 text-[#15693b] text-[10px] font-semibold">
                       Your role
                     </span>
                   )}
                   {alertCount > 0 && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-medium">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#b45309] text-[#fdfbf7] text-xs font-mono font-semibold">
                       {alertCount} new
                     </span>
                   )}
-                  <ArrowRight
-                    className="w-5 h-5 text-[#5c5347] group-hover:text-[#15693b] transition-colors"
-                    weight="regular"
-                    aria-hidden="true"
-                  />
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <h2 className="text-lg font-medium text-[#1f1b16]">{title[language]}</h2>
-                <p className="text-sm text-[#5e554a] leading-snug">{subtitle[language]}</p>
+              <div className="space-y-1.5 my-auto py-1">
+                <h2 className="font-display text-xl lg:text-2xl font-semibold text-[#1f1b16]">
+                  {title[language]}
+                </h2>
+                <p className="text-xs sm:text-sm text-[#5e554a] leading-snug">
+                  {subtitle[language]}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between pt-3 border-t border-[#1f1b16]/10 text-xs font-semibold text-[#15693b] w-full">
+                <span>{hint}</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 shrink-0"
+                  weight="bold"
+                  aria-hidden="true"
+                />
               </div>
             </button>
           );
         })}
       </div>
 
-      <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#efe9df]/60 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#5e554a]">Just exploring? Try a pretend sample flow first.</p>
-        <button
-          type="button"
-          onClick={onStartDemo}
-          className="pr-btn h-11 px-4 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-2"
-        >
-          <Play className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
-          <span>Try Demo</span>
-        </button>
+      {/* Compact Single-Row Utility Bar Inside Viewport */}
+      <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#1c1a18] text-[#efe9de] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <RoleEmblemLogo role="trust" size={28} className="shrink-0" />
+          <p className="text-xs sm:text-sm text-[#cfc7ba]">
+            Track ranks, collect streak gifts, or test a sample flow:
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenLeaderboard && (
+            <button
+              type="button"
+              onClick={onOpenLeaderboard}
+              className="pr-btn h-9 px-3.5 rounded-xl bg-[#262421] border border-[#efe9de]/15 text-xs font-medium text-[#fdfbf7] hover:bg-[#34302b] inline-flex items-center gap-1.5"
+            >
+              <Trophy className="w-3.5 h-3.5 text-[#fbbf24]" weight="fill" aria-hidden="true" />
+              <span>Leaderboard</span>
+            </button>
+          )}
+          {onOpenCommunity && (
+            <button
+              type="button"
+              onClick={onOpenCommunity}
+              className="pr-btn h-9 px-3.5 rounded-xl bg-[#262421] border border-[#efe9de]/15 text-xs font-medium text-[#fdfbf7] hover:bg-[#34302b] inline-flex items-center gap-1.5"
+            >
+              <Medal className="w-3.5 h-3.5 text-[#4cc38a]" weight="fill" aria-hidden="true" />
+              <span>Badges &amp; Streaks</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onStartDemo}
+            className="pr-btn h-9 px-3.5 rounded-xl bg-[#15693b] text-xs font-semibold text-[#fdfbf7] hover:bg-[#115530] inline-flex items-center gap-1.5"
+          >
+            <Play className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
+            <span>Try Demo</span>
+          </button>
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label="Open display settings"
+              className="h-9 px-2.5 rounded-xl border border-[#efe9de]/15 text-xs text-[#aaa398] hover:text-[#fdfbf7] inline-flex items-center gap-1"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" weight="regular" aria-hidden="true" />
+              <span className="hidden sm:inline">Display</span>
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );
