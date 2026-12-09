@@ -84,10 +84,10 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
             <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
             <span>
               {isToPickup
-                ? 'SESSION 1 · GOOGLE MAPS ROUTE TO PICKUP'
+                ? 'Google Maps route to pickup'
                 : isAtPickupCheck
-                ? 'SESSION 2 · AT PICKUP POINT (VERIFY FOOD)'
-                : 'SESSION 3 · GOOGLE MAPS ROUTE TO DELIVERY'}
+                ? 'At pickup point · Verify food'
+                : 'Google Maps route to delivery hub'}
             </span>
           </span>
 

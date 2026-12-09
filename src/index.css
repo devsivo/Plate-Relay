@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-brand: "Aladin", "Acme", "Noto Sans Sinhala", "Noto Sans Tamil", cursive;
-  --font-display: "Acme", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-brand: "Aladin", "Cabinet Grotesk", "Acme", "Noto Sans Sinhala", "Noto Sans Tamil", cursive;
+  --font-display: "Cabinet Grotesk", "Acme", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
   --font-sans: "Akshar", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -10,8 +10,8 @@
 @layer base {
   :root {
     color-scheme: light;
-    --font-brand: "Aladin", "Acme", "Noto Sans Sinhala", "Noto Sans Tamil", cursive;
-    --font-display: "Acme", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
+    --font-brand: "Aladin", "Cabinet Grotesk", "Acme", "Noto Sans Sinhala", "Noto Sans Tamil", cursive;
+    --font-display: "Cabinet Grotesk", "Acme", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
     --font-sans: "Akshar", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --pr-bg: #ffffff;
@@ -430,6 +430,25 @@ html.a11y-high-contrast *:focus-visible {
   animation: prBadgePulse 1.4s ease-in-out infinite;
 }
 
+@keyframes prMarqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.pr-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: prMarqueeScroll 28s linear infinite;
+}
+
+.pr-marquee-track:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pr-enter,
   .pr-pop-bounce,
@@ -437,6 +456,7 @@ html.a11y-high-contrast *:focus-visible {
   .pr-badge-pulse,
   .pr-btn,
   .pr-card-interactive,
+  .pr-marquee-track,
   .animate-pulse,
   .animate-spin {
     animation: none !important;

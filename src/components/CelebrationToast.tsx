@@ -102,7 +102,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
                 )}
                 {event.unlockedReward && (
                   <p className="text-[11px] text-[#aaa398]">
-                    🎉 {event.unlockedReward}
+                    {event.unlockedReward}
                   </p>
                 )}
               </div>

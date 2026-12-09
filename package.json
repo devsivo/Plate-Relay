@@ -22,8 +22,10 @@
   },
   "homepage": "https://github.com/devsivo/Plate-Relay#readme",
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@huggingface/transformers": "^4.3.2",
     "@phosphor-icons/react": "^2.1.10",
+    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

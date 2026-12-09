@@ -822,7 +822,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
                       <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
                       <span>
-                        Session 1: Drive to pickup point at{' '}
+                        Drive to pickup point at{' '}
                         <span className="font-medium">{donation.donorName}</span>
                       </span>
                     </div>
@@ -860,7 +860,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
                     <div className="space-y-2">
                       <p className="text-sm font-medium text-[#1f1b16]">
-                        Session 2: Verify these 3 things at pickup:
+                        Verify these 3 checks at pickup:
                       </p>
                       {(
                         [
@@ -921,7 +921,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
                       <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
                       <span>
-                        Session 3: Drive food to delivery point{' '}
+                        Drive food to delivery point{' '}
                         <span className="font-medium">{donation.hubName}</span>
                       </span>
                     </div>

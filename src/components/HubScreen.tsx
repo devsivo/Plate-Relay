@@ -281,8 +281,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <div className="space-y-1">
                   <p className="text-xs font-mono font-medium text-[#15693b]">
                     {isHubAccepted
-                      ? 'HUB PORTIONS CHECKED IN ✓'
-                      : 'STEP 0 · CHECK IN MEALS NEEDED FOR HUB'}
+                      ? 'Hub portions reserved'
+                      : 'Check in meals needed for Hub'}
                   </p>
                   <p className="text-base font-medium text-[#1f1b16]">
                     {donation.title} ({donation.portionsPosted} total meals from {donation.donorName})
