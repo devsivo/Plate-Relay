@@ -34,6 +34,7 @@ import {
 } from '../logic/safetyAndMatching';
 import {
   analyzeFoodPhotoQuality,
+  compressImageToDataUrl,
   getSavedAiConfig,
   saveAiConfig,
   type CloudAiProvider,
@@ -72,33 +73,6 @@ const ALL_SOURCES: { id: DonorSource; label: string }[] = [
 ];
 
 const ALL_DIETARY: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
-
-async function compressImageToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read photo file.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file.'));
-      img.onload = () => {
-        const maxWidth = 640;
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(String(reader.result));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 export const DonorScreen: React.FC<DonorScreenProps> = ({
   t,
@@ -176,19 +150,27 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         onStatus: (msg) => setAiStatusMsg(msg),
       });
 
-      const currentTitle = overrides?.title ?? draft.title;
       onUpdateDraft({
         photoDataUrl,
         presetId: 'custom_upload',
         aiAnalysis: analysis,
-        foodCategory: analysis.isFood ? analysis.detectedCategory : draft.foodCategory,
-        title:
-          analysis.isFood && !currentTitle.trim()
-            ? analysis.detectedFoodTitle
-            : currentTitle,
+        // Auto-fill all food/batch details except provider details (donorName, donorSource)
+        ...(analysis.isFood
+          ? {
+              title: analysis.detectedFoodTitle,
+              foodCategory: analysis.detectedCategory,
+              portions: analysis.estimatedPortions,
+              minutesSinceCooked: analysis.estimatedMinutesSinceCooked,
+              keptTempControlled: analysis.estimatedTempControlled,
+              dietaryTags: analysis.suggestedDietaryTags,
+              containerSealedConfirmed: analysis.containerSealedLikely,
+            }
+          : {}),
       });
-    } catch {
-      setAiError('Vision AI failed to load (check connection for first-time model download).');
+    } catch (err) {
+      console.error('Vision AI analysis failed:', err);
+      const detail = err instanceof Error ? err.message : 'Unknown error';
+      setAiError(`Vision AI failed: ${detail}`);
     } finally {
       setAnalyzingAi(false);
     }
@@ -230,7 +212,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       ? 'Groq Llama 4 Vision'
       : aiProvider === 'openrouter' && aiKeyInput
       ? 'OpenRouter Gemma 3'
-      : 'CLIP Vision AI';
+      : 'SigLIP Vision AI';
 
   const handleFormSubmit = () => {
     if (!draft.donorName.trim() || !draft.title.trim()) {
@@ -311,12 +293,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   }}
                   className="w-full h-9 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#1f1b16]"
                 >
-                  <option value="local-clip">CLIP ViT-B/32 Vision AI (Free On-Device · No Key)</option>
+                  <option value="local-siglip">Google SigLIP Vision AI (Free On-Device · No Key)</option>
                   <option value="gemini">Google Gemini 2.5 Flash (Free AI Studio Key)</option>
                   <option value="groq">Groq Llama 4 Scout Vision (Free Tier Key)</option>
                   <option value="openrouter">OpenRouter Gemma 3 27B Vision (Free Key)</option>
                 </select>
-                {aiProvider !== 'local-clip' ? (
+                {aiProvider !== 'local-siglip' ? (
                   <div className="flex gap-2">
                     <input
                       type="password"
@@ -463,6 +445,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <p className="text-[11px] opacity-75">
                   {draft.aiAnalysis.modelLabel} · {draft.aiAnalysis.visualChecks.note}
                 </p>
+
+                {draft.aiAnalysis.isFood && (
+                  <p className="text-[11px] font-medium text-[#15693b]">
+                    Auto-filled food title, category, portions, time, storage &amp; dietary tags (provider details kept unchanged).
+                  </p>
+                )}
               </div>
             )}
 

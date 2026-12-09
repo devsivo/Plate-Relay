@@ -15,10 +15,11 @@ import {
   UserPlus,
   BellRinging,
 } from '@phosphor-icons/react';
-import type { RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
+import type { FoodQualityAnalysis, RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
+import { AiChecklistVerifier } from './AiChecklistVerifier';
 
 interface VolunteerScreenProps {
   t: TranslationPack;
@@ -28,6 +29,13 @@ interface VolunteerScreenProps {
   pledgedForecastIds: string[];
   gpsError?: string | null;
   onToggleChecklist: (key: keyof RelayDonation['pickupChecklist']) => void;
+  onVerifyPickupWithAi: (result: {
+    photoDataUrl: string;
+    analysis: FoodQualityAnalysis;
+    sealedOk: boolean;
+    looksOk: boolean;
+    withinClockOk: boolean;
+  }) => void;
   onAcceptLeg: () => void;
   onDeclineLeg: () => void;
   onCompleteDropoff: () => void;
@@ -54,6 +62,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   pledgedForecastIds,
   gpsError,
   onToggleChecklist,
+  onVerifyPickupWithAi,
   onAcceptLeg,
   onDeclineLeg,
   onCompleteDropoff,
@@ -417,6 +426,15 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
             {/* 3-Point Pickup Checklist & Actions */}
             <div className="p-6 space-y-5">
+              <AiChecklistVerifier
+                roleLabel="Volunteer pickup AI check"
+                donation={donation}
+                photoDataUrl={donation.pickupPhotoDataUrl}
+                analysis={donation.pickupAiAnalysis}
+                disabled={isAtOrPastHub || isExpired}
+                onVerified={onVerifyPickupWithAi}
+              />
+
               <div className="space-y-2">
                 <p className="text-sm font-medium text-[#1f1b16]">
                   {t.volunteer.pickupChecklistTitle}

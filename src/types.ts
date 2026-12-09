@@ -55,6 +55,10 @@ export interface FoodQualityAnalysis {
   isFood: boolean;
   detectedFoodTitle: string;
   detectedCategory: FoodCategory;
+  estimatedPortions: number;
+  estimatedMinutesSinceCooked: number;
+  estimatedTempControlled: boolean;
+  suggestedDietaryTags: DietaryTag[];
   qualityGrade: 'Fresh / Safe' | 'Needs Check' | 'Unsafe / Blocked';
   qualityScore: number;
   confidence: number;
@@ -239,7 +243,11 @@ export interface RelayDonation {
   volunteerMessages?: VolunteerMessage[];
   liveTracking?: LiveTrackingState;
   pickupChecklist: PickupChecklist;
+  pickupPhotoDataUrl?: string;
+  pickupAiAnalysis?: FoodQualityAnalysis;
   hubChecklist: HubChecklist;
+  hubPhotoDataUrl?: string;
+  hubAiAnalysis?: FoodQualityAnalysis;
   rejectionReason: string | null;
   platePassCode: string;
   platePasses: PlatePass[];

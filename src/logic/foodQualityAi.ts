@@ -1,4 +1,5 @@
 import type {
+  DietaryTag,
   DonorSource,
   FoodCategory,
   FoodQualityAnalysis,
@@ -10,28 +11,30 @@ import {
   formatClockTime,
 } from './safetyAndMatching';
 
-export type CloudAiProvider = 'local-clip' | 'gemini' | 'groq' | 'openrouter';
+export type CloudAiProvider = 'local-siglip' | 'gemini' | 'groq' | 'openrouter';
 
 const PROVIDER_STORAGE = 'plate_relay_ai_provider';
 const KEY_STORAGE_PREFIX = 'plate_relay_ai_key_';
 
 export function getSavedAiConfig(): { provider: CloudAiProvider; apiKey: string } {
   try {
-    const provider = (localStorage.getItem(PROVIDER_STORAGE) as CloudAiProvider) || 'local-clip';
+    const raw = localStorage.getItem(PROVIDER_STORAGE);
+    const provider: CloudAiProvider =
+      raw === 'gemini' || raw === 'groq' || raw === 'openrouter' ? raw : 'local-siglip';
     const apiKey =
-      provider === 'local-clip'
+      provider === 'local-siglip'
         ? ''
         : localStorage.getItem(`${KEY_STORAGE_PREFIX}${provider}`) || '';
     return { provider, apiKey };
   } catch {
-    return { provider: 'local-clip', apiKey: '' };
+    return { provider: 'local-siglip', apiKey: '' };
   }
 }
 
 export function saveAiConfig(provider: CloudAiProvider, apiKey: string): void {
   try {
     localStorage.setItem(PROVIDER_STORAGE, provider);
-    if (provider !== 'local-clip') {
+    if (provider !== 'local-siglip') {
       const cleaned = apiKey.trim();
       if (cleaned) {
         localStorage.setItem(`${KEY_STORAGE_PREFIX}${provider}`, cleaned);
@@ -45,28 +48,48 @@ export function saveAiConfig(provider: CloudAiProvider, apiKey: string): void {
 }
 
 type ZeroShotResult = { label: string; score: number }[];
-type ClipClassifierFn = (
+type VisionClassifierFn = (
   image: string,
   labels: string[],
   options?: { hypothesis_template?: string }
 ) => Promise<ZeroShotResult>;
 
-let cachedClipPromise: Promise<ClipClassifierFn> | null = null;
+let cachedVisionPromise: Promise<VisionClassifierFn> | null = null;
 
-async function getClipVisionModel(
+async function getSiglipVisionModel(
   onStatus?: (msg: string) => void
-): Promise<ClipClassifierFn> {
-  if (!cachedClipPromise) {
-    cachedClipPromise = (async () => {
-      onStatus?.('Initializing CLIP Vision-Language AI…');
+): Promise<VisionClassifierFn> {
+  if (!cachedVisionPromise) {
+    cachedVisionPromise = (async () => {
+      onStatus?.('Initializing Google SigLIP Vision AI…');
       const transformers = await import('@huggingface/transformers');
       transformers.env.allowLocalModels = false;
       transformers.env.useBrowserCache = true;
 
+      // Serve ONNX Runtime WASM from local /ort/ instead of external CDN
+      const onnxWasm = (transformers.env.backends as {
+        onnx?: {
+          wasm?: {
+            wasmPaths?: string | { mjs?: string; wasm?: string };
+            numThreads?: number;
+            proxy?: boolean;
+          };
+        };
+      })?.onnx?.wasm;
+      if (onnxWasm && typeof window !== 'undefined') {
+        const base = window.location.origin;
+        onnxWasm.wasmPaths = {
+          mjs: `${base}/ort/ort-wasm-simd-threaded.asyncify.mjs`,
+          wasm: `${base}/ort/ort-wasm-simd-threaded.asyncify.wasm`,
+        };
+        onnxWasm.numThreads = 1;
+        onnxWasm.proxy = false;
+      }
+
       const fileProgress = new Map<string, number>();
       const pipe = await transformers.pipeline(
         'zero-shot-image-classification',
-        'Xenova/clip-vit-base-patch32',
+        'Xenova/siglip-base-patch16-224',
         {
           dtype: 'q8',
           progress_callback: (info) => {
@@ -74,9 +97,9 @@ async function getClipVisionModel(
               fileProgress.set(info.file, info.progress);
               const vals = Array.from(fileProgress.values());
               const avg = Math.round(vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length));
-              onStatus?.(`Downloading CLIP Vision AI (${avg}% · cached once)…`);
+              onStatus?.(`Downloading SigLIP Vision AI (${avg}% · cached once)…`);
             } else if (info.status === 'ready') {
-              onStatus?.('Analyzing photo with CLIP Vision AI…');
+              onStatus?.('Analyzing food photo with Google SigLIP AI…');
             }
           },
         }
@@ -91,31 +114,42 @@ async function getClipVisionModel(
         return out as ZeroShotResult;
       };
     })().catch((err) => {
-      cachedClipPromise = null;
+      cachedVisionPromise = null;
       throw err;
     });
   } else {
-    onStatus?.('Analyzing photo with CLIP Vision AI…');
+    onStatus?.('Analyzing food photo with Google SigLIP AI…');
   }
-  return cachedClipPromise;
+  return cachedVisionPromise;
 }
 
-function inspectCanvasLightingAndSharpness(dataUrl: string): Promise<{
+function inspectCanvasVisualMetrics(dataUrl: string): Promise<{
   lightingOk: boolean;
   sharpnessOk: boolean;
+  pixelSpoilageRisk: 'low' | 'moderate' | 'high';
   note: string;
 }> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onerror = () =>
-      resolve({ lightingOk: true, sharpnessOk: true, note: 'Image checks skipped' });
+      resolve({
+        lightingOk: true,
+        sharpnessOk: true,
+        pixelSpoilageRisk: 'low',
+        note: 'Image checks skipped',
+      });
     img.onload = () => {
       const canvas = document.createElement('canvas');
       canvas.width = 160;
       canvas.height = 160;
       const ctx = canvas.getContext('2d');
       if (!ctx) {
-        resolve({ lightingOk: true, sharpnessOk: true, note: 'Image checks skipped' });
+        resolve({
+          lightingOk: true,
+          sharpnessOk: true,
+          pixelSpoilageRisk: 'low',
+          note: 'Image checks skipped',
+        });
         return;
       }
       ctx.drawImage(img, 0, 0, 160, 160);
@@ -123,14 +157,27 @@ function inspectCanvasLightingAndSharpness(dataUrl: string): Promise<{
 
       let lumSum = 0;
       let edgeDiffSum = 0;
+      let moldGreyGreenPixels = 0;
       let samples = 0;
 
       for (let y = 0; y < 160; y += 2) {
         for (let x = 0; x < 160; x += 2) {
           const idx = (y * 160 + x) * 4;
-          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
           lumSum += lum;
           samples += 1;
+
+          // Detect desaturated blue-green/olive mold fuzz (never triggers on warm red/yellow/brown spices)
+          const sat = max === 0 ? 0 : (max - min) / max;
+          if (g > r + 14 && b >= r && lum > 55 && lum < 190 && sat < 0.38) {
+            moldGreyGreenPixels += 1;
+          }
 
           if (x + 2 < 160) {
             const nextIdx = (y * 160 + (x + 2)) * 4;
@@ -143,17 +190,23 @@ function inspectCanvasLightingAndSharpness(dataUrl: string): Promise<{
 
       const avgLum = lumSum / Math.max(1, samples);
       const avgEdge = edgeDiffSum / Math.max(1, samples);
+      const moldRatio = moldGreyGreenPixels / Math.max(1, samples);
+
       const lightingOk = avgLum >= 36 && avgLum <= 245;
       const sharpnessOk = avgEdge >= 4.5;
+      const pixelSpoilageRisk: 'low' | 'moderate' | 'high' =
+        moldRatio > 0.24 ? 'high' : moldRatio > 0.12 ? 'moderate' : 'low';
 
       const issues: string[] = [];
       if (!lightingOk) issues.push(avgLum < 36 ? 'photo too dark' : 'overexposed');
       if (!sharpnessOk) issues.push('blurry focus');
+      if (pixelSpoilageRisk !== 'low') issues.push('unusual grey-green mold/surface tint');
 
       resolve({
         lightingOk,
         sharpnessOk,
-        note: issues.length ? issues.join(' · ') : 'Clear lighting and focus',
+        pixelSpoilageRisk,
+        note: issues.length ? issues.join(' · ') : 'Clear lighting and natural food colors',
       });
     };
     img.src = dataUrl;
@@ -166,6 +219,10 @@ function finalizeBoundedAnalysis(params: {
   isFood: boolean;
   detectedFoodTitle: string;
   detectedCategory: FoodCategory;
+  estimatedPortions: number;
+  estimatedMinutesSinceCooked: number;
+  estimatedTempControlled: boolean;
+  suggestedDietaryTags: DietaryTag[];
   qualityScore: number;
   confidence: number;
   topLabels: { label: string; probability: number }[];
@@ -176,8 +233,6 @@ function finalizeBoundedAnalysis(params: {
   isPartlyEaten: boolean;
   summary: string;
   donorSource: DonorSource;
-  minutesSinceCooked: number;
-  keptTempControlled: boolean;
 }): FoodQualityAnalysis {
   const now = Date.now();
   const flags: SafetyFlag[] = [];
@@ -237,8 +292,8 @@ function finalizeBoundedAnalysis(params: {
   const safety = evaluateSafetyRules({
     foodCategory: params.detectedCategory,
     donorSource: params.donorSource,
-    minutesSinceCooked: params.minutesSinceCooked,
-    keptTempControlled: params.keptTempControlled,
+    minutesSinceCooked: params.estimatedMinutesSinceCooked,
+    keptTempControlled: params.estimatedTempControlled,
     aiFlags: flags,
     aiSafeMinutesCap: params.isFood ? params.rawSafeMinutes : 0,
   });
@@ -255,6 +310,10 @@ function finalizeBoundedAnalysis(params: {
     isFood: params.isFood,
     detectedFoodTitle: params.detectedFoodTitle,
     detectedCategory: params.detectedCategory,
+    estimatedPortions: params.estimatedPortions,
+    estimatedMinutesSinceCooked: params.estimatedMinutesSinceCooked,
+    estimatedTempControlled: params.estimatedTempControlled,
+    suggestedDietaryTags: params.suggestedDietaryTags,
     qualityGrade,
     qualityScore: params.isFood ? params.qualityScore : 0,
     confidence: params.confidence,
@@ -275,6 +334,10 @@ interface CloudVisionJson {
   isFood?: boolean;
   detectedFoodTitle?: string;
   detectedCategory?: FoodCategory;
+  estimatedPortions?: number;
+  estimatedMinutesSinceCooked?: number;
+  keptTempControlled?: boolean;
+  suggestedDietaryTags?: DietaryTag[];
   qualityScore?: number;
   spoilageRisk?: 'low' | 'moderate' | 'high';
   isRawProhibited?: boolean;
@@ -294,6 +357,10 @@ const VISION_JSON_PROMPT = [
   '  "isFood": boolean,',
   '  "detectedFoodTitle": string (e.g. "Vegetable Rice & Curry" or "Screenshot / Certificate (Not Food)"),',
   '  "detectedCategory": "cooked" | "bakery" | "packaged" | "produce",',
+  '  "estimatedPortions": number (1 to 60, estimated servings visible in image),',
+  '  "estimatedMinutesSinceCooked": number (0 for produce/packaged, 15-60 for fresh cooked/bakery),',
+  '  "keptTempControlled": boolean (true if hot warmer, insulated box, or chilled display visible),',
+  '  "suggestedDietaryTags": array of strings from ["Veg", "Halal", "No Beef", "No Pork", "Dairy-Free"],',
   '  "qualityScore": number (0 if not food or spoiled, 1-100 if food),',
   '  "spoilageRisk": "low" | "moderate" | "high",',
   '  "isRawProhibited": boolean (true if raw fish, raw meat, or raw seafood),',
@@ -311,8 +378,6 @@ async function analyzeWithCloudVlm(params: {
   apiKey: string;
   photoDataUrl: string;
   donorSource: DonorSource;
-  minutesSinceCooked: number;
-  keptTempControlled: boolean;
 }): Promise<FoodQualityAnalysis> {
   let rawText = '';
   let modelLabel = '';
@@ -399,8 +464,25 @@ async function analyzeWithCloudVlm(params: {
       ? parsed.detectedCategory
       : 'cooked';
 
+  const allowedTags: DietaryTag[] = ['Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
+  const validSuggestedTags = Array.isArray(parsed.suggestedDietaryTags)
+    ? parsed.suggestedDietaryTags.filter((t): t is DietaryTag => allowedTags.includes(t))
+    : [];
+  const estimatedPortions = Math.max(1, Math.min(80, Math.round(parsed.estimatedPortions ?? 8)));
+  const estimatedMinutesSinceCooked = Math.max(
+    0,
+    Math.min(
+      240,
+      Math.round(
+        parsed.estimatedMinutesSinceCooked ??
+          (category === 'produce' || category === 'packaged' ? 0 : 15)
+      )
+    )
+  );
+  const estimatedTempControlled = Boolean(parsed.keptTempControlled);
+
   const spec = FIXED_MAX_WINDOW_MINUTES[category];
-  const ceiling = params.keptTempControlled ? spec.tempControlled : spec.ambient;
+  const ceiling = estimatedTempControlled ? spec.tempControlled : spec.ambient;
   const rawSafeMinutes =
     !isFood || parsed.isRawProhibited || parsed.isPartlyEaten || parsed.spoilageRisk === 'high'
       ? 0
@@ -412,6 +494,10 @@ async function analyzeWithCloudVlm(params: {
     isFood,
     detectedFoodTitle: parsed.detectedFoodTitle || (isFood ? 'Food batch' : 'Non-food image'),
     detectedCategory: category,
+    estimatedPortions,
+    estimatedMinutesSinceCooked,
+    estimatedTempControlled,
+    suggestedDietaryTags: validSuggestedTags.length ? validSuggestedTags : ['Veg'],
     qualityScore: isFood ? Math.max(0, Math.min(100, Math.round(parsed.qualityScore ?? 80))) : 0,
     confidence: 0.92,
     topLabels: [{ label: parsed.detectedFoodTitle || category, probability: 0.92 }],
@@ -427,73 +513,58 @@ async function analyzeWithCloudVlm(params: {
     isPartlyEaten: Boolean(parsed.isPartlyEaten),
     summary: parsed.summary || 'Completed multimodal food quality analysis.',
     donorSource: params.donorSource,
-    minutesSinceCooked: params.minutesSinceCooked,
-    keptTempControlled: params.keptTempControlled,
   });
 }
 
-async function analyzeWithClipVisionLocal(params: {
+async function analyzeWithSiglipLocal(params: {
   photoDataUrl: string;
   donorSource: DonorSource;
   minutesSinceCooked: number;
   keptTempControlled: boolean;
-  containerSealedConfirmed: boolean;
   onStatus?: (msg: string) => void;
 }): Promise<FoodQualityAnalysis> {
   const [classifier, pixelCheck] = await Promise.all([
-    getClipVisionModel(params.onStatus),
-    inspectCanvasLightingAndSharpness(params.photoDataUrl),
+    getSiglipVisionModel(params.onStatus),
+    inspectCanvasVisualMetrics(params.photoDataUrl),
   ]);
 
   params.onStatus?.('Checking if photo contains real food…');
 
-  const LABEL_NON_FOOD =
-    'a computer screenshot, certificate, text document, website, person, or non-food object';
-  const LABEL_COOKED =
-    'a real photograph of cooked hot meal, rice and curry, noodles, or prepared dish';
-  const LABEL_BAKERY =
-    'a real photograph of baked bread, buns, pastries, muffins, or cake';
-  const LABEL_PRODUCE =
-    'a real photograph of fresh whole uncut fruits or vegetables';
-  const LABEL_PACKAGED =
-    'a real photograph of factory-sealed packaged food, cans, or sealed food cartons';
-  const LABEL_RAW =
-    'a real photograph of raw uncooked fish, raw meat, raw chicken, or raw seafood';
+  const siglipOpts = { hypothesis_template: 'This is a photo of {}.' };
 
-  const typeResults = await classifier(
+  const LABEL_FOOD = 'food or a meal';
+  const LABEL_SCREEN = 'a computer screenshot or certificate';
+  const LABEL_NON_FOOD = 'a person or non-food object';
+
+  const screenResults = await classifier(
     params.photoDataUrl,
-    [
-      LABEL_NON_FOOD,
-      LABEL_COOKED,
-      LABEL_BAKERY,
-      LABEL_PRODUCE,
-      LABEL_PACKAGED,
-      LABEL_RAW,
-    ],
-    { hypothesis_template: '{}' }
+    [LABEL_FOOD, LABEL_SCREEN, LABEL_NON_FOOD],
+    siglipOpts
   );
 
-  const nonFoodScore =
-    typeResults.find((r) => r.label === LABEL_NON_FOOD)?.score ?? 0;
-  const rawScore = typeResults.find((r) => r.label === LABEL_RAW)?.score ?? 0;
-  const topType = typeResults[0];
+  const foodScore = screenResults.find((r) => r.label === LABEL_FOOD)?.score ?? 0;
+  const screenScore = screenResults.find((r) => r.label === LABEL_SCREEN)?.score ?? 0;
+  const otherScore = screenResults.find((r) => r.label === LABEL_NON_FOOD)?.score ?? 0;
+  const nonFoodMax = Math.max(screenScore, otherScore);
 
-  const isFood =
-    topType?.label !== LABEL_NON_FOOD &&
-    nonFoodScore < 0.35 &&
-    1 - nonFoodScore >= 0.65;
+  const isFood = screenResults[0]?.label === LABEL_FOOD && foodScore > nonFoodMax;
 
   if (!isFood) {
+    const confidenceNorm = Math.min(0.99, Math.max(0.7, nonFoodMax / Math.max(1e-6, nonFoodMax + foodScore)));
     return finalizeBoundedAnalysis({
       provider: 'clip-vision-local',
-      modelLabel: 'CLIP ViT-B/32 Vision-Language AI (Free On-Device)',
+      modelLabel: 'Google SigLIP Vision AI (Free On-Device)',
       isFood: false,
       detectedFoodTitle: 'Non-food image / screenshot',
       detectedCategory: 'cooked',
+      estimatedPortions: 0,
+      estimatedMinutesSinceCooked: params.minutesSinceCooked,
+      estimatedTempControlled: params.keptTempControlled,
+      suggestedDietaryTags: [],
       qualityScore: 0,
-      confidence: nonFoodScore,
+      confidence: confidenceNorm,
       topLabels: [
-        { label: 'Non-food / screenshot / text', probability: nonFoodScore },
+        { label: screenScore >= otherScore ? 'Screenshot / document' : 'Non-food object', probability: confidenceNorm },
       ],
       visualChecks: {
         lightingOk: pixelCheck.lightingOk,
@@ -505,26 +576,20 @@ async function analyzeWithClipVisionLocal(params: {
       containerSealedLikely: false,
       isRawProhibited: false,
       isPartlyEaten: false,
-      summary: `Blocked: Image appears to be a non-food object, document, or screenshot (${Math.round(
-        nonFoodScore * 100
-      )}% match), not a food batch.`,
+      summary: `Blocked: Image appears to be a ${
+        screenScore >= otherScore ? 'screenshot, document, or certificate' : 'non-food object'
+      }, not a food batch.`,
       donorSource: params.donorSource,
-      minutesSinceCooked: params.minutesSinceCooked,
-      keptTempControlled: params.keptTempControlled,
     });
   }
 
-  // Run freshness, packaging, and dish identification in parallel
-  params.onStatus?.('Evaluating food freshness, safety & packaging…');
+  params.onStatus?.('Identifying dish, category, portions, safety & packaging…');
 
-  const LABEL_FRESH = 'clean, fresh, wholesome, appetizing food safe to eat';
-  const LABEL_SPOILED = 'spoiled, moldy, rotten, burnt, slimy, or contaminated food';
-  const LABEL_LEFTOVER = 'half-eaten food scraps or messy leftovers on a used plate';
-
-  const LABEL_SEALED =
-    'food packed inside a closed container, covered box, foil lid, or sealed wrapper';
-  const LABEL_OPEN =
-    'uncovered exposed food in an open bowl, open tray, or open pot without a lid';
+  const CAT_COOKED = 'cooked meal';
+  const CAT_BAKERY = 'bread or bakery pastry';
+  const CAT_PRODUCE = 'fresh fruit or vegetables';
+  const CAT_PACKAGED = 'packaged canned food';
+  const CAT_RAW = 'raw uncooked meat or raw fish';
 
   const DISH_LABELS = [
     'rice and curry',
@@ -535,63 +600,115 @@ async function analyzeWithClipVisionLocal(params: {
     'fresh fruit',
     'fresh vegetables',
     'packaged snacks or sealed food',
-    'raw fish or raw meat',
     'soup or stew',
     'sandwiches or wraps',
+    'raw uncooked fish or raw meat',
   ];
 
-  const [qualityResults, sealResults, dishResults] = await Promise.all([
-    classifier(params.photoDataUrl, [LABEL_FRESH, LABEL_SPOILED, LABEL_LEFTOVER], {
-      hypothesis_template: 'This is a photo of {}',
-    }),
-    classifier(params.photoDataUrl, [LABEL_SEALED, LABEL_OPEN], {
-      hypothesis_template: 'This shows {}',
-    }),
-    classifier(params.photoDataUrl, DISH_LABELS, {
-      hypothesis_template: 'This is a photo of {}',
-    }),
-  ]);
+  const LABEL_MOLDY = 'moldy food covered in green fuzz mold';
+  const LABEL_ROTTEN = 'rotten decaying garbage food';
+  const LABEL_SEALED = 'food sealed in a closed container, box, or wrapper';
+  const LABEL_OPEN = 'uncovered food on an open plate or open bowl';
 
+  const LABEL_SMALL = 'a small single plate of 2 to 4 servings';
+  const LABEL_MEDIUM = 'a medium tray or several packs of 6 to 10 servings';
+  const LABEL_LARGE = 'a large catering tray of 12 to 20 servings';
+
+  const LABEL_VEG = 'vegetarian food without meat';
+  const LABEL_MEAT = 'meat, chicken, or fish dish';
+
+  const [catResults, dishResults, spoilResults, sealResults, portionResults, dietResults] =
+    await Promise.all([
+      classifier(
+        params.photoDataUrl,
+        [CAT_COOKED, CAT_BAKERY, CAT_PRODUCE, CAT_PACKAGED, CAT_RAW],
+        siglipOpts
+      ),
+      classifier(params.photoDataUrl, DISH_LABELS, siglipOpts),
+      classifier(params.photoDataUrl, [LABEL_MOLDY, LABEL_ROTTEN], siglipOpts),
+      classifier(params.photoDataUrl, [LABEL_SEALED, LABEL_OPEN], siglipOpts),
+      classifier(params.photoDataUrl, [LABEL_SMALL, LABEL_MEDIUM, LABEL_LARGE], siglipOpts),
+      classifier(params.photoDataUrl, [LABEL_VEG, LABEL_MEAT], siglipOpts),
+    ]);
+
+  const topCat = catResults[0]?.label || CAT_COOKED;
   let detectedCategory: FoodCategory = 'cooked';
-  if (topType.label === LABEL_BAKERY) detectedCategory = 'bakery';
-  else if (topType.label === LABEL_PRODUCE) detectedCategory = 'produce';
-  else if (topType.label === LABEL_PACKAGED) detectedCategory = 'packaged';
+  if (topCat === CAT_BAKERY) detectedCategory = 'bakery';
+  else if (topCat === CAT_PRODUCE) detectedCategory = 'produce';
+  else if (topCat === CAT_PACKAGED) detectedCategory = 'packaged';
 
+  const cookedScore = catResults.find((r) => r.label === CAT_COOKED)?.score ?? 0;
+  const rawScore = catResults.find((r) => r.label === CAT_RAW)?.score ?? 0;
+
+  // Only flag raw prohibited when raw meat/fish clearly beats cooked/prepared food
   const isRawProhibited =
-    topType.label === LABEL_RAW ||
-    rawScore > 0.35 ||
-    dishResults[0]?.label === 'raw fish or raw meat';
+    (topCat === CAT_RAW && rawScore > cookedScore * 1.5) ||
+    dishResults[0]?.label === 'raw uncooked fish or raw meat';
 
-  const freshScore = qualityResults.find((r) => r.label === LABEL_FRESH)?.score ?? 0.5;
-  const spoiledScore = qualityResults.find((r) => r.label === LABEL_SPOILED)?.score ?? 0;
-  const leftoverScore = qualityResults.find((r) => r.label === LABEL_LEFTOVER)?.score ?? 0;
-  const sealedScore = sealResults.find((r) => r.label === LABEL_SEALED)?.score ?? 0.5;
+  const moldScore = spoilResults.find((r) => r.label === LABEL_MOLDY)?.score ?? 0;
+  const rottenScore = spoilResults.find((r) => r.label === LABEL_ROTTEN)?.score ?? 0;
 
-  const isPartlyEaten = leftoverScore > freshScore || leftoverScore > 0.38;
-  const spoilageRisk: 'low' | 'moderate' | 'high' =
-    spoiledScore > freshScore || spoiledScore > 0.32
-      ? 'high'
-      : spoiledScore > 0.18
-      ? 'moderate'
-      : 'low';
+  // SigLIP absolute sigmoid thresholds (>0.05 indicates strong actual mold/rot visual signal)
+  let spoilageRisk: 'low' | 'moderate' | 'high' = pixelCheck.pixelSpoilageRisk;
+  if (moldScore >= 0.08 || rottenScore >= 0.12) {
+    spoilageRisk = 'high';
+  } else if ((moldScore >= 0.03 || rottenScore >= 0.05) && spoilageRisk === 'low') {
+    spoilageRisk = 'moderate';
+  }
 
+  const sealedScore = sealResults.find((r) => r.label === LABEL_SEALED)?.score ?? 0;
+  const openScore = sealResults.find((r) => r.label === LABEL_OPEN)?.score ?? 0;
   const containerSealedLikely =
-    params.containerSealedConfirmed || sealedScore >= 0.55 || detectedCategory === 'packaged' || detectedCategory === 'produce';
+    detectedCategory === 'packaged' ||
+    detectedCategory === 'produce' ||
+    sealedScore >= openScore;
 
-  const rawDish = dishResults[0]?.label || detectedCategory;
+  const topPortionLabel = portionResults[0]?.label;
+  const estimatedPortions =
+    topPortionLabel === LABEL_LARGE ? 14 : topPortionLabel === LABEL_MEDIUM ? 8 : 4;
+
+  const vegScore = dietResults.find((r) => r.label === LABEL_VEG)?.score ?? 0;
+  const meatScore = dietResults.find((r) => r.label === LABEL_MEAT)?.score ?? 0;
+  const isVegLikely =
+    detectedCategory === 'produce' ||
+    detectedCategory === 'bakery' ||
+    vegScore >= meatScore;
+
+  const suggestedDietaryTags: DietaryTag[] = isVegLikely
+    ? detectedCategory === 'produce' || detectedCategory === 'bakery'
+      ? ['Veg', 'Halal', 'Dairy-Free']
+      : ['Veg', 'Halal', 'No Beef', 'No Pork']
+    : ['Halal', 'No Pork'];
+
+  const estimatedMinutesSinceCooked =
+    detectedCategory === 'produce' || detectedCategory === 'packaged'
+      ? 0
+      : spoilageRisk === 'moderate'
+      ? 45
+      : detectedCategory === 'bakery'
+      ? 30
+      : 15;
+  const estimatedTempControlled = params.keptTempControlled;
+
+  const rawDish = dishResults[0]?.label || topCat;
   const detectedFoodTitle = rawDish.charAt(0).toUpperCase() + rawDish.slice(1);
 
-  // Quality score out of 100
-  let qualityScore = Math.round(52 + freshScore * 46 - spoiledScore * 45 - leftoverScore * 35);
-  if (!pixelCheck.lightingOk) qualityScore -= 12;
-  if (!pixelCheck.sharpnessOk) qualityScore -= 10;
-  qualityScore = Math.max(5, Math.min(98, qualityScore));
+  // Relative confidence across category candidates (softmax-style normalization of SigLIP scores)
+  const catSum = catResults.reduce((s, r) => s + r.score, 0);
+  const catConfidence = catSum > 0 ? (catResults[0]?.score ?? 0) / catSum : 0.75;
+
+  let qualityScore = Math.round(74 + Math.min(20, catConfidence * 20));
+  if (!pixelCheck.lightingOk) qualityScore -= 14;
+  if (!pixelCheck.sharpnessOk) qualityScore -= 12;
+  if (spoilageRisk === 'moderate') qualityScore -= 20;
+  if (spoilageRisk === 'high' || isRawProhibited) qualityScore = 20;
+  qualityScore = Math.max(10, Math.min(96, qualityScore));
 
   const spec = FIXED_MAX_WINDOW_MINUTES[detectedCategory];
-  const ceiling = params.keptTempControlled ? spec.tempControlled : spec.ambient;
+  const ceiling = estimatedTempControlled ? spec.tempControlled : spec.ambient;
 
   let rawSafeMinutes = ceiling;
-  if (isRawProhibited || isPartlyEaten || spoilageRisk === 'high') {
+  if (isRawProhibited || spoilageRisk === 'high') {
     rawSafeMinutes = 0;
   } else if (spoilageRisk === 'moderate' || !pixelCheck.lightingOk || !pixelCheck.sharpnessOk) {
     rawSafeMinutes = Math.min(ceiling, 60);
@@ -600,23 +717,23 @@ async function analyzeWithClipVisionLocal(params: {
   }
 
   const summary = isRawProhibited
-    ? `Detected raw fish/meat (${detectedFoodTitle}). Blocked by food-safety rules.`
-    : isPartlyEaten
-    ? `Detected half-eaten leftover scraps — cannot be shared.`
+    ? `Detected raw uncooked fish or meat (${detectedFoodTitle}). Blocked by food-safety rules.`
     : spoilageRisk === 'high'
-    ? `CLIP Vision flagged potential spoilage/mold (${Math.round(spoiledScore * 100)}%). Do not share.`
-    : `Identified "${detectedFoodTitle}" (${detectedCategory}) · Freshness ${Math.round(
-        freshScore * 100
-      )}% · Safe window ${rawSafeMinutes}m max.`;
+    ? `Visual inspection flagged possible spoilage or mold. Do not share.`
+    : `Identified "${detectedFoodTitle}" (${detectedCategory}, ~${estimatedPortions} portions) · Safe window ${rawSafeMinutes}m max.`;
 
   return finalizeBoundedAnalysis({
     provider: 'clip-vision-local',
-    modelLabel: 'CLIP ViT-B/32 Vision-Language AI (Free On-Device)',
+    modelLabel: 'Google SigLIP Vision AI (Free On-Device)',
     isFood: true,
     detectedFoodTitle,
     detectedCategory,
+    estimatedPortions,
+    estimatedMinutesSinceCooked,
+    estimatedTempControlled,
+    suggestedDietaryTags,
     qualityScore,
-    confidence: Math.max(topType?.score ?? 0.5, dishResults[0]?.score ?? 0.5),
+    confidence: Math.min(0.98, Math.max(0.62, catConfidence)),
     topLabels: dishResults.slice(0, 3).map((d) => ({
       label: d.label,
       probability: d.score,
@@ -625,16 +742,41 @@ async function analyzeWithClipVisionLocal(params: {
       lightingOk: pixelCheck.lightingOk,
       sharpnessOk: pixelCheck.sharpnessOk,
       spoilageRisk,
-      note: `${pixelCheck.note} · Freshness confidence ${Math.round(freshScore * 100)}%`,
+      note: pixelCheck.note,
     },
     rawSafeMinutes,
     containerSealedLikely,
     isRawProhibited,
-    isPartlyEaten,
+    isPartlyEaten: false,
     summary,
     donorSource: params.donorSource,
-    minutesSinceCooked: params.minutesSinceCooked,
-    keptTempControlled: params.keptTempControlled,
+  });
+}
+
+export async function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read photo file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const maxWidth = 640;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
   });
 }
 
@@ -647,7 +789,7 @@ export async function analyzeFoodPhotoQuality(params: {
   onStatus?: (msg: string) => void;
 }): Promise<FoodQualityAnalysis> {
   const { provider, apiKey } = getSavedAiConfig();
-  if (provider !== 'local-clip' && apiKey) {
+  if (provider !== 'local-siglip' && apiKey) {
     try {
       params.onStatus?.(`Analyzing food quality with ${provider} Vision AI…`);
       return await analyzeWithCloudVlm({
@@ -655,13 +797,11 @@ export async function analyzeFoodPhotoQuality(params: {
         apiKey,
         photoDataUrl: params.photoDataUrl,
         donorSource: params.donorSource,
-        minutesSinceCooked: params.minutesSinceCooked,
-        keptTempControlled: params.keptTempControlled,
       });
     } catch {
-      params.onStatus?.('Cloud AI unreachable — switching to CLIP Vision AI…');
+      params.onStatus?.('Cloud AI unreachable — switching to Google SigLIP Vision AI…');
     }
   }
 
-  return analyzeWithClipVisionLocal(params);
+  return analyzeWithSiglipLocal(params);
 }

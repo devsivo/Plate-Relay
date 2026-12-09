@@ -9,15 +9,23 @@ import {
   WarningOctagon,
   Package,
 } from '@phosphor-icons/react';
-import type { RelayDonation } from '../types';
+import type { FoodQualityAnalysis, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { getActivePlatePass } from '../logic/safetyAndMatching';
+import { AiChecklistVerifier } from './AiChecklistVerifier';
 
 interface HubScreenProps {
   t: TranslationPack;
   donation: RelayDonation | null;
   onToggleHubCheck: (key: keyof RelayDonation['hubChecklist']) => void;
+  onVerifyHubWithAi: (result: {
+    photoDataUrl: string;
+    analysis: FoodQualityAnalysis;
+    sealedOk: boolean;
+    looksOk: boolean;
+    withinClockOk: boolean;
+  }) => void;
   onChangeReceivedPortions: (n: number) => void;
   onMarkArrivedAtHub: () => void;
   onConfirmCheckIn: () => void;
@@ -40,6 +48,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   t,
   donation,
   onToggleHubCheck,
+  onVerifyHubWithAi,
   onChangeReceivedPortions,
   onMarkArrivedAtHub,
   onConfirmCheckIn,
@@ -242,10 +251,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               )}
 
               {!isRejected && (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-[#1f1b16]">
-                    {t.hub.quickCheckTitle}
-                  </p>
+                <div className="space-y-3">
+                  <AiChecklistVerifier
+                    roleLabel="Hub arrival AI check"
+                    donation={donation}
+                    photoDataUrl={donation.hubPhotoDataUrl}
+                    analysis={donation.hubAiAnalysis}
+                    disabled={isConfirmedReady || isExpired}
+                    onVerified={onVerifyHubWithAi}
+                  />
+
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-[#1f1b16]">
+                      {t.hub.quickCheckTitle}
+                    </p>
                   {(
                     [
                       { key: 'sealedIntact', label: 'Containers sealed and intact' },
@@ -280,6 +299,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       </button>
                     );
                   })}
+                  </div>
                 </div>
               )}
 

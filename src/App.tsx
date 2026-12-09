@@ -14,10 +14,14 @@ import {
   X,
   Trash,
   CircleHalf,
+  Monitor,
+  Sun,
+  Moon,
 } from '@phosphor-icons/react';
 import type {
   DietaryTag,
   DonorDraft,
+  FoodQualityAnalysis,
   GamificationState,
   Language,
   PhotoPreset,
@@ -58,6 +62,8 @@ import {
   resolveManualLocation,
   type ResolvedLocation,
 } from './logic/location';
+
+type ThemeMode = 'system' | 'light' | 'dark';
 
 const STORAGE_KEY = 'plate_relay_working_state_v2';
 const REAL_BACKUP_KEY = 'plate_relay_real_backup_v2';
@@ -167,6 +173,18 @@ export function App() {
       return false;
     }
   });
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem('plate_relay_theme_mode') as ThemeMode | null;
+      return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+    } catch {
+      return 'system';
+    }
+  });
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
   const [lowDataMode, setLowDataMode] = useState<boolean>(() => {
     try {
       return localStorage.getItem('plate_relay_low_data') === 'true';
@@ -205,20 +223,34 @@ export function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  // Sync root document accessibility attributes (lang, root font scaling, high contrast)
+  // Auto-detect OS/system theme changes in real time
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    setSystemPrefersDark(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const resolvedDark = themeMode === 'dark' || (themeMode === 'system' && systemPrefersDark);
+
+  // Sync root document accessibility & theme attributes (lang, dark, root font scaling, high contrast)
   useEffect(() => {
     document.documentElement.lang = language;
+    document.documentElement.classList.toggle('dark', resolvedDark);
     document.documentElement.classList.toggle('a11y-large-text', largeText);
     document.documentElement.classList.toggle('a11y-high-contrast', highContrast);
     try {
       localStorage.setItem('plate_relay_lang', language);
+      localStorage.setItem('plate_relay_theme_mode', themeMode);
       localStorage.setItem('plate_relay_large_text', String(largeText));
       localStorage.setItem('plate_relay_high_contrast', String(highContrast));
       localStorage.setItem('plate_relay_low_data', String(lowDataMode));
     } catch {
       // ignore storage errors
     }
-  }, [language, largeText, highContrast, lowDataMode]);
+  }, [language, themeMode, resolvedDark, largeText, highContrast, lowDataMode]);
 
   const [gpsError, setGpsError] = useState<string | null>(null);
 
@@ -807,6 +839,67 @@ export function App() {
       ...prev,
       donations: prev.donations.map((d) => (d.id === activeDonation.id ? updater(d) : d)),
     }));
+  };
+
+  const handleVerifyPickupWithAi = (result: {
+    photoDataUrl: string;
+    analysis: FoodQualityAnalysis;
+    sealedOk: boolean;
+    looksOk: boolean;
+    withinClockOk: boolean;
+  }) => {
+    if (!activeDonation) return;
+    const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
+    updateActiveDonation((d) => ({
+      ...d,
+      pickupPhotoDataUrl: result.photoDataUrl,
+      pickupAiAnalysis: result.analysis,
+      pickupChecklist: {
+        containerSealed: result.sealedOk,
+        looksSmellsNormal: result.looksOk,
+        withinClock: result.withinClockOk,
+      },
+      handoverLog: appendLog(
+        d.handoverLog,
+        'Volunteer',
+        vol ? vol.name : 'Volunteer',
+        `AI pickup check: ${result.analysis.qualityGrade}`,
+        `Quality ${result.analysis.qualityScore}/100 · ${result.analysis.summary}`
+      ),
+    }));
+    setAnnouncement(
+      `Volunteer AI pickup check: ${result.analysis.qualityGrade}, quality ${result.analysis.qualityScore} out of 100.`
+    );
+  };
+
+  const handleVerifyHubWithAi = (result: {
+    photoDataUrl: string;
+    analysis: FoodQualityAnalysis;
+    sealedOk: boolean;
+    looksOk: boolean;
+    withinClockOk: boolean;
+  }) => {
+    if (!activeDonation) return;
+    updateActiveDonation((d) => ({
+      ...d,
+      hubPhotoDataUrl: result.photoDataUrl,
+      hubAiAnalysis: result.analysis,
+      hubChecklist: {
+        sealedIntact: result.sealedOk,
+        looksSmellsNormal: result.looksOk,
+        clockGreenOrAcceptable: result.withinClockOk,
+      },
+      handoverLog: appendLog(
+        d.handoverLog,
+        'Hub Steward',
+        d.hubName,
+        `AI arrival check: ${result.analysis.qualityGrade}`,
+        `Quality ${result.analysis.qualityScore}/100 · ${result.analysis.summary}`
+      ),
+    }));
+    setAnnouncement(
+      `Hub AI arrival check: ${result.analysis.qualityGrade}, quality ${result.analysis.qualityScore} out of 100.`
+    );
   };
 
   // Volunteer Actions
@@ -1466,6 +1559,54 @@ export function App() {
             <button
               type="button"
               onClick={() => {
+                const next: ThemeMode =
+                  themeMode === 'system'
+                    ? 'light'
+                    : themeMode === 'light'
+                    ? 'dark'
+                    : 'system';
+                setThemeMode(next);
+                const label =
+                  next === 'system'
+                    ? `System auto (${systemPrefersDark ? 'Dark' : 'Light'})`
+                    : next === 'dark'
+                    ? 'Dark'
+                    : 'Light';
+                setAnnouncement(`Theme set to ${label}`);
+              }}
+              aria-label={`Theme: ${
+                themeMode === 'system'
+                  ? `System auto (${resolvedDark ? 'Dark' : 'Light'})`
+                  : themeMode === 'dark'
+                  ? 'Dark'
+                  : 'Light'
+              }. Click to switch theme`}
+              title={
+                themeMode === 'system'
+                  ? `System theme (${resolvedDark ? 'Dark' : 'Light'})`
+                  : `Theme: ${themeMode}`
+              }
+              className={`h-10 px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border text-xs font-medium transition-colors ${
+                themeMode !== 'system'
+                  ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
+                  : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10 hover:text-[#1f1b16] hover:bg-[#efe9df]'
+              }`}
+            >
+              {themeMode === 'system' ? (
+                <Monitor className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
+              ) : themeMode === 'dark' ? (
+                <Moon className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
+              ) : (
+                <Sun className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
+              )}
+              <span className="hidden lg:inline">
+                {themeMode === 'system' ? 'Auto' : themeMode === 'dark' ? 'Dark' : 'Light'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
                 setLargeText((v) => {
                   const next = !v;
                   setAnnouncement(next ? 'Large text enabled' : 'Large text disabled');
@@ -1684,6 +1825,7 @@ export function App() {
             pledgedForecastIds={workingState.pledgedForecastIds}
             gpsError={gpsError}
             onToggleChecklist={handleTogglePickupChecklist}
+            onVerifyPickupWithAi={handleVerifyPickupWithAi}
             onAcceptLeg={handleAcceptLeg}
             onDeclineLeg={handleDeclineLeg}
             onCompleteDropoff={handleCompleteDropoff}
@@ -1703,6 +1845,7 @@ export function App() {
             t={t}
             donation={activeDonation}
             onToggleHubCheck={handleToggleHubChecklist}
+            onVerifyHubWithAi={handleVerifyHubWithAi}
             onChangeReceivedPortions={(n) =>
               updateActiveDonation((d) => ({ ...d, portionsConfirmed: n }))
             }

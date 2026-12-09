@@ -5,6 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Plate Relay — Colombo Surplus Food Redistribution</title>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('plate_relay_theme_mode') || 'system';
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+          if (isDark) document.documentElement.classList.add('dark');
+          if (localStorage.getItem('plate_relay_large_text') === 'true') {
+            document.documentElement.classList.add('a11y-large-text');
+          }
+          if (localStorage.getItem('plate_relay_high_contrast') === 'true') {
+            document.documentElement.classList.add('a11y-high-contrast');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
