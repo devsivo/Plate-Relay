@@ -20,6 +20,7 @@ export type DietaryTag = 'Veg' | 'Non-Veg' | 'Halal' | 'No Beef' | 'No Pork' | '
 export type DonationStage =
   | 'draft'
   | 'searching_matches'
+  | 'awaiting_receiver'
   | 'blocked_unsafe'
   | 'offered_to_volunteer'
   | 'escalated_to_hub'
@@ -190,11 +191,17 @@ export interface MatchedReceiverInfo {
   matchedAtLabel: string;
 }
 
+export type DeliveryLegPhase = 'to_pickup' | 'pickup_check' | 'to_dropoff';
+
 export interface LiveTrackingState {
   active: boolean;
   usingRealGps: boolean;
   lat: number;
   lng: number;
+  pickupLat?: number;
+  pickupLng?: number;
+  dropoffLat?: number;
+  dropoffLng?: number;
   locationLabel: string;
   progressPct: number;
   etaMinutes: number;
@@ -240,6 +247,18 @@ export interface RelayDonation {
   assignedVolunteerId: string | null;
   declinedVolunteerIds: string[];
   matchedReceiver?: MatchedReceiverInfo;
+  receiverDecision?: 'pending' | 'accepted_full' | 'accepted_small';
+  requestedPortions?: number;
+  receiverNotification?: {
+    id: string;
+    title: string;
+    body: string;
+    timestamp: string;
+    read: boolean;
+  };
+  hubAccepted?: boolean;
+  volunteerAccepted?: boolean;
+  deliveryPhase?: DeliveryLegPhase;
   volunteerMessages?: VolunteerMessage[];
   liveTracking?: LiveTrackingState;
   pickupChecklist: PickupChecklist;

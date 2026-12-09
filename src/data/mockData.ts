@@ -595,6 +595,10 @@ export function createDemoScenario(
       deliverByLabel: formatClockTime(deliverByMs),
       assignedVolunteerId: firstEligible?.id || null,
       declinedVolunteerIds: [],
+      hubAccepted: true,
+      volunteerAccepted: false,
+      receiverDecision: 'accepted_full',
+      requestedPortions: preset.portions,
       matchedReceiver: {
         alias: 'Neighbour #N-14',
         area: shortArea,

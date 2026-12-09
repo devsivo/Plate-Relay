@@ -74,6 +74,77 @@ export function getHubCoordinates(hubName: string): { lat: number; lng: number }
   return found ? { lat: found.lat, lng: found.lng } : { lat: 6.9106, lng: 79.8518 };
 }
 
+/**
+ * Computes a realistic pickup coordinate near the hub/donor area so
+ * Google Maps draws an actual street route from Pickup -> Delivery Hub.
+ */
+export function getPickupCoordinates(
+  donorName: string,
+  hubName: string
+): { lat: number; lng: number } {
+  const hub = getHubCoordinates(hubName);
+  let hash = 0;
+  for (let i = 0; i < donorName.length; i += 1) {
+    hash = (hash * 31 + donorName.charCodeAt(i)) | 0;
+  }
+  const latOffset = ((Math.abs(hash) % 7) + 4) * 0.0014 * (hash % 2 === 0 ? 1 : -1);
+  const lngOffset = (((Math.abs(hash >> 3) % 7) + 4) * 0.0014) * ((hash >> 1) % 2 === 0 ? -1 : 1);
+  return {
+    lat: Number((hub.lat + latOffset).toFixed(5)),
+    lng: Number((hub.lng + lngOffset).toFixed(5)),
+  };
+}
+
+export function buildGoogleMapsDirectionsUrl(params: {
+  originLat: number;
+  originLng: number;
+  destLat: number;
+  destLng: number;
+}): string {
+  const { originLat, originLng, destLat, destLng } = params;
+  return `https://www.google.com/maps/dir/?api=1&origin=${originLat},${originLng}&destination=${destLat},${destLng}&travelmode=driving`;
+}
+
+export function buildGoogleMapsEmbedUrl(params: {
+  originLat: number;
+  originLng: number;
+  destLat: number;
+  destLng: number;
+}): string {
+  const { originLat, originLng, destLat, destLng } = params;
+  return `https://maps.google.com/maps?saddr=${originLat},${originLng}&daddr=${destLat},${destLng}&output=embed`;
+}
+
+/**
+ * Returns true once the batch has arrived at the destination Hub
+ * either by stage transition or tracked live location proximity during drop-off drive.
+ */
+export function hasLocationArrived(donation: {
+  stage: string;
+  deliveryPhase?: string;
+  liveTracking?: {
+    progressPct: number;
+    distanceRemainingKm: number;
+  };
+}): boolean {
+  if (
+    donation.stage === 'arrived_at_hub' ||
+    donation.stage === 'ready_for_neighbour' ||
+    donation.stage === 'collected'
+  ) {
+    return true;
+  }
+  if (!donation.liveTracking) return false;
+  // Driving to pickup or inspecting at pickup hasn't reached delivery Hub yet
+  if (donation.deliveryPhase === 'to_pickup' || donation.deliveryPhase === 'pickup_check') {
+    return false;
+  }
+  return (
+    donation.liveTracking.progressPct >= 95 ||
+    donation.liveTracking.distanceRemainingKm <= 0.15
+  );
+}
+
 export interface ResolvedLocation {
   areaLabel: string;
   hubName: string;
