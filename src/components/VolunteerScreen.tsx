@@ -35,6 +35,9 @@ interface VolunteerScreenProps {
   t: TranslationPack;
   donation: RelayDonation | null;
   currentUserId?: string;
+  accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
+  userAreaLabel?: string;
+  onOpenLocationModal?: () => void;
   volunteers: VolunteerCandidate[];
   forecasts: SurplusForecast[];
   pledgedForecastIds: string[];
@@ -75,6 +78,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   t,
   donation,
   currentUserId,
+  accessibleInfo,
+  userAreaLabel,
+  onOpenLocationModal,
   volunteers,
   forecasts,
   pledgedForecastIds,
@@ -191,6 +197,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   );
   const canAcceptLeg = allThreeChecked && pickupAiPassed;
 
+  const isPlaceAccessible =
+    accessibleInfo?.accessible !== false ||
+    Boolean(currentUserId && donation.volunteerUserId === currentUserId);
+
   const isExpired = donation.clockState === 'RED';
   const isSearching = donation.stage === 'searching_matches';
   const isBlocked = donation.stage === 'blocked_unsafe';
@@ -274,9 +284,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       {showAddVol && (
         <form
           onSubmit={handleCreateVolunteer}
-          className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+          className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
         >
-          <div className="sm:col-span-2">
+          <div className="sm:col-span-2 lg:col-span-2">
             <label htmlFor="add-vol-name" className="block text-xs font-medium text-[#5e554a] mb-1">
               Your name
             </label>
@@ -349,7 +359,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         />
       )}
 
-      {latestMessage && !isAtOrPastHub && (
+      {isPlaceAccessible && latestMessage && !isAtOrPastHub && (
         <div
           className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 ${
             latestMessage.read
@@ -387,7 +397,34 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {latestOutsiderMessage && outsiderStatus && outsiderStatus !== 'none' && (
+      {!isPlaceAccessible && (
+        <div
+          role="status"
+          className="rounded-2xl border border-[#b45309]/30 bg-[#fffbeb] p-6 space-y-3"
+        >
+          <p className="text-sm font-semibold text-[#78350f]">
+            No delivery alerts here — location outside your accessible area
+          </p>
+          <p className="text-xs text-[#5e554a] leading-relaxed">
+            This surplus food was posted at <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> ({donation.donorArea})
+            {accessibleInfo?.distanceKm !== null && accessibleInfo?.distanceKm !== undefined
+              ? `, ${accessibleInfo.distanceKm} km from ${userAreaLabel || 'your area'}`
+              : ''}
+            . Notifications and delivery requests only come when places are accessible within 4.5 km.
+          </p>
+          {onOpenLocationModal && (
+            <button
+              type="button"
+              onClick={onOpenLocationModal}
+              className="pr-btn h-10 px-4 rounded-xl border border-[#b45309]/30 bg-[#fdfbf7] text-xs font-medium text-[#78350f] hover:bg-[#fef3c7]"
+            >
+              Change my location
+            </button>
+          )}
+        </div>
+      )}
+
+      {isPlaceAccessible && latestOutsiderMessage && outsiderStatus && outsiderStatus !== 'none' && (
         <div
           className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 ${
             latestOutsiderMessage.read
@@ -427,7 +464,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
+      {isPlaceAccessible && outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
         <div className="rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
           <div className="bg-[#1c1a18] text-[#efe9de] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -581,7 +618,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isAwaitingReceiver && !isAtOrPastHub && (
+      {isPlaceAccessible && isAwaitingReceiver && !isAtOrPastHub && (
         <div
           role="status"
           className="rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-6 space-y-3"
@@ -668,7 +705,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {!isBlocked &&
+      {isPlaceAccessible &&
+        !isBlocked &&
         !isEscalated &&
         !isSearching &&
         !isAtOrPastHub &&
@@ -688,23 +726,23 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               )}
             </div>
 
-            <div className="mt-5 flex items-center gap-3">
-              <div>
-                <span className="inline-flex w-9 h-9 rounded-full bg-[#15693b] text-[#fdfbf7] font-mono font-medium text-xs items-center justify-center">
+            <div className="mt-5 flex items-center gap-2 sm:gap-3">
+              <div className="min-w-0">
+                <span className="inline-flex w-9 h-9 rounded-full bg-[#15693b] text-[#fdfbf7] font-mono font-medium text-xs items-center justify-center shrink-0">
                   Pick
                 </span>
-                <p className="text-xs font-medium mt-1.5 text-[#efe9de]">{donation.donorName}</p>
+                <p className="text-xs font-medium mt-1.5 text-[#efe9de] truncate max-w-[100px] sm:max-w-none">{donation.donorName}</p>
               </div>
-              <div className="flex-1 border-t border-dashed border-[#efe9de]/30 relative">
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-mono tabular-nums bg-[#262421] border border-[#efe9de]/15 text-[#efe9de] px-2.5 py-0.5 rounded-md whitespace-nowrap">
-                  {donation.legEtaMinutes} min · {donation.legDistanceKm} km
+              <div className="flex-1 border-t border-dashed border-[#efe9de]/30 relative min-w-[70px]">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] sm:text-xs font-mono tabular-nums bg-[#262421] border border-[#efe9de]/15 text-[#efe9de] px-1.5 sm:px-2.5 py-0.5 rounded-md whitespace-nowrap">
+                  {donation.legEtaMinutes}m · {donation.legDistanceKm}km
                 </span>
               </div>
-              <div className="text-right">
-                <span className="inline-flex w-9 h-9 rounded-full bg-[#efe9de] text-[#1c1a18] font-mono font-medium text-xs items-center justify-center">
+              <div className="text-right min-w-0">
+                <span className="inline-flex w-9 h-9 rounded-full bg-[#efe9de] text-[#1c1a18] font-mono font-medium text-xs items-center justify-center shrink-0">
                   Hub
                 </span>
-                <p className="text-xs font-medium mt-1.5 text-[#efe9de]">{donation.hubName}</p>
+                <p className="text-xs font-medium mt-1.5 text-[#efe9de] truncate max-w-[100px] sm:max-w-none">{donation.hubName}</p>
               </div>
             </div>
 

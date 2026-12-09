@@ -102,7 +102,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
           </a>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {steps.map((s) => {
             const active = phase === s.id;
             const passed =
@@ -129,7 +129,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
 
       {/* Embedded Interactive Google Map */}
       {!isAtPickupCheck && (
-        <div className="relative bg-[#262421] h-64 sm:h-72 w-full border-b border-[#efe9de]/10">
+        <div className="relative bg-[#262421] h-52 sm:h-64 md:h-72 w-full border-b border-[#efe9de]/10">
           <iframe
             title={`Google Maps route to ${destinationTitle}`}
             src={embedUrl}

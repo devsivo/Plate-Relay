@@ -19,6 +19,10 @@ import { AiChecklistVerifier } from './AiChecklistVerifier';
 interface HubScreenProps {
   t: TranslationPack;
   donation: RelayDonation | null;
+  accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
+  userAreaLabel?: string;
+  userHubName?: string;
+  onOpenLocationModal?: () => void;
   onToggleHubCheck: (key: keyof RelayDonation['hubChecklist']) => void;
   onVerifyHubWithAi: (result: {
     photoDataUrl: string;
@@ -49,6 +53,10 @@ const REJECTION_REASONS = [
 export const HubScreen: React.FC<HubScreenProps> = ({
   t,
   donation,
+  accessibleInfo,
+  userAreaLabel,
+  userHubName,
+  onOpenLocationModal,
   onToggleHubCheck,
   onVerifyHubWithAi,
   onChangeReceivedPortions,
@@ -239,7 +247,29 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         compact
       />
 
-      {isBlocked ? (
+      {accessibleInfo?.accessible === false ? (
+        <div
+          role="status"
+          className="rounded-2xl border border-[#b45309]/25 bg-[#fffbeb] p-6 space-y-3"
+        >
+          <p className="text-sm font-semibold text-[#78350f]">
+            No Hub alerts here — this batch belongs to {donation.hubName}
+          </p>
+          <p className="text-xs text-[#5e554a] leading-relaxed">
+            Your Hub desk is set to <span className="font-medium text-[#1f1b16]">{userHubName || userAreaLabel || 'another area'}</span>
+            {accessibleInfo.distanceKm !== null ? ` (${accessibleInfo.distanceKm} km away)` : ''}. Hub check-in notifications only fire for hubs accessible to the posted food surplus (≤ 4.5 km).
+          </p>
+          {onOpenLocationModal && (
+            <button
+              type="button"
+              onClick={onOpenLocationModal}
+              className="pr-btn h-10 px-4 rounded-xl border border-[#b45309]/30 bg-[#fdfbf7] text-xs font-medium text-[#78350f] hover:bg-[#fef3c7]"
+            >
+              Switch Hub location
+            </button>
+          )}
+        </div>
+      ) : isBlocked ? (
         <div className="rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-sm text-[#7f1d1d]">
           No food coming — this batch did not pass safety checks.
         </div>
@@ -517,7 +547,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
                       type="button"
                       disabled={!allChecked || isExpired || !locationArrived}
@@ -615,7 +645,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </div>
               ) : (
                 <>
-                  <form onSubmit={handleCodeSubmit} className="flex gap-2">
+                  <form onSubmit={handleCodeSubmit} className="flex flex-col sm:flex-row gap-2">
                     <input
                       type="text"
                       inputMode="numeric"
@@ -625,12 +655,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ''))}
                       placeholder="4-digit code"
                       aria-label="Enter 4-digit Plate Pass code"
-                      className="flex-1 h-12 px-4 rounded-[10px] border border-[#1f1b16]/15 font-mono tabular-nums text-lg font-medium tracking-[0.28em] text-center text-[#1f1b16] bg-[#efe9df] disabled:opacity-50"
+                      className="min-w-0 flex-1 h-12 px-4 rounded-[10px] border border-[#1f1b16]/15 font-mono tabular-nums text-lg font-medium tracking-[0.22em] sm:tracking-[0.28em] text-center text-[#1f1b16] bg-[#efe9df] disabled:opacity-50"
                     />
                     <button
                       type="submit"
                       disabled={isExpired || donation.stage === 'collected'}
-                      className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347]"
+                      className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347] shrink-0"
                     >
                       Give meal
                     </button>
@@ -677,7 +707,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#1f1b16]/10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#1f1b16]/10">
                 <button
                   type="button"
                   onClick={onGoToNeighbour}

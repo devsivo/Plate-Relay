@@ -150,6 +150,90 @@ export interface ResolvedLocation {
   hubName: string;
   distanceMeters: number;
   source: 'gps' | 'manual';
+  lat?: number;
+  lng?: number;
+}
+
+export const MAX_ACCESSIBLE_METERS = 4500;
+
+export function resolveLocationCoords(place: {
+  lat?: number;
+  lng?: number;
+  hubName?: string;
+  areaLabel?: string;
+}): { lat: number; lng: number } | null {
+  if (typeof place.lat === 'number' && typeof place.lng === 'number') {
+    return { lat: place.lat, lng: place.lng };
+  }
+  const hubNorm = (place.hubName || '').trim().toLowerCase();
+  const areaNorm = (place.areaLabel || '').trim().toLowerCase();
+  const areaSuffix = areaNorm.includes('·') ? areaNorm.split('·').pop()?.trim() || areaNorm : areaNorm;
+
+  for (const h of COLOMBO_HUB_AREAS) {
+    const hHub = h.hubName.toLowerCase();
+    const hArea = h.area.toLowerCase();
+    const hSuffix = hArea.split('·')[1]?.trim() || hArea;
+    if (
+      (hubNorm && (hHub === hubNorm || hHub.includes(hubNorm) || hubNorm.includes(hHub))) ||
+      (areaNorm &&
+        (hArea === areaNorm ||
+          hArea.includes(areaNorm) ||
+          areaNorm.includes(hSuffix) ||
+          (areaSuffix && (hSuffix.includes(areaSuffix) || areaSuffix.includes(hSuffix)))))
+    ) {
+      return { lat: h.lat, lng: h.lng };
+    }
+  }
+  return null;
+}
+
+/**
+ * Checks whether two places/hubs are accessible to each other within the local relay radius (<= 4.5 km)
+ * or share the same hub/area label. Used to gate food-surplus notifications to reachable helpers & neighbours.
+ */
+export function checkPlacesAccessible(
+  placeA: { lat?: number; lng?: number; hubName?: string; areaLabel?: string },
+  placeB: { lat?: number; lng?: number; hubName?: string; areaLabel?: string },
+  maxMeters = MAX_ACCESSIBLE_METERS
+): { accessible: boolean; distanceKm: number | null; reason?: string } {
+  const hubA = (placeA.hubName || '').trim().toLowerCase();
+  const hubB = (placeB.hubName || '').trim().toLowerCase();
+  const areaA = (placeA.areaLabel || '').trim().toLowerCase();
+  const areaB = (placeB.areaLabel || '').trim().toLowerCase();
+
+  if ((hubA && hubB && hubA === hubB) || (areaA && areaB && areaA === areaB)) {
+    return { accessible: true, distanceKm: 0 };
+  }
+
+  const coordsA = resolveLocationCoords(placeA);
+  const coordsB = resolveLocationCoords(placeB);
+  if (coordsA && coordsB) {
+    const meters = haversineMeters(coordsA.lat, coordsA.lng, coordsB.lat, coordsB.lng);
+    const distanceKm = Number((meters / 1000).toFixed(1));
+    const accessible = meters <= maxMeters;
+    return {
+      accessible,
+      distanceKm,
+      reason: accessible
+        ? undefined
+        : `${distanceKm} km apart (outside ${Number((maxMeters / 1000).toFixed(1))} km accessible zone)`,
+    };
+  }
+
+  // Fallback for custom unmapped towns/areas: accessible only if area or hub strings overlap
+  const textMatch = Boolean(
+    (areaA && areaB && (areaA.includes(areaB) || areaB.includes(areaA))) ||
+      (hubA && hubB && (hubA.includes(hubB) || hubB.includes(hubA)))
+  );
+  return {
+    accessible: textMatch,
+    distanceKm: null,
+    reason: textMatch
+      ? undefined
+      : `Different area (${placeA.areaLabel || placeA.hubName || 'Remote'} vs ${
+          placeB.areaLabel || placeB.hubName || 'Local'
+        })`,
+  };
 }
 
 export function resolveNearestHub(lat: number, lng: number): NeighbourhoodHubOption & { distanceMeters: number } {
@@ -236,6 +320,8 @@ export async function detectBrowserLocation(lowDataMode: boolean): Promise<Resol
     hubName,
     distanceMeters,
     source: 'gps',
+    lat: latitude,
+    lng: longitude,
   };
 }
 
@@ -255,6 +341,8 @@ export function resolveManualLocation(input: string): ResolvedLocation {
       hubName: matched.hubName,
       distanceMeters: matched.defaultDistanceMeters,
       source: 'manual',
+      lat: matched.lat,
+      lng: matched.lng,
     };
   }
 

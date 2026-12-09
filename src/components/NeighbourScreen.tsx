@@ -32,6 +32,9 @@ interface NeighbourScreenProps {
   onChangeLanguage: (lang: Language) => void;
   donation: RelayDonation | null;
   currentUserId?: string;
+  accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
+  userAreaLabel?: string;
+  onOpenLocationModal?: () => void;
   assignedVolunteer: VolunteerCandidate | null;
   neighbourDietaryPrefs: DietaryTag[];
   onToggleDietaryPref: (tag: DietaryTag) => void;
@@ -52,6 +55,9 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   t,
   donation,
   currentUserId,
+  accessibleInfo,
+  userAreaLabel,
+  onOpenLocationModal,
   assignedVolunteer,
   neighbourDietaryPrefs,
   onToggleDietaryPref,
@@ -434,7 +440,27 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         </div>
       )}
 
-      {isUnavailable ? (
+      {accessibleInfo?.accessible === false && !myClaim ? (
+        <div className="max-w-2xl mx-auto rounded-2xl border border-[#b45309]/25 bg-[#fffbeb] p-7 text-center space-y-3">
+          <p className="text-base font-medium text-[#78350f]">
+            No meal notifications — location outside your accessible zone
+          </p>
+          <p className="text-sm text-[#5e554a] max-w-md mx-auto">
+            <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> ({donation.hubArea})
+            {accessibleInfo.distanceKm !== null ? ` is ${accessibleInfo.distanceKm} km from ` : ' is far from '}
+            {userAreaLabel || 'your area'}. You only receive notifications when pickup spots are accessible (≤ 4.5 km).
+          </p>
+          {onOpenLocationModal && (
+            <button
+              type="button"
+              onClick={onOpenLocationModal}
+              className="pr-btn h-11 px-4 rounded-[10px] border border-[#b45309]/30 bg-[#fdfbf7] text-[#78350f] text-sm font-medium hover:bg-[#fef3c7]"
+            >
+              Change my neighbourhood →
+            </button>
+          )}
+        </div>
+      ) : isUnavailable ? (
         <div className="rounded-2xl border border-[#b45309]/20 bg-[#fffbeb] p-6 text-sm text-[#78350f] space-y-1">
           <p className="font-medium">No meal available right now</p>
           <p className="text-xs">
@@ -678,9 +704,9 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             </div>
 
             {/* Warm Dark Plate Pass Ticket */}
-            <div className="rounded-xl bg-[#1c1a18] text-[#efe9de] py-7 px-4 text-center space-y-2">
+            <div className="rounded-xl bg-[#1c1a18] text-[#efe9de] py-6 sm:py-7 px-3 sm:px-4 text-center space-y-2">
               <p
-                className="font-mono tabular-nums text-4xl sm:text-5xl font-semibold tracking-[0.28em] pl-2"
+                className="font-mono tabular-nums text-3xl sm:text-5xl font-semibold tracking-[0.2em] sm:tracking-[0.28em] pl-1 sm:pl-2"
                 aria-label={`Your secret pickup code is ${spacedCode}`}
               >
                 {spacedCode}
@@ -779,7 +805,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 disabled={donation.stage === 'collected'}
