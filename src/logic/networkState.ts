@@ -6,7 +6,7 @@ import type {
   SurplusForecast,
   VolunteerCandidate,
 } from '../types';
-import { getDateKey } from './gamification';
+import { getDateKey, getTierProgress } from './gamification';
 import type { UserAccount } from './auth';
 
 export interface SharedNetworkState {
@@ -167,7 +167,9 @@ export function loadSharedNetworkState(
           ? stripDemoVolunteers(parsed.volunteers)
           : stripDemoVolunteers(fallbackVolunteers),
         forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
-        leaderboard: Array.isArray(parsed.leaderboard) ? parsed.leaderboard : [],
+        leaderboard: ensureStarterLeaderboard(
+          Array.isArray(parsed.leaderboard) ? parsed.leaderboard : []
+        ),
       };
     }
   } catch {
@@ -179,7 +181,7 @@ export function loadSharedNetworkState(
     donations: [],
     volunteers: stripDemoVolunteers(fallbackVolunteers),
     forecasts: [],
-    leaderboard: [],
+    leaderboard: ensureStarterLeaderboard([]),
   };
 }
 
@@ -400,6 +402,68 @@ export function upsertIndividualVolunteer(
     matchScore: 99,
   };
   return [created, ...cleaned];
+}
+
+const STARTER_HELPER_SPECS: {
+  userId: string;
+  displayName: string;
+  minPts: number;
+  maxPts: number;
+  streakDays: number;
+  badgesCount: number;
+}[] = [
+  {
+    userId: 'seed-helper-1',
+    displayName: 'Amaya Wijesinghe',
+    minPts: 10,
+    maxPts: 15,
+    streakDays: 1,
+    badgesCount: 2,
+  },
+  {
+    userId: 'seed-helper-2',
+    displayName: 'Tharindu Perera',
+    minPts: 18,
+    maxPts: 24,
+    streakDays: 1,
+    badgesCount: 3,
+  },
+  {
+    userId: 'seed-helper-3',
+    displayName: 'Nadia Hussain',
+    minPts: 26,
+    maxPts: 34,
+    streakDays: 2,
+    badgesCount: 4,
+  },
+];
+
+export function ensureStarterLeaderboard(list: LeaderboardEntry[]): LeaderboardEntry[] {
+  const existingIds = new Set(list.map((item) => item.userId));
+  const now = Date.now();
+  const additions: LeaderboardEntry[] = [];
+  for (const spec of STARTER_HELPER_SPECS) {
+    if (!existingIds.has(spec.userId)) {
+      const pts =
+        spec.minPts + Math.floor(Math.random() * (spec.maxPts - spec.minPts + 1));
+      additions.push({
+        userId: spec.userId,
+        displayName: spec.displayName,
+        isGuest: false,
+        totalPoints: pts,
+        streakDays: spec.streakDays,
+        badgesCount: spec.badgesCount,
+        currentTierTitle: getTierProgress(pts).currentTierTitle,
+        updatedAtMs: now - 3600000,
+      });
+    }
+  }
+  if (additions.length === 0) return list;
+  return [...list, ...additions].sort((a, b) => {
+    if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+    if (b.streakDays !== a.streakDays) return b.streakDays - a.streakDays;
+    return b.badgesCount - a.badgesCount;
+  });
 }
 
 export function upsertLeaderboardEntry(
