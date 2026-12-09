@@ -655,9 +655,21 @@ export function App() {
       return b;
     });
 
+    const tier = getTierProgress(workingState.totalPoints);
+    const streakRewards = STREAK_REWARDS.map((sr) => ({
+      ...sr,
+      unlocked: workingState.streakDays >= sr.days,
+    }));
+
     return {
       carePointsToday: workingState.carePointsToday,
       dailyPointsCap: 100,
+      totalPoints: workingState.totalPoints,
+      streakDays: workingState.streakDays,
+      currentTierTitle: tier.currentTierTitle,
+      nextTierTitle: tier.nextTierTitle,
+      pointsToNextTier: tier.pointsToNextTier,
+      tierProgressPct: tier.tierProgressPct,
       carePointsFrozenReason: workingState.carePointsFrozenReason,
       verifiedHours,
       foodHandlingLessonDone: workingState.foodHandlingLessonDone,
@@ -665,9 +677,41 @@ export function App() {
       neighbourhoodGoalPlates: 40,
       neighbourhoodConfirmedPlates: confirmedPlates,
       hubsServedThisWeek: uniqueHubs,
+      streakRewards,
       badges,
     };
   }, [liveDonations, workingState, shortArea]);
+
+  const triggerReward = (
+    basePoints: number,
+    actionTitle: string,
+    actionSubtitle: string,
+    stateOverride?: Partial<WorkingState>
+  ) => {
+    setWorkingState((prev) => {
+      const merged = stateOverride ? { ...prev, ...stateOverride } : prev;
+      const reward = computeRewardUpdate({
+        basePoints,
+        actionTitle,
+        actionSubtitle,
+        currentTotalPoints: merged.totalPoints,
+        carePointsToday: merged.carePointsToday,
+        carePointsDateKey: merged.carePointsDateKey,
+        carePointsFrozenReason: merged.carePointsFrozenReason,
+        streakDays: merged.streakDays,
+        lastActivityDateKey: merged.lastActivityDateKey,
+      });
+      setCelebration(reward.celebration);
+      return {
+        ...merged,
+        totalPoints: reward.totalPoints,
+        carePointsToday: reward.carePointsToday,
+        carePointsDateKey: reward.carePointsDateKey,
+        streakDays: reward.streakDays,
+        lastActivityDateKey: reward.lastActivityDateKey,
+      };
+    });
+  };
 
   const appendLog = (
     current: RelayDonation['handoverLog'],
@@ -932,13 +976,27 @@ export function App() {
       ],
     };
 
-    setWorkingState((prev) => ({
-      ...prev,
-      donations: [newDonation, ...prev.donations],
-      activeDonationId: newDonation.id,
-      volunteers: resetVolunteers,
-      lastPostedDraft: { ...draft },
-    }));
+    if (!safety.isBlocked) {
+      triggerReward(
+        10,
+        'Food shared!',
+        `Posted ${draft.portions} safe meals from ${draft.donorName.trim()}.`,
+        {
+          donations: [newDonation, ...workingState.donations],
+          activeDonationId: newDonation.id,
+          volunteers: resetVolunteers,
+          lastPostedDraft: { ...draft },
+        }
+      );
+    } else {
+      setWorkingState((prev) => ({
+        ...prev,
+        donations: [newDonation, ...prev.donations],
+        activeDonationId: newDonation.id,
+        volunteers: resetVolunteers,
+        lastPostedDraft: { ...draft },
+      }));
+    }
     setHasPostedCurrent(true);
     setAnnouncement(
       safety.isBlocked
@@ -1062,6 +1120,7 @@ export function App() {
       ),
     }));
     setAnnouncement(`Leg accepted. Live volunteer location and ${activeDonation.legEtaMinutes}-minute ETA shared with Provider and Receiver.`);
+    triggerReward(5, 'Delivery started!', `Heading to ${activeDonation.hubName}.`);
   };
 
   const handleToggleRealGps = () => {
@@ -1186,6 +1245,7 @@ export function App() {
         `Arrived at ${d.hubName}.`
       ),
     }));
+    triggerReward(15, 'Delivered to Hub!', `Great job bringing ${activeDonation.title} safely.`);
   };
 
   const handleAddVolunteer = (input: {
@@ -1290,45 +1350,48 @@ export function App() {
     const passes = generatePlatePasses(activeDonation.portionsConfirmed, now, existingCodes);
     const firstPass = passes[0];
 
-    setWorkingState((prev) => ({
-      ...prev,
-      carePointsToday: Math.min(100, prev.carePointsToday + 15),
-      carePointsFrozenReason: null,
-      volunteers: prev.volunteers.map((v) =>
-        v.id === activeDonation.assignedVolunteerId
-          ? { ...v, legsThisWeek: v.legsThisWeek + 1 }
-          : v
-      ),
-      donations: prev.donations.map((d) =>
-        d.id === activeDonation.id
-          ? {
-              ...d,
-              stage: 'ready_for_neighbour',
-              platePasses: passes,
-              platePassCode: firstPass ? firstPass.code : '0000',
-              neighbourCodeAlias: firstPass ? firstPass.neighbourAlias : 'Neighbour #N-11',
-              collectWindowLabel: `${formatClockTime(now)} to ${d.safeUntilLabel}`,
-              smsReplyHistory: firstPass
-                ? [
-                    {
-                      sender: 'system',
-                      text: `Plate ready: ${d.hubName}, until ${d.safeUntilLabel}. Code ${firstPass.code} (${firstPass.portions} portions). ${d.dietaryTags.join(', ')}. Reply 1 if coming, 2 to pass on.`,
-                      time: formatClockTime(now),
-                    },
-                  ]
-                : d.smsReplyHistory,
-              handoverLog: appendLog(
-                d.handoverLog,
-                'Hub Steward',
-                d.hubName,
-                'Hub check-in confirmed',
-                `${d.portionsConfirmed} portions confirmed. Issued ${passes.length} Plate Passes (first #${firstPass?.code}).`,
-                formatClockTime(now)
-              ),
-            }
-          : d
-      ),
-    }));
+    triggerReward(
+      15,
+      'Food approved!',
+      `${activeDonation.portionsConfirmed} meals checked & ready for pickup.`,
+      {
+        carePointsFrozenReason: null,
+        volunteers: workingState.volunteers.map((v) =>
+          v.id === activeDonation.assignedVolunteerId
+            ? { ...v, legsThisWeek: v.legsThisWeek + 1 }
+            : v
+        ),
+        donations: workingState.donations.map((d) =>
+          d.id === activeDonation.id
+            ? {
+                ...d,
+                stage: 'ready_for_neighbour',
+                platePasses: passes,
+                platePassCode: firstPass ? firstPass.code : '0000',
+                neighbourCodeAlias: firstPass ? firstPass.neighbourAlias : 'Neighbour #N-11',
+                collectWindowLabel: `${formatClockTime(now)} to ${d.safeUntilLabel}`,
+                smsReplyHistory: firstPass
+                  ? [
+                      {
+                        sender: 'system',
+                        text: `Plate ready: ${d.hubName}, until ${d.safeUntilLabel}. Code ${firstPass.code} (${firstPass.portions} portions). ${d.dietaryTags.join(', ')}. Reply 1 if coming, 2 to pass on.`,
+                        time: formatClockTime(now),
+                      },
+                    ]
+                  : d.smsReplyHistory,
+                handoverLog: appendLog(
+                  d.handoverLog,
+                  'Hub Steward',
+                  d.hubName,
+                  'Hub check-in confirmed',
+                  `${d.portionsConfirmed} portions confirmed. Issued ${passes.length} Plate Passes (first #${firstPass?.code}).`,
+                  formatClockTime(now)
+                ),
+              }
+            : d
+        ),
+      }
+    );
   };
 
   const handleRejectCheckIn = (reason: string) => {
@@ -1416,6 +1479,12 @@ export function App() {
       ),
     }));
 
+    triggerReward(
+      allCollected ? 10 : 5,
+      allCollected ? 'All meals shared!' : 'Meal handed out!',
+      `Code #${code} verified (${matchedPass.portions} meals).`
+    );
+
     return {
       ok: true,
       message: `Verified code ${code} (${matchedPass.portions} portions). Handed out ${nextHanded} of ${activeDonation.portionsConfirmed}.`,
@@ -1453,6 +1522,7 @@ export function App() {
         nowLabel
       ),
     }));
+    triggerReward(5, "You're on the way!", `Show code #${code} at ${activeDonation.hubName}.`);
   };
 
   const handlePassItOn = () => {
@@ -1650,8 +1720,25 @@ export function App() {
             </nav>
           )}
 
-          {/* Role switch + Demo button + Theme, Language & Accessibility Controls */}
+          {/* Role switch + Points/Streak + Account + Demo + Settings */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (!demoMode && !selectedUserRole) {
+                  setSelectedUserRole('donor');
+                }
+                setActiveRole('community');
+              }}
+              aria-label={`Points: ${workingState.totalPoints}, Streak: ${workingState.streakDays} days. View rewards`}
+              title="Points & Streak rewards"
+              className="hidden sm:inline-flex h-9 px-2.5 items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] text-xs font-mono font-medium text-[#1f1b16] hover:bg-[#e5ddd0]"
+            >
+              <Flame className="w-3.5 h-3.5 text-[#a14d0a]" weight="fill" aria-hidden="true" />
+              <span>{workingState.streakDays}d</span>
+              <span className="opacity-40">·</span>
+              <span className="text-[#15693b]">{workingState.totalPoints} pts</span>
+            </button>
             {!demoMode && selectedUserRole && (
               <button
                 type="button"
@@ -2070,6 +2157,7 @@ export function App() {
           })
         }
       />
+      <CelebrationToast event={celebration} onDismiss={() => setCelebration(null)} />
     </div>
   );
 }
