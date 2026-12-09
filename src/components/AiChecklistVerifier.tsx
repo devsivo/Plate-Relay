@@ -19,6 +19,7 @@ interface AiChecklistVerifierProps {
   photoDataUrl?: string;
   analysis?: FoodQualityAnalysis;
   disabled?: boolean;
+  required?: boolean;
   onVerified: (result: {
     photoDataUrl: string;
     analysis: FoodQualityAnalysis;
@@ -34,6 +35,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
   photoDataUrl,
   analysis,
   disabled = false,
+  required = true,
   onVerified,
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -101,12 +103,32 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
     }
   };
 
+  const aiPassed = Boolean(
+    photoDataUrl &&
+      analysis &&
+      analysis.isFood &&
+      analysis.qualityGrade !== 'Unsafe / Blocked'
+  );
+
   return (
     <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-[#1f1b16] flex items-center gap-1.5">
           <Sparkle className="w-3.5 h-3.5 text-[#15693b]" weight="fill" aria-hidden="true" />
           <span>{roleLabel}</span>
+          {aiPassed ? (
+            <span className="px-2 py-0.5 rounded-full bg-[#15693b]/15 text-[#15693b] text-[10px] font-medium">
+              Verified ✓
+            </span>
+          ) : analysis ? (
+            <span className="px-2 py-0.5 rounded-full bg-[#dc2626]/15 text-[#7f1d1d] text-[10px] font-medium">
+              Re-scan needed
+            </span>
+          ) : required ? (
+            <span className="px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-[10px] font-medium">
+              Required
+            </span>
+          ) : null}
         </span>
 
         <div className="flex items-center gap-1.5">
@@ -206,7 +228,9 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
 
       {!analyzing && !analysis && (
         <p className="text-[11px] text-[#5c5347]">
-          Optional or on-site: scan the collected containers with AI to auto-verify seal, food quality, and Safe-Until Clock.
+          {required
+            ? 'Required: upload or take a photo of the food so AI verifies food quality and containers before proceeding.'
+            : 'On-site check: scan the collected containers with AI to auto-verify seal, food quality, and Safe-Until Clock.'}
         </p>
       )}
     </div>

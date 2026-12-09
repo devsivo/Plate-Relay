@@ -204,7 +204,29 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     }
   };
 
+  const isSamplePreset = draft.presetId !== 'custom_upload';
+  const donorPhotoAiPassed = Boolean(
+    draft.photoDataUrl &&
+      draft.aiAnalysis &&
+      !analyzingAi &&
+      !aiError &&
+      draft.aiAnalysis.isFood &&
+      draft.aiAnalysis.qualityGrade !== 'Unsafe / Blocked'
+  );
+
   const handleFormSubmit = () => {
+    if (!isSamplePreset && analyzingAi) {
+      setValidationMsg('Please wait while AI finishes checking your food photo.');
+      return;
+    }
+    if (!isSamplePreset && !draft.photoDataUrl) {
+      setValidationMsg('Please add a food photo in Step 1 — AI food check is required before sharing.');
+      return;
+    }
+    if (!isSamplePreset && (!draft.aiAnalysis || aiError || !donorPhotoAiPassed)) {
+      setValidationMsg('Food image check with AI must pass first — tap "Check again" on your photo.');
+      return;
+    }
     if (!draft.donorName.trim() || !draft.title.trim()) {
       setValidationMsg('Please type your name and what food you are sharing.');
       return;
@@ -315,6 +337,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               1
             </span>
             <span>Take or pick a food photo</span>
+            {!isSamplePreset && !donorPhotoAiPassed && (
+              <span className="px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-[10px] font-medium">
+                AI check required
+              </span>
+            )}
           </h2>
           <button
             type="button"
@@ -535,7 +562,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               value={draft.donorName}
               onChange={(e) => {
                 setValidationMsg(null);
-                onUpdateDraft({ donorName: e.target.value, presetId: 'custom_upload' });
+                onUpdateDraft({ donorName: e.target.value });
               }}
               placeholder="e.g. Cinnamon Café"
               className="w-full h-12 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
@@ -800,15 +827,20 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
         <button
           type="button"
-          disabled={safety.isBlocked}
+          disabled={safety.isBlocked || analyzingAi}
           onClick={handleFormSubmit}
           className={`pr-btn w-full h-14 px-6 rounded-2xl font-medium text-base flex items-center justify-center gap-2 ${
-            safety.isBlocked
+            safety.isBlocked || analyzingAi
               ? 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
               : 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
           }`}
         >
-          {safety.isBlocked ? (
+          {analyzingAi ? (
+            <>
+              <CircleNotch className="w-5 h-5 animate-spin" weight="regular" aria-hidden="true" />
+              <span>Checking food photo with AI…</span>
+            </>
+          ) : safety.isBlocked ? (
             <>
               <WarningOctagon className="w-5 h-5" weight="regular" aria-hidden="true" />
               <span>{t.donor.blockedBtn}</span>

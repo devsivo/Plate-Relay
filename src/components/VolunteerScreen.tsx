@@ -160,6 +160,14 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.pickupChecklist.looksSmellsNormal &&
     donation.pickupChecklist.withinClock;
 
+  const hasPickupAiScan = Boolean(donation.pickupPhotoDataUrl && donation.pickupAiAnalysis);
+  const pickupAiPassed = Boolean(
+    hasPickupAiScan &&
+      donation.pickupAiAnalysis?.isFood &&
+      donation.pickupAiAnalysis.qualityGrade !== 'Unsafe / Blocked'
+  );
+  const canAcceptLeg = allThreeChecked && pickupAiPassed;
+
   const isExpired = donation.clockState === 'RED';
   const isSearching = donation.stage === 'searching_matches';
   const isBlocked = donation.stage === 'blocked_unsafe';
@@ -437,8 +445,18 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   photoDataUrl={donation.pickupPhotoDataUrl}
                   analysis={donation.pickupAiAnalysis}
                   disabled={isAtOrPastHub || isExpired}
+                  required
                   onVerified={onVerifyPickupWithAi}
                 />
+
+                {hasPickupAiScan && !pickupAiPassed && (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] p-3 text-xs text-[#7f1d1d]"
+                  >
+                    AI food photo check did not pass. Please upload a clear, safe photo of the food before delivering, or tap Skip.
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-[#1f1b16]">
@@ -482,9 +500,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <button
                       type="button"
                       onClick={onAcceptLeg}
-                      disabled={!allThreeChecked}
+                      disabled={!canAcceptLeg}
                       className={`pr-btn h-14 px-5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
-                        allThreeChecked
+                        canAcceptLeg
                           ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                           : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                       }`}
@@ -501,9 +519,13 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       <span>Skip (no worries)</span>
                     </button>
                   </div>
-                  {!allThreeChecked && (
+                  {!canAcceptLeg && (
                     <p className="text-xs text-[#5e554a] text-center">
-                      Tick the 3 checks (or scan with AI) to accept, or tap Skip
+                      {!hasPickupAiScan
+                        ? 'Must scan the food photo with AI and tick all 3 checks to accept, or tap Skip'
+                        : !pickupAiPassed
+                        ? 'AI photo check failed — scan a valid safe food photo to accept, or tap Skip'
+                        : 'Tick the remaining checks above to accept, or tap Skip'}
                     </p>
                   )}
                 </div>
@@ -524,10 +546,26 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     Take the food to <span className="font-medium">{donation.hubName}</span>
                   </span>
                 </div>
+                {!pickupAiPassed && (
+                  <AiChecklistVerifier
+                    roleLabel="Volunteer pickup AI check"
+                    donation={donation}
+                    photoDataUrl={donation.pickupPhotoDataUrl}
+                    analysis={donation.pickupAiAnalysis}
+                    disabled={isAtOrPastHub || isExpired}
+                    required
+                    onVerified={onVerifyPickupWithAi}
+                  />
+                )}
                 <button
                   type="button"
+                  disabled={!pickupAiPassed}
                   onClick={onCompleteDropoff}
-                  className="pr-btn w-full h-14 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-base font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
+                  className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
+                    pickupAiPassed
+                      ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                      : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
+                  }`}
                 >
                   <span>I dropped it off at the Hub!</span>
                   <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />

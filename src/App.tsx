@@ -1106,6 +1106,15 @@ export function App() {
 
   const handleAcceptLeg = () => {
     if (!activeDonation) return;
+    if (
+      !activeDonation.pickupPhotoDataUrl ||
+      !activeDonation.pickupAiAnalysis ||
+      !activeDonation.pickupAiAnalysis.isFood ||
+      activeDonation.pickupAiAnalysis.qualityGrade === 'Unsafe / Blocked'
+    ) {
+      setAnnouncement('AI food photo check must pass before accepting delivery.');
+      return;
+    }
     const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
     const hubCoords = getHubCoordinates(activeDonation.hubName);
