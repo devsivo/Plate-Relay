@@ -14,7 +14,7 @@ import { useLanguageCopy } from '../logic/languageContext';
 interface LiveTrackerCardProps {
   donation: RelayDonation;
   assignedVolunteer: VolunteerCandidate | null;
-  viewerRole: 'donor' | 'volunteer' | 'neighbour';
+  viewerRole: 'donor' | 'volunteer' | 'neighbour' | 'hub';
   onToggleRealGps?: () => void;
   gpsError?: string | null;
 }
@@ -36,6 +36,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   const receiverDone = Boolean(donation.receiverDecision && donation.receiverDecision !== 'pending');
   const isPickedUp =
     donation.stage === 'picked_up' && isHubAccepted && Boolean(tracking?.active);
+  const isVolunteerEnRoute = Boolean(isVolunteerAccepted && tracking?.active);
   const isArrivedOrReady =
     donation.stage === 'arrived_at_hub' ||
     donation.stage === 'ready_for_neighbour' ||
@@ -45,7 +46,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
     return null;
   }
 
-  if (isSearching || (!isPickedUp && !isArrivedOrReady)) {
+  if (isSearching || (!isPickedUp && !isArrivedOrReady && !isVolunteerEnRoute)) {
     const outsiderAvailable = donation.outsiderPortionsAvailable ?? donation.portionsPosted;
     const recLabel =
       !isHubAccepted
@@ -125,6 +126,13 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
     : tracking
     ? tracking.progressPct
     : 0;
+  const liveLocationMapsUrl = tracking?.usingRealGps
+    ? `https://www.google.com/maps/search/?api=1&query=${tracking.lat},${tracking.lng}`
+    : null;
+  const hubDirectionsMapsUrl = tracking?.usingRealGps &&
+    typeof tracking.dropoffLat === 'number' && typeof tracking.dropoffLng === 'number'
+      ? `https://www.google.com/maps/dir/?api=1&origin=${tracking.lat},${tracking.lng}&destination=${tracking.dropoffLat},${tracking.dropoffLng}&travelmode=driving`
+      : null;
 
   return (
     <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-5 space-y-4">
@@ -145,6 +153,8 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                 : copy.widgets.liveToHub
               : isArrivedOrReady
               ? copy.widgets.reachedHub
+              : isVolunteerEnRoute
+              ? 'Volunteer accepted · awaiting pickup'
               : copy.widgets.waitingVolunteer}
           </span>
         </div>
@@ -168,7 +178,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
               : 'Hub helper picking up'}
           </p>
           <p className="text-[#aaa398]">
-            {isPickedUp && tracking
+            {isVolunteerEnRoute && tracking
               ? tracking.locationLabel
               : isArrivedOrReady
               ? `At ${donation.hubName}`
@@ -213,7 +223,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="flex items-center gap-1.5 text-[#efe9de]">
             <MapPin className="w-3.5 h-3.5 text-[#4cc38a]" weight="regular" />
-            {isPickedUp && tracking
+            {isVolunteerEnRoute && tracking
               ? `${tracking.distanceRemainingKm} km left`
               : isArrivedOrReady
               ? `Arrived at ${donation.hubName}`
@@ -231,7 +241,41 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         </div>
       </div>
 
-      {viewerRole === 'volunteer' && isPickedUp && onToggleRealGps && (
+      {viewerRole !== 'volunteer' && isVolunteerEnRoute && (
+        <div className="pt-3 border-t border-[#efe9de]/10 space-y-2">
+          <p className="text-xs text-[#aaa398]">
+            {tracking?.usingRealGps
+              ? 'Volunteer has shared their live GPS location.'
+              : 'The volunteer has accepted. Waiting for them to enable live GPS sharing.'}
+          </p>
+          {liveLocationMapsUrl && (
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={liveLocationMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-10 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
+              >
+                <MapPin className="w-4 h-4" weight="regular" aria-hidden="true" />
+                View volunteer on Google Maps
+              </a>
+              {hubDirectionsMapsUrl && (
+                <a
+                  href={hubDirectionsMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-10 px-3 rounded-lg border border-[#efe9de]/20 text-[#efe9de] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#322f2b]"
+                >
+                  <NavigationArrow className="w-4 h-4" weight="regular" aria-hidden="true" />
+                  Directions to hub
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {viewerRole === 'volunteer' && isVolunteerEnRoute && !isArrivedOrReady && onToggleRealGps && (
         <div className="pt-2 border-t border-[#efe9de]/10 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-[#aaa398]">
             {tracking?.usingRealGps
