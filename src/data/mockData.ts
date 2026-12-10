@@ -591,7 +591,7 @@ export function createDemoScenario(
             actorRole: 'Hub Steward',
             actorName: location.hubName,
             action: 'Hub check-in confirmed',
-            detail: `${preset.portions} portions confirmed. ${passes.length} Plate Passes issued (first #${firstCode}).`,
+            detail: `${preset.portions} portions confirmed. ${passes.length} Plate Passes issued.`,
           },
         ],
       },
