@@ -273,9 +273,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <p className="text-base font-medium text-[#1f1b16]">
                     {donation.title} ({donation.portionsPosted} {copy.donorExtra.mealsWord} · {donation.donorName})
                   </p>
-                  <p className="text-xs text-[#5e554a]">
-                    {copy.hubExtra.reserveHint}
-                  </p>
+                  {!isHubAccepted && (
+                    <p className="text-xs text-[#5e554a]">
+                      {copy.hubExtra.reserveHint}
+                    </p>
+                  )}
                 </div>
 
                 {isHubAccepted && (
@@ -287,6 +289,33 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         : 'Outsiders notified · Waiting for delivery'}
                     </span>
                   </span>
+                )}
+
+                {donation.volunteerAccepted && (
+                  <div className="w-full rounded-xl border border-[#15693b]/20 bg-[#f0f7f2] p-4 space-y-2" role="status" aria-live="polite">
+                    <p className="text-xs font-semibold text-[#15693b]">Volunteer accepted · Delivery updates</p>
+                    <p className="text-sm font-medium text-[#1f1b16]">
+                      Current location: {donation.liveTracking?.locationLabel || 'Waiting for the volunteer’s first location update'}
+                    </p>
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#5e554a]">
+                      <span>
+                        Estimated time: {(() => {
+                          const eta = donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes;
+                          return eta >= 60
+                            ? `${Math.floor(eta / 60)}h ${eta % 60}m`
+                            : `${eta} min`;
+                        })()}
+                      </span>
+                      <span>
+                        Distance: {(donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm).toFixed(1)} km
+                      </span>
+                    </div>
+                    {donation.liveTracking?.lastUpdatedLabel ? (
+                      <p className="text-[11px] text-[#6b6258]">Last updated: {donation.liveTracking.lastUpdatedLabel}</p>
+                    ) : (
+                      <p className="text-[11px] text-[#6b6258]">Showing the initial route estimate until live location is shared.</p>
+                    )}
+                  </div>
                 )}
               </div>
 
