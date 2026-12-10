@@ -17,7 +17,7 @@ export function FoodPhotoPreview({
         <p className="text-xs font-semibold text-[#1f1b16]">{label}</p>
 
       </div>
-      <div className="flex aspect-4/3 min-h-55 max-h-110 w-full items-center justify-center p-2 sm:p-3">
+      <div className="flex aspect-4/3 min-h-155 max-h-210 w-full items-center justify-center p-2 sm:p-3">
         <img
           src={src}
           alt={alt}
@@ -25,7 +25,6 @@ export function FoodPhotoPreview({
           className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.015]"
         />
       </div>
-
     </section>
   );
 }

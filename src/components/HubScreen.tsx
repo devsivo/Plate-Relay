@@ -278,13 +278,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#1f1b16]">Food photo from donor</p>
                   {donation.photoDataUrl ? (
-                    <a href={donation.photoDataUrl} target="_blank" rel="noopener noreferrer" className="block">
                       <img
                         src={donation.photoDataUrl}
                         alt={`Donated food: ${donation.title}`}
-                        className="w-full max-h-56 object-cover rounded-xl border border-[#1f1b16]/10"
+                        className="w-34 max-h-36 object-cover rounded-xl border border-[#1f1b16]/10"
+                        
                       />
-                    </a>
+
+                    
                   ) : (
                     <div className="min-h-28 rounded-xl border border-dashed border-[#1f1b16]/20 bg-[#f7f4ee] flex items-center justify-center text-xs text-[#5e554a]">
                       No food photo was attached
