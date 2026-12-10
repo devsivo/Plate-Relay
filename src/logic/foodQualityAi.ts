@@ -78,23 +78,18 @@ async function getSiglipVisionModel(
   if (!cachedVisionPromise) {
     cachedVisionPromise = (async () => {
       onStatus?.('Initializing Google SigLIP Vision AI…');
-      let transformers: typeof import('@huggingface/transformers');
-      try {
-        transformers = await import('@huggingface/transformers');
-      } catch {
-        try {
-          const localStaticUrl = `${window.location.origin}/ort/transformers.min.js`;
-          transformers = (await import(
-            /* @vite-ignore */ localStaticUrl
-          )) as typeof import('@huggingface/transformers');
-        } catch {
-          const cdnUrl =
-            'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
-          transformers = (await import(
-            /* @vite-ignore */ cdnUrl
-          )) as typeof import('@huggingface/transformers');
-        }
-      }
+      const runtimeBase = new URL(`${import.meta.env.BASE_URL}ort/`, window.location.href);
+      const runtimeUrl = new URL('transformers.min.js', runtimeBase).href;
+      const transformers: typeof import('@huggingface/transformers') = await (
+        import.meta.env.DEV
+          ? import('@huggingface/transformers')
+          : import(/* @vite-ignore */ runtimeUrl)
+      ).catch((error: unknown) => {
+        console.error('Could not load the local vision runtime:', error);
+        throw new Error(
+          'On-device AI couldn’t start. Refresh the page and try again, or choose a cloud provider in AI settings.'
+        );
+      });
       transformers.env.allowLocalModels = false;
       transformers.env.useBrowserCache = true;
 
@@ -108,11 +103,10 @@ async function getSiglipVisionModel(
           };
         };
       })?.onnx?.wasm;
-      if (onnxWasm && typeof window !== 'undefined') {
-        const base = window.location.origin;
+      if (onnxWasm) {
         onnxWasm.wasmPaths = {
-          mjs: `${base}/ort/ort-wasm-simd-threaded.asyncify.mjs`,
-          wasm: `${base}/ort/ort-wasm-simd-threaded.asyncify.wasm`,
+          mjs: new URL('ort-wasm-simd-threaded.asyncify.mjs', runtimeBase).href,
+          wasm: new URL('ort-wasm-simd-threaded.asyncify.wasm', runtimeBase).href,
         };
         onnxWasm.numThreads = 1;
         onnxWasm.proxy = false;
@@ -135,7 +129,12 @@ async function getSiglipVisionModel(
             }
           },
         }
-      );
+      ).catch((error: unknown) => {
+        console.error('Could not load the on-device vision model:', error);
+        throw new Error(
+          'On-device AI couldn’t load the model. Check your connection and select Check again, or choose a cloud provider in AI settings.'
+        );
+      });
 
       return async (
         image: string,
@@ -980,13 +979,17 @@ export async function analyzeFoodPhotoQuality(params: {
   if (provider === 'local-siglip') {
     try {
       return await analyzeWithSiglipLocal(params);
-    } catch {
-      params.onStatus?.('On-device module unavailable — checking with Server AI (0 MB)…');
-      return analyzeWithCloudProxy({
-        photoDataUrl: params.photoDataUrl,
-        donorSource: params.donorSource,
-        keptTempControlled: params.keptTempControlled,
-      });
+    } catch (localError) {
+      params.onStatus?.('On-device AI unavailable — checking with Server AI…');
+      try {
+        return await analyzeWithCloudProxy({
+          photoDataUrl: params.photoDataUrl,
+          donorSource: params.donorSource,
+          keptTempControlled: params.keptTempControlled,
+        });
+      } catch {
+        throw localError;
+      }
     }
   }
 
