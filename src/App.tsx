@@ -2612,6 +2612,7 @@ export function App() {
     () =>
       liveDonations.filter(
         (d) =>
+          d.clockState !== 'RED' &&
           getAccessibility(d).accessible &&
           d.hubAccepted !== false &&
           (d.outsiderPortionsAvailable ?? d.portionsPosted) > 0 &&
