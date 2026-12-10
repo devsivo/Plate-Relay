@@ -2848,7 +2848,6 @@ export function App() {
             unreadReceiverAlerts={unreadReceiverAlertsCount}
             pendingHubAlerts={pendingHubAcceptCount}
             areaLabel={shortArea}
-            location={userLocation}
             onSelectRole={handleSelectUserRole}
             onOpenAuth={() => setAuthModalOpen(true)}
             onOpenCommunity={() => {
