@@ -38,8 +38,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onAuthSuccess,
 }) => {
-  const { copy } = useLanguageCopy();
-  const [tab, setTab] = useState<'guest' | 'signup' | 'signin'>('signup');
+  const { copy, language } = useLanguageCopy();
+  const [tab, setTab] = useState<'guest' | 'signup' | 'signin'>('guest');
   const [guestNameInput, setGuestNameInput] = useState(currentUser.displayName);
   const [displayName, setDisplayName] = useState('');
   const [identifier, setIdentifier] = useState('');
@@ -232,6 +232,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {currentUser.isGuest ? (
           <>
+            <p className="rounded-lg bg-[#efe9df] p-3 text-xs leading-relaxed text-[#5e554a]">
+              {{
+                en: 'Demo profiles are optional. Use a made-up email or phone number and a password you use only for this demo.',
+                si: 'ආදර්ශ පැතිකඩක් අවශ්‍ය නැත. ඊමේල් ලිපිනයක් හෝ දුරකථන අංකයක් මවාගෙන මෙම ආදර්ශයට පමණක් භාවිත කරන මුරපදයක් යොදන්න.',
+                ta: 'மாதிரி சுயவிவரம் விருப்பத்திற்குரியது. கற்பனையான மின்னஞ்சல் அல்லது தொலைபேசி எண்ணையும் இந்த மாதிரிக்கு மட்டும் பயன்படுத்தும் கடவுச்சொல்லையும் உள்ளிடுங்கள்.',
+              }[language]}
+            </p>
             <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#efe9df] border border-[#1f1b16]/10" role="tablist">
               <button
                 type="button"

@@ -10,6 +10,8 @@ import {
 } from '@phosphor-icons/react';
 import type { Language } from '../types';
 import type { UserAccount } from '../logic/auth';
+import type { ResolvedLocation } from '../logic/location';
+import { CompetitionDemo } from './CompetitionDemo';
 import { RoleEmblemLogo } from './RoleEmblemLogo';
 import { useLanguageCopy } from '../logic/languageContext';
 
@@ -25,6 +27,7 @@ interface RoleSelectorScreenProps {
   unreadReceiverAlerts?: number;
   pendingHubAlerts?: number;
   areaLabel: string;
+  location: ResolvedLocation;
   onSelectRole: (role: OperationalRole) => void;
   onOpenAuth: () => void;
   onOpenCommunity?: () => void;
@@ -45,7 +48,7 @@ const ROLE_OPTIONS: {
       ta: 'உணவு பகிர்க',
     },
     subtitle: {
-      en: 'Post extra food with one photo. Vision AI checks freshness and fills details for you.',
+      en: 'Post extra food with one photo. Vision AI suggests listing details for you to review.',
       si: 'ඡායාරූපයක් ගෙන ඉතිරි ආහාර දෙන්න. AI විසින් විස්තර පුරවයි.',
       ta: 'ஒரு படம் எடுத்து மீதமுள்ள உணவைப் பகிருங்கள். AI விவரங்களை நிரப்பும்.',
     },
@@ -98,6 +101,7 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
   unreadReceiverAlerts = 0,
   pendingHubAlerts = 0,
   areaLabel,
+  location,
   onSelectRole,
   onOpenAuth,
   onOpenCommunity,
@@ -180,6 +184,8 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
           </button>
         </div>
       </div>
+
+      <CompetitionDemo location={location} />
 
       {/* Main Viewport Area: Clean Minimalist 4-Role Airy Cards */}
       <div
