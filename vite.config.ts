@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 // @ts-expect-error ESM helper shared with Vercel/Cloudflare serverless endpoints
 import { forwardVisionRequest } from './api/_visionHandler.js';
@@ -398,14 +399,23 @@ function cloudVisionProxyPlugin(mode: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode)],
-  resolve: {
-    alias: {
-      '@huggingface/transformers': path.resolve(
-        process.cwd(),
-        'node_modules/@huggingface/transformers/dist/transformers.min.js'
-      ),
+function localVisionRuntimePlugin(): Plugin {
+  return {
+    name: 'plate-relay-local-vision-runtime',
+    apply: 'build',
+    buildStart() {
+      const require = createRequire(import.meta.url);
+      const packageDir = path.dirname(require.resolve('@huggingface/transformers'));
+      // Keep this URL stable for tabs that still have a previous deployment open.
+      this.emitFile({
+        type: 'asset',
+        fileName: 'ort/transformers.min.js',
+        source: fs.readFileSync(path.join(packageDir, 'transformers.min.js')),
+      });
     },
-  },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode), localVisionRuntimePlugin()],
 }));
