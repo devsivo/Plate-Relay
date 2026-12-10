@@ -241,7 +241,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         </div>
       </div>
 
-      {viewerRole !== 'volunteer' && isVolunteerEnRoute && (
+      {(viewerRole === 'donor' || viewerRole === 'hub') && isVolunteerEnRoute && (
         <div className="pt-3 border-t border-[#efe9de]/10 space-y-2">
           <p className="text-xs text-[#aaa398]">
             {tracking?.usingRealGps
