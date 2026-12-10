@@ -158,35 +158,70 @@ export async function detectBrowserLocation(lowDataMode: boolean): Promise<Resol
   });
 
   const { latitude, longitude, accuracy } = position.coords;
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) throw new Error('The device returned invalid GPS coordinates.');
-  const nearest = resolveNearestHub(latitude, longitude);
-  let areaLabel = nearest.area;
-  let hubName = nearest.hubName;
-  let distanceMeters = nearest.distanceMeters;
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    throw new Error('The device returned invalid GPS coordinates.');
+  }
 
-  if (nearest.distanceMeters > 25000) {
-    areaLabel = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-    hubName = 'Nearest Local Community Hub';
-    if (!lowDataMode && navigator.onLine) {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 4000);
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`, { signal: controller.signal });
-        if (res.ok) {
-          const data = await res.json() as { address?: { suburb?: string; neighbourhood?: string; city?: string; town?: string; village?: string } };
-          const addr = data.address;
-          const place = addr?.suburb || addr?.neighbourhood || addr?.town || addr?.city || addr?.village;
-          if (place) { areaLabel = place; hubName = `${place} Community Hub`; }
-        }
-      } catch {
-        // Keep the exact coordinates if reverse geocoding is unavailable.
-      } finally {
-        window.clearTimeout(timer);
+  const nearest = resolveNearestHub(latitude, longitude);
+  // Always try to turn GPS coordinates into a readable place name. Coordinates
+  // remain available internally for maps and distance calculations, not as the
+  // primary location label shown to the user.
+  let areaLabel = nearest.distanceMeters <= 25000 ? nearest.area : 'Detected location';
+  let hubName = nearest.distanceMeters <= 25000 ? nearest.hubName : 'Nearest Local Community Hub';
+
+  if (!lowDataMode && navigator.onLine) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 5000);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1`,
+        { signal: controller.signal, headers: { Accept: 'application/json' } },
+      );
+      if (res.ok) {
+        const data = await res.json() as {
+          name?: string;
+          address?: {
+            neighbourhood?: string;
+            suburb?: string;
+            quarter?: string;
+            village?: string;
+            town?: string;
+            city?: string;
+            municipality?: string;
+            county?: string;
+            state_district?: string;
+          };
+        };
+        const address = data.address;
+        const placeName =
+          address?.neighbourhood ||
+          address?.suburb ||
+          address?.quarter ||
+          address?.village ||
+          address?.town ||
+          address?.city ||
+          address?.municipality ||
+          address?.county ||
+          address?.state_district ||
+          data.name;
+        if (placeName) areaLabel = placeName;
       }
+    } catch {
+      // Keep the nearest known area label if reverse geocoding is unavailable.
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 
-  return { areaLabel, hubName, distanceMeters, source: 'gps', lat: latitude, lng: longitude, accuracyMeters: accuracy };
+  return {
+    areaLabel,
+    hubName,
+    distanceMeters: nearest.distanceMeters,
+    source: 'gps',
+    lat: latitude,
+    lng: longitude,
+    accuracyMeters: accuracy,
+  };
 }
 
 export function resolveManualLocation(input: string): ResolvedLocation {

@@ -274,6 +274,30 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         <div className="space-y-6">
           {!isRejected && !isConfirmedReady && isPreArrival && (
             <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(180px,240px)] gap-4 items-start">
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-[#1f1b16]">Food photo from donor</p>
+                  {donation.photoDataUrl ? (
+                    <a href={donation.photoDataUrl} target="_blank" rel="noopener noreferrer" className="block">
+                      <img
+                        src={donation.photoDataUrl}
+                        alt={`Donated food: ${donation.title}`}
+                        className="w-full max-h-56 object-cover rounded-xl border border-[#1f1b16]/10"
+                      />
+                    </a>
+                  ) : (
+                    <div className="min-h-28 rounded-xl border border-dashed border-[#1f1b16]/20 bg-[#f7f4ee] flex items-center justify-center text-xs text-[#5e554a]">
+                      No food photo was attached
+                    </div>
+                  )}
+                </div>
+                <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-3 space-y-1">
+                  <p className="text-xs font-semibold text-[#1f1b16]">Donation details</p>
+                  <p className="text-sm font-medium text-[#1f1b16]">{donation.title}</p>
+                  <p className="text-xs text-[#5e554a]">{donation.portionsPosted} meals · {donation.donorName}</p>
+                  <p className="text-xs text-[#5e554a]">Safe until {donation.safeUntilLabel}</p>
+                </div>
+              </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                   <p className="text-xs font-mono font-medium text-[#15693b]">
@@ -397,7 +421,33 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     >
                       {copy.hubExtra.confirmHubAllocationBtn} ({outsiderRemaining})
                     </button>
+                    <button
+                      type="button"
+                      aria-expanded={showRejectPicker}
+                      onClick={() => setShowRejectPicker((v) => !v)}
+                      className="pr-btn h-12 px-5 rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2]"
+                    >
+                      Reject food
+                    </button>
                   </div>
+                  {showRejectPicker && (
+                    <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
+                      <p className="text-xs font-medium text-[#7f1d1d]">{copy.hubExtra.pickRejectReason}</p>
+                      {copy.hubExtra.rejectionReasons.map((reason) => (
+                        <button
+                          key={reason}
+                          type="button"
+                          onClick={() => {
+                            onRejectCheckIn(reason);
+                            setShowRejectPicker(false);
+                          }}
+                          className="h-11 w-full text-left px-3 rounded-lg bg-[#fdfbf7] border border-[#dc2626]/20 text-xs font-medium text-[#7f1d1d] hover:bg-[#fee2e2]"
+                        >
+                          {reason}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
