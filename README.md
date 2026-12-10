@@ -20,6 +20,10 @@ Use the **Usability & Stress Test Scenarios** panel on the left (desktop) to tes
 - **4. Stress: Hub rejects arrival** (Broken seal spotted at Hub → rejected with reason → Care Points paused)
 - **5. Stress: Poor connectivity / offline** (Enables Low-Data Lite Mode + SMS & paper backup)
 
+## Demo profiles
+
+Profile creation is optional. Use fictional contact details and a demo-only password. Vite development and preview offer account middleware. A static build uses browser storage.
+
 - [AuthModal](src/components/AuthModal.tsx) collects the profile details and calls the account helpers. [auth.ts](src/logic/auth.ts) keeps profiles in `localStorage` and stores the current profile ID in `sessionStorage`. A tab with no saved profile starts as a guest. The modal can switch between saved local profiles directly.
 - Sign-up hashes the password in the browser and tries `POST /api/accounts`, with browser storage as the static/offline fallback. Sign-in checks the local profile first, then tries the endpoint when no local profile matches. The [Vite middleware](vite.config.ts) stores profiles and password verifiers in `.relay-accounts.json` and returns the matching profile, including its verifier.
 - The verifier uses SHA-256 with a fixed prefix or a simple fallback hash when Web Crypto is unavailable. There are no account cookies, JWTs, or server-issued session tokens. Relay-state requests do not enforce account identity. The four-digit Plate Pass is used for food pickup.
