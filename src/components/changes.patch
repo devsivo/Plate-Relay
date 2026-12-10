@@ -1,0 +1,93 @@
+diff --git a/src/components/DonorScreen.tsx b/src/components/DonorScreen.tsx
+--- a/src/components/DonorScreen.tsx
++++ b/src/components/DonorScreen.tsx
+@@ -18,6 +18,7 @@ import type {
+   VolunteerCandidate,
+ } from '../types';
+ import type { TranslationPack } from '../data/translations';
++import { FoodPhotoPreview } from './FoodPhotoPreview';
+ import { PHOTO_PRESETS } from '../data/mockData';
+ import {
+   deriveSafetyFlags,
+@@ -430,11 +431,7 @@
+         {draft.photoDataUrl ? (
+           <div className="rounded-xl overflow-hidden border border-[#1f1b16]/10 bg-[#efe9df]">
+-            <img
+-              src={draft.photoDataUrl}
+-              alt="Your food photo"
+-              className="w-full h-48 object-cover"
+-            />
++            <FoodPhotoPreview src={draft.photoDataUrl} alt="Your food photo" label="Your food photo" />
+             <div className="p-3 bg-[#fdfbf7] border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2">
+               <span className="text-xs font-medium text-[#15693b]">
+                 {analyzingAi ? 'AI is checking your photo…' : 'Photo ready'}
+diff --git a/src/components/HubScreen.tsx b/src/components/HubScreen.tsx
+--- a/src/components/HubScreen.tsx
++++ b/src/components/HubScreen.tsx
+@@ -12,6 +12,7 @@ import type { FoodQualityAnalysis, RelayDonation, VolunteerCandidate } from '../types';
+ import type { TranslationPack } from '../data/translations';
++import { FoodPhotoPreview } from './FoodPhotoPreview';
+ import { ClockBanner } from './ClockBanner';
+ import { LiveTrackerCard } from './LiveTrackerCard';
+ import { hasLocationArrived } from '../logic/location';
+@@ -276,16 +277,8 @@
+           {!isRejected && !isConfirmedReady && isPreArrival && (
+             <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 space-y-4">
+-              <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(180px,240px)] gap-4 items-start">
+-                <div className="space-y-1">
+-                  <p className="text-xs font-semibold text-[#1f1b16]">Food photo from donor</p>
+-                  {donation.photoDataUrl ? (
+-                    <a href={donation.photoDataUrl} target="_blank" rel="noopener noreferrer" className="block">
+-                      <img
+-                        src={donation.photoDataUrl}
+-                        alt={`Donated food: ${donation.title}`}
+-                        className="w-full max-h-56 object-cover rounded-xl border border-[#1f1b16]/10"
+-                      />
+-                    </a>
++              <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.35fr)_minmax(180px,240px)] gap-4 items-start">
++                <div className="min-w-0">
++                  {donation.photoDataUrl ? (
++                    <FoodPhotoPreview src={donation.photoDataUrl} alt={`Donated food: ${donation.title}`} label="Food photo from donor" />
+                   ) : (
+                     <div className="min-h-28 rounded-xl border border-dashed border-[#1f1b16]/20 bg-[#f7f4ee] flex items-center justify-center text-xs text-[#5e554a]">
+                       No food photo was attached
+diff --git a/src/components/VolunteerScreen.tsx b/src/components/VolunteerScreen.tsx
+--- a/src/components/VolunteerScreen.tsx
++++ b/src/components/VolunteerScreen.tsx
+@@ -18,6 +18,7 @@ import type { FoodQualityAnalysis, RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
+ import type { TranslationPack } from '../data/translations';
++import { FoodPhotoPreview } from './FoodPhotoPreview';
+ import { ClockBanner } from './ClockBanner';
+ import { LiveTrackerCard } from './LiveTrackerCard';
+ import { UberMapDriveCard } from './UberMapDriveCard';
+@@ -837,6 +838,7 @@
+                 {donation.deliveryPhase === 'pickup_check' && (
+                   <div className="space-y-4">
++                    <FoodPhotoPreview src={donation.photoDataUrl} alt={`Donated food: ${donation.title}`} label="Food photo from donor" />
+                     <AiChecklistVerifier
+                       roleLabel="Volunteer pickup AI check"
+                       donation={donation}
+diff --git a/src/components/NeighbourScreen.tsx b/src/components/NeighbourScreen.tsx
+--- a/src/components/NeighbourScreen.tsx
++++ b/src/components/NeighbourScreen.tsx
+@@ -16,6 +16,7 @@ import type { DietaryTag, Language, RelayDonation, VolunteerCandidate } from '../types';
+ import type { TranslationPack } from '../data/translations';
++import { FoodPhotoPreview } from './FoodPhotoPreview';
+ import { getActivePlatePass } from '../logic/safetyAndMatching';
+ import {
+   buildGoogleMapsDirectionsUrl,
+@@ -515,12 +516,8 @@
+
+           <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
+             {donation.photoDataUrl && (
+-              <img
+-                src={donation.photoDataUrl}
+-                alt={donation.title}
+-                className="w-full h-52 object-cover border-b border-[#1f1b16]/10"
+-              />
++              <div className="p-4 sm:p-5 border-b border-[#1f1b16]/10">
++                <FoodPhotoPreview src={donation.photoDataUrl} alt={donation.title} label="Food available" />
++              </div>
+             )}
+             <div className="p-6 space-y-4">
+               <div className="flex flex-wrap items-start justify-between gap-3">
