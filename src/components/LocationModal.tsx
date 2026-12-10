@@ -88,9 +88,10 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
               <span>GPS location detected</span>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div><span className="block text-[#5e554a]">Latitude</span><span className="font-mono text-[#1f1b16]">{currentLocation.lat!.toFixed(6)}</span></div>
-              <div><span className="block text-[#5e554a]">Longitude</span><span className="font-mono text-[#1f1b16]">{currentLocation.lng!.toFixed(6)}</span></div>
+            <div className="rounded-lg bg-white/70 border border-[#15693b]/15 px-3 py-3">
+              <span className="block text-[11px] text-[#5e554a]">Your detected place</span>
+              <span className="mt-0.5 block text-base font-semibold text-[#1f1b16]">{currentLocation.areaLabel || 'Location detected'}</span>
+              {currentLocation.hubName && <span className="mt-1 block text-xs text-[#5e554a]">Nearest hub: {currentLocation.hubName}</span>}
             </div>
             <p className="text-xs text-[#5e554a]">
               Reported GPS accuracy: <strong className="text-[#1f1b16]">{typeof currentLocation.accuracyMeters === 'number' ? `±${Math.round(currentLocation.accuracyMeters)} m` : 'Not provided by device'}</strong>
