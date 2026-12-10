@@ -94,7 +94,6 @@ const ROLE_OPTIONS: {
 export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
   language,
   currentUser,
-  activeBatchCount,
   unreadVolunteerAlerts,
   unreadReceiverAlerts = 0,
   pendingHubAlerts = 0,
