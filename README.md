@@ -12,13 +12,22 @@ An end-to-end, clickable web app for surplus food redistribution in Colombo acro
 4. **Neighbour (`Your Plate Pass`)**: Trilingual switcher (`EN | සිංහල | தமிழ்`), private 4-digit Plate Pass, dietary/religious match pills, **"I'm on my way"** & **"Can't come: pass it on"**, zero public lists or photos, and an interactive **Basic Phone SMS Fallback** simulator.
 5. **Community (`Our neighbourhood`)**: Weekly neighbourhood progress ring (counts only hub-confirmed plates inside the Safe-Until Clock), daily-capped Care Points & Care Badges, **Volunteer Passport** printable CV hours letter, Donor monthly CSR preview, and timestamped Handover Record. Intentionally omits personal/donor leaderboards to prevent over-production or rushed unsafe food sharing.
 
-## Built-in Normal & Stress-Test Scenarios
-Use the **Usability & Stress Test Scenarios** panel on the left (desktop) to test both normal and exception paths:
-- **1. Normal end-to-end flow** (Cooked veg rice & curry, 12 portions, green clock)
-- **2. Stress: Unsafe listing flagged** (Raw fish tray flagged by simulated AI & blocked by fixed food-safety rule)
-- **3. Stress: No volunteer accepts** (All eligible volunteers decline with zero penalty → escalates to Hub Steward)
-- **4. Stress: Hub rejects arrival** (Broken seal spotted at Hub → rejected with reason → Care Points paused)
-- **5. Stress: Poor connectivity / offline** (Enables Low-Data Lite Mode + SMS & paper backup)
+## Competition walkthrough
+
+Open the app as a guest and select **Follow a donation** under **Try a sample relay**. Then select **See a blocked listing** on the same screen. Both examples use sample data and run without an AI key, camera, or changes to shared donations.
+
+| Time | Show | What to explain |
+| --- | --- | --- |
+| 0:00–0:20 | Role selection | Plate Relay helps a café get surplus meals to nearby neighbours through a volunteer and a local hub. |
+| 0:20–0:55 | Follow a donation | Follow one batch across all four roles. Point out the Safe-Until Clock, the volunteer and hub checks, and the four-digit pickup code. |
+| 0:55–1:20 | See a blocked listing | Show the raw-fish example. The safety rule stops the listing before volunteer matching. |
+| 1:20–1:45 | Language switch | Switch to Sinhala or Tamil and show the same example in that language. |
+
+For the usability round, ask a first-time participant to find the sample relay, identify who checks the food before handout, and explain why the raw fish never reaches a volunteer. Record completion, time, and where they hesitated. Report the observed results and participant count in your presentation.
+
+### Demo profiles
+
+Profile creation is optional. Use fictional contact details and a demo-only password. Accounts are stored in the browser, and Vite development and preview also offer local account middleware. A static build without that middleware uses browser storage. These profiles are intended for prototype testing.
 
 ## Running locally
 ```bash
@@ -33,5 +42,5 @@ npm run build
 
 ## Disclosures
 - **Data:** All donors, volunteers, hubs, counts, and SMS logs are fictional/sample Colombo data.
-- **Simulated AI:** Photo classification, volunteer ranking, and surplus forecasting run deterministically in-browser using explicit rule tables and sample presets, clearly labeled as simulated in the UI.
+- **Sample walkthrough:** Uses presets and deterministic rules. The separate photo-upload flow supports configured vision providers and can suggest listing details. Safety rules and human checks govern the handoff.
 - **Libraries & Assets:** React, TypeScript, Vite, Tailwind CSS v4, `@phosphor-icons/react`, Google Fonts (`DM Sans`, `JetBrains Mono`, `Noto Sans Sinhala`, `Noto Sans Tamil`).
