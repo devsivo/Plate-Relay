@@ -24,13 +24,6 @@ export function FoodPhotoPreview({
           Open full photo
         </a>
       </div>
-      <a
-        href={src}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open full-size image: ${alt}`}
-        className="group block overflow-hidden rounded-2xl border border-[#1f1b16]/15 bg-[#efe9df] shadow-sm"
-      >
         <div className="flex aspect-[4/3] min-h-[220px] max-h-[440px] w-full items-center justify-center p-2 sm:p-3">
           <img
             src={src}
@@ -39,7 +32,7 @@ export function FoodPhotoPreview({
             className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.015]"
           />
         </div>
-      </a>
+
     </section>
   );
 }
