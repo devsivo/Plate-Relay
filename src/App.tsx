@@ -68,6 +68,8 @@ import {
   getInitialSessionUser,
   type UserAccount,
 } from './logic/auth';
+import { LanguageProvider } from './logic/languageContext';
+import { UI_COPY } from './data/translations';
 import {
   STREAK_REWARDS,
   computeRewardUpdate,
@@ -2646,6 +2648,8 @@ export function App() {
     });
   };
 
+  const ui = UI_COPY[language];
+
   const navItems: {
     id: RoleTab;
     label: string;
@@ -2656,7 +2660,7 @@ export function App() {
     { id: 'hub', label: t.nav.hub, Icon: Storefront },
     { id: 'neighbour', label: t.nav.neighbour, Icon: Ticket },
     { id: 'community', label: t.nav.community, Icon: UsersThree },
-    { id: 'leaderboard', label: 'Leaderboard', Icon: Trophy },
+    { id: 'leaderboard', label: t.nav.leaderboard, Icon: Trophy },
   ];
 
   const visibleNavItems = useMemo(() => {
@@ -2671,16 +2675,7 @@ export function App() {
   }, [demoMode, selectedUserRole, navItems]);
 
   const roleDisplayName = (role: OperationalRole): string => {
-    switch (role) {
-      case 'donor':
-        return 'Provider';
-      case 'volunteer':
-        return 'Volunteer';
-      case 'hub':
-        return 'Hub Steward';
-      case 'neighbour':
-        return 'Receiver';
-    }
+    return ui.roles.names[role];
   };
 
   const handleSelectUserRole = (role: OperationalRole) => {
@@ -2763,6 +2758,7 @@ export function App() {
   );
 
   return (
+    <LanguageProvider language={language}>
     <div
       className={`min-h-[100dvh] bg-[#f7f4ee] text-[#1f1b16] flex flex-col ${
         lowDataMode ? 'low-data-mode' : ''
@@ -2789,8 +2785,8 @@ export function App() {
             <button
               type="button"
               onClick={handleReturnToRoleSelector}
-              aria-label="Return to role selection screen"
-              title="Back to role selection"
+              aria-label={ui.header.backToRoles}
+              title={ui.header.backToRoles}
               className="shrink-0 rounded-xl transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
             >
               <PlateRelayLogo size={34} />
@@ -2799,7 +2795,7 @@ export function App() {
               <button
                 type="button"
                 onClick={handleReturnToRoleSelector}
-                title="Back to role selection"
+                title={ui.header.backToRoles}
                 className="font-brand text-xl sm:text-[22px] text-[#1f1b16] hover:text-[#15693b] block leading-none truncate text-left transition-colors cursor-pointer"
               >
                 {t.appName}
@@ -2808,7 +2804,7 @@ export function App() {
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
                 className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-normal text-[#5e554a] hover:text-[#15693b] mt-1 max-w-[140px] sm:max-w-44 transition-colors"
-                title="Change neighbourhood"
+                title={ui.header.changeLocation}
               >
                 {detectingLocation ? (
                   <CircleNotch className="w-3.5 h-3.5 text-[#7b7266] animate-spin shrink-0" weight="regular" />
@@ -2816,7 +2812,7 @@ export function App() {
                   <MapPin className="w-3.5 h-3.5 text-[#7b7266] shrink-0" weight="regular" />
                 )}
                 <span className="truncate">
-                  {detectingLocation ? 'Locating…' : userLocation.areaLabel}
+                  {detectingLocation ? ui.header.locating : userLocation.areaLabel}
                 </span>
                 <CaretDown className="w-3 h-3 shrink-0 text-[#7b7266]" weight="regular" />
               </button>
@@ -2895,9 +2891,9 @@ export function App() {
               className="hidden sm:inline-flex h-9 px-2.5 items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] text-xs font-mono font-medium text-[#1f1b16] hover:bg-[#e5ddd0]"
             >
               <Flame className="w-3.5 h-3.5 text-[#a14d0a]" weight="fill" aria-hidden="true" />
-              <span>{workingState.streakDays}d</span>
+              <span>{workingState.streakDays}{ui.header.dayShort}</span>
               <span className="opacity-40">·</span>
-              <span className="text-[#15693b]">{workingState.totalPoints} pts</span>
+              <span className="text-[#15693b]">{workingState.totalPoints} {ui.header.pts}</span>
             </button>
             {!demoMode && selectedUserRole && (
               <button
@@ -2906,21 +2902,21 @@ export function App() {
                   setSelectedUserRole(null);
                   setAnnouncement('Opened role selector.');
                 }}
-                title="Change your role"
-                aria-label={`Current role: ${roleDisplayName(selectedUserRole)}. Click to change role`}
+                title={ui.header.backToRoles}
+                aria-label={`${roleDisplayName(selectedUserRole)}`}
                 className="pr-btn h-9 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
               >
                 <ArrowsLeftRight className="w-3.5 h-3.5 text-[#15693b]" weight="regular" aria-hidden="true" />
                 <span className="hidden sm:inline">{roleDisplayName(selectedUserRole)}</span>
-                <span className="sm:hidden">Role</span>
+                <span className="sm:hidden">{ui.header.roleBtn}</span>
               </button>
             )}
             <button
               type="button"
               onClick={handleEnterDemo}
               aria-pressed={demoMode}
-              aria-label={demoMode ? 'Exit Demo mode' : 'Try Demo mode'}
-              title={demoMode ? 'Exit Demo' : 'Try Demo'}
+              aria-label={demoMode ? ui.header.exitDemo : ui.header.demo}
+              title={demoMode ? ui.header.exitDemo : ui.header.demo}
               className={`pr-btn h-9 px-2 sm:px-3 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                 demoMode
                   ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b] hover:bg-[#115530]'
@@ -2930,12 +2926,12 @@ export function App() {
               {demoMode ? (
                 <>
                   <X className="w-3.5 h-3.5" weight="bold" />
-                  <span className="hidden sm:inline">Exit Demo</span>
+                  <span className="hidden sm:inline">{ui.header.exitDemo}</span>
                 </>
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 text-[#5c5347]" weight="regular" />
-                  <span className="hidden sm:inline">Demo</span>
+                  <span className="hidden sm:inline">{ui.header.demo}</span>
                 </>
               )}
             </button>
@@ -2945,10 +2941,10 @@ export function App() {
               onClick={() => setAuthModalOpen(true)}
               aria-label={
                 currentUser.isGuest
-                  ? `Guest account (${currentUser.displayName}). Sign up or sign in`
-                  : `Account: ${currentUser.displayName}. View profile`
+                  ? `${currentUser.displayName}`
+                  : currentUser.displayName
               }
-              title={currentUser.isGuest ? 'Sign up / Sign in' : currentUser.displayName}
+              title={currentUser.isGuest ? ui.roles.signUpInBtn : currentUser.displayName}
               className={`pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border text-xs font-medium transition-colors ${
                 currentUser.isGuest
                   ? 'border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] hover:bg-[#efe9df]'
@@ -2964,12 +2960,12 @@ export function App() {
             <button
               type="button"
               onClick={() => setSettingsModalOpen(true)}
-              aria-label="Open display and language settings"
-              title="Display & language"
+              aria-label={ui.header.settings}
+              title={ui.header.settings}
               className="pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
             >
               <SlidersHorizontal className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-              <span className="hidden sm:inline">Settings</span>
+              <span className="hidden sm:inline">{ui.header.settings}</span>
             </button>
           </div>
         </div>
@@ -2981,15 +2977,15 @@ export function App() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs font-medium text-[#4cc38a] mr-1">
-                DEMO SCENARIOS:
+                {ui.header.demoScenariosLabel}
               </span>
               {(
                 [
-                  { id: 'normal', label: '1. Normal flow' },
-                  { id: 'unsafe_listing', label: '2. Unsafe blocked' },
-                  { id: 'no_volunteer', label: '3. No volunteer' },
-                  { id: 'hub_reject', label: '4. Hub rejects' },
-                  { id: 'poor_connectivity', label: '5. Offline / SMS' },
+                  { id: 'normal', label: ui.header.scenarios.normal },
+                  { id: 'unsafe_listing', label: ui.header.scenarios.unsafe_listing },
+                  { id: 'no_volunteer', label: ui.header.scenarios.no_volunteer },
+                  { id: 'hub_reject', label: ui.header.scenarios.hub_reject },
+                  { id: 'poor_connectivity', label: ui.header.scenarios.poor_connectivity },
                 ] as const
               ).map((sc) => (
                 <button
@@ -3011,7 +3007,7 @@ export function App() {
               onClick={handleExitDemo}
               className="text-xs text-[#aaa398] hover:text-[#fdfbf7] underline underline-offset-2"
             >
-              Return to working model
+              {ui.header.returnToReal}
             </button>
           </div>
         </div>
@@ -3405,6 +3401,7 @@ export function App() {
       />
       <CelebrationToast event={celebration} onDismiss={() => setCelebration(null)} />
     </div>
+    </LanguageProvider>
   );
 }
 

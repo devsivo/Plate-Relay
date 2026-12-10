@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, UserCircle, SignOut, CheckCircle, Plus, ArrowsLeftRight } from '@phosphor-icons/react';
+import { X, UserCircle, SignOut, CheckCircle, ArrowsLeftRight } from '@phosphor-icons/react';
 import type { DietaryTag, VolunteerCandidate } from '../types';
 import {
   createNewGuestSession,
@@ -12,6 +12,7 @@ import {
   type AccountRolePref,
   type UserAccount,
 } from '../logic/auth';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onAuthSuccess,
 }) => {
+  const { copy } = useLanguageCopy();
   const [tab, setTab] = useState<'guest' | 'signup' | 'signin'>('signup');
   const [guestNameInput, setGuestNameInput] = useState(currentUser.displayName);
   const [displayName, setDisplayName] = useState('');
@@ -208,11 +210,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <UserCircle className="w-7 h-7 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
             <div>
               <h2 id="auth-modal-title" className="text-lg font-medium text-[#1f1b16]">
-                {currentUser.isGuest ? 'Guest Account' : currentUser.displayName}
+                {currentUser.isGuest ? copy.modals.authGuestTitle : currentUser.displayName}
               </h2>
               <p className="text-xs text-[#5e554a]">
                 {currentUser.isGuest
-                  ? `Signed in as ${currentUser.displayName} · Save your profile anytime`
+                  ? `${currentUser.displayName} · ${copy.roles.guestSubtitle}`
                   : currentUser.identifier}
               </p>
             </div>
@@ -221,7 +223,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Close account dialog"
+            aria-label={copy.modals.close}
             className="h-11 w-11 inline-flex items-center justify-center rounded-[10px] text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
           >
             <X className="w-4 h-4" weight="regular" />
@@ -245,7 +247,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     : 'text-[#5e554a] hover:text-[#1f1b16]'
                 }`}
               >
-                Create account
+                {copy.modals.authTabSignup}
               </button>
               <button
                 type="button"
@@ -261,7 +263,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     : 'text-[#5e554a] hover:text-[#1f1b16]'
                 }`}
               >
-                Sign in
+                {copy.modals.authTabSignin}
               </button>
               <button
                 type="button"
@@ -277,7 +279,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     : 'text-[#5e554a] hover:text-[#1f1b16]'
                 }`}
               >
-                My guest
+                {copy.modals.authTabGuest}
               </button>
             </div>
 
@@ -295,7 +297,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 <div>
                   <label htmlFor="guest-name-input" className="block text-xs font-medium text-[#5e554a] mb-1">
-                    Guest display name
+                    {copy.modals.guestDisplayName}
                   </label>
                   <input
                     id="guest-name-input"
@@ -310,7 +312,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="guest-role" className="block text-xs font-medium text-[#5e554a] mb-1">
-                      Usual role
+                      {copy.modals.usualRoleLabel}
                     </label>
                     <select
                       id="guest-role"
@@ -320,7 +322,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     >
                       {ROLE_LABELS.map((r) => (
                         <option key={r.id} value={r.id}>
-                          {r.label}
+                          {copy.roles.names[r.id]}
                         </option>
                       ))}
                     </select>
@@ -328,7 +330,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                   <div>
                     <label htmlFor="guest-vehicle" className="block text-xs font-medium text-[#5e554a] mb-1">
-                      Delivery vehicle
+                      {copy.modals.vehicleLabel}
                     </label>
                     <select
                       id="guest-vehicle"
@@ -346,7 +348,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 <div>
                   <label htmlFor="guest-kitchen" className="block text-xs font-medium text-[#5e554a] mb-1">
-                    Kitchen / organization name (optional)
+                    {copy.modals.kitchenOrgLabel}
                   </label>
                   <input
                     id="guest-kitchen"
@@ -389,14 +391,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   type="submit"
                   className="pr-btn w-full h-11 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
                 >
-                  Save my guest profile
+                  {copy.modals.saveGuestBtn}
                 </button>
               </form>
             ) : tab === 'signup' ? (
               <form onSubmit={(e) => void handleSignUp(e)} className="space-y-3.5">
                 <div>
                   <label htmlFor="signup-name" className="block text-xs font-medium text-[#5e554a] mb-1">
-                    Your name
+                    {copy.modals.fullName}
                   </label>
                   <input
                     id="signup-name"
@@ -411,7 +413,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 <div>
                   <label htmlFor="signup-id" className="block text-xs font-medium text-[#5e554a] mb-1">
-                    Email or phone
+                    {copy.modals.contactLabel}
                   </label>
                   <input
                     id="signup-id"
@@ -426,7 +428,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 <div>
                   <label htmlFor="signup-pw" className="block text-xs font-medium text-[#5e554a] mb-1">
-                    Password
+                    {copy.modals.passwordLabel}
                   </label>
                   <input
                     id="signup-pw"
@@ -435,7 +437,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     minLength={4}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 4 characters"
+                    placeholder="····"
                     className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
                   />
                 </div>
@@ -443,7 +445,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="signup-role" className="block text-xs font-medium text-[#5e554a] mb-1">
-                      Usual role
+                      {copy.modals.usualRoleLabel}
                     </label>
                     <select
                       id="signup-role"
@@ -453,7 +455,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     >
                       {ROLE_LABELS.map((r) => (
                         <option key={r.id} value={r.id}>
-                          {r.label}
+                          {copy.roles.names[r.id]}
                         </option>
                       ))}
                     </select>
@@ -461,7 +463,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                   <div>
                     <label htmlFor="signup-kitchen" className="block text-xs font-medium text-[#5e554a] mb-1">
-                      Kitchen name (optional)
+                      {copy.modals.kitchenOrgLabel}
                     </label>
                     <input
                       id="signup-kitchen"
@@ -476,7 +478,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 <div>
                   <span className="block text-xs font-medium text-[#5e554a] mb-1.5">
-                    Food preferences (optional)
+                    {copy.donorExtra.foodLabels}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {ALL_DIETARY.map((tag) => {
@@ -494,7 +496,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           }`}
                         >
                           {active ? '✓ ' : ''}
-                          {tag}
+                          {copy.donorExtra.dietary[tag]}
                         </button>
                       );
                     })}
@@ -506,14 +508,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   disabled={submitting}
                   className="pr-btn w-full h-12 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
                 >
-                  {submitting ? 'Creating account…' : 'Sign up & personalize'}
+                  {submitting ? '…' : copy.modals.createAccountBtn}
                 </button>
               </form>
             ) : (
               <form onSubmit={(e) => void handleSignIn(e)} className="space-y-3.5">
                 <div>
                   <label htmlFor="signin-id" className="block text-xs font-medium text-[#5e554a] mb-1">
-                    Email or phone
+                    {copy.modals.contactLabel}
                   </label>
                   <input
                     id="signin-id"
@@ -521,14 +523,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="Your email or phone"
+                    placeholder="amara@example.com / 0771234567"
                     className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="signin-pw" className="block text-xs font-medium text-[#5e554a] mb-1">
-                    Password
+                    {copy.modals.passwordLabel}
                   </label>
                   <input
                     id="signin-pw"
@@ -536,7 +538,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Your password"
+                    placeholder="····"
                     className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
                   />
                 </div>
@@ -546,7 +548,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   disabled={submitting}
                   className="pr-btn w-full h-12 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
                 >
-                  {submitting ? 'Signing in…' : 'Sign in'}
+                  {submitting ? '…' : copy.modals.signInBtn}
                 </button>
               </form>
             )}
@@ -656,7 +658,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-1.5"
               >
                 <CheckCircle className="w-4 h-4" weight="regular" aria-hidden="true" />
-                <span>Save profile</span>
+                <span>{copy.modals.save}</span>
               </button>
               <button
                 type="button"
@@ -664,7 +666,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="pr-btn h-11 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df] inline-flex items-center justify-center gap-1.5"
               >
                 <SignOut className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                <span>Sign out</span>
+                <span>{copy.modals.signOutBtn}</span>
               </button>
             </div>
           </form>
@@ -674,15 +676,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="pt-4 border-t border-[#1f1b16]/10 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-[#5e554a]">
-              Individual accounts on this browser
+              {copy.roles.guestSubtitle}
             </span>
             <button
               type="button"
               onClick={handleNewGuest}
               className="h-8 px-2.5 rounded-lg border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[#15693b]/15"
             >
-              <Plus className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
-              <span>New Guest ID</span>
+              <span>{copy.modals.newGuestBtn}</span>
             </button>
           </div>
           {otherProfiles.length > 0 && (

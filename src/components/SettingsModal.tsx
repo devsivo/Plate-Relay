@@ -10,6 +10,7 @@ import {
   Translate,
 } from '@phosphor-icons/react';
 import type { Language } from '../types';
+import { useLanguageCopy } from '../logic/languageContext';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -44,6 +45,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleHighContrast,
   onToggleLowData,
 }) => {
+  const { copy } = useLanguageCopy();
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -80,17 +82,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h2 id="settings-modal-title" className="text-lg font-medium text-[#1f1b16]">
-              Display &amp; Language
+              {copy.modals.settingsTitle}
             </h2>
             <p className="text-xs text-[#5e554a] mt-0.5">
-              Make text easier to read or pick your language
+              {copy.modals.settingsSub}
             </p>
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Close display settings"
+            aria-label={copy.modals.close}
             className="h-11 w-11 inline-flex items-center justify-center rounded-[10px] text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
           >
             <X className="w-4 h-4" weight="regular" />
@@ -101,7 +103,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="space-y-2">
           <span className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
             <Translate className="w-4 h-4" weight="regular" aria-hidden="true" />
-            <span>Language</span>
+            <span>{copy.modals.languageLabel}</span>
           </span>
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="Language">
             {(
@@ -131,14 +133,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Theme */}
         <div className="space-y-2">
           <span className="text-xs font-medium text-[#5e554a]">
-            Theme ({themeMode === 'system' ? `Auto · ${resolvedDark ? 'Dark' : 'Light'}` : themeMode})
+            {copy.modals.themeLabel} ({themeMode === 'system' ? `${copy.modals.themeAuto} · ${resolvedDark ? copy.modals.themeDark : copy.modals.themeLight}` : themeMode === 'dark' ? copy.modals.themeDark : copy.modals.themeLight})
           </span>
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Theme">
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label={copy.modals.themeLabel}>
             {(
               [
-                { id: 'system', label: 'Auto', Icon: Monitor },
-                { id: 'light', label: 'Light', Icon: Sun },
-                { id: 'dark', label: 'Dark', Icon: Moon },
+                { id: 'system', label: copy.modals.themeAuto, Icon: Monitor },
+                { id: 'light', label: copy.modals.themeLight, Icon: Sun },
+                { id: 'dark', label: copy.modals.themeDark, Icon: Moon },
               ] as const
             ).map(({ id, label, Icon }) => (
               <button
@@ -176,7 +178,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             >
               <span className="flex items-center gap-2.5">
                 <TextAa className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
-                <span>Bigger text</span>
+                <span>{copy.modals.biggerText}</span>
               </span>
               <span className="text-xs font-mono">{largeText ? 'ON' : 'OFF'}</span>
             </button>
@@ -194,7 +196,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             >
               <span className="flex items-center gap-2.5">
                 <CircleHalf className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
-                <span>High contrast</span>
+                <span>{copy.modals.highContrast}</span>
               </span>
               <span className="text-xs font-mono">{highContrast ? 'ON' : 'OFF'}</span>
             </button>
@@ -212,7 +214,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             >
               <span className="flex items-center gap-2.5">
                 <WifiSlash className="w-4 h-4 text-[#a14d0a]" weight="regular" aria-hidden="true" />
-                <span>Save mobile data</span>
+                <span>{copy.modals.lowDataMode}</span>
               </span>
               <span className="text-xs font-mono">{lowDataMode ? 'ON' : 'OFF'}</span>
             </button>

@@ -7,6 +7,7 @@ import {
   CheckCircle,
 } from '@phosphor-icons/react';
 import { COLOMBO_HUB_AREAS, type ResolvedLocation } from '../logic/location';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface LocationModalProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
   onAutoDetect,
   onSelectManual,
 }) => {
+  const { copy } = useLanguageCopy();
   const [customArea, setCustomArea] = useState('');
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -99,17 +101,17 @@ export const LocationModal: React.FC<LocationModalProps> = ({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="location-modal-title" className="text-lg font-medium text-[#1f1b16]">
-              Your neighbourhood
+              {copy.modals.locationTitle}
             </h2>
             <p id="location-modal-desc" className="text-xs text-[#5e554a] mt-1">
-              Used only to match nearby hubs and pickup legs. Never shared publicly.
+              {copy.modals.locationDesc}
             </p>
           </div>
           <button
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            aria-label="Close location dialog"
+            aria-label={copy.modals.close}
             className="h-11 w-11 inline-flex items-center justify-center rounded-[10px] text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16] transition-colors"
           >
             <X className="w-4 h-4" weight="regular" />
@@ -125,12 +127,12 @@ export const LocationModal: React.FC<LocationModalProps> = ({
           {detecting ? (
             <>
               <CircleNotch className="w-4 h-4 animate-spin" weight="regular" aria-hidden="true" />
-              <span>Detecting your location…</span>
+              <span>{copy.modals.detectingLoc}</span>
             </>
           ) : (
             <>
               <Crosshair className="w-4 h-4" weight="regular" aria-hidden="true" />
-              <span>Use my current location</span>
+              <span>{copy.modals.useCurrentLoc}</span>
             </>
           )}
         </button>
@@ -146,7 +148,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-2">
           <label htmlFor="manual-location-input" className="block text-xs font-medium text-[#5e554a]">
-            Or enter your area or street
+            {copy.modals.orTypeArea}
           </label>
           <div className="flex gap-2">
             <input
@@ -154,7 +156,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               type="text"
               value={customArea}
               onChange={(e) => setCustomArea(e.target.value)}
-              placeholder="Area or street"
+              placeholder={copy.modals.areaPlaceholder}
               className="flex-1 h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 text-sm text-[#1f1b16] bg-[#efe9df]"
             />
             <button
@@ -162,14 +164,14 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               disabled={!customArea.trim()}
               className="pr-btn h-11 px-4 rounded-[10px] bg-[#1f1b16] text-[#fdfbf7] text-sm font-medium hover:bg-[#342e27] disabled:bg-[#efe9df] disabled:text-[#5c5347]"
             >
-              Set
+              {copy.modals.setBtn}
             </button>
           </div>
         </form>
 
         <div className="space-y-2">
           <p className="text-xs font-medium text-[#5e554a]" id="quick-select-label">
-            Quick select
+            {copy.modals.quickSelect}
           </p>
           <div className="flex flex-wrap gap-2" role="group" aria-labelledby="quick-select-label">
             {COLOMBO_HUB_AREAS.map((opt) => {
