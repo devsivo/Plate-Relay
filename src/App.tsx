@@ -834,7 +834,7 @@ export function App() {
   useEffect(() => {
     if (
       !activeDonation ||
-      activeDonation.stage !== 'picked_up' ||
+      (!activeDonation.volunteerAccepted && activeDonation.stage !== 'picked_up') ||
       !activeDonation.liveTracking?.usingRealGps
     ) {
       return;
@@ -1684,8 +1684,7 @@ export function App() {
       deliveryPhase: 'to_pickup',
       stage: hubReady ? 'picked_up' : d.stage,
       volunteerMessages: (d.volunteerMessages || []).map((m) => ({ ...m, read: true })),
-      liveTracking: hubReady
-        ? {
+      liveTracking: {
             active: true,
             usingRealGps: false,
             lat: startLat,
@@ -1700,8 +1699,7 @@ export function App() {
             distanceRemainingKm: Number(Math.max(0.5, d.legDistanceKm * 0.45).toFixed(2)),
             lastUpdatedLabel: formatClockTime(now),
             lastUpdatedMs: now,
-          }
-        : d.liveTracking,
+          },
       handoverLog: appendLog(
         d.handoverLog,
         'Volunteer',
@@ -1715,16 +1713,12 @@ export function App() {
       ),
     }));
     setAnnouncement(
-      hubReady
-        ? `Accepted delivery! Google Maps navigation to ${activeDonation.donorName} is active.`
-        : `Ride accepted! Pending Hub acceptance to start live tracking.`
+      `Ride accepted! You can now share your live GPS location with ${activeDonation.donorName} and ${activeDonation.hubName}.`
     );
     triggerReward(
       5,
-      hubReady ? 'Ride accepted!' : 'Waiting for Hub!',
-      hubReady
-        ? `Follow Google Maps to pickup at ${activeDonation.donorName}.`
-        : `Waiting for ${activeDonation.hubName} to accept before starting tracker.`
+      'Ride accepted!',
+      `Enable live GPS sharing so ${activeDonation.donorName} and ${activeDonation.hubName} can follow the delivery.`
     );
   };
 
@@ -2998,6 +2992,7 @@ export function App() {
               <HubScreen
                 t={t}
                 donation={activeDonation}
+                assignedVolunteer={assignedVolunteerForActive}
                 accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
                 userAreaLabel={userLocation.areaLabel}
                 userHubName={userLocation.hubName}
