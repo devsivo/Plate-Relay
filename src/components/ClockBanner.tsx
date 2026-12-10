@@ -19,6 +19,23 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
   compact = false,
 }) => {
   const { copy } = useLanguageCopy();
+
+  const statusLabels: Record<ClockState, string> = {
+    GREEN: 'SAFE',
+    AMBER: 'CAUTION',
+    RED: 'UNSAFE',
+  };
+
+  const formatRemainingTime = (totalMinutes: number) => {
+    const minutes = Math.max(0, Math.floor(totalMinutes));
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    if (hours === 0) return `${remainingMinutes}m`;
+    if (remainingMinutes === 0) return `${hours}h`;
+    return `${hours}h ${remainingMinutes}m`;
+  };
+
   const styles: Record<
     ClockState,
     {
@@ -58,15 +75,18 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
 
   const s = styles[clockState];
   const Icon = s.Icon;
+  const statusLabel = statusLabels[clockState];
+  const remainingTimeLabel =
+    clockState === 'RED' ? 'Expired' : `${formatRemainingTime(minutesRemaining)} left`;
 
   return (
     <div
       className={`rounded-2xl ${s.card} ${compact ? 'px-5 py-3' : 'p-5'}`}
       role="region"
-      aria-label={`Safe-Until Clock: ${clockState}, ${
+      aria-label={`Food safety status: ${statusLabel}, ${
         clockState === 'RED'
           ? 'expired, do not share or hand out'
-          : `${minutesRemaining} minutes remaining until ${safeUntilLabel}`
+          : `${formatRemainingTime(minutesRemaining)} remaining until ${safeUntilLabel}`
       }`}
     >
       <div className="flex items-center justify-between gap-3">
@@ -75,7 +95,7 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium font-mono shrink-0 ${s.tag}`}
           >
             <Icon className="w-4 h-4" weight="regular" />
-            {clockState}
+            {statusLabel}
           </span>
           <p className="text-sm font-medium truncate">
             {clockState === 'RED' ? copy.widgets.expiredDoNotShare : `${okLabel} ${safeUntilLabel}`}
@@ -84,7 +104,7 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
 
         <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-medium shrink-0 bg-black/15 px-2.5 py-1 rounded-md">
           <Clock className="w-4 h-4" weight="regular" />
-          {clockState === 'RED' ? `0${copy.widgets.minutesLeft}` : `${minutesRemaining}${copy.widgets.minutesLeft}`}
+          {remainingTimeLabel}
         </span>
       </div>
 

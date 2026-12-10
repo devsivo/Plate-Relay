@@ -105,9 +105,7 @@ export interface UiCopyPack {
     whoAreYou: string;
     pickYourRolePrefix: string;
     inAreaPrefix: string;
-    activeRelaysOne: string;
-    activeRelaysMany: string;
-    selectToBegin: string;
+    
     guestSubtitle: string;
     personalSubtitle: string;
     signUpInBtn: string;
@@ -662,9 +660,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       whoAreYou: 'Who are you today',
       pickYourRolePrefix: 'Hi',
       inAreaPrefix: 'in',
-      activeRelaysOne: '1 active food share open nearby — pick a role to begin.',
-      activeRelaysMany: 'active food shares open nearby — pick a role to begin.',
-      selectToBegin: 'Pick a role below to jump right in — switch anytime.',
+     
+      
+      
       guestSubtitle: 'Guest ID · Save anytime',
       personalSubtitle: 'Saved account',
       signUpInBtn: 'Sign up / Sign in',
@@ -1043,9 +1041,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       whoAreYou: 'අද ඔබ කවුද',
       pickYourRolePrefix: 'ආයුබෝවන්',
       inAreaPrefix: '·',
-      activeRelaysOne: 'අසල ආහාර බෙදීම් 1ක් විවෘතයි — ආරම්භ කිරීමට එකක් තෝරන්න.',
-      activeRelaysMany: 'අසල ආහාර බෙදීම් විවෘතව ඇත — ආරම්භ කිරීමට එකක් තෝරන්න.',
-      selectToBegin: 'පහතින් ඔබේ කාර්යය තෝරන්න — ඕනෑම වේලාවක වෙනස් කළ හැක.',
+     
+     
+     
       guestSubtitle: 'ආගන්තුක ගිණුම · ඕනෑම වේලාවක සුරකින්න',
       personalSubtitle: 'ඔබේ පෞද්ගලික ගිණුම',
       signUpInBtn: 'ලියාපදිංචි වන්න / ඇතුළු වන්න',
@@ -1424,9 +1422,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       whoAreYou: 'இன்று நீங்கள் யார்',
       pickYourRolePrefix: 'வணக்கம்',
       inAreaPrefix: '·',
-      activeRelaysOne: 'அருகில் 1 உணவுப் பகிர்வு தயாராக உள்ளது — ஒன்றைத் தேர்ந்தெடுக்கவும்.',
-      activeRelaysMany: 'அருகில் உணவுப் பகிர்வுகள் தயாராக உள்ளன — ஒன்றைத் தேர்ந்தெடுக்கவும்.',
-      selectToBegin: 'தொடங்க கீழே உள்ள உங்கள் பணியைத் தட்டவும் — எப்போது வேண்டுமானாலும் மாற்றலாம்.',
+    
+    
+     
       guestSubtitle: 'விருந்தினர் கணக்கு · எப்போதும் சேமிக்கலாம்',
       personalSubtitle: 'உங்கள் தனிப்பட்ட கணக்கு',
       signUpInBtn: 'பதிவு செய் / உள்நுழை',

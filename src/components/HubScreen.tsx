@@ -363,13 +363,60 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             </div>
           )}
 
+          {!isPreArrival && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          {/* Step 1: Check Arriving Food */}
+          {/* Both workflow cards appear only after food arrival is confirmed. */}
+          {isPreArrival ? (
+            <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
+              <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-mono text-[#4cc38a]">STEP 1 · WAITING FOR FOOD</p>
+                  <p className="text-base font-medium mt-1">{donation.title}</p>
+                  <p className="text-xs text-[#aaa398] mt-1">
+                    {donation.requestedPortions || donation.portionsPosted} meals · From {donation.donorName}
+                  </p>
+                </div>
+                <Package className="w-5 h-5 text-[#4cc38a] shrink-0 mt-1" weight="regular" aria-hidden="true" />
+              </div>
+              <div className="p-6 space-y-4">
+                {isEnRoute ? (
+                  <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 space-y-3">
+                    <p className="text-sm font-medium text-[#1f1b16]">Food is on its way to the hub</p>
+                    <p className="text-xs text-[#5e554a]">
+                      {locationArrived
+                        ? `Volunteer location arrived at ${donation.hubName}. Confirm the delivery when the food has physically arrived.`
+                        : `On the way · ${
+                            donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm
+                          } km away (~${
+                            donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes
+                          } min). Arrival confirmation will become available when the volunteer reaches the hub.`}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={!locationArrived}
+                      onClick={onMarkArrivedAtHub}
+                      className={`h-10 px-4 rounded-lg text-xs font-medium ${
+                        locationArrived
+                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
+                      }`}
+                    >
+                      {locationArrived ? 'Confirm food has arrived' : 'Waiting for arrival…'}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#5e554a]">
+                    The meal verification and acceptance cards will appear here after the food reaches the hub and its arrival is confirmed.
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : (
           <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
             <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-mono text-[#4cc38a]">
-                  STEP 1 · {isPreArrival ? 'BEFORE / ARRIVING AT HUB' : 'ARRIVED AT HUB'}
+                  STEP 1 · ARRIVED AT HUB
                 </p>
                 <p className="text-base font-medium mt-1">{donation.title}</p>
                 <p className="text-xs text-[#aaa398] mt-1">
@@ -380,32 +427,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             </div>
 
             <div className="p-6 space-y-5">
-              {isEnRoute && (
-                <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs text-[#5e554a]">
-                    {locationArrived
-                      ? `Volunteer location arrived at ${donation.hubName}!`
-                      : `On the way · ${
-                          donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm
-                        } km away (~${
-                          donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes
-                        } min). Arrival unlocks when location reaches the Hub.`}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={!locationArrived}
-                    onClick={onMarkArrivedAtHub}
-                    className={`h-9 px-3 rounded-lg text-xs font-medium shrink-0 ${
-                      locationArrived
-                        ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                        : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-                    }`}
-                  >
-                    {locationArrived ? 'It arrived!' : 'Waiting for arrival…'}
-                  </button>
-                </div>
-              )}
-
               {!isRejected && (
                 <div className="space-y-3">
                   <AiChecklistVerifier
@@ -578,6 +599,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               )}
             </div>
           </div>
+          )}
 
           {/* Step 2: Hand Out Using 4-Digit Code */}
           {!isRejected && (
@@ -691,6 +713,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             </div>
           )}
           </div>
+          )}
         </div>
       )}
     </div>

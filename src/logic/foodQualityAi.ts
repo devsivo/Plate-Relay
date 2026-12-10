@@ -949,7 +949,7 @@ export async function analyzeFoodPhotoQuality(params: {
   const { provider, apiKey } = getSavedAiConfig();
 
   if (provider === 'cloud-proxy') {
-    params.onStatus?.('Checking food quality with Server AI (0 MB download)…');
+    params.onStatus?.('Checking food quality with Server AI ');
     try {
       return await analyzeWithCloudProxy({
         photoDataUrl: params.photoDataUrl,

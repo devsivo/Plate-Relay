@@ -152,13 +152,7 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
           >
             {headingLine}
           </h1>
-          <p className="text-xs sm:text-sm text-[#5e554a]">
-            {activeBatchCount === 1
-              ? copy.roles.activeRelaysOne
-              : activeBatchCount > 1
-              ? `${activeBatchCount} ${copy.roles.activeRelaysMany}`
-              : copy.roles.selectToBegin}
-          </p>
+          
         </div>
 
         {/* Guest / Signed-in Quick Control */}
