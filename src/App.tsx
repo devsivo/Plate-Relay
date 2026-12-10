@@ -279,6 +279,9 @@ export function App() {
   });
   const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(null);
   const [activeRole, setActiveRole] = useState<RoleTab>('donor');
+  const mainRef = useRef<HTMLElement | null>(null);
+  const focusMainAfterNavigation = useRef(false);
+
   const [largeText, setLargeText] = useState<boolean>(() => {
     try {
       return localStorage.getItem('plate_relay_large_text') === 'true';
@@ -346,6 +349,13 @@ export function App() {
   const [hasPostedCurrent, setHasPostedCurrent] = useState<boolean>(false);
 
   const t = TRANSLATIONS[language];
+
+  useEffect(() => {
+    if (!focusMainAfterNavigation.current) return;
+    focusMainAfterNavigation.current = false;
+    mainRef.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [selectedUserRole, activeRole]);
 
   // Auto-dismiss celebration toast after 4s
   useEffect(() => {
@@ -2564,14 +2574,27 @@ export function App() {
   };
 
   const handleSelectUserRole = (role: OperationalRole) => {
+    focusMainAfterNavigation.current = true;
     setSelectedUserRole(role);
     setActiveRole(role);
     setAnnouncement(`Opened ${roleDisplayName(role)} workspace.`);
   };
 
   const handleReturnToRoleSelector = () => {
+    if (selectedUserRole) focusMainAfterNavigation.current = true;
     setSelectedUserRole(null);
     setAnnouncement('Returned to role selection screen.');
+  };
+
+  const openHomeSection = (target: 'community' | 'leaderboard') => {
+    focusMainAfterNavigation.current = true;
+    setSelectedUserRole('donor');
+    setActiveRole(target);
+  };
+
+  const handleChangeLanguage = (lang: Language) => {
+    setLanguage(lang);
+    setAnnouncement(`Language changed to ${lang}`);
   };
 
   const navigateToRole = (target: RoleTab) => {
@@ -2779,28 +2802,19 @@ export function App() {
             {selectedUserRole && (
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedUserRole(null);
-                  setAnnouncement('Opened role selector.');
-                }}
+                onClick={handleReturnToRoleSelector}
                 title={ui.header.backToRoles}
-                aria-label={`${roleDisplayName(selectedUserRole)}`}
                 className="pr-btn h-9 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
               >
                 <ArrowsLeftRight className="w-3.5 h-3.5 text-[#15693b]" weight="regular" aria-hidden="true" />
-                <span className="hidden sm:inline">{roleDisplayName(selectedUserRole)}</span>
-                <span className="sm:hidden">{ui.header.roleBtn}</span>
+                <span>{ui.header.roleBtn}</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
-              aria-label={
-                currentUser.isGuest
-                  ? `${currentUser.displayName}`
-                  : currentUser.displayName
-              }
+              aria-label={`${currentUser.displayName} · ${currentUser.isGuest ? ui.roles.signUpInBtn : ui.roles.myProfileBtn}`}
               title={currentUser.isGuest ? ui.roles.signUpInBtn : currentUser.displayName}
               className={`pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border text-xs font-medium transition-colors ${
                 currentUser.isGuest
@@ -2831,34 +2845,26 @@ export function App() {
       {/* Main Content Container */}
       <main
         id="main-content"
+        ref={mainRef}
         tabIndex={-1}
         key={selectedUserRole ? `${selectedUserRole}-${activeRole}` : 'role-picker'}
         className={`flex-1 overflow-x-hidden w-full mx-auto px-3 sm:px-6 pr-enter focus:outline-none ${
           !selectedUserRole
-            ? 'max-w-7xl py-3 sm:py-5 pb-5 flex flex-col'
+            ? 'max-w-6xl py-5 sm:py-9'
             : 'max-w-6xl py-6 sm:py-8 pb-24 lg:pb-12'
         }`}
       >
         {!selectedUserRole ? (
           <RoleSelectorScreen
-            language={language}
             currentUser={currentUser}
-            activeBatchCount={liveDonations.length}
             unreadVolunteerAlerts={unreadVolunteerMessagesCount}
             unreadReceiverAlerts={unreadReceiverAlertsCount}
             pendingHubAlerts={pendingHubAcceptCount}
-            areaLabel={shortArea}
             onSelectRole={handleSelectUserRole}
+            onChangeLanguage={handleChangeLanguage}
             onOpenAuth={() => setAuthModalOpen(true)}
-            onOpenCommunity={() => {
-              setSelectedUserRole('donor');
-              setActiveRole('community');
-            }}
-            onOpenLeaderboard={() => {
-              setSelectedUserRole('donor');
-              setActiveRole('leaderboard');
-            }}
-            onOpenSettings={() => setSettingsModalOpen(true)}
+            onOpenCommunity={() => openHomeSection('community')}
+            onOpenLeaderboard={() => openHomeSection('leaderboard')}
           />
         ) : (
           <>
@@ -3174,10 +3180,7 @@ export function App() {
         highContrast={highContrast}
         lowDataMode={lowDataMode}
         onClose={() => setSettingsModalOpen(false)}
-        onChangeLanguage={(lang) => {
-          setLanguage(lang);
-          setAnnouncement(`Language changed to ${lang}`);
-        }}
+        onChangeLanguage={handleChangeLanguage}
         onChangeTheme={(mode) => {
           setThemeMode(mode);
           setAnnouncement(`Theme set to ${mode}`);
