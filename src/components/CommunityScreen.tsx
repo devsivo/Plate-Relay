@@ -2,9 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   FileText,
   Printer,
-  ShieldCheck,
   Buildings,
-  ClockCounterClockwise,
   CheckCircle,
   Flame,
   Gift,
@@ -14,6 +12,7 @@ import {
 import type { GamificationState, LeaderboardEntry, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { REWARD_TIERS } from '../logic/gamification';
+import { HandoverExplorer } from './HandoverExplorer';
 import { PlateRelayLogo } from './PlateRelayLogo';
 import { GameBadgeEmblem } from './GameBadgeEmblem';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
@@ -528,38 +527,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             </div>
           </div>
 
-          {/* Timestamped Handover Log */}
-          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#1f1b16] flex items-center gap-2">
-                <ClockCounterClockwise className="w-4 h-4 text-[#5e554a]" weight="regular" />
-                {copy.communityExtra.handoverLogTitle}
-              </h2>
-              <span className="text-xs text-[#15693b] flex items-center gap-1 font-medium">
-                <ShieldCheck className="w-4 h-4" weight="regular" />
-                {copy.communityExtra.timestampedTag}
-              </span>
-            </div>
-
-            {!activeDonation || activeDonation.handoverLog.length === 0 ? (
-              <p className="text-xs text-[#5e554a]">
-                {copy.communityExtra.noHandoverEvents}
-              </p>
-            ) : (
-              <ol className="space-y-3 border-l border-[#1f1b16]/15 pl-4 ml-1">
-                {activeDonation.handoverLog.map((entry) => (
-                  <li key={entry.id} className="text-xs relative">
-                    <span className="absolute -left-5 top-1 w-2 h-2 rounded-full bg-[#15693b] ring-4 ring-[#fdfbf7]" />
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[#5e554a]">{entry.timestamp}</span>
-                      <span className="font-medium text-[#1f1b16]">{entry.action}</span>
-                    </div>
-                    <p className="text-xs text-[#5e554a] mt-0.5">{entry.detail}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
+          <HandoverExplorer donations={donations} activeDonation={activeDonation} />
         </div>
       )}
     </div>

@@ -1506,7 +1506,7 @@ export function App() {
                 decision === 'accepted_full'
                   ? 'Accepted full available portion'
                   : 'Accepted portion',
-                `${chosenPortions} portions reserved at ${d.hubName} (private code #${myPassCode}).`
+                `${chosenPortions} portions reserved at ${d.hubName}.`
               ),
             }
           : d
@@ -2333,7 +2333,7 @@ export function App() {
                   'Hub Steward',
                   d.hubName,
                   'Hub check-in confirmed',
-                  `${d.portionsConfirmed} portions confirmed. Issued ${passes.length} Plate Passes (first #${firstPass?.code}).`,
+                  `${d.portionsConfirmed} portions confirmed. Issued ${passes.length} Plate Passes.`,
                   formatClockTime(now)
                 ),
               }
@@ -2425,7 +2425,7 @@ export function App() {
         d.handoverLog,
         'Hub Steward',
         d.hubName,
-        matchedPass ? `Handed out to ${matchedPass.neighbourAlias}` : 'Supplied meal at Hub',
+        'Supplied meal at Hub',
         `Handed out ${handOutPortions} meals (${nextHanded}/${d.portionsConfirmed} handed out).`,
         formatClockTime(now)
       ),
@@ -2474,7 +2474,7 @@ export function App() {
         d.handoverLog,
         'Neighbour',
         currentUser.displayName,
-        `Neighbour on the way (#${code})`,
+        'Neighbour on the way',
         'Hub notified privately.',
         nowLabel
       ),
@@ -2515,7 +2515,7 @@ export function App() {
         'Neighbour',
         currentUser.displayName,
         'Plate passed on',
-        `Old code ${oldCode} released (${myPass?.portions || 1} portions open again).`,
+        `${myPass?.portions || 1} portions open again.`,
         nowLabel
       ),
     }));

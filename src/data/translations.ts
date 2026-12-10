@@ -282,6 +282,9 @@ export interface UiCopyPack {
     viewBtn: string;
     verifiedHoursTitle: string;
     noConfirmedBatches: string;
+    handoverBatchLabel: string;
+    handoverAllRoles: string;
+    handoverSystemRole: string;
     handoverLogTitle: string;
     timestampedTag: string;
     noHandoverEvents: string;
@@ -871,6 +874,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       viewBtn: 'View',
       verifiedHoursTitle: 'Verified Hours Summary',
       noConfirmedBatches: 'No confirmed batches yet in this session.',
+      handoverBatchLabel: 'Donation batch',
+      handoverAllRoles: 'All roles',
+      handoverSystemRole: 'System',
       handoverLogTitle: 'Handover log',
       timestampedTag: 'Time-stamped',
       noHandoverEvents: 'No handover events recorded yet.',
@@ -1252,6 +1258,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       viewBtn: 'බලන්න',
       verifiedHoursTitle: 'සහතික කළ පැය සාරාංශය',
       noConfirmedBatches: 'මෙම වාරයේ තවම තහවුරු කළ ආහාර නැත.',
+      handoverBatchLabel: 'ආහාර පරිත්‍යාග කාණ්ඩය',
+      handoverAllRoles: 'සියලු භූමිකා',
+      handoverSystemRole: 'පද්ධතිය',
       handoverLogTitle: 'භාරදීම් සටහන',
       timestampedTag: 'වේලාව සටහන් කළා',
       noHandoverEvents: 'තවම භාරදීම් සටහන් නැත.',
@@ -1633,6 +1642,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       viewBtn: 'பார்',
       verifiedHoursTitle: 'உறுதிசெய்யப்பட்ட மணிநேர சுருக்கம்',
       noConfirmedBatches: 'இந்த அமர்வில் உறுதிசெய்யப்பட்ட உணவு இன்னும் இல்லை.',
+      handoverBatchLabel: 'உணவு நன்கொடைத் தொகுதி',
+      handoverAllRoles: 'அனைத்துப் பாத்திரங்களும்',
+      handoverSystemRole: 'அமைப்பு',
       handoverLogTitle: 'ஒப்படைப்புப் பதிவு',
       timestampedTag: 'நேரக் குறிப்புடன்',
       noHandoverEvents: 'இன்னும் ஒப்படைப்புப் பதிவுகள் இல்லை.',
