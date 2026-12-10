@@ -3,7 +3,6 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import {
   ArrowRight,
-  Play,
   UserCircle,
   Trophy,
   Medal,
@@ -31,7 +30,6 @@ interface RoleSelectorScreenProps {
   onOpenCommunity?: () => void;
   onOpenLeaderboard?: () => void;
   onOpenSettings?: () => void;
-  onStartDemo: () => void;
 }
 
 const ROLE_OPTIONS: {
@@ -73,9 +71,9 @@ const ROLE_OPTIONS: {
       ta: 'மைய உதவியாளர்',
     },
     subtitle: {
-      en: 'Reserve Hub portions first, inspect arriving food, and hand out meals by 4-digit code.',
-      si: 'මධ්‍යස්ථානයට අවශ්‍ය කොටස් වෙන් කර, ආහාර පරීක්ෂා කර අංක 4 කේතයෙන් දෙන්න.',
-      ta: 'மையப் பங்கை ஒதுக்கி, உணவைச் சரிபார்த்து 4 இலக்க எண்ணால் வழங்குங்கள்.',
+      en: 'Reserve Hub portions first, inspect arriving food, and supply meals directly.',
+      si: 'මධ්‍යස්ථානයට අවශ්‍ය කොටස් වෙන් කර, ආහාර පරීක්ෂා කර බෙදා දෙන්න.',
+      ta: 'மையப் பங்கை ஒதுக்கி, உணவைச் சரிபார்த்து நேரடியாக வழங்குங்கள்.',
     },
   },
   {
@@ -106,7 +104,6 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
   onOpenCommunity,
   onOpenLeaderboard,
   onOpenSettings,
-  onStartDemo,
 }) => {
   const { copy } = useLanguageCopy();
   const containerRef = useRef<HTMLElement | null>(null);
@@ -297,14 +294,6 @@ export const RoleSelectorScreen: React.FC<RoleSelectorScreenProps> = ({
               <span>{copy.roles.badgesBtn}</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={onStartDemo}
-            className="pr-btn h-9 px-3.5 rounded-xl bg-[#fdfbf7] border border-[#1f1b16]/12 text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
-          >
-            <Play className="w-3.5 h-3.5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-            <span>{copy.roles.tryDemoBtn}</span>
-          </button>
           {onOpenSettings && (
             <button
               type="button"

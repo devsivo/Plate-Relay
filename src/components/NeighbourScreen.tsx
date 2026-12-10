@@ -48,7 +48,6 @@ interface NeighbourScreenProps {
   onGoToDonor: () => void;
   onGoToHub: () => void;
   onGoToCommunity: () => void;
-  onStartDemo: () => void;
 }
 
 const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
@@ -71,7 +70,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onGoToDonor,
   onGoToHub,
   onGoToCommunity,
-  onStartDemo,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -103,13 +101,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
             >
               {copy.neighbourExtra.shareFoodBtn}
-            </button>
-            <button
-              type="button"
-              onClick={onStartDemo}
-              className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
-            >
-              {copy.neighbourExtra.tryDemoBtn}
             </button>
           </div>
         </div>
@@ -177,8 +168,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       donation.platePasses.find((p) => p.userId === currentUserId)
     : null;
   const activePass = userSpecificPass || getActivePlatePass(donation);
-  const displayCode = activePass?.code || myClaim?.passCode || donation.platePassCode;
-  const spacedCode = displayCode.split('').join(' ');
 
   const locationArrived = hasLocationArrived(donation);
   const matchesDietaryPrefs = neighbourDietaryPrefs.every((pref) =>
@@ -665,9 +654,8 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 : 'Portion accepted — waiting for Hub & Volunteer to start delivery'}
             </p>
             <p className="text-sm text-[#5e554a]">
-              {donation.title} ({myClaim?.portions || donation.requestedPortions || donation.portionsPosted} meals reserved) for{' '}
+              {donation.title} ({myClaim?.portions || donation.requestedPortions || donation.portionsPosted} {copy.donorExtra.mealsWord}) ·{' '}
               <span className="font-medium text-[#1f1b16]">{donation.hubName}</span>.
-              {myClaim?.passCode ? ` Your private code #${myClaim.passCode} is ready once the Hub confirms arrival.` : ' Your 4-digit pickup code will appear here once it is checked!'}
             </p>
             <button
               type="button"
@@ -707,13 +695,10 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               </p>
             </div>
 
-            {/* Warm Dark Plate Pass Ticket */}
-            <div className="rounded-xl bg-[#1c1a18] text-[#efe9de] py-6 sm:py-7 px-3 sm:px-4 text-center space-y-2">
-              <p
-                className="font-mono tabular-nums text-3xl sm:text-5xl font-semibold tracking-[0.2em] sm:tracking-[0.28em] pl-1 sm:pl-2"
-                aria-label={`Your secret pickup code is ${spacedCode}`}
-              >
-                {spacedCode}
+            {/* Direct Meal Pickup Ticket (no 4-digit code needed) */}
+            <div className="rounded-xl bg-[#1c1a18] text-[#efe9de] py-5 px-5 text-center space-y-1.5">
+              <p className="font-display text-2xl sm:text-3xl font-semibold text-[#fdfbf7]">
+                {donation.title}
               </p>
               <p className="text-xs font-medium text-[#4cc38a]">
                 {copy.neighbourExtra.showCodeSub}

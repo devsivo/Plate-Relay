@@ -21,7 +21,6 @@ import type {
   DonorDraft,
   DonorSource,
   FoodCategory,
-  PhotoPreset,
   PhotoPresetId,
   RelayDonation,
   VolunteerCandidate,
@@ -47,7 +46,6 @@ import { useLanguageCopy } from '../logic/languageContext';
 
 interface DonorScreenProps {
   t: TranslationPack;
-  demoMode: boolean;
   draft: DonorDraft;
   activeDonation: RelayDonation | null;
   assignedVolunteer: VolunteerCandidate | null;
@@ -55,12 +53,10 @@ interface DonorScreenProps {
   hasPostedCurrent: boolean;
   lastPostedTitle?: string;
   onUpdateDraft: (patch: Partial<DonorDraft>) => void;
-  onSelectPreset: (preset: PhotoPreset) => void;
   onToggleDietaryTag: (tag: DietaryTag) => void;
   onRepeatLastPost: () => void;
   onSubmitPost: () => void;
   onStartNewPost: () => void;
-  onGoToVolunteer: () => void;
 }
 
 const ALL_CATEGORIES: { id: FoodCategory; label: string }[] = [
@@ -81,7 +77,6 @@ const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Por
 
 export const DonorScreen: React.FC<DonorScreenProps> = ({
   t,
-  demoMode,
   draft,
   activeDonation,
   assignedVolunteer,
@@ -89,12 +84,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   hasPostedCurrent,
   lastPostedTitle,
   onUpdateDraft,
-  onSelectPreset,
   onToggleDietaryTag,
   onRepeatLastPost,
   onSubmitPost,
   onStartNewPost,
-  onGoToVolunteer,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -315,15 +308,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 {copy.donorExtra.fromPrefix} {activeDonation.donorName} · {t.common.safeUntil} {activeDonation.safeUntilLabel}
               </p>
             </div>
-            {demoMode && (
-              <button
-                type="button"
-                onClick={onGoToVolunteer}
-                className="pr-btn h-10 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#15693b]/10 text-[#15693b] font-medium text-xs hover:bg-[#15693b]/15"
-              >
-                {copy.donorExtra.nextVolunteerBtn}
-              </button>
-            )}
           </div>
 
           <LiveTrackerCard
@@ -584,30 +568,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
         )}
 
-        {demoMode && (
-          <div className="pt-2 border-t border-[#1f1b16]/10 space-y-2">
-            <span className="block text-xs text-[#5c5347]">Demo sample buttons</span>
-            <div className="flex flex-wrap gap-1.5">
-              {PHOTO_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => {
-                    setValidationMsg(null);
-                    onSelectPreset(preset);
-                  }}
-                  className={`h-8 px-2.5 rounded-lg border text-xs transition-colors ${
-                    draft.presetId === preset.id
-                      ? 'border-[#15693b] bg-[#15693b]/10 text-[#15693b] font-medium'
-                      : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a] hover:text-[#1f1b16]'
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
 
       {/* STEP 2: Essential Details */}
@@ -954,16 +914,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </>
           )}
         </button>
-
-        {demoMode && hasPostedCurrent && !safety.isBlocked && (
-          <button
-            type="button"
-            onClick={onGoToVolunteer}
-            className="pr-btn w-full h-11 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#15693b]/10 text-[#15693b] font-medium text-sm hover:bg-[#15693b]/15"
-          >
-            {copy.donorExtra.nextVolunteerBtn}
-          </button>
-        )}
       </section>
         </>
       )}

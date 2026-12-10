@@ -73,7 +73,6 @@ interface VolunteerScreenProps {
   }) => void;
   onGoToDonor: () => void;
   onGoToHub: () => void;
-  onStartDemo: () => void;
 }
 
 export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
@@ -105,7 +104,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onAddVolunteer,
   onGoToDonor,
   onGoToHub,
-  onStartDemo,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -175,13 +173,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
             >
               {copy.volunteerExtra.shareInsteadBtn}
-            </button>
-            <button
-              type="button"
-              onClick={onStartDemo}
-              className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
-            >
-              {copy.volunteerExtra.tryDemoBtn}
             </button>
           </div>
         </div>

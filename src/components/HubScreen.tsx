@@ -12,7 +12,6 @@ import {
 import type { FoodQualityAnalysis, RelayDonation } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
-import { getActivePlatePass } from '../logic/safetyAndMatching';
 import { hasLocationArrived } from '../logic/location';
 import { AiChecklistVerifier } from './AiChecklistVerifier';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
@@ -38,11 +37,10 @@ interface HubScreenProps {
   onHubAcceptDonation?: (hubOwnNeeded: number) => void;
   onConfirmCheckIn: () => void;
   onRejectCheckIn: (reason: string) => void;
-  onHandOutByCode: (code: string) => { ok: boolean; message: string };
+  onHandOutByCode: (code?: string, directPortionsCount?: number) => { ok: boolean; message: string };
   onGoToDonor: () => void;
   onGoToNeighbour: () => void;
   onGoToCommunity: () => void;
-  onStartDemo: () => void;
 }
 
 export const HubScreen: React.FC<HubScreenProps> = ({
@@ -63,11 +61,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onGoToDonor,
   onGoToNeighbour,
   onGoToCommunity,
-  onStartDemo,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
-  const [codeInput, setCodeInput] = useState('');
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
     null
   );
@@ -114,13 +110,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             >
               {copy.hubExtra.shareFoodBtn}
             </button>
-            <button
-              type="button"
-              onClick={onStartDemo}
-              className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
-            >
-              {copy.hubExtra.tryDemoBtn}
-            </button>
           </div>
         </div>
       </div>
@@ -152,14 +141,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const isEnRoute = donation.stage === 'picked_up' && isHubAccepted;
   const locationArrived = hasLocationArrived(donation);
 
-  const activePass = getActivePlatePass(donation);
   const uncollectedPasses = donation.platePasses.filter((p) => p.status !== 'collected');
+  const remainingSupply = Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut);
 
-  const handleCodeSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const res = onHandOutByCode(codeInput.trim());
+  const handleDirectHandOut = (passCode?: string, count = 1) => {
+    const res = onHandOutByCode(passCode, count);
     setHandoutFeedback(res);
-    if (res.ok) setCodeInput('');
   };
 
   return (
@@ -210,7 +197,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </caption>
                 <thead>
                   <tr className="bg-[#efe9df] text-[#1f1b16]">
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Code</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Collector</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Meals</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Food tags</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">OK Until</th>
@@ -220,7 +207,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <tbody>
                   {donation.platePasses.map((pass) => (
                     <tr key={pass.code}>
-                      <td className="border border-[#1f1b16]/15 p-2 font-medium">{pass.code}</td>
+                      <td className="border border-[#1f1b16]/15 p-2 font-medium">{pass.neighbourAlias}</td>
                       <td className="border border-[#1f1b16]/15 p-2">{pass.portions}</td>
                       <td className="border border-[#1f1b16]/15 p-2">
                         {donation.dietaryTags.join(', ')}
@@ -626,28 +613,28 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </div>
               ) : (
                 <>
-                  <form onSubmit={handleCodeSubmit} className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={4}
-                      disabled={isExpired || donation.stage === 'collected'}
-                      value={codeInput}
-                      onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ''))}
-                      placeholder={t.hub.enterCodePlaceholder}
-                      aria-label={t.hub.enterCodePlaceholder}
-                      className="min-w-0 flex-1 h-12 px-4 rounded-[10px] border border-[#1f1b16]/15 font-mono tabular-nums text-lg font-medium tracking-[0.22em] sm:tracking-[0.28em] text-center text-[#1f1b16] bg-[#efe9df] disabled:opacity-50"
-                    />
+                  <div className="flex flex-wrap gap-2.5">
                     <button
-                      type="submit"
-                      disabled={isExpired || donation.stage === 'collected'}
-                      className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347] shrink-0"
+                      type="button"
+                      disabled={isExpired || donation.stage === 'collected' || remainingSupply <= 0}
+                      onClick={() => handleDirectHandOut(undefined, 1)}
+                      className="pr-btn flex-1 min-w-[140px] h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347]"
                     >
-                      {copy.hubExtra.handOutBtn}
+                      {copy.hubExtra.handOutBtn} (1 {copy.donorExtra.mealsWord})
                     </button>
-                  </form>
+                    {remainingSupply > 1 && (
+                      <button
+                        type="button"
+                        disabled={isExpired || donation.stage === 'collected'}
+                        onClick={() => handleDirectHandOut(undefined, remainingSupply)}
+                        className="pr-btn h-12 px-4 rounded-[10px] border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs font-medium hover:bg-[#15693b]/15 disabled:opacity-40"
+                      >
+                        {copy.hubExtra.handOutBtn} ({remainingSupply})
+                      </button>
+                    )}
+                  </div>
 
-                  {uncollectedPasses.length > 0 && (
+                  {uncollectedPasses.length > 0 && remainingSupply > 0 && (
                     <div className="space-y-2">
                       <span className="block text-xs text-[#5e554a]">
                         {copy.hubExtra.enterCodeHint} ({uncollectedPasses.length})
@@ -657,15 +644,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                           <button
                             key={pass.code}
                             type="button"
-                            onClick={() => setCodeInput(pass.code)}
-                            className={`h-9 px-3 rounded-lg text-xs font-mono tabular-nums border transition-colors ${
-                              activePass?.code === pass.code
-                                ? 'bg-[#15693b]/10 border-[#15693b]/30 text-[#15693b] font-medium'
-                                : 'bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16]'
-                            }`}
+                            disabled={isExpired || donation.stage === 'collected'}
+                            onClick={() => handleDirectHandOut(pass.code, pass.portions)}
+                            className="pr-btn h-9 px-3 rounded-lg text-xs font-medium border bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16] hover:border-[#15693b]/40 hover:bg-[#15693b]/10 transition-colors disabled:opacity-40"
                           >
-                            #{pass.code} ({pass.portions} meals)
-                            {pass.status === 'on_the_way' ? ' · coming' : ''}
+                            {pass.neighbourAlias} ({pass.portions} {copy.donorExtra.mealsWord})
+                            {pass.status === 'on_the_way' ? ' ✓' : ''}
                           </button>
                         ))}
                       </div>
