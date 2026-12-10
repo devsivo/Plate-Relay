@@ -73,8 +73,6 @@ export interface TranslationPack {
     onMyWayBtn: string;
     passItOnBtn: string;
     privacyFooter: string;
-    smsPreviewTitle: string;
-    smsHint: string;
   };
   community: {
     heading: string;
@@ -257,9 +255,6 @@ export interface UiCopyPack {
     arrivedNote: string;
     collectedTitle: string;
     collectedBody: string;
-    smsTitle: string;
-    smsHint: string;
-    sendSmsBtn: string;
   };
   communityExtra: {
     subtitleInArea: string;
@@ -457,8 +452,6 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       onMyWayBtn: "I'm on my way",
       passItOnBtn: "Can't make it: pass it on",
       privacyFooter: 'Only you see this · Private code',
-      smsPreviewTitle: 'Basic phone SMS',
-      smsHint: 'No app · no internet · no ID needed',
     },
     community: {
       heading: 'Badges & Streaks',
@@ -544,8 +537,6 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       onMyWayBtn: 'මම එනවා',
       passItOnBtn: 'එන්න බැහැ: වෙන කෙනෙක්ට දෙන්න',
       privacyFooter: 'ඔබට පමණක් පෙනේ · රහසිගත අංකය',
-      smsPreviewTitle: 'සාමාන්‍ය දුරකථන SMS',
-      smsHint: 'ඇප් අවශ්‍ය නැත · ඉන්ටර්නෙට් අවශ්‍ය නැත',
     },
     community: {
       heading: 'පදක්කම් සහ දිනපතා පෙළ',
@@ -631,8 +622,6 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       onMyWayBtn: 'நான் வருகிறேன்',
       passItOnBtn: 'வர முடியாது: வேறொருவருக்குத் தாருங்கள்',
       privacyFooter: 'உங்களுக்கு மட்டுமே தெரியும் · ரகசிய எண்',
-      smsPreviewTitle: 'சாதாரண போன் SMS',
-      smsHint: 'செயலி இல்லை · இணையம் இல்லை · அட்டை இல்லை',
     },
     community: {
       heading: 'பதக்கங்கள் & தொடர் நாட்கள்',
@@ -855,9 +844,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       arrivedNote: 'Helper notified! Hand your code at the Hub desk.',
       collectedTitle: 'Meal collected!',
       collectedBody: 'Hope you enjoy your meal. You can pick up more when shared nearby.',
-      smsTitle: 'Basic phone SMS preview',
-      smsHint: 'Reply 1 = On my way · 2 = Pass it on',
-      sendSmsBtn: 'Send',
     },
     communityExtra: {
       subtitleInArea: 'Earned medals, daily streak rewards, and verified logs in',
@@ -1239,9 +1225,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       arrivedNote: 'සහායකයාට දැනුම් දුන්නා! මධ්‍යස්ථානයේදී ඔබේ කේතය පෙන්වන්න.',
       collectedTitle: 'ආහාර ලබාගත්තා!',
       collectedBody: 'රසවත් ආහාර වේලක්! අලුත් ආහාර ලැබුණු විට නැවත පෙනේ.',
-      smsTitle: 'සාමාන්‍ය දුරකථන SMS පෙරදසුන',
-      smsHint: '1 = එනවා · 2 = වෙන අයෙකුට දෙන්න',
-      sendSmsBtn: 'යවන්න',
     },
     communityExtra: {
       subtitleInArea: 'ඔබ දිනූ පදක්කම්, දිනපතා තෑගි සහ වාර්තා —',
@@ -1623,9 +1606,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       arrivedNote: 'உதவியாளருக்கு தகவல் அனுப்பப்பட்டது! உங்கள் எண்ணை மையத்தில் காட்டுங்கள்.',
       collectedTitle: 'உணவு பெறப்பட்டது!',
       collectedBody: 'நல்ல உணவு! மீண்டும் அருகில் உணவு பகிரப்படும்போது இங்கே தெரியும்.',
-      smsTitle: 'சாதாரண போன் SMS மாதிரி',
-      smsHint: '1 = வருகிறேன் · 2 = வேறொருவருக்குத் தா',
-      sendSmsBtn: 'அனுப்பு',
     },
     communityExtra: {
       subtitleInArea: 'உங்கள் பதக்கங்கள், தினசரிப் பரிசுகள் & பதிவுகள் —',

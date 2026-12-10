@@ -5,7 +5,6 @@ import {
   LockKey,
   CheckCircle,
   ArrowsLeftRight,
-  DeviceMobile,
   ShieldCheck,
   CaretDown,
   CaretUp,
@@ -44,7 +43,6 @@ interface NeighbourScreenProps {
   onAcceptPortion?: (decision: 'accepted_full' | 'accepted_small', customSmallPortions?: number) => void;
   onRequestOutsiderDelivery?: (coords?: { lat?: number; lng?: number; areaNote?: string }) => void;
   onPassItOn: () => void;
-  onSendSmsReply: (reply: '1' | '2') => void;
   onGoToDonor: () => void;
   onGoToHub: () => void;
   onGoToCommunity: () => void;
@@ -66,14 +64,12 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onAcceptPortion,
   onRequestOutsiderDelivery,
   onPassItOn,
-  onSendSmsReply,
   onGoToDonor,
   onGoToHub,
   onGoToCommunity,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
-  const [smsText, setSmsText] = useState('');
   const [showDietFilter, setShowDietFilter] = useState(false);
   const [smallPortions, setSmallPortions] = useState<number>(2);
   const [outsiderCoords, setOutsiderCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -366,15 +362,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       </div>
     </div>
   );
-
-  const handleSmsSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = smsText.trim();
-    if (cleaned === '1' || cleaned === '2') {
-      onSendSmsReply(cleaned);
-      setSmsText('');
-    }
-  };
 
   return (
     <div ref={screenRef} className="space-y-6">
@@ -669,9 +656,9 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           {renderOutsiderNavigationAndFallback()}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <div className="max-w-3xl mx-auto">
           {/* Private Plate Pass Card */}
-          <div className="md:col-span-7 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
+          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#15693b]">
                 <LockKey className="w-4 h-4" weight="regular" aria-hidden="true" />
@@ -767,72 +754,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               <ShieldCheck className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
               <span>{t.neighbour.privacyFooter}</span>
             </p>
-          </div>
-
-          {/* Basic Phone SMS View */}
-          <div className="md:col-span-5 rounded-2xl border border-[#1f1b16]/10 bg-[#1c1a18] text-[#efe9de] p-6 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium flex items-center gap-2 text-[#4cc38a]">
-                <DeviceMobile className="w-4 h-4" weight="regular" aria-hidden="true" />
-                {copy.neighbourExtra.smsTitle}
-              </span>
-            </div>
-
-            <div className="rounded-xl bg-[#d7e5c8] text-[#1f1b16] border border-[#efe9de]/15 p-4 font-mono text-xs space-y-2 max-h-60 overflow-y-auto">
-              {donation.smsReplyHistory.map((msg, i) => (
-                <div
-                  key={i}
-                  className={`p-3 rounded-lg border ${
-                    msg.sender === 'system'
-                      ? 'bg-[#eef6e6] border-[#1f1b16]/20'
-                      : 'bg-[#1c1a18] text-[#eef6e6] border-[#1c1a18] ml-8'
-                  }`}
-                >
-                  <p className="leading-snug">{msg.text}</p>
-                  <span className="block text-[10px] opacity-70 mt-1 text-right">{msg.time}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                disabled={donation.stage === 'collected'}
-                onClick={() => onSendSmsReply('1')}
-                className="pr-btn h-11 px-3 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530] disabled:opacity-50"
-              >
-                Text &ldquo;1&rdquo; (Coming)
-              </button>
-              <button
-                type="button"
-                disabled={donation.stage === 'collected'}
-                onClick={() => onSendSmsReply('2')}
-                className="pr-btn h-11 px-3 rounded-[10px] bg-[#262421] border border-[#efe9de]/15 text-[#efe9de] text-xs font-medium hover:bg-[#322f2b] disabled:opacity-50"
-              >
-                Text &ldquo;2&rdquo; (Pass)
-              </button>
-            </div>
-
-            <form onSubmit={handleSmsSubmit} className="flex gap-2">
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                disabled={donation.stage === 'collected'}
-                value={smsText}
-                onChange={(e) => setSmsText(e.target.value.replace(/[^12]/g, ''))}
-                placeholder="Type 1 or 2..."
-                aria-label="Enter SMS reply: 1 if coming, 2 to pass on"
-                className="flex-1 h-11 px-3 rounded-lg bg-[#262421] border border-[#efe9de]/15 text-xs font-mono text-[#efe9de] placeholder:text-[#aaa398]"
-              />
-              <button
-                type="submit"
-                disabled={!smsText || donation.stage === 'collected'}
-                className="h-11 px-3.5 rounded-lg bg-[#efe9de] text-[#1c1a18] text-xs font-medium disabled:opacity-40"
-              >
-                {copy.neighbourExtra.sendSmsBtn}
-              </button>
-            </form>
           </div>
         </div>
       )}

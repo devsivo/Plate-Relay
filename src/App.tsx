@@ -3042,7 +3042,6 @@ export function App() {
                 onAcceptPortion={handleReceiverAcceptPortion}
                 onRequestOutsiderDelivery={handleRequestOutsiderDelivery}
                 onPassItOn={handlePassItOn}
-                onSendSmsReply={(r) => (r === '1' ? handleMarkOnMyWay() : handlePassItOn())}
                 onGoToDonor={() => navigateToRole('donor')}
                 onGoToHub={() => navigateToRole('hub')}
                 onGoToCommunity={() => navigateToRole('community')}
