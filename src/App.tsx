@@ -1670,7 +1670,6 @@ export function App() {
       workingState.volunteers.find((v) => v.userId === currentUser.id) ||
       workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
     const vol = myVol;
-    const hubReady = activeDonation.hubAccepted === true;
     const hubCoords = getHubCoordinates(activeDonation.hubName);
     const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
     const startLat = pickupCoords.lat - 0.006;
