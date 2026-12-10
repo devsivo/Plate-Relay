@@ -1674,6 +1674,7 @@ export function App() {
     const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
     const startLat = pickupCoords.lat - 0.006;
     const startLng = pickupCoords.lng - 0.005;
+    const hubReady = activeDonation.hubAccepted === true;
 
     updateActiveDonation((d) => ({
       ...d,
