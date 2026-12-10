@@ -9,9 +9,10 @@ import {
   WarningOctagon,
   Package,
 } from '@phosphor-icons/react';
-import type { FoodQualityAnalysis, RelayDonation } from '../types';
+import type { FoodQualityAnalysis, RelayDonation, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
+import { LiveTrackerCard } from './LiveTrackerCard';
 import { hasLocationArrived } from '../logic/location';
 import { AiChecklistVerifier } from './AiChecklistVerifier';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
@@ -20,6 +21,7 @@ import { useLanguageCopy } from '../logic/languageContext';
 interface HubScreenProps {
   t: TranslationPack;
   donation: RelayDonation | null;
+  assignedVolunteer?: VolunteerCandidate | null;
   accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
   userAreaLabel?: string;
   userHubName?: string;
@@ -46,6 +48,7 @@ interface HubScreenProps {
 export const HubScreen: React.FC<HubScreenProps> = ({
   t,
   donation,
+  assignedVolunteer,
   accessibleInfo,
   userAreaLabel,
   userHubName,
@@ -170,6 +173,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <span>{copy.hubExtra.printListBtn}</span>
         </button>
       </div>
+
+      {donation.volunteerAccepted && donation.liveTracking?.active && (
+        <LiveTrackerCard
+          donation={donation}
+          assignedVolunteer={assignedVolunteer || null}
+          viewerRole="hub"
+        />
+      )}
 
       {showPaperSheet && (
         <div className="pr-card-reveal rounded-2xl border border-dashed border-[#1f1b16]/25 bg-[#fdfbf7] p-6 space-y-3">
