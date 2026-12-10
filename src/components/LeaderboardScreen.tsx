@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import type { LeaderboardEntry } from '../types';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface LeaderboardScreenProps {
   leaderboard: LeaderboardEntry[];
@@ -27,6 +28,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   onGoToCommunity,
   onGoToShareFood,
 }) => {
+  const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const [filter, setFilter] = useState<LeaderboardFilter>('all');
 
@@ -52,13 +54,13 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#15693b]">
             <Trophy className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
-            LIVE STANDINGS · {areaLabel.toUpperCase()}
+            {copy.leaderboardExtra.liveStandings} · {areaLabel.toUpperCase()}
           </span>
           <h1 className="text-3xl font-semibold tracking-[-0.025em] leading-[1.12] text-[#1f1b16] mt-1">
-            Points Leaderboard
+            {copy.leaderboardExtra.heading}
           </h1>
           <p className="text-sm text-[#5e554a] mt-1">
-            Earn points for safe food shares, volunteer pickups, Hub approvals, and daily streaks.
+            {copy.leaderboardExtra.subtitle}
           </p>
         </div>
 
@@ -67,46 +69,46 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
           onClick={onGoToCommunity}
           className="pr-btn h-10 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
         >
-          <span>Badges &amp; Streaks</span>
+          <span>{copy.leaderboardExtra.badgesBtn}</span>
           <ArrowUpRight className="w-4 h-4 text-[#15693b]" weight="bold" aria-hidden="true" />
         </button>
       </div>
 
       {/* Personal Standing Banner */}
       <section
-        aria-label="Your current leaderboard rank"
+        aria-label={copy.leaderboardExtra.rankLabel}
         className="rounded-2xl bg-[#1c1a18] text-[#efe9de] border border-[#1f1b16]/15 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
       >
         <div className="flex items-center gap-4 min-w-0">
           <div className="w-14 h-14 rounded-2xl bg-[#15693b] text-[#fdfbf7] flex flex-col items-center justify-center shrink-0">
-            <span className="text-[10px] font-mono uppercase opacity-80">Rank</span>
+            <span className="text-[10px] font-mono uppercase opacity-80">{copy.leaderboardExtra.rankLabel}</span>
             <span className="font-mono text-xl font-bold leading-none">#{myRank}</span>
           </div>
           <div className="min-w-0 space-y-1">
             <p className="text-base sm:text-lg font-semibold text-[#fdfbf7] truncate">
-              {me ? me.displayName : 'Your Helper Profile'}
+              {me ? me.displayName : copy.roles.personalSubtitle}
             </p>
             <p className="text-xs text-[#aaa398]">
               {myRank === 1
-                ? 'You are leading the community board right now.'
+                ? copy.leaderboardExtra.leadingMsg
                 : aheadEntry
-                ? `${pointsToOvertake} more pts to pass ${aheadEntry.displayName} (#${myRank - 1})`
-                : 'Complete a food relay to move up the podium.'}
+                ? `${pointsToOvertake} ${copy.leaderboardExtra.passAheadPrefix} ${aheadEntry.displayName} (#${myRank - 1})`
+                : copy.leaderboardExtra.moveUpMsg}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
           <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 px-3.5 py-2 text-center">
-            <span className="block text-[10px] font-mono uppercase text-[#aaa398]">Score</span>
+            <span className="block text-[10px] font-mono uppercase text-[#aaa398]">{copy.leaderboardExtra.scoreLabel}</span>
             <span className="font-mono text-base font-bold text-[#4cc38a]">
-              {me?.totalPoints ?? 0} pts
+              {me?.totalPoints ?? 0} {copy.leaderboardExtra.ptsWord}
             </span>
           </div>
           <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 px-3.5 py-2 text-center">
-            <span className="block text-[10px] font-mono uppercase text-[#aaa398]">Streak</span>
+            <span className="block text-[10px] font-mono uppercase text-[#aaa398]">{copy.leaderboardExtra.streakLabel}</span>
             <span className="font-mono text-base font-bold text-[#fbbf24]">
-              {me?.streakDays ?? 0}d
+              {me?.streakDays ?? 0}{copy.header.dayShort}
             </span>
           </div>
           <button
@@ -114,7 +116,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
             onClick={onGoToShareFood}
             className="pr-btn h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-semibold hover:bg-[#115530]"
           >
-            Earn +10 pts
+            {copy.leaderboardExtra.earnPtsBtn}
           </button>
         </div>
       </section>
@@ -158,12 +160,12 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                   <div className="flex items-center gap-1.5">
                     {isMe && (
                       <span className="px-2 py-0.5 rounded bg-[#15693b] text-[#fdfbf7] text-[10px] font-semibold">
-                        You
+                        {copy.leaderboardExtra.youTag}
                       </span>
                     )}
                     {entry.isGuest && !isMe && (
                       <span className="px-2 py-0.5 rounded bg-[#efe9df] text-[#5e554a] text-[10px] font-mono">
-                        Guest
+                        {copy.leaderboardExtra.guestTag}
                       </span>
                     )}
                   </div>
@@ -173,20 +175,22 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                   <p className="font-display text-lg font-semibold text-[#1f1b16] truncate">
                     {entry.displayName}
                   </p>
-                  <p className="text-xs text-[#5e554a]">{entry.currentTierTitle}</p>
+                  <p className="text-xs text-[#5e554a]">
+                    {copy.tierTitles[entry.currentTierTitle] || entry.currentTierTitle}
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-[#1f1b16]/10">
                   <span className="font-mono text-xl font-bold text-[#15693b]">
-                    {entry.totalPoints} pts
+                    {entry.totalPoints} {copy.leaderboardExtra.ptsWord}
                   </span>
                   <span className="text-xs text-[#5e554a] inline-flex items-center gap-2">
                     <span className="inline-flex items-center gap-0.5 font-mono">
                       <Flame className="w-3.5 h-3.5 text-[#c2410c]" weight="fill" aria-hidden="true" />
-                      {entry.streakDays}d
+                      {entry.streakDays}{copy.header.dayShort}
                     </span>
                     <span>·</span>
-                    <span>{entry.badgesCount} badges</span>
+                    <span>{entry.badgesCount} {copy.leaderboardExtra.badgesWord}</span>
                   </span>
                 </div>
               </div>
@@ -200,15 +204,15 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-[#1f1b16] flex items-center gap-2">
             <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
-            <span>All Community Helpers ({filtered.length})</span>
+            <span>{copy.leaderboardExtra.allHelpersHeading} ({filtered.length})</span>
           </h2>
 
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter leaderboard">
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={copy.leaderboardExtra.allHelpersHeading}>
             {(
               [
-                { id: 'all', label: `All (${leaderboard.length})` },
-                { id: 'guests', label: 'Guests' },
-                { id: 'members', label: 'Members' },
+                { id: 'all', label: `${copy.leaderboardExtra.allTab} (${leaderboard.length})` },
+                { id: 'guests', label: copy.leaderboardExtra.guestsTab },
+                { id: 'members', label: copy.leaderboardExtra.membersTab },
               ] as const
             ).map((item) => (
               <button
@@ -232,7 +236,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         <div className="space-y-2.5">
           {filtered.length === 0 ? (
             <p className="text-sm text-[#5e554a] py-4 text-center">
-              No helpers match this filter yet.
+              {copy.leaderboardExtra.emptyFilter}
             </p>
           ) : (
             filtered.map((entry) => {
@@ -268,27 +272,27 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                           <span className="truncate">{entry.displayName}</span>
                           {isMe && (
                             <span className="px-1.5 py-0.5 rounded bg-[#15693b] text-[#fdfbf7] text-[10px] font-medium shrink-0">
-                              You
+                              {copy.leaderboardExtra.youTag}
                             </span>
                           )}
                           {entry.isGuest && !isMe && (
                             <span className="px-1.5 py-0.5 rounded bg-[#efe9df] text-[#5e554a] text-[10px] font-mono shrink-0">
-                              Guest
+                              {copy.leaderboardExtra.guestTag}
                             </span>
                           )}
                         </p>
                         <p className="text-xs text-[#5e554a] flex items-center gap-2 flex-wrap">
-                          <span>{entry.currentTierTitle}</span>
+                          <span>{copy.tierTitles[entry.currentTierTitle] || entry.currentTierTitle}</span>
                           <span>·</span>
-                          <span>{entry.streakDays}d streak</span>
+                          <span>{entry.streakDays}{copy.header.dayShort}</span>
                           <span>·</span>
-                          <span>{entry.badgesCount} badges</span>
+                          <span>{entry.badgesCount} {copy.leaderboardExtra.badgesWord}</span>
                         </p>
                       </div>
                     </div>
 
                     <span className="font-mono tabular-nums text-base font-bold text-[#15693b] shrink-0">
-                      {entry.totalPoints} pts
+                      {entry.totalPoints} {copy.leaderboardExtra.ptsWord}
                     </span>
                   </div>
 

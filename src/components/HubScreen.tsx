@@ -16,6 +16,7 @@ import { getActivePlatePass } from '../logic/safetyAndMatching';
 import { hasLocationArrived } from '../logic/location';
 import { AiChecklistVerifier } from './AiChecklistVerifier';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface HubScreenProps {
   t: TranslationPack;
@@ -44,13 +45,6 @@ interface HubScreenProps {
   onStartDemo: () => void;
 }
 
-const REJECTION_REASONS = [
-  'Box or bag was open or leaking',
-  'Food smelled bad or felt unsafe',
-  'Past Safe-Until Clock time',
-  'Wrong / unsafe item inside',
-];
-
 export const HubScreen: React.FC<HubScreenProps> = ({
   t,
   donation,
@@ -71,6 +65,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onGoToCommunity,
   onStartDemo,
 }) => {
+  const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const [codeInput, setCodeInput] = useState('');
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
@@ -99,17 +94,17 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       <div ref={screenRef} className="max-w-2xl mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            Hub helper desk
+            {copy.hubExtra.title}
           </h1>
           <p className="text-sm text-[#5e554a] mt-1.5">
-            Check arriving food and give meals using the 4-digit code
+            {t.hub.subhead}
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-4">
-          <p className="text-base font-medium text-[#1f1b16]">No food arriving at the Hub yet</p>
+          <p className="text-base font-medium text-[#1f1b16]">{copy.hubExtra.emptyTitle}</p>
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
-            When food is shared and delivered here, you can check it and hand it out using private 4-digit codes.
+            {copy.hubExtra.emptyBody}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <button
@@ -117,14 +112,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               onClick={onGoToDonor}
               className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
             >
-              Share food
+              {copy.hubExtra.shareFoodBtn}
             </button>
             <button
               type="button"
               onClick={onStartDemo}
               className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
             >
-              Try Demo
+              {copy.hubExtra.tryDemoBtn}
             </button>
           </div>
         </div>
@@ -172,10 +167,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            Hub helper desk
+            {copy.hubExtra.title}
           </h1>
           <p className="text-sm text-[#5e554a] mt-1.5">
-            Step 1: Check arriving food · Step 2: Give meals with 4-digit code
+            {copy.hubExtra.subtitle}
           </p>
         </div>
         <button
@@ -185,7 +180,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
         >
           <Printer className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-          <span>Print paper list</span>
+          <span>{copy.hubExtra.printListBtn}</span>
         </button>
       </div>
 
@@ -193,19 +188,19 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         <div className="pr-card-reveal rounded-2xl border border-dashed border-[#1f1b16]/25 bg-[#fdfbf7] p-6 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-[#1f1b16] font-mono">
-              Paper Backup Sheet · {donation.hubName}
+              {copy.hubExtra.backupSheetTitle} · {donation.hubName}
             </span>
             <button
               type="button"
               onClick={() => window.print()}
               className="pr-btn h-10 px-3 rounded-[10px] bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium"
             >
-              Print
+              {copy.hubExtra.printBtn}
             </button>
           </div>
           {donation.platePasses.length === 0 ? (
             <p className="text-xs text-[#5e554a]">
-              Approve the food first to create 4-digit pickup codes.
+              {copy.hubExtra.approveFirstNote}
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -257,11 +252,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           className="rounded-2xl border border-[#b45309]/25 bg-[#fffbeb] p-6 space-y-3"
         >
           <p className="text-sm font-semibold text-[#78350f]">
-            No Hub alerts here — this batch belongs to {donation.hubName}
+            {copy.hubExtra.outsideAreaTitle} ({donation.hubName})
           </p>
           <p className="text-xs text-[#5e554a] leading-relaxed">
-            Your Hub desk is set to <span className="font-medium text-[#1f1b16]">{userHubName || userAreaLabel || 'another area'}</span>
-            {accessibleInfo.distanceKm !== null ? ` (${accessibleInfo.distanceKm} km away)` : ''}. Hub check-in notifications only fire for hubs accessible to the posted food surplus (≤ 4.5 km).
+            {userHubName || userAreaLabel || ''}
+            {accessibleInfo.distanceKm !== null ? ` (${accessibleInfo.distanceKm} km)` : ''}
           </p>
           {onOpenLocationModal && (
             <button
@@ -269,13 +264,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               onClick={onOpenLocationModal}
               className="pr-btn h-10 px-4 rounded-xl border border-[#b45309]/30 bg-[#fdfbf7] text-xs font-medium text-[#78350f] hover:bg-[#fef3c7]"
             >
-              Switch Hub location
+              {copy.hubExtra.switchLocationBtn}
             </button>
           )}
         </div>
       ) : isBlocked ? (
         <div className="rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-sm text-[#7f1d1d]">
-          No food coming — this batch did not pass safety checks.
+          {copy.hubExtra.blockedNotice}
         </div>
       ) : (
         <div className="space-y-6">
@@ -285,30 +280,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <div className="space-y-1">
                   <p className="text-xs font-mono font-medium text-[#15693b]">
                     {isHubAccepted
-                      ? 'Hub portions reserved'
-                      : 'Check in meals needed for Hub'}
+                      ? copy.hubExtra.reserveDoneHeading
+                      : copy.hubExtra.reserveHeading}
                   </p>
                   <p className="text-base font-medium text-[#1f1b16]">
-                    {donation.title} ({donation.portionsPosted} total meals from {donation.donorName})
+                    {donation.title} ({donation.portionsPosted} {copy.donorExtra.mealsWord} · {donation.donorName})
                   </p>
                   <p className="text-xs text-[#5e554a]">
-                    {isHubAccepted
-                      ? `Hub reserved ${donation.hubOwnPortions ?? 0} · Available for outsiders: ${
-                          donation.outsiderPortionsAvailable ?? donation.portionsPosted
-                        } · Outsider: ${
-                          donation.receiverDecision === 'accepted_full'
-                            ? `Accepted (${donation.requestedPortions || donation.portionsPosted} meals)`
-                            : donation.receiverDecision === 'accepted_small'
-                            ? `Accepted small (${donation.requestedPortions || 1} meals)`
-                            : (donation.outsiderPortionsAvailable ?? donation.portionsPosted) === 0
-                            ? 'Not needed (all for Hub)'
-                            : 'Notified — checking portions'
-                        } · Volunteer: ${
-                          donation.volunteerAccepted || donation.stage === 'picked_up'
-                            ? 'Accepted ride'
-                            : 'Pending'
-                        }`
-                      : 'Choose how many meals your Hub needs for its own first. Outsiders will only be notified about the remaining meals.'}
+                    {copy.hubExtra.reserveHint}
                   </p>
                 </div>
 
@@ -328,7 +307,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-1.5">
                     <label htmlFor="hub-own-portions-input" className="block text-xs font-medium text-[#1f1b16]">
-                      How many meals needed for Hub&apos;s own? (0–{donation.portionsPosted})
+                      {copy.hubExtra.mealsForHubLabel} (0–{donation.portionsPosted})
                     </label>
                     <div className="inline-flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11 overflow-hidden">
                       <button
@@ -376,10 +355,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <div className="flex flex-wrap items-center gap-3 ml-auto">
                     <div className="text-right">
                       <span className="block text-[11px] text-[#5e554a]">
-                        Left for outsiders
+                        {copy.hubExtra.forOutsidersLabel}
                       </span>
                       <span className="font-mono text-lg font-semibold text-[#15693b]">
-                        {outsiderRemaining} {outsiderRemaining === 1 ? 'meal' : 'meals'}
+                        {outsiderRemaining} {copy.donorExtra.mealsWord}
                       </span>
                     </div>
 
@@ -389,9 +368,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       disabled={isExpired}
                       className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
                     >
-                      {outsiderRemaining > 0
-                        ? `Check In & Notify Outsiders (${outsiderRemaining})`
-                        : `Reserve All (${parsedHubOwn}) for Hub`}
+                      {copy.hubExtra.confirmHubAllocationBtn} ({outsiderRemaining})
                     </button>
                   </div>
                 </div>
@@ -455,15 +432,15 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-[#1f1b16]">
-                      Check these 3 things:
+                      {copy.hubExtra.arrivalCheckTitle}
                     </p>
                     {(
                       [
-                        { key: 'sealedIntact', label: '1. Boxes or bags are still closed tight' },
-                        { key: 'looksSmellsNormal', label: '2. Food looks and smells fresh' },
+                        { key: 'sealedIntact', label: t.volunteer.checkSealed },
+                        { key: 'looksSmellsNormal', label: t.volunteer.checkLooksNormal },
                         {
                           key: 'clockGreenOrAcceptable',
-                          label: `3. Safe-Until Clock has time left (${donation.minutesRemaining}m)`,
+                          label: `${t.volunteer.checkWithinClock} (${donation.minutesRemaining}${copy.widgets.minutesLeft})`,
                         },
                       ] as const
                     ).map((item) => {
@@ -499,7 +476,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <>
                   <div className="flex items-center justify-between gap-2">
                     <label htmlFor="hub-portions-input" className="text-sm font-medium text-[#1f1b16]">
-                      How many meals arrived?
+                      {copy.hubExtra.mealsReceivedLabel}
                     </label>
                     <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11 overflow-hidden">
                       <button
@@ -563,7 +540,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       }`}
                     >
                       <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
-                      <span>Approve food</span>
+                      <span>{copy.hubExtra.confirmArrivalBtn}</span>
                     </button>
                     <button
                       type="button"
@@ -572,14 +549,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       className="pr-btn h-12 px-4 rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2] flex items-center justify-center gap-2"
                     >
                       <XCircle className="w-5 h-5 text-[#dc2626]" weight="regular" aria-hidden="true" />
-                      <span>Not safe</span>
+                      <span>{copy.hubExtra.rejectBtn}</span>
                     </button>
                   </div>
 
                   {showRejectPicker && (
                     <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
-                      <p className="text-xs font-medium text-[#7f1d1d]">Why is it not safe?</p>
-                      {REJECTION_REASONS.map((reason) => (
+                      <p className="text-xs font-medium text-[#7f1d1d]">{copy.hubExtra.pickRejectReason}</p>
+                      {copy.hubExtra.rejectionReasons.map((reason) => (
                         <button
                           key={reason}
                           type="button"
@@ -621,10 +598,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2">
                   <Key className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                  <span>Step 2 · Give meal by code</span>
+                  <span>{copy.hubExtra.handOutHeading}</span>
                 </h2>
                 <span className="font-mono tabular-nums text-xs text-[#5e554a]">
-                  Given {donation.portionsHandedOut}/{donation.portionsConfirmed}
+                  {donation.portionsHandedOut}/{donation.portionsConfirmed} {copy.hubExtra.handedOutOf}
                 </span>
               </div>
 
@@ -645,7 +622,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
               {!isConfirmedReady ? (
                 <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 text-xs text-[#5e554a]">
-                  Finish Step 1 on the left and tap <span className="font-medium text-[#1f1b16]">Approve food</span> to create 4-digit pickup codes.
+                  {copy.hubExtra.approveFirstNote}
                 </div>
               ) : (
                 <>
@@ -657,8 +634,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       disabled={isExpired || donation.stage === 'collected'}
                       value={codeInput}
                       onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ''))}
-                      placeholder="4-digit code"
-                      aria-label="Enter 4-digit Plate Pass code"
+                      placeholder={t.hub.enterCodePlaceholder}
+                      aria-label={t.hub.enterCodePlaceholder}
                       className="min-w-0 flex-1 h-12 px-4 rounded-[10px] border border-[#1f1b16]/15 font-mono tabular-nums text-lg font-medium tracking-[0.22em] sm:tracking-[0.28em] text-center text-[#1f1b16] bg-[#efe9df] disabled:opacity-50"
                     />
                     <button
@@ -666,14 +643,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       disabled={isExpired || donation.stage === 'collected'}
                       className="pr-btn h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347] shrink-0"
                     >
-                      Give meal
+                      {copy.hubExtra.handOutBtn}
                     </button>
                   </form>
 
                   {uncollectedPasses.length > 0 && (
                     <div className="space-y-2">
                       <span className="block text-xs text-[#5e554a]">
-                        Tap a waiting code to fill ({uncollectedPasses.length} left)
+                        {copy.hubExtra.enterCodeHint} ({uncollectedPasses.length})
                       </span>
                       <div className="flex flex-wrap gap-2">
                         {uncollectedPasses.map((pass) => (
@@ -717,14 +694,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   onClick={onGoToNeighbour}
                   className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
                 >
-                  Receiver code view →
+                  {copy.hubExtra.goToCollectorBtn} →
                 </button>
                 <button
                   type="button"
                   onClick={onGoToCommunity}
                   className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
                 >
-                  Community →
+                  {copy.hubExtra.viewBadgesBtn} →
                 </button>
               </div>
             </div>

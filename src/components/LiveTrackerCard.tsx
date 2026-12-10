@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import type { RelayDonation, VolunteerCandidate } from '../types';
 import { formatTimeOffsetFromNow } from '../logic/safetyAndMatching';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface LiveTrackerCardProps {
   donation: RelayDonation;
@@ -25,6 +26,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   onToggleRealGps,
   gpsError,
 }) => {
+  const { copy } = useLanguageCopy();
   const tracking = donation.liveTracking;
   const receiver = donation.matchedReceiver;
   const isSearching = donation.stage === 'searching_matches';
@@ -61,10 +63,10 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-medium text-[#78350f]">
             <Clock className="w-4 h-4 text-[#a14d0a] shrink-0" weight="fill" aria-hidden="true" />
-            <span>Delivery Tracker Pending</span>
+            <span>{copy.widgets.trackerPending}</span>
           </div>
           <span className="px-2.5 py-0.5 rounded-full bg-[#b45309]/10 text-[#78350f] text-[11px] font-medium">
-            Starts after Hub &amp; Volunteer accept
+            {copy.widgets.startsAfterAccept}
           </span>
         </div>
 
@@ -137,13 +139,13 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           <span className="text-xs font-medium text-[#4cc38a]">
             {isPickedUp
               ? donation.deliveryPhase === 'to_pickup'
-                ? 'Live · Driving to pickup point'
+                ? copy.widgets.liveToPickup
                 : donation.deliveryPhase === 'pickup_check'
-                ? 'At pickup · Verifying food with AI'
-                : 'Live · Driving to delivery Hub'
+                ? copy.widgets.atPickupAi
+                : copy.widgets.liveToHub
               : isArrivedOrReady
-              ? 'Food reached the Hub!'
-              : 'Helper found · Waiting for them to accept'}
+              ? copy.widgets.reachedHub
+              : copy.widgets.waitingVolunteer}
           </span>
         </div>
 

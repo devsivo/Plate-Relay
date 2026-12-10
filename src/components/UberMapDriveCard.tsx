@@ -13,6 +13,7 @@ import {
   getHubCoordinates,
   getPickupCoordinates,
 } from '../logic/location';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface UberMapDriveCardProps {
   donation: RelayDonation;
@@ -27,6 +28,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
   onToggleRealGps,
   gpsError,
 }) => {
+  const { copy } = useLanguageCopy();
   const tracking = donation.liveTracking;
   const hubCoords = getHubCoordinates(donation.hubName);
   const pickupCoords =
@@ -63,9 +65,9 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
   });
 
   const steps: { id: DeliveryLegPhase; label: string }[] = [
-    { id: 'to_pickup', label: '1. Drive to Pickup' },
-    { id: 'pickup_check', label: '2. AI Check Food' },
-    { id: 'to_dropoff', label: '3. Drive to Delivery' },
+    { id: 'to_pickup', label: copy.widgets.step1DrivePickup },
+    { id: 'pickup_check', label: copy.widgets.step2AiCheck },
+    { id: 'to_dropoff', label: copy.widgets.step3DriveDropoff },
   ];
 
   const destinationTitle =
@@ -84,10 +86,10 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
             <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
             <span>
               {isToPickup
-                ? 'Google Maps route to pickup'
+                ? copy.widgets.liveToPickup
                 : isAtPickupCheck
-                ? 'At pickup point · Verify food'
-                : 'Google Maps route to delivery hub'}
+                ? copy.widgets.atPickupAi
+                : copy.widgets.liveToHub}
             </span>
           </span>
 
@@ -97,7 +99,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530]"
           >
-            <span>Open Google Maps</span>
+            <span>{copy.widgets.openMaps}</span>
             <ArrowSquareOut className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
           </a>
         </div>

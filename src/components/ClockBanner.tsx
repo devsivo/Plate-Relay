@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, ShieldCheck, Warning, Prohibit } from '@phosphor-icons/react';
 import type { ClockState } from '../types';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface ClockBannerProps {
   clockState: ClockState;
@@ -17,6 +18,7 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
   okLabel,
   compact = false,
 }) => {
+  const { copy } = useLanguageCopy();
   const styles: Record<
     ClockState,
     {
@@ -76,13 +78,13 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
             {clockState}
           </span>
           <p className="text-sm font-medium truncate">
-            {clockState === 'RED' ? 'Do not share or hand out' : `${okLabel} ${safeUntilLabel}`}
+            {clockState === 'RED' ? copy.widgets.expiredDoNotShare : `${okLabel} ${safeUntilLabel}`}
           </p>
         </div>
 
         <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-medium shrink-0 bg-black/15 px-2.5 py-1 rounded-md">
           <Clock className="w-4 h-4" weight="regular" />
-          {clockState === 'RED' ? '0m left' : `${minutesRemaining}m left`}
+          {clockState === 'RED' ? `0${copy.widgets.minutesLeft}` : `${minutesRemaining}${copy.widgets.minutesLeft}`}
         </span>
       </div>
 

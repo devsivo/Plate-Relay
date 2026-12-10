@@ -17,6 +17,7 @@ import { REWARD_TIERS } from '../logic/gamification';
 import { PlateRelayLogo } from './PlateRelayLogo';
 import { GameBadgeEmblem } from './GameBadgeEmblem';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface CommunityScreenProps {
   t: TranslationPack;
@@ -50,6 +51,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   areaLabel,
   onCompleteLesson,
 }) => {
+  const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const [activeTab, setActiveTab] = useState<CommunityTab>('badges');
   const [badgeFilter, setBadgeFilter] = useState<BadgeFilter>('all');
@@ -104,23 +106,23 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             {t.community.heading}
           </h1>
           <p className="text-sm text-[#5e554a] mt-1">
-            Earned medals, daily streak rewards, and verified logs in {areaLabel}.
+            {copy.communityExtra.subtitleInArea} {areaLabel}.
           </p>
         </div>
 
         <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-mono">
-          <span className="font-semibold text-[#15693b]">{gamification.totalPoints} pts</span>
+          <span className="font-semibold text-[#15693b]">{gamification.totalPoints} {copy.communityExtra.pts}</span>
           <span className="text-[#1f1b16]/25">·</span>
           <span className="inline-flex items-center gap-1 font-semibold text-[#b45309]">
             <Flame className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
-            {gamification.streakDays}d streak
+            {gamification.streakDays}{copy.header.dayShort} {copy.communityExtra.streak}
           </span>
         </div>
       </div>
 
       {/* Compact Summary Card */}
       <section
-        aria-label="Progress summary"
+        aria-label={t.community.heading}
         className="rounded-2xl bg-[#1c1a18] text-[#efe9de] border border-[#1f1b16]/15 p-5 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -132,22 +134,22 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   {volunteerName}
                 </p>
                 <span className="px-2 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold">
-                  LV {myTierIndex + 1} · {gamification.currentTierTitle}
+                  {copy.communityExtra.lv} {myTierIndex + 1} · {copy.tierTitles[gamification.currentTierTitle] || gamification.currentTierTitle}
                 </span>
               </div>
               <p className="text-xs text-[#aaa398] mt-0.5">
                 {gamification.nextTierTitle
-                  ? `${gamification.pointsToNextTier} pts to reach ${gamification.nextTierTitle}`
-                  : 'Top rank reached'}
+                  ? `${gamification.pointsToNextTier} ${copy.communityExtra.ptsToReach} ${copy.tierTitles[gamification.nextTierTitle] || gamification.nextTierTitle}`
+                  : copy.communityExtra.topRank}
                 {' · '}
-                {earnedBadgesCount}/{gamification.badges.length} badges
+                {earnedBadgesCount}/{gamification.badges.length} {copy.communityExtra.badgesLabel}
               </p>
             </div>
           </div>
 
           <div className="text-right font-mono text-xs text-[#cfc7ba]">
             <span className="text-[#4cc38a] font-semibold">
-              Today {gamification.carePointsToday}/{gamification.dailyPointsCap}
+              {copy.communityExtra.todayLabel} {gamification.carePointsToday}/{gamification.dailyPointsCap}
             </span>{' '}
             <span className="text-[#8d867c]">XP</span>
           </div>
@@ -157,12 +159,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         <div className="pt-3 border-t border-[#efe9de]/10 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-[#efe9de] font-medium">
-              Streak: {gamification.streakDays}/7 days ({streakPctTo7}%)
+              {copy.communityExtra.streakOf7} {gamification.streakDays}/7 ({streakPctTo7}%)
             </span>
             <span className="font-mono text-[#fbbf24]">
               {nextStreakReward
-                ? `Next gift: ${nextStreakReward.giftName} (Day ${nextStreakReward.days})`
-                : 'All 7-day gifts unlocked'}
+                ? `${copy.communityExtra.nextGiftPrefix} ${copy.streakGifts[nextStreakReward.days]?.giftName || nextStreakReward.giftName} (${copy.header.dayShort}${nextStreakReward.days})`
+                : copy.communityExtra.allGiftsUnlocked}
             </span>
           </div>
 
@@ -212,9 +214,9 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         >
           {(
             [
-              { id: 'badges', label: `Badges (${earnedBadgesCount})`, Icon: Medal },
-              { id: 'streaks', label: `Streaks & Gifts (${unlockedGiftsCount})`, Icon: Gift },
-              { id: 'activity', label: 'Activity & Logs', Icon: FileText },
+              { id: 'badges', label: `${copy.communityExtra.tabBadges} (${earnedBadgesCount})`, Icon: Medal },
+              { id: 'streaks', label: `${copy.communityExtra.tabStreaks} (${unlockedGiftsCount})`, Icon: Gift },
+              { id: 'activity', label: copy.communityExtra.tabActivity, Icon: FileText },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = activeTab === id;
@@ -242,8 +244,8 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           <div className="flex items-center gap-1.5" role="group" aria-label="Filter badges">
             {(
               [
-                { id: 'all', label: `All (${gamification.badges.length})` },
-                { id: 'earned', label: `Unlocked (${earnedBadgesCount})` },
+                { id: 'all', label: `${copy.communityExtra.filterAll} (${gamification.badges.length})` },
+                { id: 'earned', label: `${copy.communityExtra.filterUnlocked} (${earnedBadgesCount})` },
               ] as const
             ).map((f) => (
               <button
@@ -269,10 +271,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         <section aria-label="Achievement badges" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {filteredBadges.length === 0 ? (
             <div className="sm:col-span-2 lg:col-span-3 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center text-sm text-[#5e554a]">
-              No badges unlocked yet — share, deliver, check in, or collect a meal to earn your first emblem.
+              {copy.communityExtra.noBadgesYet}
             </div>
           ) : (
-            filteredBadges.map((badge) => (
+            filteredBadges.map((badge) => {
+              const badgeLoc = copy.badges[badge.id];
+              return (
               <div
                 key={badge.id}
                 className={`pr-card-interactive pr-card-anim rounded-2xl border p-4 flex flex-col justify-between gap-3 ${
@@ -288,13 +292,13 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center justify-between gap-1.5">
                       <h2 className="text-sm font-semibold text-[#1f1b16] truncate">
-                        {badge.name}
+                        {badgeLoc?.name || badge.name}
                       </h2>
                       {badge.earned ? (
                         <CheckCircle
                           className="w-4 h-4 text-[#15693b] shrink-0"
                           weight="fill"
-                          aria-label="Unlocked"
+                          aria-label={copy.communityExtra.unlockedLabel}
                         />
                       ) : (
                         <LockSimple
@@ -304,7 +308,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                         />
                       )}
                     </div>
-                    <p className="text-xs text-[#5e554a] leading-snug">{badge.description}</p>
+                    <p className="text-xs text-[#5e554a] leading-snug">{badgeLoc?.description || badge.description}</p>
                   </div>
                 </div>
 
@@ -314,11 +318,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     onClick={onCompleteLesson}
                     className="pr-btn w-full h-8 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530]"
                   >
-                    Complete safety lesson
+                    {copy.communityExtra.completeLessonBtn}
                   </button>
                 )}
               </div>
-            ))
+              );
+            })
           )}
         </section>
       )}
@@ -344,13 +349,17 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   <GameBadgeEmblem id={emblemId} earned={sr.unlocked} size={50} />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-[#1f1b16] truncate">{sr.giftName}</p>
+                      <p className="text-sm font-semibold text-[#1f1b16] truncate">
+                        {copy.streakGifts[sr.days]?.giftName || sr.giftName}
+                      </p>
                       <span className="font-mono text-[11px] font-semibold text-[#15693b] shrink-0">
-                        +{sr.bonusPoints} pts
+                        +{sr.bonusPoints} {copy.communityExtra.pts}
                       </span>
                     </div>
                     <p className="text-xs text-[#5e554a]">
-                      {sr.unlocked ? `${sr.days}-day streak unlocked` : `${daysRemaining} more day${daysRemaining === 1 ? '' : 's'} needed`}
+                      {sr.unlocked
+                        ? `${sr.days}${copy.header.dayShort} · ${copy.communityExtra.unlockedLabel}`
+                        : `${daysRemaining} ${copy.communityExtra.daysNeededSuffix}`}
                     </p>
                     <div className="h-1.5 w-full rounded-full bg-[#efe9df] overflow-hidden">
                       <div
@@ -368,8 +377,8 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
           <section className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <h2 className="font-semibold text-[#1f1b16]">Rank Milestones</h2>
-              <span className="font-mono text-[#15693b]">{gamification.tierProgressPct}% to next rank</span>
+              <h2 className="font-semibold text-[#1f1b16]">{copy.communityExtra.rankMilestones}</h2>
+              <span className="font-mono text-[#15693b]">{gamification.tierProgressPct}%</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {REWARD_TIERS.map((tier, idx) => {
@@ -386,9 +395,9 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                         : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#7b7266]'
                     }`}
                   >
-                    <span className="block font-mono text-[11px] font-semibold">{tier.minPoints} pts</span>
+                    <span className="block font-mono text-[11px] font-semibold">{tier.minPoints} {copy.communityExtra.pts}</span>
                     <span className="block text-[11px] font-medium mt-0.5 leading-tight">
-                      {tier.title}
+                      {copy.tierTitles[tier.title] || tier.title}
                     </span>
                   </div>
                 );
@@ -437,7 +446,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   {gamification.neighbourhoodMissionTitle}
                 </p>
                 <p className="text-xs text-[#5e554a]">
-                  {gamification.hubsServedThisWeek} {gamification.hubsServedThisWeek === 1 ? 'hub' : 'hubs'} served
+                  {gamification.hubsServedThisWeek} {copy.communityExtra.hubsServed}
                 </p>
               </div>
             </div>
@@ -460,7 +469,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   onClick={() => setShowCvLetter((v) => !v)}
                   className="pr-btn h-9 px-3.5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530]"
                 >
-                  {showCvLetter ? 'Close' : t.community.downloadLetter}
+                  {showCvLetter ? copy.communityExtra.closeBtn : t.community.downloadLetter}
                 </button>
               </div>
 
@@ -469,20 +478,20 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-2">
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#1f1b16]">
                       <PlateRelayLogo size={18} />
-                      Verified Hours Summary
+                      {copy.communityExtra.verifiedHoursTitle}
                     </span>
                     <button
                       type="button"
                       onClick={() => window.print()}
                       className="h-7 inline-flex items-center gap-1 px-2.5 rounded-lg bg-[#fdfbf7] border border-[#1f1b16]/15 text-xs font-medium text-[#1f1b16]"
                     >
-                      <Printer className="w-3.5 h-3.5" weight="regular" /> Print
+                      <Printer className="w-3.5 h-3.5" weight="regular" /> {copy.communityExtra.printBtn}
                     </button>
                   </div>
                   <p className="text-[#1f1b16] leading-relaxed">
-                    <span className="font-medium">{volunteerName}</span> completed{' '}
-                    <span className="font-medium">{gamification.verifiedHours} verified hours</span>{' '}
-                    of food relay in {areaLabel}.
+                    <span className="font-medium">{volunteerName}</span> —{' '}
+                    <span className="font-medium">{gamification.verifiedHours} {t.community.verifiedHours}</span>{' '}
+                    ({areaLabel})
                   </p>
                 </div>
               )}
@@ -498,19 +507,19 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   onClick={() => setShowDonorCsr((v) => !v)}
                   className="pr-btn h-8 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
                 >
-                  {showDonorCsr ? 'Close' : 'View'}
+                  {showDonorCsr ? copy.communityExtra.closeBtn : copy.communityExtra.viewBtn}
                 </button>
               </div>
 
               {showDonorCsr && (
                 <div className="pr-card-reveal rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 text-xs text-[#1f1b16] space-y-2">
                   {donorSummaryEntries.length === 0 ? (
-                    <p className="text-[#5e554a]">No confirmed batches yet in this session.</p>
+                    <p className="text-[#5e554a]">{copy.communityExtra.noConfirmedBatches}</p>
                   ) : (
                     donorSummaryEntries.map(([donor, stats]) => (
                       <p key={donor}>
-                        <span className="font-medium">{donor}:</span> {stats.portions} plates across{' '}
-                        {stats.posts} {stats.posts === 1 ? 'share' : 'shares'}
+                        <span className="font-medium">{donor}:</span> {stats.portions} {copy.communityExtra.platesWord}{' '}
+                        {stats.posts} {copy.communityExtra.sharesWord}
                       </p>
                     ))
                   )}
@@ -524,17 +533,17 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-[#1f1b16] flex items-center gap-2">
                 <ClockCounterClockwise className="w-4 h-4 text-[#5e554a]" weight="regular" />
-                Handover log
+                {copy.communityExtra.handoverLogTitle}
               </h2>
               <span className="text-xs text-[#15693b] flex items-center gap-1 font-medium">
                 <ShieldCheck className="w-4 h-4" weight="regular" />
-                Time-stamped
+                {copy.communityExtra.timestampedTag}
               </span>
             </div>
 
             {!activeDonation || activeDonation.handoverLog.length === 0 ? (
               <p className="text-xs text-[#5e554a]">
-                No handover events recorded yet. Share or relay food to log timestamps.
+                {copy.communityExtra.noHandoverEvents}
               </p>
             ) : (
               <ol className="space-y-3 border-l border-[#1f1b16]/15 pl-4 ml-1">

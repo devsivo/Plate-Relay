@@ -43,6 +43,7 @@ import {
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface DonorScreenProps {
   t: TranslationPack;
@@ -95,6 +96,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   onStartNewPost,
   onGoToVolunteer,
 }) => {
+  const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -263,16 +265,16 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {showTracker
               ? activeDonation?.stage === 'picked_up'
-                ? 'Food shared · Live tracking'
-                : 'Food shared · Pending acceptance'
+                ? copy.donorExtra.trackingHeading
+                : copy.donorExtra.pendingHeading
               : t.donor.heading}
           </h1>
           <p className="text-sm text-[#5e554a] mt-1.5">
             {showTracker
               ? activeDonation?.stage === 'picked_up'
-                ? 'Hub & Volunteer accepted — track your delivery live below.'
-                : 'Notifications sent. Live tracker starts once Hub & Volunteer accept.'
-              : '3 easy steps: 1. Take a photo · 2. Check details · 3. Share!'}
+                ? copy.donorExtra.trackingSubhead
+                : copy.donorExtra.pendingSubhead
+              : copy.donorExtra.stepsSubhead}
           </p>
         </div>
         {showTracker ? (
@@ -281,7 +283,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             onClick={onStartNewPost}
             className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
           >
-            <span>+ Share another meal</span>
+            <span>{copy.donorExtra.shareAnotherBtn}</span>
           </button>
         ) : (
           hasLastPost && (
@@ -306,11 +308,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <p className="text-sm font-medium text-[#15693b] flex items-center gap-2">
                 <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
                 <span>
-                  Shared {activeDonation.portionsPosted} meals ({activeDonation.title})
+                  {copy.donorExtra.sharedPrefix} {activeDonation.portionsPosted} {copy.donorExtra.mealsWord} ({activeDonation.title})
                 </span>
               </p>
               <p className="text-xs text-[#5e554a] mt-1">
-                From {activeDonation.donorName} · Safe until {activeDonation.safeUntilLabel}
+                {copy.donorExtra.fromPrefix} {activeDonation.donorName} · {t.common.safeUntil} {activeDonation.safeUntilLabel}
               </p>
             </div>
             {demoMode && (
@@ -319,7 +321,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 onClick={onGoToVolunteer}
                 className="pr-btn h-10 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#15693b]/10 text-[#15693b] font-medium text-xs hover:bg-[#15693b]/15"
               >
-                Next: Open Volunteer view →
+                {copy.donorExtra.nextVolunteerBtn}
               </button>
             )}
           </div>
@@ -339,8 +341,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             >
               <CheckCircle className="w-5 h-5 shrink-0" weight="fill" aria-hidden="true" />
               <span>
-                <span className="font-medium">{activeDonation.title}</span> was delivered to{' '}
-                {activeDonation.hubName}! Ready for your next food share.
+                <span className="font-medium">{activeDonation.title}</span> {copy.donorExtra.deliveredPrefix}{' '}
+                {activeDonation.hubName}{copy.donorExtra.deliveredSuffix}
               </span>
             </div>
           )}
@@ -352,10 +354,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
               1
             </span>
-            <span>Take or pick a food photo</span>
+            <span>{copy.donorExtra.step1Title}</span>
             {!isSamplePreset && !donorPhotoAiPassed && (
               <span className="px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-[10px] font-medium">
-                AI check required
+                {copy.donorExtra.aiRequiredBadge}
               </span>
             )}
           </h2>
@@ -491,10 +493,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </span>
             <div>
               <p className="text-base font-medium text-[#1f1b16]">
-                Tap to add a photo of the food
+                {copy.donorExtra.takePhotoBtn}
               </p>
               <p className="text-xs text-[#5e554a] mt-0.5">
-                AI checks if it&apos;s fresh and fills the food details for you
+                {copy.donorExtra.checkingPhoto}
               </p>
             </div>
           </button>
@@ -545,10 +547,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
                 <span>
                   {draft.aiAnalysis.qualityGrade === 'Fresh / Safe'
-                    ? 'Looks fresh and safe!'
+                    ? copy.donorExtra.aiResultOk
                     : draft.aiAnalysis.qualityGrade === 'Needs Check'
-                    ? 'Please double-check container'
-                    : 'Cannot share this photo'}
+                    ? copy.donorExtra.aiResultOk
+                    : copy.donorExtra.aiResultBlocked}
                 </span>
               </span>
               <span className="font-mono tabular-nums font-medium">
@@ -614,13 +616,13 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
             2
           </span>
-          <span>Tell us who &amp; what food</span>
+          <span>{copy.donorExtra.step2Title}</span>
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="donor-name-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-              Your name or kitchen
+              {copy.donorExtra.kitchenLabel}
             </label>
             <input
               id="donor-name-input"
@@ -630,14 +632,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 setValidationMsg(null);
                 onUpdateDraft({ donorName: e.target.value });
               }}
-              placeholder="e.g. Cinnamon Café"
+              placeholder="Cinnamon Café"
               className="w-full h-12 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
             />
           </div>
 
           <div>
             <label htmlFor="food-title-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-              What food is it?
+              {copy.donorExtra.dishTitleLabel}
             </label>
             <input
               id="food-title-input"
@@ -647,7 +649,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 setValidationMsg(null);
                 onUpdateDraft({ title: e.target.value, presetId: 'custom_upload' });
               }}
-              placeholder="e.g. Rice & Curry"
+              placeholder={copy.donorExtra.dishPlaceholder}
               className="w-full h-12 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
             />
           </div>
@@ -657,7 +659,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <div>
             <label htmlFor="donor-portions-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-              How many meals?
+              {copy.donorExtra.howManyMeals}
             </label>
             <div
               className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-12"
@@ -699,7 +701,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   }}
                   className="w-16 h-9 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16] focus:outline-none focus:ring-2 focus:ring-[#15693b]/40"
                 />
-                <span className="text-sm font-medium text-[#5e554a] select-none">meals</span>
+                <span className="text-sm font-medium text-[#5e554a] select-none">{copy.donorExtra.mealsWord}</span>
               </div>
               <button
                 type="button"
@@ -733,13 +735,13 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             ) : (
               <Square className="w-5 h-5 text-[#b45309] shrink-0" weight="regular" aria-hidden="true" />
             )}
-            <span>Food is covered &amp; sealed</span>
+            <span>{t.volunteer.checkSealed}</span>
           </button>
         </div>
 
         <div>
           <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-            Food labels (Veg / Non-Veg &amp; diet info — auto-filled by AI)
+            {copy.donorExtra.foodLabels}
           </span>
           <div className="flex flex-wrap gap-2" role="group" aria-labelledby="donor-dietary-label">
             {ALL_DIETARY.map((tag) => {
@@ -759,7 +761,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   }`}
                 >
                   {active ? '✓ ' : ''}
-                  {tag}
+                  {copy.donorExtra.dietary[tag]}
                 </button>
               );
             })}
@@ -774,7 +776,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             onClick={() => setShowMoreDetails((v) => !v)}
             className="text-xs font-medium text-[#5e554a] hover:text-[#1f1b16] inline-flex items-center gap-1.5 min-h-[36px]"
           >
-            <span>More options (food type, source, diet, time cooked)</span>
+            <span>{showMoreDetails ? copy.donorExtra.lessDetailsBtn : copy.donorExtra.moreDetailsBtn}</span>
             {showMoreDetails ? (
               <CaretUp className="w-4 h-4" weight="regular" aria-hidden="true" />
             ) : (
@@ -786,7 +788,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <div className="mt-4 pt-4 border-t border-[#1f1b16]/10 space-y-4">
               <div>
                 <span id="donor-category-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                  Food type
+                  {t.donor.foodType}
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-labelledby="donor-category-label">
                   {ALL_CATEGORIES.map((cat) => (
@@ -802,7 +804,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                           : 'bg-[#efe9df] text-[#1f1b16] border-transparent'
                       }`}
                     >
-                      {cat.label}
+                      {copy.donorExtra.categories[cat.id]}
                     </button>
                   ))}
                 </div>
@@ -810,7 +812,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
               <div>
                 <span id="donor-source-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                  Where is it from?
+                  {t.donor.sourceType}
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-labelledby="donor-source-label">
                   {ALL_SOURCES.map((src) => (
@@ -835,7 +837,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                 <div>
                   <span id="donor-cooked-label" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-                    Cooked how long ago?
+                    {copy.donorExtra.cookedWhenLabel}
                   </span>
                   <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-11" role="group" aria-labelledby="donor-cooked-label">
                     <button
@@ -867,7 +869,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <label className="h-11 mt-5 flex items-center justify-between gap-3 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
                   <span className="flex items-center gap-2 text-xs font-normal text-[#1f1b16]">
                     <ThermometerHot className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                    Kept hot or in fridge
+                    {t.donor.keptHotOrChilled}
                   </span>
                   <input
                     type="checkbox"
@@ -895,9 +897,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           <div className="rounded-2xl border border-dashed border-[#1f1b16]/15 bg-[#f7f4ee] px-5 py-3.5 text-xs text-[#5e554a] flex items-center gap-2.5">
             <Clock className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
             <span>
-              {analyzingAi
-                ? 'Calculating AI safe time from your food photo…'
-                : 'Safe-Until Clock will appear here after the AI food photo check.'}
+              {analyzingAi ? copy.donorExtra.checkingPhoto : copy.donorExtra.blockedReasonNote}
             </span>
           </div>
         )}
@@ -950,7 +950,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           ) : (
             <>
               <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
-              <span>Share food now</span>
+              <span>{copy.donorExtra.submitShareBtn}</span>
             </>
           )}
         </button>
@@ -961,7 +961,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             onClick={onGoToVolunteer}
             className="pr-btn w-full h-11 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#15693b]/10 text-[#15693b] font-medium text-sm hover:bg-[#15693b]/15"
           >
-            Next: Open Volunteer view →
+            {copy.donorExtra.nextVolunteerBtn}
           </button>
         )}
       </section>

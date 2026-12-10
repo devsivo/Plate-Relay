@@ -12,6 +12,7 @@ import {
   analyzeFoodPhotoQuality,
   compressImageToDataUrl,
 } from '../logic/foodQualityAi';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface AiChecklistVerifierProps {
   roleLabel: 'Volunteer pickup AI check' | 'Hub arrival AI check';
@@ -38,6 +39,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
   required = true,
   onVerified,
 }) => {
+  const { copy } = useLanguageCopy();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [statusMsg, setStatusMsg] = useState('Running AI quality check…');
@@ -118,15 +120,15 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
           <span>{roleLabel}</span>
           {aiPassed ? (
             <span className="px-2 py-0.5 rounded-full bg-[#15693b]/15 text-[#15693b] text-[10px] font-medium">
-              Verified ✓
+              {copy.widgets.verifiedBadge}
             </span>
           ) : analysis ? (
             <span className="px-2 py-0.5 rounded-full bg-[#dc2626]/15 text-[#7f1d1d] text-[10px] font-medium">
-              Re-scan needed
+              {copy.widgets.rescanBadge}
             </span>
           ) : required ? (
             <span className="px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-[10px] font-medium">
-              Required
+              {copy.donorExtra.aiRequiredBadge}
             </span>
           ) : null}
         </span>
@@ -139,7 +141,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
               onClick={() => donation.photoDataUrl && void runCheck(donation.photoDataUrl)}
               className="h-9 px-2.5 rounded-lg border border-[#15693b]/25 bg-[#15693b]/10 text-xs font-medium text-[#15693b] hover:bg-[#15693b]/15 disabled:opacity-50"
             >
-              Check batch photo
+              {copy.donorExtra.aiResultOk.split(' ')[0]}
             </button>
           )}
           <button
@@ -149,7 +151,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
             className="h-9 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <Camera className="w-3.5 h-3.5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-            <span>{photoDataUrl ? 'Re-scan photo' : 'Scan food with AI'}</span>
+            <span>{photoDataUrl ? copy.widgets.rescanBadge : copy.widgets.takeVerifyPhoto}</span>
           </button>
         </div>
       </div>

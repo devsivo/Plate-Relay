@@ -26,6 +26,7 @@ import {
 } from '../logic/location';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface NeighbourScreenProps {
   t: TranslationPack;
@@ -72,6 +73,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onGoToCommunity,
   onStartDemo,
 }) => {
+  const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const [smsText, setSmsText] = useState('');
   const [showDietFilter, setShowDietFilter] = useState(false);
@@ -87,12 +89,12 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     return (
       <div ref={screenRef} className="max-w-2xl mx-auto space-y-6">
         <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-          Pick up a meal
+          {copy.neighbourExtra.title}
         </h1>
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-4">
-          <p className="text-base font-medium text-[#1f1b16]">No meal ready near you right now</p>
+          <p className="text-base font-medium text-[#1f1b16]">{copy.neighbourExtra.emptyTitle}</p>
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
-            As soon as someone shares extra food nearby, your private 4-digit pickup code will appear here.
+            {copy.neighbourExtra.emptyBody}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <button
@@ -100,14 +102,14 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               onClick={onGoToDonor}
               className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
             >
-              Share food
+              {copy.neighbourExtra.shareFoodBtn}
             </button>
             <button
               type="button"
               onClick={onStartDemo}
               className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
             >
-              Try Demo
+              {copy.neighbourExtra.tryDemoBtn}
             </button>
           </div>
         </div>
@@ -227,7 +229,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         <div className="flex items-center gap-2">
           <NavigationArrow className="w-4 h-4 text-[#4cc38a]" weight="fill" aria-hidden="true" />
           <span className="text-sm font-medium">
-            Google Maps Directions to {donation.hubName}
+            {copy.neighbourExtra.mapRouteToHub} ({donation.hubName})
           </span>
         </div>
         <span className="text-xs font-mono text-[#aaa398]">
@@ -254,7 +256,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
           >
             <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
-            <span>Open Google Maps ({donation.hubName})</span>
+            <span>{copy.neighbourExtra.openGoogleMaps} ({donation.hubName})</span>
             <ArrowSquareOut className="w-4 h-4" weight="regular" aria-hidden="true" />
           </a>
 
@@ -290,7 +292,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                     onClick={() => setShowDeliveryForm(true)}
                     className="pr-btn h-10 px-3.5 rounded-xl border border-[#b45309]/35 bg-[#fffbeb] text-[#a14d0a] text-xs font-medium hover:bg-[#fef3c7]"
                   >
-                    Unable to pick up · Request delivery
+                    {copy.neighbourExtra.needDeliveryBtn}
                   </button>
                 )}
               </div>
@@ -298,14 +300,14 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               {showDeliveryForm && onRequestOutsiderDelivery && (
                 <div className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-4 space-y-3">
                   <label htmlFor="outsider-delivery-note" className="block text-xs font-medium text-[#78350f]">
-                    Landmark / Door / Street note for Volunteer
+                    {copy.neighbourExtra.needDeliveryBtn}
                   </label>
                   <input
                     id="outsider-delivery-note"
                     type="text"
                     value={deliveryAreaNote}
                     onChange={(e) => setDeliveryAreaNote(e.target.value)}
-                    placeholder="e.g., Block B Gate 2, opposite bus stop"
+                    placeholder={copy.neighbourExtra.areaNotePlaceholder}
                     className="w-full h-10 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#1f1b16]"
                   />
                   <div className="flex flex-wrap items-center gap-2">
@@ -321,7 +323,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                       }}
                       className="pr-btn h-10 px-4 rounded-xl bg-[#b45309] text-[#fdfbf7] text-xs font-medium hover:bg-[#92400e]"
                     >
-                      Notify Volunteers for Home Delivery
+                      {copy.neighbourExtra.sendDeliveryReqBtn}
                     </button>
                     <button
                       type="button"
@@ -390,10 +392,10 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            Pick up a meal
+            {copy.neighbourExtra.title}
           </h1>
           <p className="text-sm text-[#5e554a] mt-1.5">
-            Show your secret 4-digit code at the Hub — no ID needed
+            {copy.neighbourExtra.subtitle}
           </p>
         </div>
 
@@ -404,7 +406,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           className="h-10 px-3.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] inline-flex items-center gap-1.5"
         >
           <span>
-            Food preferences
+            {copy.neighbourExtra.foodPrefsBtn}
             {neighbourDietaryPrefs.length > 0 ? ` (${neighbourDietaryPrefs.length})` : ''}
           </span>
           {showDietFilter ? (
@@ -418,7 +420,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       {showDietFilter && (
         <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
           <span id="neighbour-dietary-label" className="text-xs font-medium text-[#5e554a]">
-            Only show meals with:
+            {copy.neighbourExtra.onlyShowWith}
           </span>
           <div className="flex flex-wrap gap-2" role="group" aria-labelledby="neighbour-dietary-label">
             {ALL_DIETARY.map((tag) => {
@@ -436,7 +438,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                   }`}
                 >
                   {active ? '✓ ' : ''}
-                  {tag}
+                  {copy.donorExtra.dietary[tag]}
                 </button>
               );
             })}
@@ -547,19 +549,19 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <span className="text-xs font-mono text-[#a14d0a] font-medium">
-                    REVIEW FOOD DETAILS TO ACCEPT
+                    {copy.neighbourExtra.reviewTitle}
                   </span>
                   <h2 className="text-2xl font-medium text-[#1f1b16] mt-1">{donation.title}</h2>
                   <p className="text-sm text-[#5e554a] mt-0.5">
-                    From <span className="font-medium text-[#1f1b16]">{donation.donorName}</span> · Pickup at{' '}
+                    {copy.neighbourExtra.fromLabel} <span className="font-medium text-[#1f1b16]">{donation.donorName}</span> · {copy.neighbourExtra.pickupAt}{' '}
                     <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> (
-                    {donation.hubDistanceMeters} m away)
+                    {donation.hubDistanceMeters} m)
                   </p>
                 </div>
                 <div className="text-right">
                   <span className="inline-block px-3 py-1 rounded-full bg-[#15693b]/10 text-[#15693b] font-mono text-xs font-medium">
-                    {remainingOutsiderMeals} {remainingOutsiderMeals === 1 ? 'meal' : 'meals'} left ·{' '}
-                    {donation.minutesRemaining}m left
+                    {remainingOutsiderMeals} {copy.neighbourExtra.mealsLeft} ·{' '}
+                    {donation.minutesRemaining} {copy.neighbourExtra.minLeft}
                   </span>
                 </div>
               </div>
@@ -584,7 +586,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                         : 'bg-[#efe9df] text-[#1f1b16] border-[#1f1b16]/10'
                     }`}
                   >
-                    {tag}
+                    {copy.donorExtra.dietary[tag]}
                   </span>
                 ))}
               </div>
@@ -598,7 +600,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               {remainingOutsiderMeals > 1 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] px-4 py-3 text-xs">
                   <label htmlFor="small-portion-input" className="font-medium text-[#1f1b16]">
-                    Or choose how many meals you want to receive (1–{remainingOutsiderMeals - 1}):
+                    {copy.neighbourExtra.howManyMeals} (1–{remainingOutsiderMeals - 1})
                   </label>
                   <input
                     id="small-portion-input"
@@ -618,16 +620,14 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                   onClick={() => onAcceptPortion('accepted_full', remainingOutsiderMeals)}
                   className="pr-btn h-14 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
                 >
-                  Accept Full Available ({remainingOutsiderMeals}{' '}
-                  {remainingOutsiderMeals === 1 ? 'meal' : 'meals'})
+                  {copy.neighbourExtra.takeAllBtn} ({remainingOutsiderMeals})
                 </button>
                 <button
                   type="button"
                   onClick={() => onAcceptPortion('accepted_small', clampedSmallCount)}
                   className="pr-btn h-14 px-5 rounded-xl border border-[#15693b]/35 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
                 >
-                  Accept Small Portion ({remainingOutsiderMeals > 1 ? clampedSmallCount : 1}{' '}
-                  {(remainingOutsiderMeals > 1 ? clampedSmallCount : 1) === 1 ? 'meal' : 'meals'})
+                  {copy.neighbourExtra.takeSmallBtn} ({remainingOutsiderMeals > 1 ? clampedSmallCount : 1})
                 </button>
               </div>
               <p className="text-xs text-[#5e554a] text-center">
@@ -716,7 +716,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 {spacedCode}
               </p>
               <p className="text-xs font-medium text-[#4cc38a]">
-                Show this 4-digit code at the Hub · No ID needed
+                {copy.neighbourExtra.showCodeSub}
               </p>
             </div>
 
@@ -727,7 +727,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                   key={tag}
                   className="h-7 inline-flex items-center px-2.5 rounded-md bg-[#15693b]/10 text-[#15693b] border border-[#15693b]/20 text-xs font-medium"
                 >
-                  ✓ {tag}
+                  ✓ {copy.donorExtra.dietary[tag]}
                 </span>
               ))}
             </div>
@@ -760,8 +760,8 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                   <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
                   <span>
                     {activePass?.status === 'on_the_way'
-                      ? "I'm on my way! ✓"
-                      : "I'm on my way!"}
+                      ? `${t.neighbour.onMyWayBtn} ✓`
+                      : t.neighbour.onMyWayBtn}
                   </span>
                 </button>
 
@@ -771,7 +771,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                   className="pr-btn h-14 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
                 >
                   <ArrowsLeftRight className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                  <span>Give to someone else</span>
+                  <span>{copy.neighbourExtra.passItOnBtn}</span>
                 </button>
               </div>
             )}
@@ -780,7 +780,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
 
             <p className="text-xs text-[#5e554a] flex items-center justify-center gap-2 pt-3 border-t border-[#1f1b16]/10">
               <ShieldCheck className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-              <span>Private — only you can see this code</span>
+              <span>{t.neighbour.privacyFooter}</span>
             </p>
           </div>
 
@@ -789,7 +789,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium flex items-center gap-2 text-[#4cc38a]">
                 <DeviceMobile className="w-4 h-4" weight="regular" aria-hidden="true" />
-                Text message mode (no internet needed)
+                {copy.neighbourExtra.smsTitle}
               </span>
             </div>
 
@@ -845,7 +845,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 disabled={!smsText || donation.stage === 'collected'}
                 className="h-11 px-3.5 rounded-lg bg-[#efe9de] text-[#1c1a18] text-xs font-medium disabled:opacity-40"
               >
-                Send
+                {copy.neighbourExtra.sendSmsBtn}
               </button>
             </form>
           </div>

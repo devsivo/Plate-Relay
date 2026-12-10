@@ -1,6 +1,7 @@
 import React from 'react';
 import { Trophy, Flame, Sparkle, X, Medal, Gift } from '@phosphor-icons/react';
 import type { CelebrationEvent } from '../types';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface CelebrationToastProps {
   event: CelebrationEvent | null;
@@ -22,6 +23,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
   event,
   onDismiss,
 }) => {
+  const { copy } = useLanguageCopy();
   if (!event) return null;
 
   return (
@@ -77,12 +79,12 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {event.pointsEarned > 0 && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold">
-                  +{event.pointsEarned} pts
+                  +{event.pointsEarned} {copy.header.pts}
                 </span>
               )}
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#262421] border border-[#efe9de]/15 text-[#fde68a] text-xs font-mono font-medium">
                 <Flame className="w-3.5 h-3.5 text-[#f59e0b]" weight="fill" aria-hidden="true" />
-                {event.streakDays}-day streak
+                {event.streakDays}{copy.header.dayShort}
               </span>
             </div>
 
@@ -91,13 +93,13 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
                 {event.unlockedBadge && (
                   <p className="text-xs font-medium text-[#fde68a] flex items-center gap-1.5">
                     <Medal className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
-                    <span>Badge unlocked: {event.unlockedBadge}</span>
+                    <span>{copy.widgets.badgeUnlockedLabel} {event.unlockedBadge}</span>
                   </p>
                 )}
                 {event.unlockedGift && (
                   <p className="text-xs font-medium text-[#4cc38a] flex items-center gap-1.5">
                     <Gift className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
-                    <span>Streak Gift: {event.unlockedGift}</span>
+                    <span>{copy.widgets.streakGiftLabel} {event.unlockedGift}</span>
                   </p>
                 )}
                 {event.unlockedReward && (
