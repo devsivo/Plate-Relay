@@ -238,7 +238,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
   return (
-    <div ref={screenRef} className="max-w-3xl mx-auto space-y-6">
+    <div ref={screenRef} className="pr-role-screen pr-role-screen--donor mx-auto space-y-6">
       {/* Friendly Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
