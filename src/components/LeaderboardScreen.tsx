@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import {
   Trophy,
-  Flame,
+
   ArrowUpRight,
   Sparkle,
 } from '@phosphor-icons/react';
