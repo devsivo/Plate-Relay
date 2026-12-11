@@ -3388,3 +3388,68 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     padding-bottom: 24px !important;
   }
 }
+
+
+/* Dark-mode readability pass: keep headings and editorial text readable across every screen. */
+html.dark body,
+html.dark #main-content,
+html.dark .pr-home,
+html.dark .pr-workspace {
+  color: #f2ede4;
+}
+
+html.dark #main-content :is(h1, h2, h3, h4, h5, h6),
+html.dark .pr-home :is(h1, h2, h3, h4, h5, h6),
+html.dark .pr-workspace :is(h1, h2, h3, h4, h5, h6) {
+  color: #f5efe5 !important;
+}
+
+html.dark #main-content :is(p, li, label, dt, dd),
+html.dark .pr-home :is(p, li, label, dt, dd),
+html.dark .pr-workspace :is(p, li, label, dt, dd) {
+  color: inherit;
+}
+
+/* Replace hard-coded dark olive/brown copy colors that otherwise disappear on dark surfaces. */
+html.dark [class~="text-[#173c2b]"],
+html.dark [class~="text-[#123d2d]"],
+html.dark [class~="text-[#12432e]"],
+html.dark [class~="text-[#194630]"],
+html.dark [class~="text-[#195e38]"],
+html.dark [class~="text-[#263c2e]"],
+html.dark [class~="text-[#243d2e]"],
+html.dark [class~="text-[#314739]"],
+html.dark [class~="text-[#365a43]"],
+html.dark [class~="text-[#244b34]"],
+html.dark [class~="text-[#557b60]"],
+html.dark [class~="text-[#64806a]"],
+html.dark [class~="text-[#4d5b4d]"],
+html.dark [class~="text-[#5e8066]"],
+html.dark [class~="text-[#8b927f]"],
+html.dark [class~="text-[#647064]"],
+html.dark [class~="text-[#5e554a]"],
+html.dark [class~="text-[#7b7266]"],
+html.dark [class~="text-[#5c5347]"] {
+  color: #c9c1b4 !important;
+}
+
+/* Ensure small helper text remains legible without overpowering primary content. */
+html.dark #main-content .text-xs,
+html.dark #main-content .text-sm,
+html.dark #main-content [class*="text-[10px]"],
+html.dark #main-content [class*="text-[11px]"] {
+  text-shadow: none;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #f2ede4;
+  caret-color: #4cc38a;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #aaa296;
+  opacity: 1;
+}
