@@ -2738,3 +2738,34 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   font-size: 15px;
   line-height: 1.85;
 }
+
+/* Keep primary navigation anchored to the true center of the header.
+   Workspace-only utility buttons must not push the nav group sideways. */
+@media (min-width: 768px) {
+  .pr-site-header-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: center !important;
+  }
+  .pr-site-header-brand {
+    grid-column: 1 !important;
+    justify-self: start !important;
+    min-width: 0 !important;
+  }
+  .pr-site-header-nav {
+    grid-column: 2 !important;
+    justify-self: center !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+  .pr-site-header-utilities {
+    grid-column: 3 !important;
+    justify-self: end !important;
+    width: max-content !important;
+    margin-left: 0 !important;
+    min-width: 0 !important;
+  }
+}
