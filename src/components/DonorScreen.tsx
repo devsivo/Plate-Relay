@@ -250,7 +250,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         activeDonation.stage === 'collected')
   );
   const showTracker = Boolean(
-    hasPostedCurrent && activeDonation && activeDonation.stage !== 'blocked_unsafe' && !isDelivered
+    activeDonation && activeDonation.stage !== 'blocked_unsafe' && !isDelivered
   );
   useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
@@ -297,7 +297,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
       </div>
 
-      {/* Live Delivery Tracker ONLY shown after food checkout until delivered */}
+      {/* Keep the live tracker and role handover action visible while this donation is active. */}
       {showTracker && activeDonation ? (
         <div className="space-y-4">
           <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-3">
