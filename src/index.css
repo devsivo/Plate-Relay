@@ -3297,3 +3297,53 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     z-index: 100 !important;
   }
 }
+
+
+/* Keep the mobile header's navigation row at a fixed vertical position on
+   every workspace screen, including when Leaderboard becomes active. */
+@media (max-width: 767px) {
+  .pr-site-header-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: 40px 38px !important;
+    height: 94px !important;
+    min-height: 94px !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    align-content: start !important;
+    row-gap: 3px !important;
+    column-gap: 6px !important;
+    padding: 6px 10px 7px !important;
+  }
+
+  .pr-site-header-brand {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+    height: 40px !important;
+  }
+
+  .pr-site-header-utilities {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+    height: 40px !important;
+  }
+
+  .pr-site-header-nav {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    align-self: center !important;
+    height: 38px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+
+  .pr-site-header-nav > button {
+    height: 36px !important;
+    align-self: center !important;
+    transform: none !important;
+    margin-block: 0 !important;
+  }
+}
