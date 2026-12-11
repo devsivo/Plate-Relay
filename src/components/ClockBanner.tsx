@@ -81,7 +81,7 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
 
   return (
     <div
-      className={`rounded-2xl ${s.card} ${compact ? 'px-5 py-3' : 'p-5'}`}
+      className={`@container rounded-2xl ${s.card} ${compact ? 'px-5 py-3' : 'p-5'}`}
       role="region"
       aria-label={`Food safety status: ${statusLabel}, ${
         clockState === 'RED'
@@ -89,20 +89,21 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
           : `${formatRemainingTime(minutesRemaining)} remaining until ${safeUntilLabel}`
       }`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium font-mono shrink-0 ${s.tag}`}
-          >
-            <Icon className="w-4 h-4" weight="regular" />
-            {statusLabel}
-          </span>
-          <p className="text-sm font-medium truncate">
-            {clockState === 'RED' ? copy.widgets.expiredDoNotShare : `${okLabel} ${safeUntilLabel}`}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium font-mono shrink-0 ${s.tag}`}
+        >
+          <Icon className="w-4 h-4" weight="regular" />
+          {statusLabel}
+        </span>
 
-        <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-medium shrink-0 bg-black/15 px-2.5 py-1 rounded-md">
+        <p className="order-last w-full min-w-0 wrap-break-word text-sm font-medium @sm:order-none @sm:w-auto @sm:flex-1">
+          {clockState === 'RED' ? copy.widgets.expiredDoNotShare : (
+            <>{okLabel} <span className="whitespace-nowrap">{safeUntilLabel}</span></>
+          )}
+        </p>
+
+        <span className="ml-auto inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-medium shrink-0 bg-black/15 px-2.5 py-1 rounded-md">
           <Clock className="w-4 h-4" weight="regular" />
           {remainingTimeLabel}
         </span>
