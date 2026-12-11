@@ -9,7 +9,6 @@ import {
   Check,
   Trash,
   SlidersHorizontal,
-  ArrowsLeftRight,
   UserCircle,
   Flame,
   Trophy,
@@ -2830,7 +2829,6 @@ export function App() {
             <button type="button" onClick={() => selectedUserRole ? setActiveRole("community") : openHomeSection("community")} aria-current={activeRole === "community" && selectedUserRole ? "page" : undefined} className={activeRole === "community" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><ChartBar size={16} aria-hidden="true" /> {ui.header.impact}</button>
           </nav>
           <div className="pr-site-header-utilities ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {selectedUserRole && <button type="button" onClick={handleReturnToRoleSelector} title={ui.header.roleBtn} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-white/80 px-2.5 text-[11px] font-semibold text-[#315540] transition-colors hover:bg-[#edf4e8] sm:px-3 sm:text-xs"><ArrowsLeftRight size={15} aria-hidden="true" /><span className="hidden sm:inline">{ui.header.rolesLabel}</span></button>}
             <button type="button" onClick={() => { if (!selectedUserRole) setSelectedUserRole("donor"); setActiveRole("community"); }} title="Points and streak rewards" className="hidden h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-[#f7f3e8] px-3 text-xs font-semibold text-[#315540] xl:inline-flex"><Flame size={15} weight="fill" className="text-[#b85b16]" aria-hidden="true" /><span>{workingState.streakDays}{ui.header.dayShort}</span><span className="text-[#a6a092]">·</span><span className="text-[#17613d]">{workingState.totalPoints} {ui.header.pts}</span></button>
             <div ref={languageMenuRef} className="pr-site-header-language relative shrink-0">
               <button
