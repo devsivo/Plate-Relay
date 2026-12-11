@@ -613,49 +613,50 @@ html:not(.dark):not(.a11y-high-contrast) body {
   font-variant-numeric: tabular-nums;
 }
 
-.pr-workspace {
+html:not(.dark) .pr-workspace {
   color: #263c2e;
 }
 
-.pr-workspace h1 {
+html:not(.dark) .pr-workspace h1 {
   color: #123d2d !important;
   font-family: var(--font-display);
   font-weight: 750;
   letter-spacing: -0.035em;
 }
 
-.pr-workspace h2,
-.pr-workspace h3 {
+html:not(.dark) .pr-workspace h2,
+html:not(.dark) .pr-workspace h3 {
   color: #194630;
 }
 
-.pr-workspace .pr-card-reveal,
-.pr-workspace .pr-card {
+html:not(.dark) .pr-workspace .pr-card-reveal,
+html:not(.dark) .pr-workspace .pr-card,
+html:not(.dark) .pr-workspace :is(section, div, form).rounded-2xl.border {
   border-radius: 20px;
   box-shadow: 0 8px 24px -19px rgba(40, 62, 43, 0.34);
 }
 
-.pr-workspace input:not([type="checkbox"]):not([type="radio"]),
-.pr-workspace select,
-.pr-workspace textarea {
+html:not(.dark) .pr-workspace input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) .pr-workspace select,
+html:not(.dark) .pr-workspace textarea {
   border-color: #ded8c9;
   border-radius: 12px;
   background-color: #fffdf7;
   color: #243d2e;
 }
 
-.pr-workspace input:focus,
-.pr-workspace select:focus,
-.pr-workspace textarea:focus {
+html:not(.dark) .pr-workspace input:focus,
+html:not(.dark) .pr-workspace select:focus,
+html:not(.dark) .pr-workspace textarea:focus {
   border-color: #47835a;
   outline-color: #47835a;
 }
 
-.pr-workspace button.pr-btn {
+html:not(.dark) .pr-workspace button.pr-btn {
   border-radius: 999px;
 }
 
- .pr-workspace [class~="bg-[#1c1a18]"] {
+ html:not(.dark) .pr-workspace [class~="bg-[#1c1a18]"] {
   background: #17432f !important;
   border-color: rgba(255,255,255,.14) !important;
 }
@@ -668,8 +669,8 @@ html:not(.dark):not(.a11y-high-contrast) body {
   color: #173c2b !important;
 }
 
-.pr-workspace [class~="text-[#5e554a]"],
-.pr-workspace [class~="text-[#7b7266]"] {
+html:not(.dark) .pr-workspace [class~="text-[#5e554a]"],
+html:not(.dark) .pr-workspace [class~="text-[#7b7266]"] {
   color: #647064 !important;
 }
 
