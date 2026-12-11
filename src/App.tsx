@@ -3011,7 +3011,6 @@ export function App() {
                 onTogglePledge={handleTogglePledge}
                 onAddForecast={handleAddForecast}
                 onAddVolunteer={handleAddVolunteer}
-                onGoToDonor={() => navigateToRole('donor')}
                 onGoToHub={() => navigateToRole('hub')}
               />
             )}
