@@ -2584,19 +2584,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   color: #657267 !important;
 }
 
-/* Gentle content transition when the interface language changes. */
-@keyframes pr-language-content-enter {
-  from { opacity: .72; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.pr-app-root.pr-language-transition #main-content {
-  animation: pr-language-content-enter 300ms ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pr-app-root.pr-language-transition #main-content {
-    animation: none;
-  }
-}
 
 /* Playful, game-like seven-day streak journey. */
 .pr-community-screen .pr-streak-game {
@@ -2698,4 +2685,56 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-streak-track-fill, .pr-streak-stop { transition: none; }
+}
+
+/* Sinhala and Tamil need native-script font metrics and room to wrap.
+   Avoid Latin display-font tracking and fixed headline sizing for these scripts. */
+.pr-app-root[lang="si"] .pr-home-content,
+.pr-app-root[lang="si"] .pr-home-content *,
+.pr-app-root[lang="ta"] .pr-home-content,
+.pr-app-root[lang="ta"] .pr-home-content * {
+  font-family: "Noto Sans Sinhala", "Noto Sans Tamil", "Iskoola Pota", "Latha", sans-serif !important;
+  letter-spacing: normal !important;
+}
+.pr-app-root[lang="si"] .pr-home-headline,
+.pr-app-root[lang="ta"] .pr-home-headline {
+  width: 100%;
+  max-width: 100%;
+  font-size: clamp(1.65rem, 3.2vw, 2.65rem) !important;
+  line-height: 1.42 !important;
+  letter-spacing: 0 !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.pr-app-root[lang="si"] .pr-home-headline > span,
+.pr-app-root[lang="ta"] .pr-home-headline > span {
+  min-width: 0;
+  max-width: 100%;
+}
+.pr-app-root[lang="si"] .pr-home-headline > span:nth-child(2),
+.pr-app-root[lang="ta"] .pr-home-headline > span:nth-child(2) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .12em .25em;
+}
+.pr-app-root[lang="si"] .pr-home-headline > span:nth-child(2) > span,
+.pr-app-root[lang="ta"] .pr-home-headline > span:nth-child(2) > span {
+  white-space: normal !important;
+  min-width: 0;
+}
+.pr-app-root[lang="si"] .pr-home-headline svg,
+.pr-app-root[lang="ta"] .pr-home-headline svg {
+  display: none;
+}
+.pr-app-root[lang="si"] .pr-home-copy,
+.pr-app-root[lang="ta"] .pr-home-copy {
+  min-width: 0;
+  width: 100%;
+}
+.pr-app-root[lang="si"] .pr-home-copy > p,
+.pr-app-root[lang="ta"] .pr-home-copy > p {
+  max-width: 100%;
+  font-size: 15px;
+  line-height: 1.85;
 }
