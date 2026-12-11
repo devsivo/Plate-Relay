@@ -2782,7 +2782,7 @@ export function App() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-[#15693b] focus:text-[#fdfbf7] focus:text-sm focus:font-medium"
       >
-        Skip to main content
+        {ui.header.skipToMain}
       </a>
 
       {/* Screen reader polite status announcements */}
@@ -2797,23 +2797,23 @@ export function App() {
             <button type="button" onClick={handleReturnToRoleSelector} aria-label="Plate Relay home" className="shrink-0 rounded-2xl transition-transform hover:scale-[1.03] active:scale-95"><PlateRelayLogo size={54} /></button>
             <div className="min-w-0">
               <button type="button" onClick={handleReturnToRoleSelector} className="block whitespace-nowrap text-left font-brand text-[21px] leading-none text-[#12432e] transition-colors hover:text-[#17613d] sm:text-[24px]"><span>Plate </span><span className="text-[#f47b16]">Relay</span></button>
-              <span className="mt-1.5 block whitespace-nowrap text-[9px] font-semibold tracking-wide text-[#586357] sm:text-[10px]">Share · Care · Nourish</span>
+              <span className="mt-1.5 block whitespace-nowrap text-[9px] font-semibold tracking-wide text-[#586357] sm:text-[10px]">{ui.header.tagline}</span>
             </div>
           </div>
           <nav aria-label="Primary navigation" className="order-3 flex w-full items-center justify-center gap-0.5 overflow-x-auto pb-1 lg:order-none lg:w-auto lg:gap-1 lg:pb-0">
-            <button type="button" onClick={handleReturnToRoleSelector} aria-current={!selectedUserRole ? "page" : undefined} className={!selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-5 text-[13px] font-bold text-white shadow-md" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><House size={16} weight="fill" aria-hidden="true" /> Home</button>
-            <button type="button" onClick={() => { if (selectedUserRole) handleReturnToRoleSelector(); else document.getElementById("home-about")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"><Info size={16} aria-hidden="true" /> About</button>
-            <button type="button" onClick={() => selectedUserRole ? setActiveRole("leaderboard") : openHomeSection("leaderboard")} aria-current={activeRole === "leaderboard" && selectedUserRole ? "page" : undefined} className={activeRole === "leaderboard" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><Trophy size={16} aria-hidden="true" /> Leaderboard</button>
-            <button type="button" onClick={() => selectedUserRole ? setActiveRole("community") : openHomeSection("community")} aria-current={activeRole === "community" && selectedUserRole ? "page" : undefined} className={activeRole === "community" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><ChartBar size={16} aria-hidden="true" /> Impact</button>
+            <button type="button" onClick={handleReturnToRoleSelector} aria-current={!selectedUserRole ? "page" : undefined} className={!selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-5 text-[13px] font-bold text-white shadow-md" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><House size={16} weight="fill" aria-hidden="true" /> {ui.header.home}</button>
+            <button type="button" onClick={() => { if (selectedUserRole) handleReturnToRoleSelector(); else document.getElementById("home-about")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"><Info size={16} aria-hidden="true" /> {ui.header.about}</button>
+            <button type="button" onClick={() => selectedUserRole ? setActiveRole("leaderboard") : openHomeSection("leaderboard")} aria-current={activeRole === "leaderboard" && selectedUserRole ? "page" : undefined} className={activeRole === "leaderboard" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><Trophy size={16} aria-hidden="true" /> {ui.header.leaderboard}</button>
+            <button type="button" onClick={() => selectedUserRole ? setActiveRole("community") : openHomeSection("community")} aria-current={activeRole === "community" && selectedUserRole ? "page" : undefined} className={activeRole === "community" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><ChartBar size={16} aria-hidden="true" /> {ui.header.impact}</button>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {selectedUserRole && <button type="button" onClick={handleReturnToRoleSelector} title="Switch role" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-white/80 px-2.5 text-[11px] font-semibold text-[#315540] transition-colors hover:bg-[#edf4e8] sm:px-3 sm:text-xs"><ArrowsLeftRight size={15} aria-hidden="true" /><span className="hidden sm:inline">Roles</span></button>}
+            {selectedUserRole && <button type="button" onClick={handleReturnToRoleSelector} title={ui.header.roleBtn} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-white/80 px-2.5 text-[11px] font-semibold text-[#315540] transition-colors hover:bg-[#edf4e8] sm:px-3 sm:text-xs"><ArrowsLeftRight size={15} aria-hidden="true" /><span className="hidden sm:inline">{ui.header.rolesLabel}</span></button>}
             <button type="button" onClick={() => { if (!selectedUserRole) setSelectedUserRole("donor"); setActiveRole("community"); }} title="Points and streak rewards" className="hidden h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-[#f7f3e8] px-3 text-xs font-semibold text-[#315540] xl:inline-flex"><Flame size={15} weight="fill" className="text-[#b85b16]" aria-hidden="true" /><span>{workingState.streakDays}{ui.header.dayShort}</span><span className="text-[#a6a092]">·</span><span className="text-[#17613d]">{workingState.totalPoints} {ui.header.pts}</span></button>
             <div ref={languageMenuRef} className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setLanguageMenuOpen((open) => !open)}
-                aria-label="Choose language"
+                aria-label={ui.header.chooseLanguage}
                 aria-haspopup="menu"
                 aria-expanded={languageMenuOpen}
                 className={`group inline-flex h-11 items-center gap-2.5 rounded-full border px-3.5 text-[#365a43] shadow-[inset_0_1px_0_rgba(255,255,255,.95),0_4px_12px_-8px_rgba(32,72,43,.38)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#17613d]/15 ${languageMenuOpen ? 'border-[#8fb398] bg-white ring-4 ring-[#17613d]/10' : 'border-[#e8dfcf] bg-[linear-gradient(135deg,#fffefa,#f5f2e8)] hover:-translate-y-0.5 hover:border-[#b9cdb8] hover:bg-white hover:shadow-[0_8px_18px_-10px_rgba(25,83,49,.4)]'}`}
@@ -2828,11 +2828,11 @@ export function App() {
               {languageMenuOpen && (
                 <div
                   role="menu"
-                  aria-label="Select language"
+                  aria-label={ui.header.chooseLanguage}
                   className="absolute right-0 top-[calc(100%+10px)] z-[120] w-[190px] origin-top-right overflow-hidden rounded-[18px] border border-[#e8e1d2] bg-[#fffefa] p-1.5 shadow-[0_18px_45px_-16px_rgba(30,57,37,.32),0_4px_12px_-7px_rgba(30,57,37,.18)] ring-1 ring-white/80 animate-in fade-in slide-in-from-top-1 duration-150"
                 >
                   <div className="px-3 pb-2 pt-2">
-                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8b927f]">Choose language</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8b927f]">{ui.header.chooseLanguage}</p>
                   </div>
                   {([
                     { code: 'en', label: 'English', native: 'English' },
@@ -2901,7 +2901,7 @@ export function App() {
             {activeRole !== 'neighbour' && liveDonations.length > 0 && (
               <div className="mb-6 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-medium text-[#5e554a] mr-1">
-                  Active batches ({liveDonations.length}):
+                  {ui.header.activeBatches} ({liveDonations.length}):
                 </span>
                 {liveDonations.map((batch) => {
                   const selected = activeDonation?.id === batch.id;
@@ -2926,33 +2926,33 @@ export function App() {
                       >
                         {batch.title} ·{' '}
                         {!batchAccess.accessible
-                          ? `Far (${batchAccess.distanceKm ? `${batchAccess.distanceKm} km` : 'out of area'})`
+                          ? `${ui.header.far} (${batchAccess.distanceKm ? `${batchAccess.distanceKm} km` : ui.header.outOfArea})`
                           : batch.stage === 'searching_matches'
-                          ? 'Preparing'
+                          ? ui.header.preparing
                           : batch.stage === 'awaiting_hub_allocation'
-                          ? 'Hub check-in'
+                          ? ui.header.hubCheckIn
                           : batch.stage === 'awaiting_receiver'
-                          ? 'Waiting outsider'
+                          ? ui.header.waitingOutsider
                           : batch.stage === 'offered_to_volunteer'
                           ? batch.volunteerAccepted && batch.hubAccepted === false
-                            ? 'Pending Hub'
-                            : 'Waiting volunteer'
+                            ? ui.header.pendingHub
+                            : ui.header.waitingVolunteer
                           : batch.stage === 'picked_up'
-                          ? 'On the way'
+                          ? ui.header.onTheWay
                           : batch.stage === 'arrived_at_hub'
-                          ? 'At Hub'
+                          ? ui.header.atHub
                           : batch.stage === 'ready_for_neighbour'
-                          ? 'Ready for pickup'
+                          ? ui.header.readyForPickup
                           : batch.stage === 'collected'
-                          ? 'All picked up'
+                          ? ui.header.allPickedUp
                           : batch.stage === 'escalated_to_hub'
-                          ? 'Hub pickup'
-                          : 'Not safe'}
+                          ? ui.header.hubPickup
+                          : ui.header.notSafe}
                       </button>
                         <button
                           type="button"
                           onClick={() => handleRemoveBatch(batch.id)}
-                          aria-label={`Remove ${batch.title}`}
+                          aria-label={`${ui.header.removeBatch} ${batch.title}`}
                           className="h-8 w-7 inline-flex items-center justify-center border-l border-[#1f1b16]/10 hover:text-[#dc2626]"
                         >
                           <Trash className="w-3.5 h-3.5" weight="regular" />

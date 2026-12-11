@@ -7,6 +7,7 @@ import {
   Users,
   Globe,
 } from 'lucide-react';
+import { useLanguageCopy } from '../logic/languageContext';
 
 export type OperationalRole = 'donor' | 'volunteer' | 'hub' | 'neighbour';
 export type UserRole = OperationalRole;
@@ -44,6 +45,8 @@ export function RoleSelectorScreen({
     volunteerHours: 0,
   },
 }: RoleSelectorScreenProps) {
+  const { copy } = useLanguageCopy();
+  const home = copy.home;
   const roleCards: Array<{
     id: UserRole;
     title: string;
@@ -56,43 +59,43 @@ export function RoleSelectorScreen({
   }> = [
     {
       id: 'donor',
-      title: 'Share Food',
-      subtitle: 'Donate your surplus food',
+      title: home.cards.donor.title,
+      subtitle: home.cards.donor.subtitle,
       bgClass: 'bg-[#E3F3DF]',
       hoverBgClass: 'hover:bg-[#d8eed2]',
       btnBgClass: 'bg-[#195E38] hover:bg-[#13492b]',
       image: '/images/roles/share-food.webp',
-      imageAlt: 'A hand offering a neatly packed meal box',
+      imageAlt: home.cards.donor.imageAlt,
     },
     {
       id: 'volunteer',
-      title: 'Deliver Food',
-      subtitle: 'Be a volunteer',
+      title: home.cards.volunteer.title,
+      subtitle: home.cards.volunteer.subtitle,
       bgClass: 'bg-[#FBEAD8]',
       hoverBgClass: 'hover:bg-[#f7e0c7]',
       btnBgClass: 'bg-[#F08A24] hover:bg-[#d97716]',
       image: '/images/roles/deliver-food.webp',
-      imageAlt: 'A volunteer delivering food on a scooter',
+      imageAlt: home.cards.volunteer.imageAlt,
     },
     {
       id: 'hub',
-      title: 'Help at a Hub',
-      subtitle: 'Verify & distribute',
+      title: home.cards.hub.title,
+      subtitle: home.cards.hub.subtitle,
       bgClass: 'bg-[#E6ECFB]',
       hoverBgClass: 'hover:bg-[#d8e2f8]',
       btnBgClass: 'bg-[#5B45F8] hover:bg-[#4934e0]',
       image: '/images/roles/help-at-hub.webp',
-      imageAlt: 'A community food distribution hub',
+      imageAlt: home.cards.hub.imageAlt,
     },
     {
       id: 'neighbour',
-      title: 'Find a Meal',
-      subtitle: 'Get food near you',
+      title: home.cards.neighbour.title,
+      subtitle: home.cards.neighbour.subtitle,
       bgClass: 'bg-[#EEF6D8]',
       hoverBgClass: 'hover:bg-[#e4f0c5]',
       btnBgClass: 'bg-[#7FB414] hover:bg-[#6c9b0f]',
       image: '/images/roles/find-a-meal.webp',
-      imageAlt: 'A bowl of freshly prepared vegetable curry',
+      imageAlt: home.cards.neighbour.imageAlt,
     },
   ];
 
@@ -114,16 +117,16 @@ export function RoleSelectorScreen({
             {/* Pill Badge */}
             <div className="inline-flex items-center gap-2 bg-[#E6F2E2] text-[#195E38] px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold mb-5">
               <Leaf className="w-3.5 h-3.5 fill-[#4CAF50] text-[#195E38]" />
-              <span>A Zero Food Waste Community</span>
+              <span>{home.eyebrow}</span>
             </div>
 
             {/* Hero Headline */}
             <h1 className="text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
-              <span className="block whitespace-nowrap">Good Food Deserves</span>
+              <span className="block">{home.headlineLine1}</span>
               <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
-                <span>a Second</span>
+                <span>{home.headlineLine2Prefix}</span>
                 <span className="relative inline-flex items-baseline whitespace-nowrap text-[#F08A24]">
-                  <span>Chance</span>
+                  <span>{home.headlineAccent}</span>
                   {/* Hand-drawn orange underline */}
                   <svg
                     viewBox="0 0 180 14"
@@ -159,8 +162,7 @@ export function RoleSelectorScreen({
 
             {/* Hero Subtext */}
             <p className="text-[15.5px] sm:text-[16.5px] leading-[1.6] text-[#45564D] max-w-[440px] mb-7 font-normal">
-              Share surplus food, help those in need, and build a hunger-free
-              community together.
+              {home.description}
             </p>
 
             {/* CTA Buttons */}
@@ -170,7 +172,7 @@ export function RoleSelectorScreen({
                 className="inline-flex items-center gap-2.5 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[14.5px] px-6 py-3.5 rounded-full shadow-[0_6px_16px_rgba(25,94,56,0.22)] transition-all cursor-pointer active:scale-[0.99]"
               >
                 <Heart className="w-4 h-4 fill-white text-white" />
-                <span>Get Started</span>
+                <span>{home.getStarted}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.4]" />
               </button>
 
@@ -184,7 +186,7 @@ export function RoleSelectorScreen({
                 <span className="w-10 h-10 rounded-full bg-white border border-[#E2DFD5] shadow-xs flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Play className="w-3.5 h-3.5 fill-[#195E38] text-[#195E38] ml-0.5" />
                 </span>
-                <span>Watch How It Works</span>
+                <span>{home.watchHowItWorks}</span>
               </button>
             </div>
           </div>
@@ -207,11 +209,11 @@ export function RoleSelectorScreen({
                 style={{ fontFamily: "'Caveat', cursive" }}
               >
                 <p className="text-white text-[22px] sm:text-[26px] leading-[1.05] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-                  Together
+                  {home.together}
                   <br />
-                  for a kinder
+                  {home.forKinder}
                   <br />
-                  community
+                  {home.community}
                 </p>
                 {/* Curved white underline */}
                 <svg
@@ -249,7 +251,7 @@ export function RoleSelectorScreen({
             4-CARD ROLE SELECTION GRID
            ------------------------------------------------------------------- */}
         <section
-          aria-label="Choose your role"
+          aria-label={home.chooseRole}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
         >
           {roleCards.map(({ id, title, subtitle, bgClass, hoverBgClass, btnBgClass, image, imageAlt }) => (
@@ -315,7 +317,7 @@ export function RoleSelectorScreen({
                   {stats.mealsShared}
                 </div>
                 <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
-                  Meals Shared
+                  {home.mealsShared}
                 </div>
               </div>
             </div>
@@ -330,7 +332,7 @@ export function RoleSelectorScreen({
                   {stats.peopleHelped}
                 </div>
                 <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
-                  People Helped
+                  {home.peopleHelped}
                 </div>
               </div>
             </div>
@@ -345,7 +347,7 @@ export function RoleSelectorScreen({
                   {stats.volunteerHours}
                 </div>
                 <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
-                  Volunteer Hours
+                  {home.volunteerHours}
                 </div>
               </div>
             </div>
@@ -358,9 +360,9 @@ export function RoleSelectorScreen({
               style={{ fontFamily: "'Caveat', cursive" }}
             >
               <p className="text-[#195E38] text-[24px] sm:text-[26px] leading-[1.02] font-bold">
-                Small gestures.
+                {home.smallGestures}
                 <br />
-                Big impact.
+                {home.bigImpact}
               </p>
               <svg
                 viewBox="0 0 110 10"
@@ -380,7 +382,7 @@ export function RoleSelectorScreen({
               onClick={() => onNavigate?.('impact')}
               className="inline-flex items-center gap-2 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[13.5px] px-5 py-3 rounded-full shadow-xs transition-all cursor-pointer whitespace-nowrap"
             >
-              <span>View Community Impact</span>
+              <span>{home.viewImpact}</span>
               <ArrowRight className="w-4 h-4 stroke-[2.3]" />
             </button>
           </div>

@@ -88,6 +88,29 @@ export interface TranslationPack {
 
 export interface UiCopyPack {
   header: {
+    home: string;
+    about: string;
+    leaderboard: string;
+    impact: string;
+    tagline: string;
+    chooseLanguage: string;
+    skipToMain: string;
+    rolesLabel: string;
+    activeBatches: string;
+    far: string;
+    outOfArea: string;
+    preparing: string;
+    hubCheckIn: string;
+    waitingOutsider: string;
+    pendingHub: string;
+    waitingVolunteer: string;
+    onTheWay: string;
+    atHub: string;
+    readyForPickup: string;
+    allPickedUp: string;
+    hubPickup: string;
+    notSafe: string;
+    removeBatch: string;
     backToRoles: string;
     demo: string;
     exitDemo: string;
@@ -119,6 +142,30 @@ export interface UiCopyPack {
     displayBtn: string;
     hints: Record<'donor' | 'volunteer' | 'hub' | 'neighbour', string>;
     names: Record<'donor' | 'volunteer' | 'hub' | 'neighbour', string>;
+  };
+  home: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2Prefix: string;
+    headlineAccent: string;
+    description: string;
+    getStarted: string;
+    watchHowItWorks: string;
+    together: string;
+    forKinder: string;
+    community: string;
+    chooseRole: string;
+    cards: Record<'donor' | 'volunteer' | 'hub' | 'neighbour', {
+      title: string;
+      subtitle: string;
+      imageAlt: string;
+    }>;
+    mealsShared: string;
+    peopleHelped: string;
+    volunteerHours: string;
+    smallGestures: string;
+    bigImpact: string;
+    viewImpact: string;
   };
   donorExtra: {
     stepsSubhead: string;
@@ -658,6 +705,29 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
 export const UI_COPY: Record<Language, UiCopyPack> = {
   en: {
     header: {
+      home: "Home",
+      about: "About",
+      leaderboard: "Leaderboard",
+      impact: "Impact",
+      tagline: "Share · Care · Nourish",
+      chooseLanguage: "Choose language",
+      skipToMain: "Skip to main content",
+      rolesLabel: "Roles",
+      activeBatches: "Active batches",
+      far: "Far",
+      outOfArea: "out of area",
+      preparing: "Preparing",
+      hubCheckIn: "Hub check-in",
+      waitingOutsider: "Waiting outsider",
+      pendingHub: "Pending Hub",
+      waitingVolunteer: "Waiting volunteer",
+      onTheWay: "On the way",
+      atHub: "At Hub",
+      readyForPickup: "Ready for pickup",
+      allPickedUp: "All picked up",
+      hubPickup: "Hub pickup",
+      notSafe: "Not safe",
+      removeBatch: "Remove",
       backToRoles: 'Back to role selection',
       demo: 'Demo',
       exitDemo: 'Exit Demo',
@@ -707,6 +777,47 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
         hub: 'Hub Helper',
         neighbour: 'Meal Collector',
       },
+    },
+    home: {
+      "eyebrow": "A Zero Food Waste Community",
+      "headlineLine1": "Good Food Deserves",
+      "headlineLine2Prefix": "a Second",
+      "headlineAccent": "Chance",
+      "description": "Share surplus food, help those in need, and build a hunger-free community together.",
+      "getStarted": "Get Started",
+      "watchHowItWorks": "Watch How It Works",
+      "together": "Together",
+      "forKinder": "for a kinder",
+      "community": "community",
+      "chooseRole": "Choose your role",
+      "cards": {
+        "donor": {
+          "title": "Share Food",
+          "subtitle": "Donate your surplus food",
+          "imageAlt": "A hand offering a neatly packed meal box"
+        },
+        "volunteer": {
+          "title": "Deliver Food",
+          "subtitle": "Be a volunteer",
+          "imageAlt": "A volunteer delivering food on a scooter"
+        },
+        "hub": {
+          "title": "Help at a Hub",
+          "subtitle": "Verify & distribute",
+          "imageAlt": "A community food distribution hub"
+        },
+        "neighbour": {
+          "title": "Find a Meal",
+          "subtitle": "Get food near you",
+          "imageAlt": "A bowl of freshly prepared vegetable curry"
+        }
+      },
+      "mealsShared": "Meals Shared",
+      "peopleHelped": "People Helped",
+      "volunteerHours": "Volunteer Hours",
+      "smallGestures": "Small gestures.",
+      "bigImpact": "Big impact.",
+      "viewImpact": "View Community Impact"
     },
     donorExtra: {
       stepsSubhead: '3 easy steps: 1. Take a photo · 2. Check details · 3. Share!',
@@ -1060,6 +1171,29 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
   },
   si: {
     header: {
+      home: "මුල් පිටුව",
+      about: "අප ගැන",
+      leaderboard: "ලකුණු පුවරුව",
+      impact: "බලපෑම",
+      tagline: "බෙදාගන්න · සලකන්න · පෝෂණය කරන්න",
+      chooseLanguage: "භාෂාව තෝරන්න",
+      skipToMain: "ප්‍රධාන අන්තර්ගතයට යන්න",
+      rolesLabel: "භූමිකා",
+      activeBatches: "ක්‍රියාකාරී කාණ්ඩ",
+      far: "දුරයි",
+      outOfArea: "ප්‍රදේශයෙන් පිටත",
+      preparing: "සූදානම් කරමින්",
+      hubCheckIn: "මධ්‍යස්ථාන පරීක්ෂාව",
+      waitingOutsider: "අනෙක් අය බලා සිටී",
+      pendingHub: "මධ්‍යස්ථානයේ අනුමැතිය බලාපොරොත්තුවෙන්",
+      waitingVolunteer: "ස්වේච්ඡා සේවකයා බලාපොරොත්තුවෙන්",
+      onTheWay: "ගමන් කරමින්",
+      atHub: "මධ්‍යස්ථානයේ",
+      readyForPickup: "ලබාගැනීමට සූදානම්",
+      allPickedUp: "සියල්ල ලබාගෙන ඇත",
+      hubPickup: "මධ්‍යස්ථානයෙන් ලබාගන්න",
+      notSafe: "ආරක්ෂිත නොවේ",
+      removeBatch: "ඉවත් කරන්න",
       backToRoles: 'භූමිකා තේරීමට ආපසු යන්න',
       demo: 'නිදර්ශනය',
       exitDemo: 'නිදර්ශනය වසන්න',
@@ -1109,6 +1243,47 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
         hub: 'මධ්‍යස්ථාන සහායක',
         neighbour: 'ආහාර ලබන්නා',
       },
+    },
+    home: {
+      "eyebrow": "ආහාර නාස්තියෙන් තොර ප්‍රජාවක්",
+      "headlineLine1": "හොඳ ආහාරයට ලැබිය යුතුයි",
+      "headlineLine2Prefix": "තවත් එක්",
+      "headlineAccent": "අවස්ථාවක්",
+      "description": "අතිරික්ත ආහාර බෙදාගනිමින්, අවශ්‍යතා ඇති අයට උදව් කරමින්, කුසගින්නෙන් තොර ප්‍රජාවක් ගොඩනගමු.",
+      "getStarted": "ආරම්භ කරන්න",
+      "watchHowItWorks": "ක්‍රියා කරන ආකාරය බලන්න",
+      "together": "එක්ව",
+      "forKinder": "කරුණාවන්ත",
+      "community": "ප්‍රජාවක්",
+      "chooseRole": "ඔබේ භූමිකාව තෝරන්න",
+      "cards": {
+        "donor": {
+          "title": "ආහාර බෙදාගන්න",
+          "subtitle": "අතිරික්ත ආහාර පරිත්‍යාග කරන්න",
+          "imageAlt": "பිළිවෙළට ඇසුරුම් කළ ආහාර පෙට්ටියක් පිරිනමන අතක්"
+        },
+        "volunteer": {
+          "title": "ආහාර බෙදාහරින්න",
+          "subtitle": "ස්වේච්ඡා සේවකයෙකු වන්න",
+          "imageAlt": "ස්කූටරයකින් ආහාර බෙදාහරින ස්වේච්ඡා සේවකයෙක්"
+        },
+        "hub": {
+          "title": "මධ්‍යස්ථානයට උදව් කරන්න",
+          "subtitle": "පරීක්ෂා කර බෙදාහරින්න",
+          "imageAlt": "ප්‍රජා ආහාර බෙදාහැරීමේ මධ්‍යස්ථානයක්"
+        },
+        "neighbour": {
+          "title": "ආහාරයක් සොයන්න",
+          "subtitle": "ඔබ අසලින් ආහාර ලබාගන්න",
+          "imageAlt": "නැවුම් එළවළු ව්‍යංජනයක් සහිත බඳුනක්"
+        }
+      },
+      "mealsShared": "බෙදාදුන් ආහාර",
+      "peopleHelped": "උදව් ලැබූ පුද්ගලයින්",
+      "volunteerHours": "ස්වේච්ඡා පැය",
+      "smallGestures": "කුඩා ක්‍රියාවන්.",
+      "bigImpact": "විශාල බලපෑමක්.",
+      "viewImpact": "ප්‍රජා බලපෑම බලන්න"
     },
     donorExtra: {
       stepsSubhead: 'පහසු පියවර 3ක්: 1. ඡායාරූපයක් ගන්න · 2. විස්තර බලන්න · 3. බෙදන්න!',
@@ -1462,6 +1637,29 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
   },
   ta: {
     header: {
+      home: "முகப்பு",
+      about: "எங்களைப் பற்றி",
+      leaderboard: "தரவரிசை",
+      impact: "தாக்கம்",
+      tagline: "பகிர் · அக்கறை · ஊட்டம்",
+      chooseLanguage: "மொழியைத் தேர்ந்தெடுக்கவும்",
+      skipToMain: "முக்கிய உள்ளடக்கத்திற்குச் செல்லவும்",
+      rolesLabel: "பணிகள்",
+      activeBatches: "செயலில் உள்ள தொகுதிகள்",
+      far: "தொலைவில்",
+      outOfArea: "பகுதிக்கு வெளியே",
+      preparing: "தயாராகிறது",
+      hubCheckIn: "மையச் சரிபார்ப்பு",
+      waitingOutsider: "பிற பெறுநருக்காகக் காத்திருக்கிறது",
+      pendingHub: "மைய ஒப்புதலுக்காகக் காத்திருக்கிறது",
+      waitingVolunteer: "தன்னார்வலருக்காகக் காத்திருக்கிறது",
+      onTheWay: "வழியில்",
+      atHub: "மையத்தில்",
+      readyForPickup: "பெறத் தயாராக உள்ளது",
+      allPickedUp: "அனைத்தும் பெறப்பட்டன",
+      hubPickup: "மையத்தில் பெறுக",
+      notSafe: "பாதுகாப்பற்றது",
+      removeBatch: "நீக்கு",
       backToRoles: 'பணித் தேர்வுக்குத் திரும்பு',
       demo: 'மாதிரி',
       exitDemo: 'மாதிரியை மூடு',
@@ -1511,6 +1709,47 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
         hub: 'மைய உதவியாளர்',
         neighbour: 'உணவு பெறுபவர்',
       },
+    },
+    home: {
+      "eyebrow": "உணவு வீணாவதைத் தடுக்கும் சமூகம்",
+      "headlineLine1": "நல்ல உணவுக்கு",
+      "headlineLine2Prefix": "மீண்டும் ஒரு",
+      "headlineAccent": "வாய்ப்பு தேவை",
+      "description": "மீதமுள்ள உணவைப் பகிர்ந்து, தேவைப்படுவோருக்கு உதவி செய்து, பசியற்ற சமூகத்தை உருவாக்குவோம்.",
+      "getStarted": "தொடங்குங்கள்",
+      "watchHowItWorks": "எப்படிச் செயல்படுகிறது",
+      "together": "ஒன்றிணைந்து",
+      "forKinder": "கருணையுள்ள",
+      "community": "சமூகத்திற்காக",
+      "chooseRole": "உங்கள் பணியைத் தேர்ந்தெடுக்கவும்",
+      "cards": {
+        "donor": {
+          "title": "உணவைப் பகிர்",
+          "subtitle": "மீதமுள்ள உணவை நன்கொடையளி",
+          "imageAlt": "ஒழுங்காகப் பொதி செய்யப்பட்ட உணவுப் பெட்டியை வழங்கும் கை"
+        },
+        "volunteer": {
+          "title": "உணவை வழங்கு",
+          "subtitle": "தன்னார்வலராக இருங்கள்",
+          "imageAlt": "ஸ்கூட்டரில் உணவு வழங்கும் தன்னார்வலர்"
+        },
+        "hub": {
+          "title": "மையத்தில் உதவு",
+          "subtitle": "சரிபார்த்து விநியோகி",
+          "imageAlt": "சமூக உணவு விநியோக மையம்"
+        },
+        "neighbour": {
+          "title": "உணவைத் தேடு",
+          "subtitle": "அருகிலுள்ள உணவைப் பெறு",
+          "imageAlt": "புதிய காய்கறிக் கறியுடன் கூடிய கிண்ணம்"
+        }
+      },
+      "mealsShared": "பகிரப்பட்ட உணவுகள்",
+      "peopleHelped": "உதவி பெற்றவர்கள்",
+      "volunteerHours": "தன்னார்வ நேரம்",
+      "smallGestures": "சிறிய செயல்கள்.",
+      "bigImpact": "பெரிய தாக்கம்.",
+      "viewImpact": "சமூகத் தாக்கத்தைப் பார்"
     },
     donorExtra: {
       stepsSubhead: '3 எளிய படிகள்: 1. படம் எடுக்க · 2. விவரம் பார்க்க · 3. பகிர!',
