@@ -53,7 +53,7 @@ export async function forwardVisionRequest({ photoDataUrl, env }) {
   }
 
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -94,7 +94,7 @@ export async function forwardVisionRequest({ photoDataUrl, env }) {
     status: 200,
     body: {
       provider: 'gemini-free',
-      modelLabel: 'Gemini 2.5 Flash Vision',
+      modelLabel: 'Gemini 3.5 Flash Lite Vision',
       result: JSON.parse(jsonMatch[0]),
     },
   };
