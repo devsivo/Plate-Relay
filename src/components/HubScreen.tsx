@@ -9,12 +9,11 @@ import {
   WarningOctagon,
   Package,
 } from '@phosphor-icons/react';
-import type { FoodQualityAnalysis, RelayDonation, VolunteerCandidate } from '../types';
+import type { RelayDonation, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { hasLocationArrived } from '../logic/location';
-import { AiChecklistVerifier } from './AiChecklistVerifier';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 
@@ -27,13 +26,6 @@ interface HubScreenProps {
   userHubName?: string;
   onOpenLocationModal?: () => void;
   onToggleHubCheck: (key: keyof RelayDonation['hubChecklist']) => void;
-  onVerifyHubWithAi: (result: {
-    photoDataUrl: string;
-    analysis: FoodQualityAnalysis;
-    sealedOk: boolean;
-    looksOk: boolean;
-    withinClockOk: boolean;
-  }) => void;
   onChangeReceivedPortions: (n: number) => void;
   onMarkArrivedAtHub: () => void;
   onHubAcceptDonation?: (hubOwnNeeded: number) => void;
@@ -54,7 +46,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   userHubName,
   onOpenLocationModal,
   onToggleHubCheck,
-  onVerifyHubWithAi,
   onChangeReceivedPortions,
   onMarkArrivedAtHub,
   onHubAcceptDonation,
@@ -520,15 +511,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <div className="p-6 space-y-5">
               {!isRejected && (
                 <div className="space-y-3">
-                  <AiChecklistVerifier
-                    roleLabel="Hub arrival AI check"
-                    donation={donation}
-                    photoDataUrl={donation.hubPhotoDataUrl}
-                    analysis={donation.hubAiAnalysis}
-                    disabled={isConfirmedReady || isExpired}
-                    onVerified={onVerifyHubWithAi}
-                  />
-
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-[#1f1b16]">
                       {copy.hubExtra.arrivalCheckTitle}
