@@ -1802,3 +1802,64 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     max-width: min(48%, 250px);
   }
 }
+
+
+/* Desktop hero correction: the JSX uses a 12-column span utility, so reset
+   both children to the two-column layout used by the compact landing view. */
+@media (min-width: 1024px) {
+  .pr-app-root--home .pr-home-hero-section {
+    display: grid !important;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
+    align-items: center !important;
+    gap: clamp(24px, 3vw, 48px) !important;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .pr-app-root--home .pr-home-hero-section > .pr-home-copy {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .pr-app-root--home .pr-home-hero-section > .pr-home-hero-photo {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100%;
+    min-width: 0;
+    margin: 0 !important;
+    align-self: center;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo > div {
+    height: clamp(220px, 35vh, 320px) !important;
+    border-radius: 22px 22px 48px 22px !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo .pr-home-kindness-badge {
+    top: 20px !important;
+    right: 24px !important;
+    left: auto !important;
+    width: min(235px, 44%);
+    max-width: 235px !important;
+    box-sizing: border-box;
+    padding: 12px 14px 10px !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo .pr-home-kindness-badge p {
+    font-size: clamp(17px, 1.5vw, 23px) !important;
+    white-space: normal;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pr-app-root--home .pr-home-hero-section > .pr-home-hero-photo {
+    margin-right: 0 !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo .pr-home-kindness-badge {
+    right: 18px !important;
+    max-width: 210px !important;
+  }
+}
