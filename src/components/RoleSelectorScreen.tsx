@@ -174,7 +174,7 @@ export function RoleSelectorScreen({
 
   return (
     <section aria-labelledby="home-heading" className="pr-home space-y-5 sm:space-y-[30px]">
-      <section id="home-about" className="pr-home-hero relative grid items-center gap-5 lg:grid-cols-[0.9fr_1.1fr] xl:gap-8">
+      <section id="home-about" className="pr-home-hero relative grid items-center gap-5 lg:grid-cols-[0.87fr_1.13fr] xl:gap-5">
         <div className="pr-home-copy relative z-10 order-2 space-y-3 lg:order-1">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#e5f1d7] px-3 py-1.5 text-[11px] font-semibold tracking-wide text-[#245b38]">
             <Leaf size={14} weight="fill" aria-hidden="true" />
@@ -220,7 +220,7 @@ export function RoleSelectorScreen({
 
       <section aria-labelledby="home-actions-heading" className="space-y-3">
         <h2 id="home-actions-heading" className="sr-only">{home.actionsHeading}</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {roles.map(({ id, tone, arrow }) => {
             const task = home.tasks[id];
             const preferred = !currentUser.isGuest && currentUser.preferredRole === id;
