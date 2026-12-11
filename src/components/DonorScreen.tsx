@@ -34,8 +34,6 @@ import {
 import {
   analyzeFoodPhotoQuality,
   compressImageToDataUrl,
-  getSavedAiConfig,
-  saveAiConfig,
 } from '../logic/foodQualityAi';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
@@ -104,9 +102,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     setPortionsInput(String(draft.portions));
   }, [draft.portions]);
 
-  const savedAi = getSavedAiConfig();
-  const [aiKeyInput, setAiKeyInput] = useState<string>(savedAi.apiKey);
-  const [hasGeminiKey, setHasGeminiKey] = useState(Boolean(savedAi.apiKey));
 
   const activePreset =
     draft.presetId !== 'custom_upload'
@@ -192,15 +187,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       setPhotoError('Could not open that photo. Please pick a JPG or PNG.');
     } finally {
       e.target.value = '';
-    }
-  };
-
-  const handleSaveGeminiKey = (e: React.FormEvent) => {
-    e.preventDefault();
-    saveAiConfig('gemini', aiKeyInput);
-    setHasGeminiKey(Boolean(aiKeyInput.trim()));
-    if (draft.photoDataUrl && aiKeyInput.trim()) {
-      void runPhotoAiAnalysis(draft.photoDataUrl);
     }
   };
 
@@ -352,33 +338,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             )}
           </h2>
         </div>
-
-        {!hasGeminiKey && (
-          <form
-            onSubmit={handleSaveGeminiKey}
-            className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 space-y-2 text-xs"
-          >
-            <p className="font-medium text-[#1f1b16]">Gemini API key</p>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                value={aiKeyInput}
-                onChange={(e) => setAiKeyInput(e.target.value)}
-                placeholder="Paste Gemini API key"
-                aria-label="Gemini API key"
-                autoComplete="off"
-                className="min-w-0 flex-1 h-9 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-mono"
-              />
-              <button
-                type="submit"
-                disabled={!aiKeyInput.trim()}
-                className="h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium disabled:opacity-50"
-              >
-                Save
-              </button>
-            </div>
-          </form>
-        )}
 
         <input
           ref={fileInputRef}
