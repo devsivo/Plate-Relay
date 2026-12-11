@@ -50,8 +50,7 @@ import {
 } from './components/RoleSelectorScreen';
 import { SettingsModal, type ThemeMode } from './components/SettingsModal';
 import { AuthModal } from './components/AuthModal';
-import { CelebrationToast } from './components/CelebrationToast';
-import { IslandToast } from './components/IslandToast';
+import { toast, ToastProvider } from 'react-toast-kit';
 import {
   getInitialSessionUser,
   type UserAccount,
@@ -394,8 +393,6 @@ export function App() {
     }
   });
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
-  const [announcement, setAnnouncement] = useState<string>('');
-  const [celebration, setCelebration] = useState<CelebrationEvent | null>(null);
 
   // Location state
   const [userLocation, setUserLocation] = useState<ResolvedLocation>(
@@ -478,20 +475,6 @@ export function App() {
     mainRef.current?.focus({ preventScroll: true });
   }, [selectedUserRole, activeRole]);
 
-  // Auto-dismiss shared status toast after 4.2s
-  useEffect(() => {
-    if (!announcement) return;
-    const timer = window.setTimeout(() => setAnnouncement(''), 4200);
-    return () => window.clearTimeout(timer);
-  }, [announcement]);
-
-  // Auto-dismiss celebration toast after 4s
-  useEffect(() => {
-    if (!celebration) return;
-    const timer = window.setTimeout(() => setCelebration(null), 4000);
-    return () => window.clearTimeout(timer);
-  }, [celebration]);
-
   // Live clock ticker every 15s
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 15000);
@@ -509,6 +492,48 @@ export function App() {
   }, []);
 
   const resolvedDark = themeMode === 'dark' || (themeMode === 'system' && systemPrefersDark);
+
+  const notify = (message: string) => {
+    if (!message) return;
+    toast({
+      title: 'Plate Relay',
+      description: message,
+      variant: 'info',
+      visualStyle: 'glass',
+      animation: 'slide',
+      position: 'top-center',
+      theme: resolvedDark ? 'dark' : 'light',
+      duration: 4200,
+      dismissible: true,
+      pauseOnHover: true,
+    });
+  };
+
+  const showRewardToast = (event: CelebrationEvent) => {
+    const details = [
+      event.subtitle,
+      event.pointsEarned > 0 ? '+' + event.pointsEarned + ' pts' : '',
+      event.streakDays + '-day streak',
+      event.unlockedBadge ? '🏅 ' + event.unlockedBadge : '',
+      event.unlockedGift ? '🎁 ' + event.unlockedGift : '',
+      event.unlockedReward || '',
+    ].filter(Boolean).join(' · ');
+
+    toast({
+      title: event.title,
+      description: details,
+      emoji: '🏆',
+      variant: 'success',
+      visualStyle: 'confetti',
+      animation: 'bounce',
+      position: 'top-center',
+      theme: resolvedDark ? 'dark' : 'light',
+      duration: 6000,
+      priority: 'high',
+      dismissible: true,
+      pauseOnHover: true,
+    });
+  };
 
   // Sync root document accessibility & theme attributes (lang, dark, root font scaling, high contrast)
   useEffect(() => {
@@ -682,7 +707,7 @@ export function App() {
     networkHydratedRef.current = false;
     setCurrentUser(nextUser);
     setAuthModalOpen(false);
-    setAnnouncement(message);
+    notify(message);
     setHasPostedCurrent(false);
 
     const nextState = loadWorkingStateForUser(nextUser, areaShort);
@@ -1181,7 +1206,7 @@ export function App() {
         )
       );
 
-      setCelebration(reward.celebration);
+      showRewardToast(reward.celebration);
       return {
         ...merged,
         totalPoints: reward.totalPoints,
@@ -1408,7 +1433,7 @@ export function App() {
       }));
     }
     setHasPostedCurrent(true);
-    setAnnouncement(
+    notify(
       safety.isBlocked
         ? `Batch blocked by safety rule: ${safety.blockReason}`
         : `Food posted. Hub will check in how many meals are needed for Hub use, then outsiders will be notified.`
@@ -1454,7 +1479,7 @@ export function App() {
         `Quality ${result.analysis.qualityScore}/100 · ${result.analysis.summary}`
       ),
     }));
-    setAnnouncement(
+    notify(
       `Volunteer AI pickup check: ${result.analysis.qualityGrade}, quality ${result.analysis.qualityScore} out of 100.`
     );
   };
@@ -1488,7 +1513,7 @@ export function App() {
         `Quality ${result.analysis.qualityScore}/100 · ${result.analysis.summary}`
       ),
     }));
-    setAnnouncement(
+    notify(
       `Hub AI arrival check: ${result.analysis.qualityGrade}, quality ${result.analysis.qualityScore} out of 100.`
     );
   };
@@ -1510,7 +1535,7 @@ export function App() {
   ) => {
     if (!activeDonation) return;
     if (activeDonation.hubAccepted === false) {
-      setAnnouncement('Please wait for the Hub to finish checking in its own portions first.');
+      notify('Please wait for the Hub to finish checking in its own portions first.');
       return;
     }
     const maxOutsiderPool = Math.max(
@@ -1523,7 +1548,7 @@ export function App() {
       .reduce((sum, c) => sum + c.portions, 0);
     const remainingAvailable = Math.max(0, maxOutsiderPool - claimedByOthers);
     if (remainingAvailable <= 0) {
-      setAnnouncement('All outsider meals in this batch have already been claimed by neighbours.');
+      notify('All outsider meals in this batch have already been claimed by neighbours.');
       return;
     }
 
@@ -1656,7 +1681,7 @@ export function App() {
       decision === 'accepted_full' ? 'Meals reserved!' : 'Portion reserved!',
       `${chosenPortions} meals reserved under ${currentUser.displayName}. Open Google Maps to ${activeDonation.hubName}.`
     );
-    setAnnouncement(
+    notify(
       `Reserved ${chosenPortions} meals for pickup at ${activeDonation.hubName}. Your private code and Google Maps route are ready.`
     );
   };
@@ -1794,7 +1819,7 @@ export function App() {
         ? `Volunteer dispatched for Hub · ${outsiderLeft} meals opened for Food Receivers.`
         : `Reserved all ${safeHubOwn} meals for ${activeDonation.hubName}.`
     );
-    setAnnouncement(
+    notify(
       outsiderLeft > 0
         ? `Hub reserved ${safeHubOwn} meals. Volunteer notified to deliver to Hub, and outsiders notified (${outsiderLeft} meals available).`
         : `Hub reserved all ${safeHubOwn} meals. Volunteer notified for Hub delivery.`
@@ -1850,7 +1875,7 @@ export function App() {
           : `Volunteer accepted ride. Tracker stays pending until ${d.hubName} accepts.`
       ),
     }));
-    setAnnouncement(
+    notify(
       `Ride accepted! You can now share your live GPS location with ${activeDonation.donorName} and ${activeDonation.hubName}.`
     );
     triggerReward(
@@ -1889,7 +1914,7 @@ export function App() {
         `At ${d.donorName}. Completing AI photo check & 3-point inspection.`
       ),
     }));
-    setAnnouncement(`Arrived at pickup (${activeDonation.donorName}). Complete AI food photo check before leaving.`);
+    notify(`Arrived at pickup (${activeDonation.donorName}). Complete AI food photo check before leaving.`);
   };
 
   const handleVolunteerStartDropoffDrive = () => {
@@ -1900,7 +1925,7 @@ export function App() {
       !activeDonation.pickupAiAnalysis.isFood ||
       activeDonation.pickupAiAnalysis.qualityGrade === 'Unsafe / Blocked'
     ) {
-      setAnnouncement('AI food photo check must pass before starting delivery drive.');
+      notify('AI food photo check must pass before starting delivery drive.');
       return;
     }
     const now = Date.now();
@@ -1934,7 +1959,7 @@ export function App() {
         `AI check passed. Navigating to ${d.hubName} (${d.legEtaMinutes} min).`
       ),
     }));
-    setAnnouncement(`Food picked up! Google Maps route started to ${activeDonation.hubName}.`);
+    notify(`Food picked up! Google Maps route started to ${activeDonation.hubName}.`);
   };
 
   const handleToggleRealGps = () => {
@@ -2023,7 +2048,7 @@ export function App() {
         `Outsider unable to pick up at ${d.hubName}. Separate delivery notification sent to volunteers (${areaNote}).`
       ),
     }));
-    setAnnouncement(
+    notify(
       'Home delivery requested. A separate notification was sent to nearby volunteers.'
     );
   };
@@ -2092,7 +2117,7 @@ export function App() {
       'Home delivery accepted!',
       `Deliver ${activeDonation.title} from ${activeDonation.hubName} to outsider.`
     );
-    setAnnouncement('Accepted outsider delivery request. Google Maps route is active.');
+    notify('Accepted outsider delivery request. Google Maps route is active.');
   };
 
   const handleDeclineOutsiderDelivery = () => {
@@ -2111,7 +2136,7 @@ export function App() {
         'Outsider home delivery request remains open for another volunteer.'
       ),
     }));
-    setAnnouncement('Declined outsider delivery request.');
+    notify('Declined outsider delivery request.');
   };
 
   const handleCompleteOutsiderDelivery = () => {
@@ -2167,7 +2192,7 @@ export function App() {
       `Home delivery completed for ${activeDonation.title}.`,
       { donations: updatedDonations }
     );
-    setAnnouncement(`Delivered ${activeDonation.title} to outsider!`);
+    notify(`Delivered ${activeDonation.title} to outsider!`);
   };
 
   const handleDeclineLeg = () => {
@@ -2296,7 +2321,7 @@ export function App() {
       }
     );
     setHasPostedCurrent(false);
-    setAnnouncement(
+    notify(
       nextPendingDelivery
         ? `Delivered to Hub. Next delivery loaded: ${nextPendingDelivery.title}.`
         : `Delivered to Hub. Ready for next delivery.`
@@ -2385,7 +2410,7 @@ export function App() {
   const handleMarkArrivedAtHub = () => {
     if (!activeDonation) return;
     if (!hasLocationArrived(activeDonation)) {
-      setAnnouncement(
+      notify(
         `Cannot mark as arrived yet — delivery is still ${
           activeDonation.liveTracking?.distanceRemainingKm ?? activeDonation.legDistanceKm
         } km away from ${activeDonation.hubName}.`
@@ -2418,7 +2443,7 @@ export function App() {
   const handleConfirmCheckIn = () => {
     if (!activeDonation) return;
     if (!hasLocationArrived(activeDonation)) {
-      setAnnouncement(
+      notify(
         `Cannot approve arrival yet — delivery has not reached ${activeDonation.hubName}.`
       );
       return;
@@ -2682,13 +2707,13 @@ export function App() {
     focusMainAfterNavigation.current = true;
     setSelectedUserRole(role);
     setActiveRole(role);
-    setAnnouncement(`Opened ${roleDisplayName(role)} workspace.`);
+    notify(`Opened ${roleDisplayName(role)} workspace.`);
   };
 
   const handleReturnToRoleSelector = () => {
     if (selectedUserRole) focusMainAfterNavigation.current = true;
     setSelectedUserRole(null);
-    setAnnouncement('Returned to role selection screen.');
+    notify('Returned to role selection screen.');
   };
 
   const openHomeSection = (target: 'community' | 'leaderboard') => {
@@ -2720,7 +2745,7 @@ export function App() {
   const handleChangeLanguage = (lang: Language) => {
     setLanguage(lang);
     setLanguageMenuOpen(false);
-    setAnnouncement(`Language changed to ${lang}`);
+    notify(`Language changed to ${lang}`);
   };
 
   const navigateToRole = (target: RoleTab) => {
@@ -2746,6 +2771,7 @@ export function App() {
 
   return (
     <LanguageProvider language={language}>
+    <ToastProvider theme={resolvedDark ? 'dark' : 'light'} position="top-center" maxToasts={3} defaultAnimation="slide" defaultStyle="glass" topOffset={92} />
     <div
       lang={language}
       className={`pr-app-root ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
@@ -2759,8 +2785,6 @@ export function App() {
       >
         {ui.header.skipToMain}
       </a>
-
-      <IslandToast message={announcement} onDismiss={() => setAnnouncement('')} />
 
       {/* Shared Plate Relay navigation — one header across landing and workspaces */}
       <header className="pr-site-header sticky top-0 z-40 mx-auto mt-3 w-[calc(100%-24px)] max-w-[1380px] rounded-[26px] border border-white/85 bg-[#fffdf6]/90 shadow-[0_10px_32px_-20px_rgba(52,65,42,.34)] backdrop-blur-xl no-print">
@@ -3148,31 +3172,30 @@ export function App() {
         onChangeLanguage={handleChangeLanguage}
         onChangeTheme={(mode) => {
           setThemeMode(mode);
-          setAnnouncement(`Theme set to ${mode}`);
+          notify(`Theme set to ${mode}`);
         }}
         onToggleLargeText={() =>
           setLargeText((v) => {
             const next = !v;
-            setAnnouncement(next ? 'Bigger text enabled' : 'Bigger text disabled');
+            notify(next ? 'Bigger text enabled' : 'Bigger text disabled');
             return next;
           })
         }
         onToggleHighContrast={() =>
           setHighContrast((v) => {
             const next = !v;
-            setAnnouncement(next ? 'High contrast enabled' : 'High contrast disabled');
+            notify(next ? 'High contrast enabled' : 'High contrast disabled');
             return next;
           })
         }
         onToggleLowData={() =>
           setLowDataMode((v) => {
             const next = !v;
-            setAnnouncement(next ? 'Save mobile data enabled' : 'Save mobile data disabled');
+            notify(next ? 'Save mobile data enabled' : 'Save mobile data disabled');
             return next;
           })
         }
       />
-      <CelebrationToast event={celebration} onDismiss={() => setCelebration(null)} />
     </div>
     </LanguageProvider>
   );
