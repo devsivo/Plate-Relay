@@ -749,11 +749,10 @@ export function App() {
   };
 
   useEffect(() => {
-    const saved = loadSavedLocation();
-    if (saved) {
-      applyLocation(saved);
-      return;
-    }
+    // Refresh the device location on every app launch. A saved location is
+    // shown immediately as a fallback, then replaced when the user grants GPS.
+    // If permission is denied or GPS is unavailable, keep the saved/default
+    // location and let the user choose manually from the location dialog.
     void handleAutoDetectLocation(false);
     // Run once on initial mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
