@@ -2215,3 +2215,148 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     font-size: 11px !important;
   }
 }
+
+
+/* Shared Plate Relay visual language for leaderboard and points/streaks.
+   Warm ivory surfaces, forest-green headings, soft borders and restrained orange accents. */
+.pr-leaderboard-screen,
+.pr-community-screen {
+  color: #244332;
+}
+
+.pr-leaderboard-screen > div:first-child h1,
+.pr-community-screen > div:first-child h1 {
+  color: #17452f !important;
+  letter-spacing: -0.035em !important;
+  font-weight: 750 !important;
+}
+
+.pr-leaderboard-screen > div:first-child p,
+.pr-community-screen > div:first-child p {
+  color: #68776b !important;
+}
+
+.pr-leaderboard-screen > div:first-child > div:first-child > span {
+  color: #17613d !important;
+  letter-spacing: .04em;
+}
+
+.pr-leaderboard-personal {
+  box-shadow: 0 10px 28px rgba(34, 64, 43, .07) !important;
+}
+
+.pr-leaderboard-personal p,
+.pr-leaderboard-personal span {
+  color: inherit;
+}
+
+.pr-leaderboard-personal .text-\[10px\].font-mono.uppercase {
+  color: #718071 !important;
+}
+
+.pr-leaderboard-screen section[aria-label="Top 3 champions podium"] > div {
+  border-radius: 22px !important;
+  box-shadow: 0 8px 22px rgba(34, 64, 43, .045);
+}
+
+.pr-leaderboard-screen section[aria-label="Top 3 champions podium"] > div:first-child {
+  background: linear-gradient(145deg, #fff9e8, #fffdf7) !important;
+}
+
+.pr-leaderboard-screen section[aria-label="Top 3 champions podium"] > div:nth-child(2) {
+  background: linear-gradient(145deg, #fffdf7, #f5f4ed) !important;
+}
+
+.pr-leaderboard-screen section[aria-label="Top 3 champions podium"] > div:nth-child(3) {
+  background: linear-gradient(145deg, #fff7ed, #fffdf7) !important;
+}
+
+.pr-leaderboard-screen section:last-child,
+.pr-community-screen section {
+  border-radius: 22px;
+}
+
+.pr-leaderboard-screen section:last-child {
+  box-shadow: 0 8px 24px rgba(34, 64, 43, .045);
+}
+
+.pr-community-summary {
+  box-shadow: 0 10px 28px rgba(34, 64, 43, .07) !important;
+}
+
+.pr-community-summary .border-t {
+  border-color: #e9e1d2 !important;
+}
+
+.pr-community-summary .text-\[10px\].font-mono {
+  color: #718071 !important;
+}
+
+.pr-community-summary .bg-\[\#262421\] {
+  background: #edf0e8 !important;
+}
+
+.pr-community-summary .border-\[\#efe9de\]\/10 {
+  border-color: #e2e8dc !important;
+}
+
+.pr-community-summary .text-\[\#efe9de\] {
+  color: #315540 !important;
+}
+
+.pr-community-screen [role="tablist"] {
+  border-color: #e9e1d2 !important;
+  background: #fffdf7 !important;
+  border-radius: 999px !important;
+  padding: 5px !important;
+  box-shadow: 0 5px 16px rgba(34, 64, 43, .04);
+}
+
+.pr-community-screen [role="tab"] {
+  border-radius: 999px !important;
+  min-height: 38px;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+
+.pr-community-screen [role="tab"][aria-selected="true"] {
+  background: #17613d !important;
+  box-shadow: 0 3px 8px rgba(23, 97, 61, .18);
+}
+
+.pr-community-screen [aria-label="Streak gifts"] > div,
+.pr-community-screen [aria-label="Achievement badges"] > div {
+  border-radius: 20px !important;
+  box-shadow: 0 6px 18px rgba(34, 64, 43, .035);
+}
+
+.pr-community-screen [aria-label="Streak gifts"] > div:hover,
+.pr-community-screen [aria-label="Achievement badges"] > div:hover,
+.pr-leaderboard-screen section[aria-label="Top 3 champions podium"] > div:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 767px) {
+  .pr-leaderboard-screen,
+  .pr-community-screen {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .pr-leaderboard-personal,
+  .pr-community-summary {
+    border-radius: 20px !important;
+    padding: 16px !important;
+  }
+
+  .pr-community-screen [role="tablist"] {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .pr-community-screen [role="tab"] {
+    white-space: nowrap;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}

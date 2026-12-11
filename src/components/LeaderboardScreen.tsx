@@ -49,7 +49,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   useScreenCardEffects(screenRef, [filter]);
 
   return (
-    <div ref={screenRef} className="max-w-4xl mx-auto space-y-6">
+    <div ref={screenRef} className="pr-leaderboard-screen max-w-5xl mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#15693b]">
@@ -77,18 +77,18 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
       {/* Personal Standing Banner */}
       <section
         aria-label={copy.leaderboardExtra.rankLabel}
-        className="rounded-2xl bg-[#1c1a18] text-[#efe9de] border border-[#1f1b16]/15 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
+        className="pr-leaderboard-personal rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-[0_8px_24px_rgba(36,55,35,0.06)]"
       >
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-14 h-14 rounded-2xl bg-[#15693b] text-[#fdfbf7] flex flex-col items-center justify-center shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-[#e7f2e4] text-[#17613d] flex flex-col items-center justify-center shrink-0">
             <span className="text-[10px] font-mono uppercase opacity-80">{copy.leaderboardExtra.rankLabel}</span>
             <span className="font-mono text-xl font-bold leading-none">#{myRank}</span>
           </div>
           <div className="min-w-0 space-y-1">
-            <p className="text-base sm:text-lg font-semibold text-[#fdfbf7] truncate">
+            <p className="text-base sm:text-lg font-semibold text-[#17452f] truncate">
               {me ? me.displayName : copy.roles.personalSubtitle}
             </p>
-            <p className="text-xs text-[#aaa398]">
+            <p className="text-xs text-[#68776b]">
               {myRank === 1
                 ? copy.leaderboardExtra.leadingMsg
                 : aheadEntry
@@ -99,15 +99,15 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 px-3.5 py-2 text-center">
-            <span className="block text-[10px] font-mono uppercase text-[#aaa398]">{copy.leaderboardExtra.scoreLabel}</span>
-            <span className="font-mono text-base font-bold text-[#4cc38a]">
+          <div className="rounded-xl bg-[#f6f4eb] border border-[#e9e1d2] px-3.5 py-2 text-center">
+            <span className="block text-[10px] font-mono uppercase text-[#738074]">{copy.leaderboardExtra.scoreLabel}</span>
+            <span className="font-mono text-base font-bold text-[#17613d]">
               {me?.totalPoints ?? 0} {copy.leaderboardExtra.ptsWord}
             </span>
           </div>
           <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 px-3.5 py-2 text-center">
             <span className="block text-[10px] font-mono uppercase text-[#aaa398]">{copy.leaderboardExtra.streakLabel}</span>
-            <span className="font-mono text-base font-bold text-[#fbbf24]">
+            <span className="font-mono text-base font-bold text-[#c46a17]">
               {me?.streakDays ?? 0}{copy.header.dayShort}
             </span>
           </div>
@@ -200,7 +200,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
       )}
 
       {/* Full Filterable Leaderboard List */}
-      <section className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 sm:p-6 space-y-4">
+      <section className="rounded-3xl border border-[#e9e1d2] bg-[#fffdf7] p-5 sm:p-6 space-y-4 shadow-[0_8px_24px_rgba(36,55,35,0.05)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-[#1f1b16] flex items-center gap-2">
             <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
@@ -224,7 +224,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                 className={`h-8 px-3 rounded-lg text-xs font-medium border transition-colors ${
                   filter === item.id
                     ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                    : 'bg-[#f7f4ee] text-[#5e554a] border-[#1f1b16]/10 hover:bg-[#efe9df]'
+                    : 'bg-[#f6f4eb] text-[#5e6c60] border-[#e9e1d2] hover:bg-[#edf3e8]'
                 }`}
               >
                 {item.label}
