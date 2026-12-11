@@ -223,7 +223,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </tbody>
               </table>
             </div>
-          </>
           )}
         </div>
       )}
@@ -786,6 +785,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             </div>
           )}
           </div>
+          </>
           )}
         </div>
       )}
