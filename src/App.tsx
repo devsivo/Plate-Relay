@@ -2727,17 +2727,13 @@ export function App() {
         {!selectedUserRole ? (
           <RoleSelectorScreen
             currentUser={currentUser}
-            unreadVolunteerAlerts={unreadVolunteerMessagesCount}
-            unreadReceiverAlerts={unreadReceiverAlertsCount}
-            pendingHubAlerts={pendingHubAcceptCount}
-            impactStats={{
-              meals: gamification.neighbourhoodConfirmedPlates,
-              people: new Set(liveDonations.filter((d) => d.acceptedReceiverUserId && (d.stage === 'ready_for_neighbour' || d.stage === 'collected')).map((d) => d.acceptedReceiverUserId)).size,
-              hours: Math.round(gamification.verifiedHours),
-            }}
             onSelectRole={handleSelectUserRole}
             onNavigate={(tab) => { if (tab === 'impact') openHomeSection('community'); }}
-            onOpenLeaderboard={() => openHomeSection('leaderboard')}
+            stats={{
+              mealsShared: gamification.neighbourhoodConfirmedPlates,
+              peopleHelped: new Set(liveDonations.filter((d) => d.acceptedReceiverUserId && (d.stage === 'ready_for_neighbour' || d.stage === 'collected')).map((d) => d.acceptedReceiverUserId)).size,
+              volunteerHours: Math.round(gamification.verifiedHours),
+            }}
           />
         ) : (
           <>

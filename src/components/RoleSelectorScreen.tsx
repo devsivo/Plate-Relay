@@ -5,9 +5,11 @@ import {
   ArrowRight,
   Play,
   Users,
+  Globe,
 } from 'lucide-react';
 
-export type UserRole = 'donor' | 'volunteer' | 'hub' | 'recipient';
+export type OperationalRole = 'donor' | 'volunteer' | 'hub' | 'neighbour';
+export type UserRole = OperationalRole;
 
 export interface RoleSelectorScreenProps {
   onSelectRole?: (role: UserRole) => void;
@@ -274,7 +276,7 @@ export function RoleSelectorScreen({
       Illustration: HelpAtHubIllustration,
     },
     {
-      id: 'recipient',
+      id: 'neighbour',
       title: 'Find a Meal',
       subtitle: 'Get food near you',
       bgClass: 'bg-[#EEF6D8]',
