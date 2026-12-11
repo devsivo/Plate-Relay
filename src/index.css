@@ -707,3 +707,68 @@ html:not(.dark) .pr-workspace [class~="text-[#7b7266]"] {
     border-radius: 20px;
   }
 }
+
+
+/* Shared warm editorial workspace system — follows the approved Plate Relay landing redesign */
+.pr-app-root--workspace {
+  width: min(1440px, calc(100% - 24px));
+  min-height: calc(100dvh - 6px);
+  margin: 3px auto;
+  overflow: hidden;
+  border: 1px solid #eee8d9;
+  border-radius: 30px;
+  background:
+    linear-gradient(90deg, rgba(255, 251, 241, .94) 0%, rgba(255, 250, 238, .88) 48%, rgba(255, 251, 242, .93) 100%),
+    url("https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=2200&q=85") center / cover fixed;
+  box-shadow: 0 18px 48px -36px rgba(46, 58, 39, .38);
+}
+
+.pr-site-header {
+  isolation: isolate;
+}
+
+.pr-workspace {
+  width: calc(100% - 40px);
+  border: 1px solid rgba(255,255,255,.86);
+  border-radius: 28px;
+  background: rgba(255, 253, 247, .80);
+  box-shadow: 0 18px 42px -32px rgba(39, 64, 42, .28);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html:not(.dark):not(.a11y-high-contrast) .pr-workspace :is(section, div, form).rounded-2xl.border {
+  border-color: rgba(218, 207, 184, .82) !important;
+  background-color: rgba(255, 253, 247, .94);
+  box-shadow: 0 10px 28px -22px rgba(42, 64, 43, .34);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+
+html:not(.dark):not(.a11y-high-contrast) .pr-workspace h1 {
+  color: #12432e !important;
+}
+
+html:not(.dark):not(.a11y-high-contrast) .pr-workspace h2,
+html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
+  color: #195e38;
+}
+
+@media (max-width: 1023px) {
+  .pr-app-root--workspace {
+    width: calc(100% - 16px);
+    border-radius: 22px;
+    background-attachment: scroll;
+  }
+  .pr-workspace {
+    width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .pr-workspace {
+    border-radius: 20px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}

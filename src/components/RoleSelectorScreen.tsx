@@ -1,13 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  Home,
-  Info,
-  Trophy,
-  BarChart2,
-  Globe,
-  ChevronDown,
-  User,
-  SlidersHorizontal,
   Leaf,
   Heart,
   ArrowRight,
@@ -238,42 +230,13 @@ const FindMealIllustration = () => (
 export function RoleSelectorScreen({
   onSelectRole,
   onNavigate,
-  onOpenAbout,
-  onOpenLeaderboard,
-  onOpenImpact,
-  onOpenSettings,
   onOpenHowItWorks,
-  guestId,
-  currentUser,
-  language,
-  onLanguageChange,
   stats = {
     mealsShared: 0,
     peopleHelped: 0,
     volunteerHours: 0,
   },
 }: RoleSelectorScreenProps) {
-  const [activeNav, setActiveNav] = useState<'Home' | 'About' | 'Leaderboard' | 'Impact'>('Home');
-  const [internalLang, setInternalLang] = useState<'EN' | 'SI' | 'TA'>('EN');
-  const [showLangMenu, setShowLangMenu] = useState(false);
-
-  const displayLang = (language?.toUpperCase() as 'EN' | 'SI' | 'TA') || internalLang;
-  const displayGuest = currentUser?.name || guestId || 'Guest #3570';
-
-  const handleNavClick = (tab: 'Home' | 'About' | 'Leaderboard' | 'Impact') => {
-    setActiveNav(tab);
-    onNavigate?.(tab.toLowerCase());
-    if (tab === 'About') onOpenAbout?.();
-    if (tab === 'Leaderboard') onOpenLeaderboard?.();
-    if (tab === 'Impact') onOpenImpact?.();
-  };
-
-  const handleLangSelect = (code: 'EN' | 'SI' | 'TA') => {
-    setInternalLang(code);
-    onLanguageChange?.(code.toLowerCase());
-    setShowLangMenu(false);
-  };
-
   const roleCards: Array<{
     id: UserRole;
     title: string;
@@ -323,111 +286,13 @@ export function RoleSelectorScreen({
 
   return (
     <div
-      className="min-h-screen w-full bg-[#FBF9F4] text-[#172B21] flex flex-col justify-between selection:bg-[#195E38] selection:text-white"
+      className="w-full text-[#172B21] selection:bg-[#195E38] selection:text-white"
       style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
       {/* =====================================================================
-          TOP NAVIGATION BAR
-         ===================================================================== */}
-      <header className="w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
-        {/* Left: Logo + Brand Title */}
-        <div
-          onClick={() => handleNavClick('Home')}
-          className="flex items-center gap-3 cursor-pointer select-none"
-        >
-          <BrandLogoSVG />
-          <div className="flex flex-col">
-            <div className="text-[22px] leading-tight font-extrabold tracking-tight">
-              <span className="text-[#195E38]">Plate </span>
-              <span className="text-[#F08A24]">Relay</span>
-            </div>
-            <span className="text-[11.5px] font-medium text-[#5C6B63] tracking-wide">
-              Share • Care • Nourish
-            </span>
-          </div>
-        </div>
-
-        {/* Center: Navigation Links */}
-        <nav className="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-center gap-1 sm:gap-2 overflow-x-auto py-1">
-          {[
-            { id: 'Home' as const, icon: Home, label: 'Home' },
-            { id: 'About' as const, icon: Info, label: 'About' },
-            { id: 'Leaderboard' as const, icon: Trophy, label: 'Leaderboard' },
-            { id: 'Impact' as const, icon: BarChart2, label: 'Impact' },
-          ].map(({ id, icon: Icon, label }) => {
-            const isActive = activeNav === id;
-            return (
-              <button
-                key={id}
-                onClick={() => handleNavClick(id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'bg-[#195E38] text-white shadow-xs'
-                    : 'text-[#33443B] hover:bg-[#EFECE4]'
-                }`}
-              >
-                <Icon className="w-4 h-4 stroke-[2.2]" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Right: Language, Guest Pill, Settings */}
-        <div className="order-2 lg:order-3 flex items-center gap-2.5 sm:gap-3">
-          {/* Language Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => setShowLangMenu((prev) => !prev)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13px] font-semibold text-[#2E3D35] hover:bg-[#EFECE4] transition-colors cursor-pointer"
-            >
-              <Globe className="w-4 h-4 text-[#4B5B53]" />
-              <span>{displayLang}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#4B5B53]" />
-            </button>
-            {showLangMenu && (
-              <div className="absolute right-0 mt-1.5 w-24 bg-white border border-[#E6E2D8] rounded-xl shadow-lg py-1 z-30">
-                {(['EN', 'SI', 'TA'] as const).map((code) => (
-                  <button
-                    key={code}
-                    onClick={() => handleLangSelect(code)}
-                    className={`w-full text-left px-3 py-1.5 text-xs font-semibold hover:bg-[#F5F2EA] ${
-                      displayLang === code ? 'text-[#195E38]' : 'text-[#33443B]'
-                    }`}
-                  >
-                    {code === 'EN' ? 'English' : code === 'SI' ? 'සිංහල' : 'தமிழ்'}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Guest Pill */}
-          <div className="flex items-center gap-2 bg-white border border-[#E6E2D8] px-3.5 py-1.5 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-            <span className="w-5 h-5 rounded-full bg-[#1F3A2E] text-white flex items-center justify-center">
-              <User className="w-3 h-3" />
-            </span>
-            <span className="text-[13px] font-semibold text-[#1F3A2E]">{displayGuest}</span>
-          </div>
-
-          {/* Settings Button */}
-          <button
-            onClick={() => {
-              onNavigate?.('settings');
-              onOpenSettings?.();
-            }}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13px] font-semibold text-[#2E3D35] hover:bg-[#EFECE4] transition-colors cursor-pointer"
-          >
-            <SlidersHorizontal className="w-4 h-4 text-[#4B5B53]" />
-            <span className="hidden sm:inline">Settings</span>
-          </button>
-        </div>
-      </header>
-
-      {/* =====================================================================
           MAIN CONTENT CONTAINER
          ===================================================================== */}
-      <main className="w-full max-w-[1380px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-center gap-6">
+      <div id="home-about" className="w-full max-w-[1380px] mx-auto flex flex-col gap-6">
         {/* -------------------------------------------------------------------
             HERO SECTION (2-Column Asymmetric Split)
            ------------------------------------------------------------------- */}
@@ -691,7 +556,7 @@ export function RoleSelectorScreen({
             </div>
 
             <button
-              onClick={() => handleNavClick('Impact')}
+              onClick={() => onNavigate?.('impact')}
               className="inline-flex items-center gap-2 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[13.5px] px-5 py-3 rounded-full shadow-xs transition-all cursor-pointer whitespace-nowrap"
             >
               <span>View Community Impact</span>
@@ -699,7 +564,7 @@ export function RoleSelectorScreen({
             </button>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }
