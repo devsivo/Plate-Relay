@@ -24,6 +24,7 @@ export interface RoleSelectorScreenProps {
   currentUser?: { name?: string; id?: string } | null;
   language?: string;
   onLanguageChange?: (lang: string) => void;
+  taskCounts?: Record<UserRole, number>;
   stats?: {
     mealsShared: number;
     peopleHelped: number;
@@ -40,6 +41,7 @@ export function RoleSelectorScreen({
   onNavigate,
 
   language = 'en',
+  taskCounts = { donor: 0, volunteer: 0, hub: 0, neighbour: 0 },
   stats = {
     mealsShared: 0,
     peopleHelped: 0,
@@ -264,8 +266,16 @@ export function RoleSelectorScreen({
                   onSelectRole?.(id);
                 }
               }}
-              className={`pr-home-role-card ${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
+              className={`pr-home-role-card relative ${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
             >
+              <span
+                className="absolute right-4 top-4 z-10 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/80 bg-white px-2 text-[12px] font-extrabold tabular-nums text-[#172B21] shadow-sm"
+                title={`${taskCounts[id]} available tasks`}
+                aria-label={`${taskCounts[id]} available tasks`}
+              >
+                {taskCounts[id]}
+              </span>
+
               {/* Role artwork from the repository's img folder */}
               <div className="pr-home-role-image flex h-[148px] items-center justify-center px-1 pt-1 pb-3 sm:h-[156px]">
                 <img
