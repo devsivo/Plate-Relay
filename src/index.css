@@ -2832,3 +2832,126 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     white-space: nowrap !important;
   }
 }
+
+/* Translated home layouts must grow with the script instead of forcing the
+   English one-viewport composition. This keeps role cards below all copy. */
+.pr-app-root[lang="ta"].pr-app-root--home #main-content,
+.pr-app-root[lang="si"].pr-app-root--home #main-content {
+  flex: 1 0 auto !important;
+  min-height: auto !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  align-items: stretch !important;
+  padding-top: 20px !important;
+  padding-bottom: 28px !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-content,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-content {
+  height: auto !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+  gap: 22px !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-hero-section,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-hero-section {
+  flex: 0 0 auto !important;
+  min-height: auto !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-copy,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-copy {
+  align-self: center !important;
+  min-height: min-content !important;
+  overflow: visible !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-headline,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-headline {
+  font-size: clamp(21px, 2.25vw, 32px) !important;
+  line-height: 1.5 !important;
+  margin-bottom: 14px !important;
+  overflow: visible !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-copy > p,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-copy > p {
+  font-size: clamp(13px, 1.05vw, 16px) !important;
+  line-height: 1.8 !important;
+  margin-bottom: 16px !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-hero-photo,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-hero-photo {
+  align-self: center !important;
+  min-height: 0 !important;
+  margin-top: 0 !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-hero-photo > div,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-hero-photo > div {
+  height: clamp(210px, 28vw, 340px) !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-role-grid,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-role-grid {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  clear: both !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-role-card,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-role-card {
+  min-height: 190px !important;
+}
+.pr-app-root[lang="ta"].pr-app-root--home .pr-home-impact,
+.pr-app-root[lang="si"].pr-app-root--home .pr-home-impact {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+}
+
+@media (max-width: 1023px) {
+  .pr-app-root[lang="ta"].pr-app-root--home .pr-home-hero-section,
+  .pr-app-root[lang="si"].pr-app-root--home .pr-home-hero-section {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px !important;
+  }
+  .pr-app-root[lang="ta"].pr-app-root--home .pr-home-copy,
+  .pr-app-root[lang="si"].pr-app-root--home .pr-home-copy {
+    width: 100% !important;
+    max-width: 720px !important;
+  }
+  .pr-app-root[lang="ta"].pr-app-root--home .pr-home-hero-photo,
+  .pr-app-root[lang="si"].pr-app-root--home .pr-home-hero-photo {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  .pr-app-root[lang="ta"].pr-app-root--home .pr-home-hero-photo > div,
+  .pr-app-root[lang="si"].pr-app-root--home .pr-home-hero-photo > div {
+    height: clamp(170px, 42vw, 280px) !important;
+  }
+  .pr-app-root[lang="ta"].pr-app-root--home .pr-home-role-grid,
+  .pr-app-root[lang="si"].pr-app-root--home .pr-home-role-grid {
+    margin-top: 0 !important;
+  }
+}
+@media (max-width: 639px) {
+  .pr-app-root[lang="ta"].pr-app-root--home #main-content,
+  .pr-app-root[lang="si"].pr-app-root--home #main-content {
+    padding: 14px 14px 24px !important;
+  }
+  .pr-app-root[lang="ta"].pr-app-root--home .pr-home-headline,
+  .pr-app-root[lang="si"].pr-app-root--home .pr-home-headline {
+    font-size: clamp(20px, 5.5vw, 27px) !important;
+    line-height: 1.55 !important;
+  }
+  .pr-app-root[lang="ta"].pr-app-root--home .pr-home-copy > p,
+  .pr-app-root[lang="si"].pr-app-root--home .pr-home-copy > p {
+    font-size: 13px !important;
+    line-height: 1.8 !important;
+  }
+  .pr-app-root[lang="ta"].pr-app-root--home .pr-home-role-card,
+  .pr-app-root[lang="si"].pr-app-root--home .pr-home-role-card {
+    min-height: 170px !important;
+  }
+}
