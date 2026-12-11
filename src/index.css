@@ -3229,3 +3229,71 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     height: 68px !important;
   }
 }
+
+
+/* Mobile header navigation: distribute every destination evenly across
+   the entire header row instead of leaving the links clustered together. */
+@media (max-width: 767px) {
+  .pr-site-header {
+    width: calc(100% - 12px) !important;
+    max-width: none !important;
+    margin-left: 6px !important;
+    margin-right: 6px !important;
+  }
+
+  .pr-site-header-inner {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: 8px !important;
+    row-gap: 8px !important;
+  }
+
+  .pr-site-header-brand {
+    min-width: 0 !important;
+  }
+
+  .pr-site-header-utilities {
+    margin-left: 0 !important;
+    justify-self: end !important;
+  }
+
+  .pr-site-header-nav {
+    grid-column: 1 / -1 !important;
+    order: initial !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 5px !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .pr-site-header-nav > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    justify-content: center !important;
+    padding: 0 4px !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+  }
+
+  .pr-mobile-bottom-nav {
+    position: fixed !important;
+    inset-inline: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    border-radius: 16px 16px 0 0 !important;
+    box-sizing: border-box !important;
+    z-index: 100 !important;
+  }
+}
