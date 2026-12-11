@@ -212,5 +212,5 @@ export function RoleSelectorScreen({
         </button>
       </div>
     </section>
-
+  );
 }
