@@ -416,6 +416,21 @@ function localVisionRuntimePlugin(): Plugin {
   };
 }
 
+function githubPagesSpaFallbackPlugin(): Plugin {
+  return {
+    name: 'plate-relay-github-pages-spa-fallback',
+    closeBundle() {
+      const outputDir = path.resolve(process.cwd(), 'dist');
+      const indexFile = path.join(outputDir, 'index.html');
+      const fallbackFile = path.join(outputDir, '404.html');
+
+      if (fs.existsSync(indexFile)) {
+        fs.copyFileSync(indexFile, fallbackFile);
+      }
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode), localVisionRuntimePlugin()],
+  plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode), localVisionRuntimePlugin(), githubPagesSpaFallbackPlugin()],
 }));
