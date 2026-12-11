@@ -1186,3 +1186,273 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     height: 82px !important;
   }
 }
+
+
+/* Fit the complete landing page into one mobile viewport. */
+@media (max-width: 767px) {
+  .pr-app-root--home {
+    min-height: 100svh !important;
+    height: 100svh !important;
+    max-height: 100svh !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .pr-app-root--home .pr-site-header {
+    flex: 0 0 auto;
+    margin-top: 5px !important;
+  }
+
+  .pr-app-root--home .pr-site-header-inner {
+    row-gap: 3px !important;
+    padding-top: 6px !important;
+    padding-bottom: 5px !important;
+  }
+
+  .pr-app-root--home .pr-site-header-brand > button:first-child {
+    display: none;
+  }
+
+  .pr-app-root--home .pr-site-header-brand > div button {
+    font-size: 18px !important;
+  }
+
+  .pr-app-root--home .pr-site-header-brand > div span {
+    font-size: 7px !important;
+    margin-top: 3px !important;
+  }
+
+  .pr-app-root--home .pr-site-header-nav > button {
+    height: 32px !important;
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+    font-size: 10px !important;
+  }
+
+  .pr-app-root--home #main-content {
+    flex: 1 1 auto;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    padding: 7px 10px 8px !important;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .pr-app-root--home .pr-home-content {
+    width: 100%;
+    min-height: 0;
+    height: 100%;
+    justify-content: space-between;
+    gap: 7px !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-section {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    align-items: center;
+    gap: 9px !important;
+    flex: 0 0 auto;
+  }
+
+  .pr-app-root--home .pr-home-copy {
+    min-width: 0;
+  }
+
+  .pr-app-root--home .pr-home-copy > div:first-child {
+    margin: 0 0 6px !important;
+    padding: 4px 8px !important;
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+    gap: 4px !important;
+  }
+
+  .pr-app-root--home .pr-home-copy > div:first-child svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .pr-app-root--home .pr-home-headline {
+    margin: 0 0 6px !important;
+    font-size: clamp(21px, 6.2vw, 27px) !important;
+    line-height: 1.02 !important;
+    letter-spacing: -.045em !important;
+    overflow-wrap: normal !important;
+  }
+
+  .pr-app-root--home .pr-home-headline > span {
+    gap: 3px !important;
+  }
+
+  .pr-app-root--home .pr-home-headline svg {
+    display: none;
+  }
+
+  .pr-app-root--home .pr-home-copy > p {
+    margin: 0 0 8px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+
+  .pr-app-root--home .pr-home-cta {
+    width: 100%;
+    gap: 4px !important;
+  }
+
+  .pr-app-root--home .pr-home-cta > button:first-child {
+    flex: 0 0 auto;
+    min-height: 32px !important;
+    padding: 6px 10px !important;
+    font-size: 10px !important;
+    gap: 5px !important;
+  }
+
+  .pr-app-root--home .pr-home-cta > button:first-child svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .pr-app-root--home .pr-home-cta > button:last-child {
+    display: none !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo {
+    min-width: 0;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo > div {
+    height: clamp(116px, 19svh, 156px) !important;
+    min-height: 0 !important;
+    border-radius: 15px 15px 34px 15px !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo > div > img {
+    object-position: center !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo > div > div:last-child {
+    top: 7px !important;
+    right: 7px !important;
+    transform: rotate(-2deg) scale(.86);
+    transform-origin: top right;
+    max-width: 90%;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo p {
+    font-size: clamp(13px, 3.5vw, 17px) !important;
+    line-height: 1 !important;
+    text-shadow: 0 2px 5px rgba(0,0,0,.95) !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo svg {
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.9));
+  }
+
+  .pr-app-root--home .pr-home-role-grid {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-card {
+    min-height: 0 !important;
+    padding: 7px 5px !important;
+    border-radius: 13px !important;
+    gap: 3px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-image {
+    height: clamp(40px, 7svh, 58px) !important;
+    padding: 0 !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy {
+    display: block !important;
+    text-align: center;
+  }
+
+  .pr-app-root--home .pr-home-role-copy h2 {
+    font-size: clamp(8px, 2.5vw, 10px) !important;
+    line-height: 1.12 !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy p {
+    display: none !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy > span {
+    display: none !important;
+  }
+
+  .pr-app-root--home .pr-home-impact {
+    flex: 0 0 auto;
+    flex-direction: row !important;
+    gap: 6px !important;
+    padding: 7px 9px !important;
+    border-radius: 13px !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid {
+    width: 100% !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div,
+  .pr-app-root--home .pr-home-stats-grid > div:nth-child(3) {
+    grid-column: auto !important;
+    justify-content: center;
+    padding: 0 !important;
+    border: 0 !important;
+    gap: 4px !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div > div:first-child {
+    display: none !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div > div:last-child > div:first-child {
+    font-size: 15px !important;
+    line-height: 1.1 !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div > div:last-child > div:last-child {
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+    text-align: center;
+  }
+
+  .pr-app-root--home .pr-home-impact > div:last-child {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 720px) {
+  .pr-app-root--home .pr-site-header-inner {
+    padding-top: 4px !important;
+    padding-bottom: 3px !important;
+  }
+
+  .pr-app-root--home #main-content {
+    padding-top: 4px !important;
+    padding-bottom: 5px !important;
+  }
+
+  .pr-app-root--home .pr-home-content {
+    gap: 4px !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo > div {
+    height: 100px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-image {
+    height: 36px !important;
+  }
+
+  .pr-app-root--home .pr-home-impact {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+}

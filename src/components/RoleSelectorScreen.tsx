@@ -192,7 +192,7 @@ export function RoleSelectorScreen({
           </div>
 
           {/* Right Hero Image Container (7 cols on lg) */}
-          <div className="lg:col-span-7 relative">
+          <div className="pr-home-hero-photo lg:col-span-7 relative">
             <div className="relative w-full h-[270px] sm:h-[330px] lg:h-[345px] rounded-[28px] overflow-hidden shadow-[0_14px_34px_rgba(23,43,33,0.12)] bg-[#3D2B1F]">
               {/* Traditional Banana Leaf Meal Photo */}
               <img
