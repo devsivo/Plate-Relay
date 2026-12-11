@@ -889,7 +889,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
                     <button
                       type="button"
-                      disabled={!canAcceptLeg}
+                      disabled={!canAcceptLeg || !donation.donorHandedOver || Boolean(donation.volunteerPickedUp)}
                       onClick={onStartDropoffDrive}
                       className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
                         canAcceptLeg
@@ -897,12 +897,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                           : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                       }`}
                     >
-                      <span>{copy.volunteerExtra.startDropoffBtn}</span>
+                      <span>{donation.volunteerPickedUp ? 'Picked up ✓' : 'Picked up'}</span>
                       <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
                     </button>
                     {!canAcceptLeg && (
                       <p className="text-xs text-[#5e554a] text-center">
-                        Tick all 3 pickup checks to start the drive to Hub.
+                        Confirm donor handover and tick all 3 pickup checks to start the drive to Hub.
                       </p>
                     )}
                   </div>
@@ -919,7 +919,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     </div>
                     <button
                       type="button"
-                      disabled={isExpired}
+                      disabled={isExpired || Boolean(donation.volunteerHandedOff)}
                       onClick={onCompleteDropoff}
                       className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
                         !isExpired
@@ -927,7 +927,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                           : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                       }`}
                     >
-                      <span>{copy.volunteerExtra.confirmDropoffBtn}</span>
+                      <span>{donation.volunteerHandedOff ? 'Handed off ✓' : 'Handed off'}</span>
                       <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
                     </button>
                   </div>
