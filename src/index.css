@@ -2955,3 +2955,85 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     min-height: 170px !important;
   }
 }
+
+/* Settings modal shares Plate Relay's warm cream, forest-green and citrus
+   visual language, with card-like groups matching the home screen. */
+.pr-settings-overlay {
+  background: rgba(22, 43, 30, .42) !important;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.pr-settings-panel {
+  max-height: min(88dvh, 760px);
+  overflow-y: auto;
+  background: linear-gradient(145deg, #fffdf7 0%, #f8f5eb 100%) !important;
+  border: 1px solid #e9dfcc !important;
+  box-shadow: 0 24px 70px rgba(25, 57, 37, .2), inset 0 1px 0 rgba(255,255,255,.95);
+  color: #214b34;
+}
+.pr-settings-header {
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e9e1d3;
+}
+.pr-settings-close {
+  border: 1px solid #e9dfcc;
+  background: rgba(255,255,255,.75);
+  transition: background .18s ease, transform .18s ease;
+}
+.pr-settings-close:hover {
+  background: #f1eadb;
+  transform: rotate(5deg);
+}
+.pr-settings-section {
+  padding: 14px;
+  border: 1px solid #eee5d5;
+  border-radius: 18px;
+  background: rgba(255,255,255,.66);
+  box-shadow: 0 4px 12px rgba(42,69,47,.035);
+}
+.pr-settings-section > span {
+  color: #54705c !important;
+  font-weight: 800 !important;
+  letter-spacing: .01em;
+}
+.pr-settings-choice {
+  min-width: 0;
+  padding-inline: 8px;
+  border-color: #e6dece !important;
+  background: #f5f1e7 !important;
+  color: #395744 !important;
+}
+.pr-settings-choice[aria-pressed="true"] {
+  border-color: #17633e !important;
+  background: linear-gradient(135deg,#17633e,#0d5133) !important;
+  color: #fffdf4 !important;
+  box-shadow: 0 3px 0 #0b442b, 0 5px 12px rgba(20,91,55,.14);
+}
+.pr-settings-choice:hover:not([aria-pressed="true"]) {
+  border-color: #d9a64d !important;
+  background: #fff8e9 !important;
+}
+.pr-settings-toggle {
+  border-color: #e8e0d1 !important;
+  background: #f7f4ec !important;
+  color: #355541 !important;
+}
+.pr-settings-toggle[aria-checked="true"] {
+  border-color: #9fc4a4 !important;
+  background: linear-gradient(90deg,#e9f4e7,#f5f8ed) !important;
+  color: #205b39 !important;
+  box-shadow: inset 3px 0 0 #2d8050;
+}
+.pr-settings-toggle:hover {
+  border-color: #d9b46c !important;
+}
+@media (max-width: 639px) {
+  .pr-settings-panel {
+    max-height: 92dvh;
+    padding-bottom: max(20px, env(safe-area-inset-bottom)) !important;
+  }
+  .pr-settings-section { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-settings-close { transition: none; }
+}
