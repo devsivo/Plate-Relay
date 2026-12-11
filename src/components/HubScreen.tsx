@@ -360,6 +360,27 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     ) : (
                       <p className="text-[11px] text-[#6b6258]">Showing the initial route estimate until live location is shared.</p>
                     )}
+                    {isEnRoute && (
+                      <div className="pt-2">
+                        <p className="text-xs text-[#5e554a] mb-2">
+                          {locationArrived
+                            ? `Volunteer location arrived at ${donation.hubName}. Confirm once the food is physically at the hub.`
+                            : 'Waiting for the volunteer to reach the hub.'}
+                        </p>
+                        <button
+                          type="button"
+                          disabled={!locationArrived || Boolean(donation.hubReceived)}
+                          onClick={onMarkArrivedAtHub}
+                          className={`h-10 px-4 rounded-lg text-xs font-medium ${
+                            locationArrived && !donation.hubReceived
+                              ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                              : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
+                          }`}
+                        >
+                          {donation.hubReceived ? 'Received ✓' : locationArrived ? 'Confirm arrival' : 'Waiting for arrival…'}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -465,56 +486,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            {isPreArrival ? (
-              <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
-                <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-mono text-[#4cc38a]">STEP 1 · WAITING FOR FOOD</p>
-                    <p className="text-base font-medium mt-1">{donation.title}</p>
-                    <p className="text-xs text-[#aaa398] mt-1">
-                      {donation.requestedPortions || donation.portionsPosted} meals · From {donation.donorName}
-                    </p>
-                  </div>
-                  <Package className="w-5 h-5 text-[#4cc38a] shrink-0 mt-1" weight="regular" aria-hidden="true" />
-                </div>
-                <div className="p-6 space-y-4">
-                  {isEnRoute ? (
-                    <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 space-y-3">
-                      <p className="text-sm font-medium text-[#1f1b16]">Food is on its way to the hub</p>
-                      <p className="text-xs text-[#5e554a]">
-                        {locationArrived
-                          ? `Volunteer location arrived at ${donation.hubName}. Confirm the delivery when the food has physically arrived.`
-                          : `On the way · ${
-                              donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm
-                            } km away (~${
-                              donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes
-                            } min). Arrival confirmation will become available when the volunteer reaches the hub.`}
-                      </p>
-                      <button
-                        type="button"
-                        disabled={!locationArrived || Boolean(donation.hubReceived)}
-                        onClick={onMarkArrivedAtHub}
-                        className={`h-10 px-4 rounded-lg text-xs font-medium ${
-                          locationArrived && !donation.hubReceived
-                            ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                            : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-                        }`}
-                      >
-                        {donation.hubReceived
-                          ? 'Received ✓'
-                          : locationArrived
-                            ? 'Confirm arrival'
-                            : 'Waiting for arrival…'}
-                      </button>
-                    </div>
-                  ) : (
-                    <p className="text-sm text-[#5e554a]">
-                      The meal verification and acceptance cards will appear here after the food reaches the hub and its arrival is confirmed.
-                    </p>
-                  )}
-                </div>
-              </div>
-            ) : (
+            {!isPreArrival && (
               <>
                 <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
                   <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
@@ -836,7 +808,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     </div>
                   </div>
                 )}
-              </>
             )}
           </div>
         </div>
