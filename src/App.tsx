@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BowlFood,
-  Bicycle,
-  Storefront,
-  Ticket,
-  UsersThree,
   CaretDown,
   Check,
   Trash,
