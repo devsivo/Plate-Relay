@@ -122,14 +122,15 @@ export function RoleSelectorScreen({
               <span className="block whitespace-nowrap">Good Food Deserves</span>
               <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
                 <span>a Second</span>
-                <span className="relative inline-block text-[#F08A24]">
-                  Chance
+                <span className="relative inline-flex items-baseline whitespace-nowrap text-[#F08A24]">
+                  <span>Chance</span>
                   {/* Hand-drawn orange underline */}
                   <svg
                     viewBox="0 0 180 14"
                     fill="none"
-                    className="absolute -bottom-2 left-0 w-full h-3 overflow-visible"
+                    className="pointer-events-none absolute -bottom-2 left-0 h-3 w-full overflow-visible"
                     preserveAspectRatio="none"
+                    aria-hidden="true"
                   >
                     <path
                       d="M3 9.5C52 3.5 126 3.5 177 9.5"
@@ -138,11 +139,12 @@ export function RoleSelectorScreen({
                       strokeLinecap="round"
                     />
                   </svg>
-                  {/* Three golden burst rays at top-right */}
+                  {/* Decorative rays sit beside the word, never over the headline */}
                   <svg
                     viewBox="0 0 36 32"
                     fill="none"
-                    className="w-8 h-7 absolute -top-9 -right-10 hidden sm:block"
+                    className="ml-1.5 h-6 w-7 shrink-0 -translate-y-3 overflow-visible"
+                    aria-hidden="true"
                   >
                     <path
                       d="M4 16 L12 4 M12 21 L25 11 M16 28 L31 25"
