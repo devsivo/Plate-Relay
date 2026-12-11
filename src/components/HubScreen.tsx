@@ -33,7 +33,6 @@ interface HubScreenProps {
   onConfirmCheckIn: (checklist: RelayDonation['hubChecklist']) => void;
   onRejectCheckIn: (reason: string) => void;
   onHandOutByCode: (code?: string, directPortionsCount?: number) => { ok: boolean; message: string };
-  onGoToDonor: () => void;
   onGoToNeighbour: () => void;
   onGoToCommunity: () => void;
 }
@@ -53,7 +52,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onConfirmCheckIn,
   onRejectCheckIn,
   onHandOutByCode,
-  onGoToDonor,
   onGoToNeighbour,
   onGoToCommunity,
 }) => {

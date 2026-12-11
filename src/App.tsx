@@ -3035,7 +3035,6 @@ export function App() {
                 onConfirmCheckIn={handleConfirmCheckIn}
                 onRejectCheckIn={handleRejectCheckIn}
                 onHandOutByCode={handleHandOutByCode}
-                onGoToDonor={() => navigateToRole('donor')}
                 onGoToNeighbour={() => navigateToRole('neighbour')}
                 onGoToCommunity={() => navigateToRole('community')}
               />
