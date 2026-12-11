@@ -11,7 +11,6 @@ import {
   Square,
   Sparkle,
   CircleNotch,
-  SlidersHorizontal,
   CaretDown,
   CaretUp,
   Clock,
@@ -37,7 +36,6 @@ import {
   compressImageToDataUrl,
   getSavedAiConfig,
   saveAiConfig,
-  type CloudAiProvider,
 } from '../logic/foodQualityAi';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
@@ -99,7 +97,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [analyzingAi, setAnalyzingAi] = useState(false);
   const [aiStatusMsg, setAiStatusMsg] = useState<string>('Checking your photo with AI…');
   const [aiError, setAiError] = useState<string | null>(null);
-  const [showAiSettings, setShowAiSettings] = useState(false);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [portionsInput, setPortionsInput] = useState<string>(String(draft.portions));
 
@@ -108,9 +105,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   }, [draft.portions]);
 
   const savedAi = getSavedAiConfig();
-  const [aiProvider, setAiProvider] = useState<CloudAiProvider>(savedAi.provider);
   const [aiKeyInput, setAiKeyInput] = useState<string>(savedAi.apiKey);
-  const [aiSavedNote, setAiSavedNote] = useState(false);
+  const [hasGeminiKey, setHasGeminiKey] = useState(Boolean(savedAi.apiKey));
 
   const activePreset =
     draft.presetId !== 'custom_upload'
@@ -199,12 +195,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     }
   };
 
-  const handleSaveAiConfig = (e: React.FormEvent) => {
+  const handleSaveGeminiKey = (e: React.FormEvent) => {
     e.preventDefault();
-    saveAiConfig(aiProvider, aiKeyInput);
-    setAiSavedNote(true);
-    window.setTimeout(() => setAiSavedNote(false), 2000);
-    if (draft.photoDataUrl) {
+    saveAiConfig('gemini', aiKeyInput);
+    setHasGeminiKey(Boolean(aiKeyInput.trim()));
+    if (draft.photoDataUrl && aiKeyInput.trim()) {
       void runPhotoAiAnalysis(draft.photoDataUrl);
     }
   };
@@ -344,7 +339,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
       {/* STEP 1: Photo + AI Auto-Fill */}
       <section className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5">
             <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
               1
@@ -356,76 +351,32 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </span>
             )}
           </h2>
-          <button
-            type="button"
-            aria-expanded={showAiSettings}
-            onClick={() => setShowAiSettings((v) => !v)}
-            className="inline-flex items-center gap-1 text-xs font-mono text-[#5e554a] hover:text-[#15693b]"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" weight="regular" aria-hidden="true" />
-            <span>AI settings</span>
-          </button>
         </div>
 
-        {showAiSettings && (
+        {!hasGeminiKey && (
           <form
-            onSubmit={handleSaveAiConfig}
-            className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 space-y-2.5 text-xs"
+            onSubmit={handleSaveGeminiKey}
+            className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 space-y-2 text-xs"
           >
-            <p className="font-medium text-[#1f1b16]">Choose AI Vision Helper</p>
-            <select
-              value={aiProvider}
-              onChange={(e) => {
-                const next = e.target.value as CloudAiProvider;
-                setAiProvider(next);
-                saveAiConfig(next);
-                const reloaded = getSavedAiConfig();
-                setAiKeyInput(reloaded.apiKey);
-                if (
-                  draft.photoDataUrl &&
-                  (next === 'cloud-proxy' || next === 'local-siglip' || Boolean(reloaded.apiKey))
-                ) {
-                  void runPhotoAiAnalysis(draft.photoDataUrl);
-                }
-              }}
-              aria-label="Choose AI Vision Helper"
-              className="w-full h-10 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#1f1b16]"
-            >
-              <option value="cloud-proxy">
-                Instant Cloud AI Proxy (0 MB Download · No Key Prompt)
-              </option>
-              <option value="gemini">Google Gemini 2.5 Flash (Free API Key · 0 MB)</option>
-              <option value="groq">Groq Llama 4 Vision (Free API Key · 0 MB)</option>
-              <option value="openrouter">OpenRouter Gemma 3 Vision (Free API Key · 0 MB)</option>
-              <option value="local-siglip">
-                Built-in Offline AI (Google SigLIP · Downloads Once)
-              </option>
-            </select>
-            {aiProvider === 'cloud-proxy' && (
-              <p className="text-[11px] text-[#5e554a] leading-relaxed">
-                Sends compressed photo to <code className="font-mono">/api/analyze-food</code> with
-                0 MB browser download — uses your Cloud API key (<code className="font-mono">.env.local</code>)
-                if configured, or built-in server AI automatically with no key needed.
-              </p>
-            )}
-            {(aiProvider === 'gemini' || aiProvider === 'groq' || aiProvider === 'openrouter') && (
-              <div className="flex gap-2">
-                <input
-                  type="password"
-                  value={aiKeyInput}
-                  onChange={(e) => setAiKeyInput(e.target.value)}
-                  placeholder={`Paste free ${aiProvider} API key`}
-                  aria-label="API Key"
-                  className="flex-1 h-9 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-mono"
-                />
-                <button
-                  type="submit"
-                  className="h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium"
-                >
-                  {aiSavedNote ? 'Saved ✓' : 'Save'}
-                </button>
-              </div>
-            )}
+            <p className="font-medium text-[#1f1b16]">Gemini API key</p>
+            <div className="flex gap-2">
+              <input
+                type="password"
+                value={aiKeyInput}
+                onChange={(e) => setAiKeyInput(e.target.value)}
+                placeholder="Paste Gemini API key"
+                aria-label="Gemini API key"
+                autoComplete="off"
+                className="min-w-0 flex-1 h-9 px-2.5 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-mono"
+              />
+              <button
+                type="submit"
+                disabled={!aiKeyInput.trim()}
+                className="h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium disabled:opacity-50"
+              >
+                Save
+              </button>
+            </div>
           </form>
         )}
 
@@ -504,13 +455,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-2"
           >
             <span>{aiError}</span>
-            <button
-              type="button"
-              onClick={() => setShowAiSettings(true)}
-              className="h-8 px-2.5 rounded-lg border border-[#b45309]/30 bg-[#fdfbf7] text-[11px] font-medium text-[#78350f] hover:bg-[#efe9df] shrink-0"
-            >
-              Open AI settings
-            </button>
           </div>
         )}
 
