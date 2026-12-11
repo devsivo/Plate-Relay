@@ -1889,8 +1889,13 @@ export function App() {
 
   const handleVolunteerStartDropoffDrive = () => {
     if (!activeDonation || !activeDonation.donorHandedOver) return;
-    if (!Object.values(activeDonation.pickupChecklist).every(Boolean)) {
-      announceStatus('Complete all pickup checks before confirming collection.');
+    if (
+      !activeDonation.pickupChecklist.containerSealed ||
+      !activeDonation.pickupChecklist.looksSmellsNormal ||
+      activeDonation.clockState === 'RED' ||
+      Date.now() >= activeDonation.safeUntilMs
+    ) {
+      announceStatus('Complete the two food checks and confirm the food is still within its safe time window.');
       return;
     }
     const now = Date.now();
