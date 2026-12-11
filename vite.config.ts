@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { compareHandoverHistory } from './src/logic/handoverHistory.ts';
 // @ts-expect-error ESM helper shared with Vercel/Cloudflare serverless endpoints
@@ -274,22 +273,10 @@ function attachAnalyzeFoodMiddleware(
       const body = raw
         ? (JSON.parse(raw) as { photoDataUrl?: string; keptTempControlled?: boolean })
         : {};
-      let outcome = await forwardVisionRequest({
+      const outcome = await forwardVisionRequest({
         photoDataUrl: body.photoDataUrl,
         env: { ...process.env, ...env },
       });
-      if (
-        outcome.status !== 200 &&
-        outcome.body?.error !== 'BAD_REQUEST' &&
-        outcome.body?.error !== 'BAD_IMAGE'
-      ) {
-        // @ts-expect-error Node-only fallback module when cloud API key is missing or upstream fails
-        const { analyzeWithNodeSiglip } = await import('./api/_nodeLocalVision.js');
-        outcome = await analyzeWithNodeSiglip({
-          photoDataUrl: body.photoDataUrl,
-          keptTempControlled: Boolean(body.keptTempControlled),
-        });
-      }
       res.statusCode = outcome.status;
       res.end(JSON.stringify(outcome.body));
     } catch (err) {
@@ -404,22 +391,6 @@ function cloudVisionProxyPlugin(mode: string): Plugin {
   };
 }
 
-function localVisionRuntimePlugin(): Plugin {
-  return {
-    name: 'plate-relay-local-vision-runtime',
-    apply: 'build',
-    buildStart() {
-      const require = createRequire(import.meta.url);
-      const packageDir = path.dirname(require.resolve('@huggingface/transformers'));
-      // Keep this URL stable for tabs that still have a previous deployment open.
-      this.emitFile({
-        type: 'asset',
-        fileName: 'ort/transformers.min.js',
-        source: fs.readFileSync(path.join(packageDir, 'transformers.min.js')),
-      });
-    },
-  };
-}
 
 function githubPagesSpaFallbackPlugin(): Plugin {
   return {
@@ -437,5 +408,5 @@ function githubPagesSpaFallbackPlugin(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode), localVisionRuntimePlugin(), githubPagesSpaFallbackPlugin()],
+  plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode), githubPagesSpaFallbackPlugin()],
 }));
