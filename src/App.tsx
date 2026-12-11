@@ -1109,9 +1109,12 @@ export function App() {
       'ready_for_neighbour',
     ]);
     return {
+      // Only count donations that need the donor to confirm the physical handover.
       donor: liveDonations.filter(
         (d) =>
           d.donorUserId === currentUser.id &&
+          d.volunteerAccepted &&
+          !d.donorHandedOver &&
           d.stage !== 'collected' &&
           d.stage !== 'blocked_unsafe' &&
           d.stage !== 'hub_rejected'
