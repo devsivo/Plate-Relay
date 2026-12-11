@@ -38,6 +38,7 @@ export function RoleSelectorScreen({
   onSelectRole,
   onNavigate,
   onOpenHowItWorks,
+  language = 'en',
   stats = {
     mealsShared: 0,
     peopleHelped: 0,
