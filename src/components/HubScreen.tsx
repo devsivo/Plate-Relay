@@ -137,11 +137,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const isRejected = donation.stage === 'hub_rejected';
   const isBlocked = donation.stage === 'blocked_unsafe';
   const isPreArrival =
-    donation.stage === 'searching_matches' ||
-    donation.stage === 'awaiting_hub_allocation' ||
-    donation.stage === 'awaiting_receiver' ||
-    donation.stage === 'offered_to_volunteer' ||
-    donation.stage === 'picked_up';
+    !donation.hubReceived &&
+    (donation.stage === 'searching_matches' ||
+      donation.stage === 'awaiting_hub_allocation' ||
+      donation.stage === 'awaiting_receiver' ||
+      donation.stage === 'offered_to_volunteer' ||
+      donation.stage === 'picked_up');
 
   const parsedHubOwn = Math.max(
     0,
