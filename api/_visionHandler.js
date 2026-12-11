@@ -44,7 +44,7 @@ export async function forwardVisionRequest({ photoDataUrl, env }) {
     };
   }
 
-  const match = photoDataUrl.match(/^data:(image\\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  const match = photoDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
   if (!match) {
     return {
       status: 400,
@@ -82,7 +82,7 @@ export async function forwardVisionRequest({ photoDataUrl, env }) {
 
   const data = await response.json();
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  const jsonMatch = rawText.match(/\\{[\\s\\S]*\\}/);
+  const jsonMatch = rawText.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {
     return {
       status: 502,
