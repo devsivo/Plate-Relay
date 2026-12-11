@@ -958,48 +958,54 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         !isEscalated &&
         !isSearching &&
         !isAtOrPastHub && (
-        <section aria-label="Pickup and hub locations" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <article className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-[#15693b]">
-              <MapPin className="h-5 w-5" weight="fill" aria-hidden="true" />
-              <p className="text-xs font-semibold uppercase tracking-wider">Pickup location</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-base font-semibold text-[#1f1b16]">{donation.donorName}</p>
-              <p className="text-sm text-[#5e554a]">{donation.donorArea}</p>
-            </div>
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${pickupPointCoords.lat},${pickupPointCoords.lng}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#15693b] px-4 text-xs font-semibold text-white hover:bg-[#115530]"
-            >
-              <NavigationArrow className="h-4 w-4" weight="fill" aria-hidden="true" />
-              Open pickup in Maps
-              <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-            </a>
-          </article>
-          <article className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-[#15693b]">
-              <MapPin className="h-5 w-5" weight="fill" aria-hidden="true" />
-              <p className="text-xs font-semibold uppercase tracking-wider">Hub drop-off location</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-base font-semibold text-[#1f1b16]">{donation.hubName}</p>
-              <p className="text-sm text-[#5e554a]">{donation.hubArea}</p>
-            </div>
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${hubPointCoords.lat},${hubPointCoords.lng}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#15693b] px-4 text-xs font-semibold text-white hover:bg-[#115530]"
-            >
-              <NavigationArrow className="h-4 w-4" weight="fill" aria-hidden="true" />
-              Open Hub in Maps
-              <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-            </a>
-          </article>
-        </section>
+        {(donation.deliveryPhase === 'pickup_check' || donation.deliveryPhase === 'to_dropoff') && (
+          <section aria-label="Delivery location" className="grid grid-cols-1 gap-3">
+            {donation.deliveryPhase === 'pickup_check' && (
+              <article className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-5 space-y-3">
+                <div className="flex items-center gap-2 text-[#15693b]">
+                  <MapPin className="h-5 w-5" weight="fill" aria-hidden="true" />
+                  <p className="text-xs font-semibold uppercase tracking-wider">Pickup location</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-base font-semibold text-[#1f1b16]">{donation.donorName}</p>
+                  <p className="text-sm text-[#5e554a]">{donation.donorArea}</p>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${pickupPointCoords.lat},${pickupPointCoords.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#15693b] px-4 text-xs font-semibold text-white hover:bg-[#115530]"
+                >
+                  <NavigationArrow className="h-4 w-4" weight="fill" aria-hidden="true" />
+                  Open pickup in Maps
+                  <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
+                </a>
+              </article>
+            )}
+            {donation.deliveryPhase === 'to_dropoff' && (
+              <article className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 space-y-3">
+                <div className="flex items-center gap-2 text-[#15693b]">
+                  <MapPin className="h-5 w-5" weight="fill" aria-hidden="true" />
+                  <p className="text-xs font-semibold uppercase tracking-wider">Hub drop-off location</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-base font-semibold text-[#1f1b16]">{donation.hubName}</p>
+                  <p className="text-sm text-[#5e554a]">{donation.hubArea}</p>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${hubPointCoords.lat},${hubPointCoords.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#15693b] px-4 text-xs font-semibold text-white hover:bg-[#115530]"
+                >
+                  <NavigationArrow className="h-4 w-4" weight="fill" aria-hidden="true" />
+                  Open Hub in Maps
+                  <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
+                </a>
+              </article>
+            )}
+          </section>
+        )}
       )}
 
       {/* Collapsible Secondary Info: Other Helpers & Upcoming Schedule */}
