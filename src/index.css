@@ -3752,3 +3752,89 @@ html.dark [class~="text-[#7f1d1d]"] {
 .pr-rare-celebration-screen i{position:absolute;left:50%;top:42%;width:8px;height:13px;border-radius:2px;background:#e9a92e;opacity:0;animation:prRareScreenBurst 1.25s cubic-bezier(.12,.72,.25,1) var(--burst-delay) both}
 .pr-rare-celebration-screen i:nth-child(3n){background:#4b9b6a}.pr-rare-celebration-screen i:nth-child(3n + 1){background:#ed8750}.pr-rare-celebration-screen i:nth-child(4n){width:6px;height:6px;border-radius:50%}
 @keyframes prRareScreenBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) scale(1) rotate(280deg)}}
+
+/* App-wide viewport shell: keep every screen inside the device viewport.
+   Long content scrolls within the main workspace instead of extending the page. */
+html:has(.pr-app-root),
+body:has(.pr-app-root) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#root:has(.pr-app-root) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pr-app-root {
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh;
+  overflow: hidden !important;
+}
+
+.pr-app-root > .pr-site-header {
+  flex: 0 0 auto;
+}
+
+.pr-app-root > #main-content {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+.pr-app-root--workspace > #main-content {
+  margin-top: 8px !important;
+  margin-bottom: 8px !important;
+  padding-top: 12px !important;
+  padding-bottom: 16px !important;
+}
+
+.pr-app-root--home > #main-content {
+  padding-top: clamp(10px, 2vh, 22px) !important;
+  padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
+}
+
+@media (max-width: 767px) {
+  .pr-app-root {
+    height: 100dvh !important;
+    min-height: 0 !important;
+  }
+
+  .pr-app-root > .pr-site-header {
+    margin-top: max(5px, env(safe-area-inset-top)) !important;
+    width: calc(100% - 12px) !important;
+    border-radius: 18px !important;
+  }
+
+  .pr-app-root > #main-content {
+    min-height: 0 !important;
+    flex: 1 1 0% !important;
+    overflow-y: auto !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .pr-app-root--workspace > #main-content {
+    margin-top: 6px !important;
+    margin-bottom: 4px !important;
+    padding-top: 8px !important;
+  }
+
+  .pr-app-root--home > #main-content {
+    padding-top: 8px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-app-root > #main-content {
+    scroll-behavior: auto;
+  }
+}
