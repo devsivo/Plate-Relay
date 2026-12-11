@@ -107,11 +107,11 @@ export function RoleSelectorScreen({
       {/* =====================================================================
           MAIN CONTENT CONTAINER
          ===================================================================== */}
-      <div id="home-about" className="w-full max-w-[1380px] mx-auto flex flex-col gap-6">
+      <div id="home-about" className="pr-home-content w-full max-w-[1380px] mx-auto flex flex-col gap-6">
         {/* -------------------------------------------------------------------
             HERO SECTION (2-Column Asymmetric Split)
            ------------------------------------------------------------------- */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
+        <section className="pr-home-hero-section grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
           {/* Left Copy Column (5 cols on lg) */}
           <div className="lg:col-span-5 flex flex-col items-start">
             {/* Pill Badge */}
@@ -121,7 +121,7 @@ export function RoleSelectorScreen({
             </div>
 
             {/* Hero Headline */}
-            <h1 className="text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
+            <h1 className="pr-home-headline text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
               <span className="block">{home.headlineLine1}</span>
               <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
                 <span>{home.headlineLine2Prefix}</span>
@@ -166,7 +166,7 @@ export function RoleSelectorScreen({
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="pr-home-cta flex flex-wrap items-center gap-4">
               <button
                 onClick={() => onSelectRole?.('donor')}
                 className="inline-flex items-center gap-2.5 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[14.5px] px-6 py-3.5 rounded-full shadow-[0_6px_16px_rgba(25,94,56,0.22)] transition-all cursor-pointer active:scale-[0.99]"
@@ -252,7 +252,7 @@ export function RoleSelectorScreen({
            ------------------------------------------------------------------- */}
         <section
           aria-label={home.chooseRole}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+          className="pr-home-role-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
         >
           {roleCards.map(({ id, title, subtitle, bgClass, hoverBgClass, btnBgClass, image, imageAlt }) => (
             <div
@@ -266,10 +266,10 @@ export function RoleSelectorScreen({
                   onSelectRole?.(id);
                 }
               }}
-              className={`${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
+              className={`pr-home-role-card ${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
             >
               {/* Role artwork from the repository's img folder */}
-              <div className="flex h-[148px] items-center justify-center px-1 pt-1 pb-3 sm:h-[156px]">
+              <div className="pr-home-role-image flex h-[148px] items-center justify-center px-1 pt-1 pb-3 sm:h-[156px]">
                 <img
                   src={image}
                   alt={imageAlt}
@@ -281,7 +281,7 @@ export function RoleSelectorScreen({
               </div>
 
               {/* Bottom Text + Circular Action Button */}
-              <div className="flex items-end justify-between gap-3 pt-1">
+              <div className="pr-home-role-copy flex items-end justify-between gap-3 pt-1">
                 <div>
                   <h2 className="text-[19px] font-extrabold text-[#172B21] leading-snug">
                     {title}
@@ -304,9 +304,9 @@ export function RoleSelectorScreen({
         {/* -------------------------------------------------------------------
             BOTTOM COMMUNITY IMPACT & STATS BAR
            ------------------------------------------------------------------- */}
-        <section className="bg-white border border-[#ECE8DE] rounded-[24px] px-6 py-4 sm:px-8 sm:py-5 shadow-[0_4px_20px_rgba(23,43,33,0.03)] flex flex-col lg:flex-row items-center justify-between gap-6">
+        <section className="pr-home-impact bg-white border border-[#ECE8DE] rounded-[24px] px-6 py-4 sm:px-8 sm:py-5 shadow-[0_4px_20px_rgba(23,43,33,0.03)] flex flex-col lg:flex-row items-center justify-between gap-6">
           {/* 3 Metric Blocks */}
-          <div className="w-full lg:w-auto grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10 lg:gap-12">
+          <div className="pr-home-stats-grid w-full lg:w-auto grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10 lg:gap-12">
             {/* Stat 1: Meals Shared */}
             <div className="flex items-center gap-3.5 sm:pr-8 sm:border-r sm:border-[#ECE8DE]">
               <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
