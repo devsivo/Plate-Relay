@@ -5,12 +5,8 @@ import {
   CheckCircle,
   HandHeart,
   XCircle,
-  CalendarCheck,
   ShieldWarning,
   ArrowRight,
-  CaretDown,
-  CaretUp,
-  Plus,
   UserPlus,
   BellRinging,
   NavigationArrow,
@@ -74,8 +70,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   userAreaLabel,
   onOpenLocationModal,
   volunteers,
-  forecasts,
-  pledgedForecastIds,
   gpsError,
   onToggleChecklist,
   onAcceptLeg,
@@ -88,25 +82,17 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onCompleteOutsiderDelivery,
   onMarkOutsiderMessageRead,
   onToggleRealGps,
-  onTogglePledge,
-  onAddForecast,
   onAddVolunteer,
   onGoToDonor,
   onGoToHub,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
-  const [showExtras, setShowExtras] = useState(false);
   const [showAddVol, setShowAddVol] = useState(false);
   const [volName, setVolName] = useState('');
   const [volVehicle, setVolVehicle] = useState<VolunteerCandidate['vehicle']>('Scooter');
   const [volEta, setVolEta] = useState(10);
   const [volBadge, setVolBadge] = useState(true);
-
-  const [showAddForecast, setShowAddForecast] = useState(false);
-  const [fcDonor, setFcDonor] = useState('');
-  const [fcWindow, setFcWindow] = useState('');
-  const [fcItem, setFcItem] = useState('');
 
   const handleCreateVolunteer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,23 +105,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     });
     setVolName('');
     setShowAddVol(false);
-  };
-
-  const handleCreateForecast = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!fcDonor.trim() || !fcWindow.trim() || !fcItem.trim()) return;
-    onAddForecast({
-      donorName: fcDonor.trim(),
-      area: 'Local area',
-      typicalWindow: fcWindow.trim(),
-      typicalItem: fcItem.trim(),
-      likelyPortions: 'Likely 10–15 meals',
-      basisNote: 'Scheduled window',
-    });
-    setFcDonor('');
-    setFcWindow('');
-    setFcItem('');
-    setShowAddForecast(false);
   };
 
   useScreenCardEffects(screenRef, [Boolean(donation), donation?.id, donation?.stage]);
@@ -1011,127 +980,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           )
         )}
 
-      {/* Collapsible Secondary Info: Other Helpers & Upcoming Schedule */}
-      <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5">
-        <button
-          type="button"
-          aria-expanded={showExtras}
-          onClick={() => setShowExtras((v) => !v)}
-          className="w-full flex items-center justify-between text-sm font-medium text-[#1f1b16]"
-        >
-          <span>{copy.volunteerExtra.extrasToggle}</span>
-          {showExtras ? (
-            <CaretUp className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-          ) : (
-            <CaretDown className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-          )}
-        </button>
-
-        {showExtras && (
-          <div className="mt-4 pt-4 border-t border-[#1f1b16]/10 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <h3 className="text-xs font-medium text-[#5e554a]">Who gets asked first</h3>
-              {volunteers.map((v) => (
-                <div
-                  key={v.id}
-                  className="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-[#f7f4ee] border border-[#1f1b16]/10"
-                >
-                  <span className="font-medium text-[#1f1b16]">
-                    {v.name} ({v.etaMinutes}m)
-                  </span>
-                  <span className={`font-mono ${v.eligible ? 'text-[#15693b]' : 'text-[#5c5347]'}`}>
-                    {v.eligible ? copy.volunteerExtra.readyLabel : v.ineligibleReason}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
-                  <CalendarCheck className="w-4 h-4" weight="regular" aria-hidden="true" />
-                  <span>Expected food later</span>
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowAddForecast((v) => !v)}
-                  className="h-8 px-2.5 rounded-lg bg-[#efe9df] text-xs font-medium text-[#1f1b16] inline-flex items-center gap-1"
-                >
-                  <Plus className="w-3.5 h-3.5" weight="regular" aria-hidden="true" />
-                  <span>Add</span>
-                </button>
-              </div>
-
-              {showAddForecast && (
-                <form onSubmit={handleCreateForecast} className="p-3 rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 space-y-2">
-                  <input
-                    type="text"
-                    value={fcDonor}
-                    onChange={(e) => setFcDonor(e.target.value)}
-                    placeholder="Kitchen name"
-                    aria-label="Kitchen name"
-                    className="w-full h-9 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={fcWindow}
-                    onChange={(e) => setFcWindow(e.target.value)}
-                    placeholder="When (e.g. Fridays 8 pm)"
-                    aria-label="Expected time"
-                    className="w-full h-9 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs"
-                  />
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={fcItem}
-                      onChange={(e) => setFcItem(e.target.value)}
-                      placeholder="Food item"
-                      aria-label="Food item"
-                      className="flex-1 h-9 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs"
-                    />
-                    <button
-                      type="submit"
-                      className="h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium"
-                    >
-                      Save
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {forecasts.length === 0 ? (
-                <p className="text-xs text-[#5e554a]">{copy.volunteerExtra.noForecasts}</p>
-              ) : (
-                forecasts.map((fc) => {
-                  const pledged = pledgedForecastIds.includes(fc.id);
-                  return (
-                    <div
-                      key={fc.id}
-                      className="p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] flex items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium text-[#1f1b16]">{fc.donorName}</p>
-                        <p className="text-[11px] text-[#5e554a]">{fc.typicalWindow}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onTogglePledge(fc.id)}
-                        className={`pr-btn shrink-0 h-9 px-3 rounded-lg text-xs font-medium border ${
-                          pledged
-                            ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                            : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15'
-                        }`}
-                      >
-                        {pledged ? copy.volunteerExtra.canHelpActive : copy.volunteerExtra.canHelpBtn}
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 };
