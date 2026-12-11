@@ -3838,3 +3838,37 @@ body:has(.pr-app-root) {
     scroll-behavior: auto;
   }
 }
+
+
+/* Mobile home translation scrolling fix: allow the document to grow with localized content. */
+@media (max-width: 767px) {
+  html:has(.pr-app-root--home),
+  body:has(.pr-app-root--home) {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto !important;
+  }
+
+  #root:has(.pr-app-root--home) {
+    height: auto !important;
+    min-height: 100svh !important;
+    overflow: visible !important;
+  }
+
+  .pr-app-root--home {
+    height: auto !important;
+    min-height: 100svh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .pr-app-root--home > #main-content {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior-y: auto !important;
+  }
+}
