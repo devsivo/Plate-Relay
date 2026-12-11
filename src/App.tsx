@@ -494,7 +494,11 @@ export function App() {
 
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
 
-  const announceStatus = (message: string, type?: 'success' | 'error' | 'warning' | 'info') => {
+  const announceStatus = (
+    message: string,
+    type?: 'success' | 'error' | 'warning' | 'info',
+    suppressToast = false
+  ) => {
     setStatusAnnouncement(message);
     const resolvedType = type ?? (
       /cannot|failed|error|unable|not available/i.test(message) ? 'error' :
@@ -507,7 +511,7 @@ export function App() {
     // Toast only actionable problems and meaningful delivery/reward milestones.
     const isImportantSuccess = resolvedType === 'success' &&
       /food handover confirmed|picked up!|delivered|received|handed over|earned|unlocked|badge|reward|streak/i.test(message);
-    if (resolvedType === 'error' || resolvedType === 'warning' || isImportantSuccess) {
+    if (!suppressToast && (resolvedType === 'error' || resolvedType === 'warning' || isImportantSuccess)) {
       toast[resolvedType](message);
     }
   };
@@ -2113,7 +2117,7 @@ export function App() {
       `Home delivery completed for ${activeDonation.title}.`,
       { donations: updatedDonations }
     );
-    announceStatus(`Delivered ${activeDonation.title} to outsider!`);
+    announceStatus(`Delivered ${activeDonation.title} to outsider!`, undefined, true);
   };
 
   const handleDeclineLeg = () => {
@@ -2246,7 +2250,9 @@ export function App() {
     announceStatus(
       nextPendingDelivery
         ? `Delivered to Hub. Next delivery loaded: ${nextPendingDelivery.title}.`
-        : `Delivered to Hub. Ready for next delivery.`
+        : `Delivered to Hub. Ready for next delivery.`,
+      undefined,
+      true
     );
   };
 
