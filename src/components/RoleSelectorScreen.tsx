@@ -42,7 +42,7 @@ const HOME_COPY: Record<Language, {
       donor: 'A donor lists spare food.',
       volunteer: 'A volunteer brings it to a hub.',
       hub: 'The hub checks the food.',
-      neighbour: 'A neighbour collects it with a Plate Pass.',
+      neighbour: 'A neighbour picks it up at the hub.',
     },
     tasks: {
       donor: { label: 'Share food', description: 'List extra portions for your neighbourhood.' },
@@ -60,7 +60,7 @@ const HOME_COPY: Record<Language, {
       donor: 'පරිත්‍යාග කරන්නෙක් ඉතිරි ආහාර ලැයිස්තුගත කරයි.',
       volunteer: 'ස්වේච්ඡා සේවකයෙක් ඒවා මධ්‍යස්ථානයකට ගෙන යයි.',
       hub: 'මධ්‍යස්ථානයේදී ආහාර පරීක්ෂා කරයි.',
-      neighbour: 'අසල්වැසියෙක් Plate Pass එකෙන් ආහාර ලබා ගනී.',
+      neighbour: 'අසල්වැසියෙක් මධ්‍යස්ථානයෙන් ආහාර ලබා ගනී.',
     },
     tasks: {
       donor: { label: 'ආහාර බෙදා දෙන්න', description: 'ඔබේ ප්‍රදේශයට ඉතිරි ආහාර කොටස් ලැයිස්තුගත කරන්න.' },
@@ -78,7 +78,7 @@ const HOME_COPY: Record<Language, {
       donor: 'நன்கொடையாளர் மீதமுள்ள உணவைப் பட்டியலிடுகிறார்.',
       volunteer: 'தன்னார்வலர் உணவை மையத்திற்குக் கொண்டு செல்கிறார்.',
       hub: 'மையத்தில் உணவு சரிபார்க்கப்படுகிறது.',
-      neighbour: 'அருகில் வசிப்பவர் Plate Pass மூலம் உணவைப் பெற்றுக்கொள்கிறார்.',
+      neighbour: 'அருகில் வசிப்பவர் மையத்தில் உணவைப் பெற்றுக்கொள்கிறார்.',
     },
     tasks: {
       donor: { label: 'உணவைப் பகிருங்கள்', description: 'உங்கள் பகுதிக்காகக் கூடுதல் உணவைப் பட்டியலிடுங்கள்.' },

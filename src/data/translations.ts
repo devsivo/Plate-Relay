@@ -224,6 +224,23 @@ export interface UiCopyPack {
     rejectionReasons: string[];
   };
   neighbourExtra: {
+    chooseMeal: string;
+    changeArea: string;
+    checkingAvailability: string;
+    checkingAvailabilityBody: string;
+    waitingForPickup: string;
+    reservedTitle: string;
+    waitingForPickupBody: string;
+    atHubForChecks: string;
+    onTheWayToHub: string;
+    readyForPickup: string;
+    getDirections: string;
+    previewMap: string;
+    useLocation: string;
+    viewTracking: string;
+    pickupConnected: string;
+    allPickedUp: string;
+    beforeTime: string;
     title: string;
     subtitle: string;
     emptyTitle: string;
@@ -241,6 +258,7 @@ export interface UiCopyPack {
     takeSmallBtn: string;
     howManyMeals: string;
     claimMealsBtn: string;
+    reserveMultiple: string;
     secretCodeTitle: string;
     showCodeSub: string;
     mapRouteToHub: string;
@@ -816,6 +834,23 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       ],
     },
     neighbourExtra: {
+      chooseMeal: 'Choose a meal',
+      changeArea: 'Change area',
+      checkingAvailability: 'The hub is checking availability',
+      checkingAvailabilityBody: 'Meals you can reserve will appear here.',
+      waitingForPickup: 'Pickup isn’t ready yet',
+      reservedTitle: 'Your meal is reserved',
+      waitingForPickupBody: 'Wait for this screen to show “Ready for pickup” before you leave.',
+      atHubForChecks: 'The food is at the hub for safety checks.',
+      onTheWayToHub: 'A volunteer is bringing the food to the hub.',
+      readyForPickup: 'Ready for pickup',
+      getDirections: 'Get directions',
+      previewMap: 'Preview the pickup route',
+      useLocation: 'Use my location',
+      viewTracking: 'Track the meal',
+      pickupConnected: 'The hub knows you’re on your way.',
+      allPickedUp: 'All meals have been collected',
+      beforeTime: 'Pick up by',
       title: 'Pick up a meal',
       subtitle: 'Pick up directly at the Hub — no code or ID needed',
       emptyTitle: 'No meal ready near you right now',
@@ -832,16 +867,17 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takeAllBtn: 'Claim all available',
       takeSmallBtn: 'Claim fewer meals',
       howManyMeals: 'How many meals?',
-      claimMealsBtn: 'Reserve meal now',
+      claimMealsBtn: 'Reserve 1 meal',
+      reserveMultiple: 'Reserve {count} meals',
       secretCodeTitle: 'Reserved meal pass',
-      showCodeSub: 'No 4-digit code or ID needed — pick up directly at the Hub',
+      showCodeSub: 'Ask at the pickup desk. You don’t need an ID.',
       mapRouteToHub: 'Google Maps route to Hub',
       openGoogleMaps: 'Open Google Maps',
       needDeliveryBtn: 'Cannot travel? Ask for home delivery',
       areaNotePlaceholder: 'Street / landmark note (e.g. Near clock tower)',
       sendDeliveryReqBtn: 'Send delivery request to helpers',
       onMyWayBtn: "I'm at the Hub now",
-      passItOnBtn: "Can't go: pass to someone else",
+      passItOnBtn: 'Give up reservation',
       arrivedNote: 'Helper notified! Hand your code at the Hub desk.',
       collectedTitle: 'Meal collected!',
       collectedBody: 'Hope you enjoy your meal. You can pick up more when shared nearby.',
@@ -1200,6 +1236,23 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       ],
     },
     neighbourExtra: {
+      chooseMeal: 'ආහාර වේලක් තෝරන්න',
+      changeArea: 'ප්‍රදේශය වෙනස් කරන්න',
+      checkingAvailability: 'මධ්‍යස්ථානය ලබාගත හැකි ආහාර පරීක්ෂා කරයි',
+      checkingAvailabilityBody: 'වෙන් කරගත හැකි ආහාර වේල් මෙහි පෙන්වයි.',
+      waitingForPickup: 'ආහාර ලබාගැනීමට තවම සූදානම් නැත',
+      reservedTitle: 'ඔබේ ආහාර වේල වෙන් කර ඇත',
+      waitingForPickupBody: 'පිටත් වීමට පෙර “ලබාගැනීමට සූදානම්” යනුවෙන් මෙහි පෙන්වන තුරු රැඳී සිටින්න.',
+      atHubForChecks: 'ආරක්ෂාව පරීක්ෂා කිරීමට ආහාර මධ්‍යස්ථානයේ ඇත.',
+      onTheWayToHub: 'ස්වේච්ඡා සේවකයෙක් ආහාර මධ්‍යස්ථානයට ගෙන එයි.',
+      readyForPickup: 'ලබාගැනීමට සූදානම්',
+      getDirections: 'මාර්ගය බලන්න',
+      previewMap: 'ලබාගැනීමේ මාර්ගය බලන්න',
+      useLocation: 'මගේ ස්ථානය භාවිත කරන්න',
+      viewTracking: 'ආහාරය තිබෙන තැන බලන්න',
+      pickupConnected: 'ඔබ පැමිණෙන බව මධ්‍යස්ථානයට දැනුම් දී ඇත.',
+      allPickedUp: 'සියලු ආහාර වේල් ලබාගෙන ඇත',
+      beforeTime: 'මෙම වේලාවට පෙර ලබාගන්න',
       title: 'ආහාර වේලක් ගන්න',
       subtitle: 'මධ්‍යස්ථානයෙන් කෙලින්ම ලබාගන්න — කේත හෝ හැඳුනුම්පත් අවශ්‍ය නැත',
       emptyTitle: 'දැන් ඔබ අසල ආහාර සූදානම් නැත',
@@ -1216,9 +1269,10 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takeAllBtn: 'සියල්ලම වෙන් කරන්න',
       takeSmallBtn: 'සුළු ප්‍රමාණයක් ගන්න',
       howManyMeals: 'වේල් කීයක්ද?',
-      claimMealsBtn: 'දැන් ආහාර වෙන් කරන්න',
+      claimMealsBtn: 'ආහාර වේලක් වෙන් කරන්න',
+      reserveMultiple: 'ආහාර වේල් {count}ක් වෙන් කරන්න',
       secretCodeTitle: 'වෙන් කළ ආහාර පත්‍රය',
-      showCodeSub: 'කේතයක් හෝ හැඳුනුම්පතක් අවශ්‍ය නැත — මධ්‍යස්ථානයෙන් ලබාගන්න',
+      showCodeSub: 'ආහාර ලබාදෙන කවුන්ටරයෙන් අසන්න. හැඳුනුම්පතක් අවශ්‍ය නැත.',
       mapRouteToHub: 'මධ්‍යස්ථානයට Google Maps මග',
       openGoogleMaps: 'Google Maps අරින්න',
       needDeliveryBtn: 'එන්න අපහසුද? නිවසට ගෙන්වා ගන්න',
@@ -1584,6 +1638,23 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       ],
     },
     neighbourExtra: {
+      chooseMeal: 'ஒரு உணவைத் தேர்ந்தெடுங்கள்',
+      changeArea: 'பகுதியை மாற்றுங்கள்',
+      checkingAvailability: 'கிடைக்கும் உணவை மையம் சரிபார்க்கிறது',
+      checkingAvailabilityBody: 'முன்பதிவு செய்யக்கூடிய உணவுகள் இங்கே தெரியும்.',
+      waitingForPickup: 'உணவைப் பெற இன்னும் தயாராகவில்லை',
+      reservedTitle: 'உங்கள் உணவு முன்பதிவு செய்யப்பட்டுள்ளது',
+      waitingForPickupBody: 'புறப்படுவதற்கு முன் “பெறத் தயார்” என்று இங்கே காட்டப்படும் வரை காத்திருங்கள்.',
+      atHubForChecks: 'பாதுகாப்புச் சோதனைக்காக உணவு மையத்தில் உள்ளது.',
+      onTheWayToHub: 'தன்னார்வலர் உணவை மையத்திற்குக் கொண்டு வருகிறார்.',
+      readyForPickup: 'பெறத் தயார்',
+      getDirections: 'வழியைப் பாருங்கள்',
+      previewMap: 'மையத்திற்குச் செல்லும் வழியைப் பாருங்கள்',
+      useLocation: 'எனது இருப்பிடத்தைப் பயன்படுத்துங்கள்',
+      viewTracking: 'உணவு எங்கே உள்ளது என்று பாருங்கள்',
+      pickupConnected: 'நீங்கள் வருவது மையத்திற்குத் தெரிவிக்கப்பட்டது.',
+      allPickedUp: 'அனைத்து உணவுகளும் பெறப்பட்டன',
+      beforeTime: 'இந்த நேரத்திற்கு முன் பெறுங்கள்',
       title: 'உணவு பெற்றுக்கொள்ளுங்கள்',
       subtitle: 'மையத்தில் நேரடியாகப் பெறுங்கள் — எண் அல்லது அட்டை தேவையில்லை',
       emptyTitle: 'இப்போது உங்கள் அருகில் உணவு இல்லை',
@@ -1600,9 +1671,10 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takeAllBtn: 'கிடைக்கும் அனைத்தையும் கேள்',
       takeSmallBtn: 'குறைந்த பங்கு கேள்',
       howManyMeals: 'எத்தனை உணவுகள்?',
-      claimMealsBtn: 'இப்போது உணவை ஒதுக்கு',
+      claimMealsBtn: 'ஒரு உணவை முன்பதிவு செய்யுங்கள்',
+      reserveMultiple: '{count} உணவுகளை முன்பதிவு செய்யுங்கள்',
       secretCodeTitle: 'உங்கள் உணவுப் பதிவு',
-      showCodeSub: 'எண் அல்லது அட்டை தேவையில்லை — மையத்தில் நேரடியாகப் பெறுங்கள்',
+      showCodeSub: 'உணவு வழங்கும் இடத்தில் கேளுங்கள். அடையாள அட்டை தேவையில்லை.',
       mapRouteToHub: 'மையத்திற்கு Google Maps வழி',
       openGoogleMaps: 'Google Maps திற',
       needDeliveryBtn: 'வர முடியாதா? வீட்டு விநியோகம் கேள்',
