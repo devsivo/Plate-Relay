@@ -2437,3 +2437,131 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     grid-column: 1 / -1;
   }
 }
+
+/* Lock the shared navigation to one geometry on every route.
+   Home previously used a shorter header while workspace screens inherited
+   the larger default; the mobile home-only rules also changed row sizing. */
+.pr-site-header {
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  width: min(1380px, calc(100vw - 24px)) !important;
+  margin: 8px auto 0 !important;
+}
+
+.pr-site-header-inner {
+  box-sizing: border-box !important;
+  min-height: 76px !important;
+  height: 76px !important;
+  padding: 8px 20px !important;
+  gap: 16px !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+}
+
+.pr-site-header-brand,
+.pr-site-header-nav,
+.pr-site-header-utilities {
+  min-height: 0 !important;
+  align-self: center !important;
+}
+
+.pr-site-header-home-link > span:first-child {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+@media (max-width: 767px) {
+  .pr-site-header {
+    width: calc(100vw - 16px) !important;
+    margin-top: 6px !important;
+    border-radius: 20px !important;
+  }
+
+  .pr-site-header-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: 40px 35px !important;
+    height: 88px !important;
+    min-height: 88px !important;
+    padding: 6px 10px 7px !important;
+    row-gap: 3px !important;
+    column-gap: 6px !important;
+    align-items: center !important;
+  }
+
+  .pr-site-header-brand {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    height: 40px !important;
+  }
+
+  .pr-site-header-home-link {
+    height: 40px !important;
+    gap: 8px !important;
+  }
+
+  .pr-site-header-home-link > span:first-child svg,
+  .pr-site-header-home-link > span:first-child img {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .pr-site-header-home-link > span:last-child > span:first-child {
+    font-size: 18px !important;
+    line-height: 1 !important;
+  }
+
+  .pr-site-header-home-link > span:last-child > span:last-child {
+    margin-top: 3px !important;
+    font-size: 7px !important;
+    line-height: 1 !important;
+  }
+
+  .pr-site-header-nav {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    order: initial !important;
+    width: 100% !important;
+    height: 35px !important;
+    min-height: 35px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  .pr-site-header-nav > button {
+    height: 35px !important;
+    min-height: 35px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+  }
+
+  .pr-site-header-utilities {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    gap: 4px !important;
+    justify-self: end !important;
+  }
+
+  .pr-site-header-utilities > button,
+  .pr-site-header-language > button {
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .pr-site-header-inner {
+    grid-template-rows: none !important;
+  }
+}
