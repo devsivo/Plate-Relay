@@ -109,10 +109,10 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-[#1f1b16] flex items-center gap-2">
             <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
-            <span>{copy.leaderboardExtra.allHelpersHeading} ({filtered.length})</span>
+            <span>{copy.leaderboardExtra.allHelpersHeading}</span>
           </h2>
 
-          <p className="text-xs text-[#68776b]">{filtered.length} {copy.leaderboardExtra.allHelpersHeading}</p>
+          <p className="text-xs text-[#68776b]">{filtered.length}</p>
         </div>
 
         <div className="space-y-2.5">

@@ -356,35 +356,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             })}
           </section>
 
-          <section className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <h2 className="font-semibold text-[#1f1b16]">{copy.communityExtra.rankMilestones}</h2>
-              <span className="font-mono text-[#15693b]">{gamification.tierProgressPct}%</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {REWARD_TIERS.map((tier, idx) => {
-                const reached = gamification.totalPoints >= tier.minPoints;
-                const isCurrent = idx === myTierIndex;
-                return (
-                  <div
-                    key={tier.title}
-                    className={`rounded-xl border px-3 py-2.5 text-center ${
-                      isCurrent
-                        ? 'border-[#15693b] bg-[#15693b]/10 text-[#15693b]'
-                        : reached
-                        ? 'border-[#15693b]/25 bg-[#f7f4ee] text-[#1f1b16]'
-                        : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#7b7266]'
-                    }`}
-                  >
-                    <span className="block font-mono text-[11px] font-semibold">{tier.minPoints} {copy.communityExtra.pts}</span>
-                    <span className="block text-[11px] font-medium mt-0.5 leading-tight">
-                      {copy.tierTitles[tier.title] || tier.title}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+
         </div>
       )}
 
