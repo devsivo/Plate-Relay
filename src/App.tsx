@@ -502,7 +502,14 @@ export function App() {
       /confirmed|accepted|picked up|delivered|received|handed over|saved|created|earned|unlocked|enabled|disabled/i.test(message) ? 'success' :
       'info'
     );
-    toast[resolvedType](message);
+
+    // Keep routine UI updates available to screen readers without showing a toast.
+    // Toast only actionable problems and meaningful delivery/reward milestones.
+    const isImportantSuccess = resolvedType === 'success' &&
+      /food handover confirmed|picked up!|delivered|received|handed over|earned|unlocked|badge|reward|streak/i.test(message);
+    if (resolvedType === 'error' || resolvedType === 'warning' || isImportantSuccess) {
+      toast[resolvedType](message);
+    }
   };
 
   const showRewardToast = (event: CelebrationEvent) => {
