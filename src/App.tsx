@@ -1096,6 +1096,50 @@ export function App() {
     }
   }, [hasPostedCurrent, activeDonation?.id, activeDonation?.stage]);
 
+  // Live task counts shown on the home role cards.
+  const homeTaskCounts = useMemo(() => {
+    const myVolunteer = workingState.volunteers.find((v) => v.userId === currentUser.id);
+    const activeStages = new Set([
+      'searching_matches',
+      'awaiting_hub_allocation',
+      'awaiting_receiver',
+      'offered_to_volunteer',
+      'picked_up',
+      'arrived_at_hub',
+      'ready_for_neighbour',
+    ]);
+    return {
+      donor: liveDonations.filter(
+        (d) =>
+          d.donorUserId === currentUser.id &&
+          d.stage !== 'collected' &&
+          d.stage !== 'blocked_unsafe' &&
+          d.stage !== 'hub_rejected'
+      ).length,
+      volunteer: liveDonations.filter(
+        (d) =>
+          (d.stage === 'offered_to_volunteer' &&
+            (!d.assignedVolunteerId || d.assignedVolunteerId === myVolunteer?.id)) ||
+          (d.outsiderDeliveryStatus === 'requested' &&
+            (!d.outsiderDeliveryVolunteerId || d.outsiderDeliveryVolunteerUserId === currentUser.id))
+      ).length,
+      hub: liveDonations.filter(
+        (d) =>
+          d.hubName === userLocation.hubName &&
+          activeStages.has(d.stage) &&
+          d.stage !== 'blocked_unsafe' &&
+          d.stage !== 'hub_rejected'
+      ).length,
+      neighbour: liveDonations.filter(
+        (d) =>
+          d.stage === 'ready_for_neighbour' &&
+          d.hubAccepted !== false &&
+          d.clockState !== 'RED' &&
+          getAvailableReceiverPortions(d) > 0
+      ).length,
+    };
+  }, [liveDonations, workingState.volunteers, currentUser.id, userLocation.hubName]);
+
   // Dynamically computed community & gamification metrics from actual batches
   const gamification: GamificationState = useMemo(() => {
     const confirmedBatches = liveDonations.filter(
