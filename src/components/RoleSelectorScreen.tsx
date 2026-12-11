@@ -1,7 +1,3 @@
-import donorRoleImage from '../../img/gal_(3).webp';
-import volunteerRoleImage from '../../img/gal_(4).webp';
-import hubRoleImage from '../../img/gal_(1).webp';
-import neighbourRoleImage from '../../img/gal_(2).webp';
 
 import {
   Leaf,
@@ -65,7 +61,7 @@ export function RoleSelectorScreen({
       bgClass: 'bg-[#E3F3DF]',
       hoverBgClass: 'hover:bg-[#d8eed2]',
       btnBgClass: 'bg-[#195E38] hover:bg-[#13492b]',
-      image: donorRoleImage,
+      image: '/images/roles/share-food.webp',
       imageAlt: 'A hand offering a neatly packed meal box',
     },
     {
@@ -75,7 +71,7 @@ export function RoleSelectorScreen({
       bgClass: 'bg-[#FBEAD8]',
       hoverBgClass: 'hover:bg-[#f7e0c7]',
       btnBgClass: 'bg-[#F08A24] hover:bg-[#d97716]',
-      image: volunteerRoleImage,
+      image: '/images/roles/deliver-food.webp',
       imageAlt: 'A volunteer delivering food on a scooter',
     },
     {
@@ -85,7 +81,7 @@ export function RoleSelectorScreen({
       bgClass: 'bg-[#E6ECFB]',
       hoverBgClass: 'hover:bg-[#d8e2f8]',
       btnBgClass: 'bg-[#5B45F8] hover:bg-[#4934e0]',
-      image: hubRoleImage,
+      image: '/images/roles/help-at-hub.webp',
       imageAlt: 'A community food distribution hub',
     },
     {
@@ -95,7 +91,7 @@ export function RoleSelectorScreen({
       bgClass: 'bg-[#EEF6D8]',
       hoverBgClass: 'hover:bg-[#e4f0c5]',
       btnBgClass: 'bg-[#7FB414] hover:bg-[#6c9b0f]',
-      image: neighbourRoleImage,
+      image: '/images/roles/find-a-meal.webp',
       imageAlt: 'A bowl of freshly prepared vegetable curry',
     },
   ];
