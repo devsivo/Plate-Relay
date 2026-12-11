@@ -445,7 +445,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             </div>
           )}
 
-          {!isPreArrival && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Both workflow cards appear only after food arrival is confirmed. */}
           {isPreArrival ? (
@@ -483,7 +482,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                           : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                       }`}
                     >
-                      {donation.hubReceived ? 'Received ✓' : locationArrived ? 'Received' : 'Waiting for arrival…'}
+                      {donation.hubReceived ? 'Received ✓' : locationArrived ? 'Confirm arrival' : 'Waiting for arrival…'}
                     </button>
                   </div>
                 ) : (
@@ -672,8 +671,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               )}
             </div>
           </div>
-          )}
-
+          
           {/* Step 2: Hand Out Using 4-Digit Code */}
           {!isRejected && (
             <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
