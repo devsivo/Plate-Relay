@@ -223,6 +223,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </tbody>
               </table>
             </div>
+          </>
           )}
         </div>
       )}
@@ -493,6 +494,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               </div>
             </div>
           ) : (
+          <>
           <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
             <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
               <div>
