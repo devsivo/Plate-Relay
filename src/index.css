@@ -3618,3 +3618,27 @@ html.dark [class~="text-[#c46a17]"] {
 html.dark [class~="text-[#7f1d1d]"] {
   color: #ffaaaa !important;
 }
+
+
+/* Shared Dynamic-Island style notification entrance */
+.pr-island-toast {
+  pointer-events: none;
+  transform-origin: top center;
+  animation: prIslandToastIn 480ms cubic-bezier(.2, 1.35, .35, 1) both;
+}
+.pr-island-toast-card {
+  pointer-events: auto;
+  animation: prIslandToastSettle 520ms cubic-bezier(.2, 1.2, .3, 1) both;
+}
+@keyframes prIslandToastIn {
+  from { opacity: 0; transform: translate(-50%, -18px) scale(.88); filter: blur(5px); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); filter: blur(0); }
+}
+@keyframes prIslandToastSettle {
+  0% { border-radius: 30px; }
+  55% { border-radius: 20px; }
+  100% { border-radius: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-island-toast, .pr-island-toast-card { animation: none !important; }
+}
