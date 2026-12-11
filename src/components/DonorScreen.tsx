@@ -59,6 +59,7 @@ interface DonorScreenProps {
   onRepeatLastPost: () => void;
   onSubmitPost: () => void;
   onStartNewPost: () => void;
+  onConfirmHandedOver: () => void;
 }
 
 const ALL_CATEGORIES: { id: FoodCategory; label: string }[] = [
@@ -90,6 +91,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   onRepeatLastPost,
   onSubmitPost,
   onStartNewPost,
+  onConfirmHandedOver,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -323,6 +325,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             assignedVolunteer={assignedVolunteer}
             viewerRole="donor"
           />
+          <div className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold text-[#1f1b16]">Food handover</p><p className="text-xs text-[#5e554a] mt-1">Confirm when you have physically given the food to the volunteer.</p></div><button type="button" onClick={onConfirmHandedOver} disabled={Boolean(activeDonation.donorHandedOver) || !activeDonation.volunteerAccepted} className="pr-btn h-11 px-5 rounded-xl bg-[#15693b] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">{activeDonation.donorHandedOver ? 'Handed over ✓' : 'Handed over'}</button></div>
         </div>
       ) : (
         <>
