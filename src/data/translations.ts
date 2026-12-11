@@ -1246,8 +1246,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
     },
     home: {
       "eyebrow": "ආහාර නාස්තියෙන් තොර ප්‍රජාවක්",
-      "headlineLine1": "හොඳ ආහාරයට ලැබිය යුතුයි",
-      "headlineLine2Prefix": "තවත් එක්",
+      "headlineLine1": "හොඳ ආහාරයට හිමිවිය යුතුයි",
+      "headlineLine2Prefix": "තවත්",
       "headlineAccent": "අවස්ථාවක්",
       "description": "අතිරික්ත ආහාර බෙදාගනිමින්, අවශ්‍යතා ඇති අයට උදව් කරමින්, කුසගින්නෙන් තොර ප්‍රජාවක් ගොඩනගමු.",
       "getStarted": "ආරම්භ කරන්න",
@@ -1260,7 +1260,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
         "donor": {
           "title": "ආහාර බෙදාගන්න",
           "subtitle": "අතිරික්ත ආහාර පරිත්‍යාග කරන්න",
-          "imageAlt": "பිළිවෙළට ඇසුරුම් කළ ආහාර පෙට්ටියක් පිරිනමන අතක්"
+          "imageAlt": "පිළිවෙළට ඇසුරුම් කළ ආහාර පෙට්ටියක් පිරිනමන අතක්"
         },
         "volunteer": {
           "title": "ආහාර බෙදාහරින්න",
