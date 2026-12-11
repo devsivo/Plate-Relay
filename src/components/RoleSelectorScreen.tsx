@@ -121,11 +121,19 @@ export function RoleSelectorScreen({
             </div>
 
             {/* Hero Headline */}
-            <h1 className="pr-home-headline text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
+            <h1
+              className="pr-home-headline w-full max-w-full text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4"
+              style={language === 'en' ? undefined : {
+                fontSize: 'clamp(22px, 2.7vw, 36px)',
+                lineHeight: 1.45,
+                letterSpacing: 0,
+                overflowWrap: 'anywhere',
+              }}
+            >
               <span className="block">{home.headlineLine1}</span>
-              <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
+              <span className={language === 'en' ? "inline-flex items-baseline flex-wrap gap-x-2.5" : "flex flex-wrap items-baseline gap-x-2.5"}>
                 <span>{home.headlineLine2Prefix}</span>
-                <span className="relative inline-flex items-baseline whitespace-nowrap text-[#F08A24]">
+                <span className="relative inline-flex items-baseline whitespace-normal text-[#F08A24]">
                   <span>{home.headlineAccent}</span>
                   {/* Hand-drawn orange underline */}
                   <svg
