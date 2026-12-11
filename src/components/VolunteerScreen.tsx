@@ -18,13 +18,12 @@ import {
   NavigationArrow,
   ArrowSquareOut,
 } from '@phosphor-icons/react';
-import type { FoodQualityAnalysis, RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
+import type { RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { UberMapDriveCard } from './UberMapDriveCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
-import { AiChecklistVerifier } from './AiChecklistVerifier';
 import {
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsEmbedUrl,
@@ -46,13 +45,6 @@ interface VolunteerScreenProps {
   pledgedForecastIds: string[];
   gpsError?: string | null;
   onToggleChecklist: (key: keyof RelayDonation['pickupChecklist']) => void;
-  onVerifyPickupWithAi: (result: {
-    photoDataUrl: string;
-    analysis: FoodQualityAnalysis;
-    sealedOk: boolean;
-    looksOk: boolean;
-    withinClockOk: boolean;
-  }) => void;
   onAcceptLeg: () => void;
   onDeclineLeg: () => void;
   onArrivedAtPickup?: () => void;
@@ -88,7 +80,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   pledgedForecastIds,
   gpsError,
   onToggleChecklist,
-  onVerifyPickupWithAi,
   onAcceptLeg,
   onDeclineLeg,
   onArrivedAtPickup,
@@ -186,13 +177,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.pickupChecklist.looksSmellsNormal &&
     donation.pickupChecklist.withinClock;
 
-  const hasPickupAiScan = Boolean(donation.pickupPhotoDataUrl && donation.pickupAiAnalysis);
-  const pickupAiPassed = Boolean(
-    hasPickupAiScan &&
-      donation.pickupAiAnalysis?.isFood &&
-      donation.pickupAiAnalysis.qualityGrade !== 'Unsafe / Blocked'
-  );
-  const canAcceptLeg = allThreeChecked && pickupAiPassed;
+  const canAcceptLeg = allThreeChecked;
 
   const isPlaceAccessible =
     accessibleInfo?.accessible !== false ||
@@ -864,25 +849,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
                 {donation.deliveryPhase === 'pickup_check' && (
                   <div className="space-y-4">
-                    <AiChecklistVerifier
-                      roleLabel="Volunteer pickup AI check"
-                      donation={donation}
-                      photoDataUrl={donation.pickupPhotoDataUrl}
-                      analysis={donation.pickupAiAnalysis}
-                      disabled={isAtOrPastHub || isExpired}
-                      required
-                      onVerified={onVerifyPickupWithAi}
-                    />
-
-                    {hasPickupAiScan && !pickupAiPassed && (
-                      <div
-                        role="alert"
-                        className="rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] p-3 text-xs text-[#7f1d1d]"
-                      >
-                        AI food photo check did not pass. Please upload a clear, safe photo of the food before continuing.
-                      </div>
-                    )}
-
                     <div className="space-y-2">
                       <p className="text-sm font-medium text-[#1f1b16]">
                         {copy.volunteerExtra.stepPickupTitle}
@@ -896,26 +862,23 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       ).map((item) => {
                         const checked = donation.pickupChecklist[item.key];
                         return (
-                          <button
+                          <label
                             key={item.key}
-                            type="button"
-                            role="checkbox"
-                            aria-checked={checked}
-                            disabled={isAtOrPastHub || isExpired}
-                            onClick={() => onToggleChecklist(item.key)}
-                            className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors ${
+                            className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors cursor-pointer ${
                               checked
                                 ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
                                 : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
-                            }`}
+                            } ${isAtOrPastHub || isExpired ? 'opacity-60 cursor-not-allowed' : ''}`}
                           >
-                            {checked ? (
-                              <CheckSquare className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-                            ) : (
-                              <Square className="w-5 h-5 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-                            )}
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={isAtOrPastHub || isExpired}
+                              onChange={() => onToggleChecklist(item.key)}
+                              className="h-5 w-5 shrink-0 accent-[#15693b] cursor-pointer disabled:cursor-not-allowed"
+                            />
                             <span>{item.label}</span>
-                          </button>
+                          </label>
                         );
                       })}
                     </div>
@@ -935,7 +898,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     </button>
                     {!canAcceptLeg && (
                       <p className="text-xs text-[#5e554a] text-center">
-                        Scan the food photo with AI and tick all 3 pickup checks to start the drive to Hub.
+                        Tick all 3 pickup checks to start the drive to Hub.
                       </p>
                     )}
                   </div>
@@ -952,10 +915,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     </div>
                     <button
                       type="button"
-                      disabled={!pickupAiPassed}
+                      disabled={isExpired}
                       onClick={onCompleteDropoff}
                       className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
-                        pickupAiPassed
+                        !isExpired
                           ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                           : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                       }`}
