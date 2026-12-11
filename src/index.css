@@ -3642,3 +3642,20 @@ html.dark [class~="text-[#7f1d1d]"] {
 @media (prefers-reduced-motion: reduce) {
   .pr-island-toast, .pr-island-toast-card { animation: none !important; }
 }
+
+
+/* Definitively remove the legacy mobile bottom bar on every screen. */
+@media (max-width: 767px) {
+  nav.pr-mobile-bottom-nav,
+  .pr-mobile-bottom-nav,
+  [class~="pr-mobile-bottom-nav"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .pr-app-root--home #main-content,
+  .pr-app-root--workspace #main-content {
+    padding-bottom: 16px !important;
+  }
+}
