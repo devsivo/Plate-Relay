@@ -102,7 +102,7 @@ export function RoleSelectorScreen({
 
   return (
     <div
-      className="w-full overflow-x-hidden text-[#172B21] selection:bg-[#195E38] selection:text-white"
+      className="w-full overflow-x-hidden text-[#172B21] selection:bg-[#F08A24] selection:text-[#172B21]"
       style={{ fontFamily: language === 'si' ? "'Noto Sans Sinhala', 'Iskoola Pota', sans-serif" : language === 'ta' ? "'Noto Sans Tamil', 'Latha', sans-serif" : "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
       {/* =====================================================================
