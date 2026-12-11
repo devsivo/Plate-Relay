@@ -1437,75 +1437,6 @@ export function App() {
     }));
   };
 
-  const handleVerifyPickupWithAi = (result: {
-    photoDataUrl: string;
-    analysis: FoodQualityAnalysis;
-    sealedOk: boolean;
-    looksOk: boolean;
-    withinClockOk: boolean;
-  }) => {
-    if (!activeDonation) return;
-    const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
-    updateActiveDonation((d) => ({
-      ...d,
-      pickupPhotoDataUrl: result.photoDataUrl,
-      pickupAiAnalysis: result.analysis,
-      dietaryTags:
-        result.analysis.isFood && result.analysis.suggestedDietaryTags.length > 0
-          ? result.analysis.suggestedDietaryTags
-          : d.dietaryTags,
-      pickupChecklist: {
-        containerSealed: result.sealedOk,
-        looksSmellsNormal: result.looksOk,
-        withinClock: result.withinClockOk,
-      },
-      handoverLog: appendLog(
-        d.handoverLog,
-        'Volunteer',
-        vol ? vol.name : 'Volunteer',
-        `AI pickup check: ${result.analysis.qualityGrade}`,
-        `Quality ${result.analysis.qualityScore}/100 · ${result.analysis.summary}`
-      ),
-    }));
-    announceStatus(
-      `Volunteer AI pickup check: ${result.analysis.qualityGrade}, quality ${result.analysis.qualityScore} out of 100.`
-    );
-  };
-
-  const handleVerifyHubWithAi = (result: {
-    photoDataUrl: string;
-    analysis: FoodQualityAnalysis;
-    sealedOk: boolean;
-    looksOk: boolean;
-    withinClockOk: boolean;
-  }) => {
-    if (!activeDonation) return;
-    updateActiveDonation((d) => ({
-      ...d,
-      hubPhotoDataUrl: result.photoDataUrl,
-      hubAiAnalysis: result.analysis,
-      dietaryTags:
-        result.analysis.isFood && result.analysis.suggestedDietaryTags.length > 0
-          ? result.analysis.suggestedDietaryTags
-          : d.dietaryTags,
-      hubChecklist: {
-        sealedIntact: result.sealedOk,
-        looksSmellsNormal: result.looksOk,
-        clockGreenOrAcceptable: result.withinClockOk,
-      },
-      handoverLog: appendLog(
-        d.handoverLog,
-        'Hub Steward',
-        d.hubName,
-        `AI arrival check: ${result.analysis.qualityGrade}`,
-        `Quality ${result.analysis.qualityScore}/100 · ${result.analysis.summary}`
-      ),
-    }));
-    announceStatus(
-      `Hub AI arrival check: ${result.analysis.qualityGrade}, quality ${result.analysis.qualityScore} out of 100.`
-    );
-  };
-
   // Volunteer Actions
   const handleTogglePickupChecklist = (key: keyof RelayDonation['pickupChecklist']) => {
     updateActiveDonation((d) => ({
@@ -3000,7 +2931,6 @@ export function App() {
                 pledgedForecastIds={workingState.pledgedForecastIds}
                 gpsError={gpsError}
                 onToggleChecklist={handleTogglePickupChecklist}
-                onVerifyPickupWithAi={handleVerifyPickupWithAi}
                 onAcceptLeg={handleAcceptLeg}
                 onDeclineLeg={handleDeclineLeg}
                 onArrivedAtPickup={handleVolunteerArrivedAtPickup}
@@ -3030,7 +2960,6 @@ export function App() {
                 userHubName={userLocation.hubName}
                 onOpenLocationModal={() => setLocationModalOpen(true)}
                 onToggleHubCheck={handleToggleHubChecklist}
-                onVerifyHubWithAi={handleVerifyHubWithAi}
                 onChangeReceivedPortions={(n) =>
                   updateActiveDonation((d) => ({ ...d, portionsConfirmed: n }))
                 }
