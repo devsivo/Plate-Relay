@@ -2565,3 +2565,21 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     grid-template-rows: none !important;
   }
 }
+
+/* Clear, high-contrast day states for the 7-day streak tracker. */
+.pr-community-screen .pr-streak-day {
+  background: #f3f0e8 !important;
+  border: 1px solid #e3ddcf !important;
+  color: #657267 !important;
+  font-weight: 600 !important;
+}
+.pr-community-screen .pr-streak-day--earned {
+  background: #e5f1e7 !important;
+  border-color: #8db99a !important;
+  color: #205b39 !important;
+}
+.pr-community-screen .pr-streak-day--pending {
+  background: #f3f0e8 !important;
+  border-color: #e3ddcf !important;
+  color: #657267 !important;
+}
