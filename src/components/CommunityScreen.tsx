@@ -171,10 +171,8 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 <div
                   key={dayNum}
                   title={`Day ${dayNum}${isGift ? ' gift milestone' : ''}`}
-                  className={`h-7 rounded-lg font-mono text-[11px] flex items-center justify-center gap-1 border ${
-                    lit
-                      ? 'border-[#e9b65d] bg-[#fff3d7] text-[#9b5a12] font-semibold'
-                      : 'border-[#efe9de]/10 bg-[#262421] text-[#8d867c]'
+                  className={`pr-streak-day h-8 rounded-lg font-mono text-xs flex items-center justify-center gap-1 border transition-colors ${
+                    lit ? 'pr-streak-day--earned' : 'pr-streak-day--pending'
                   }`}
                 >
                   <span>{dayNum}</span>
