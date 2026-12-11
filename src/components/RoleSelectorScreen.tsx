@@ -196,7 +196,7 @@ export function RoleSelectorScreen({
             <div className="relative w-full h-[270px] sm:h-[330px] lg:h-[345px] rounded-[28px] overflow-hidden shadow-[0_14px_34px_rgba(23,43,33,0.12)] bg-[#3D2B1F]">
               {/* Traditional Banana Leaf Meal Photo */}
               <img
-                src="img/gal (1).jpeg"
+                src="img/gal.jpeg"
                 alt="Traditional meal served on a fresh green banana leaf"
                 className="w-full h-full object-cover object-center scale-[1.01]"
               />
