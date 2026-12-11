@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ArrowSquareOut,
+  CheckCircle,
   Clock,
   Crosshair,
   MapPin,
@@ -19,6 +20,7 @@ interface UberMapDriveCardProps {
   donation: RelayDonation;
   phase: DeliveryLegPhase;
   onToggleRealGps?: () => void;
+  onArrivedAtPickup?: () => void;
   gpsError?: string | null;
 }
 
@@ -26,6 +28,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
   donation,
   phase,
   onToggleRealGps,
+  onArrivedAtPickup,
   gpsError,
 }) => {
   const { copy } = useLanguageCopy();
@@ -161,20 +164,35 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
           )}
         </div>
 
-        {onToggleRealGps && !isAtPickupCheck && (
-          <div className="flex flex-col items-end gap-1">
-            <button
-              type="button"
-              onClick={onToggleRealGps}
-              className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
-                tracking?.usingRealGps
-                  ? 'bg-[#15693b] text-[#fdfbf7]'
-                  : 'bg-[#262421] border border-[#efe9de]/20 text-[#efe9de] hover:bg-[#322f2b]'
-              }`}
-            >
-              <Crosshair className="w-3.5 h-3.5" weight="regular" aria-hidden="true" />
-              <span>{tracking?.usingRealGps ? 'Live Phone GPS On' : 'Use Phone GPS'}</span>
-            </button>
+        {!isAtPickupCheck && (
+          <div className="flex flex-col items-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {onToggleRealGps && (
+                <button
+                  type="button"
+                  onClick={onToggleRealGps}
+                  className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                    tracking?.usingRealGps
+                      ? 'bg-[#15693b] text-[#fdfbf7]'
+                      : 'bg-[#262421] border border-[#efe9de]/20 text-[#efe9de] hover:bg-[#322f2b]'
+                  }`}
+                >
+                  <Crosshair className="w-3.5 h-3.5" weight="regular" aria-hidden="true" />
+                  <span>{tracking?.usingRealGps ? 'Live Phone GPS On' : 'Use Phone GPS'}</span>
+                </button>
+              )}
+
+              {isToPickup && onArrivedAtPickup && (
+                <button
+                  type="button"
+                  onClick={onArrivedAtPickup}
+                  className="h-9 px-3.5 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-semibold hover:bg-[#115530] inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                  <span>Arrived at Donor Location</span>
+                </button>
+              )}
+            </div>
             {gpsError && <p className="text-[11px] text-[#f87171]">{gpsError}</p>}
           </div>
         )}

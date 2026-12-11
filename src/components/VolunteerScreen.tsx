@@ -513,16 +513,107 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         />
       )}
 
+      {/* Active Drive & Pickup Flow */}
       {isPickedUp &&
         !isExpired &&
         !acceptedByOtherVolunteer &&
-        donation.deliveryPhase !== 'pickup_check' && (
-          <UberMapDriveCard
-            donation={donation}
-            phase={donation.deliveryPhase || 'to_pickup'}
-            onToggleRealGps={onToggleRealGps}
-            gpsError={gpsError}
-          />
+        !isAtOrPastHub && (
+          <div className="space-y-4">
+            <UberMapDriveCard
+              donation={donation}
+              phase={donation.deliveryPhase || 'to_pickup'}
+              onToggleRealGps={onToggleRealGps}
+              onArrivedAtPickup={onArrivedAtPickup}
+              gpsError={gpsError}
+            />
+
+            {donation.deliveryPhase === 'pickup_check' && (
+              <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#15693b]">
+                    Step 2 · Pickup & Safety Verification
+                  </p>
+                  <h2 className="text-lg font-medium text-[#1f1b16]">
+                    Confirm food condition at {donation.donorName}
+                  </h2>
+                  <p className="text-xs text-[#5e554a]">
+                    Verify all three items before driving to {donation.hubName}.
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={donation.pickupChecklist.containerSealed}
+                      onChange={() => onToggleChecklist('containerSealed')}
+                      className="w-4 h-4 accent-[#15693b]"
+                    />
+                    <span className="text-sm text-[#1f1b16]">Containers are properly sealed and leak-free</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={donation.pickupChecklist.looksSmellsNormal}
+                      onChange={() => onToggleChecklist('looksSmellsNormal')}
+                      className="w-4 h-4 accent-[#15693b]"
+                    />
+                    <span className="text-sm text-[#1f1b16]">Food looks and smells fresh and safe</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={donation.pickupChecklist.withinClock}
+                      onChange={() => onToggleChecklist('withinClock')}
+                      className="w-4 h-4 accent-[#15693b]"
+                    />
+                    <span className="text-sm text-[#1f1b16]">
+                      Within safe time window (Safe until {donation.safeUntilLabel})
+                    </span>
+                  </label>
+                </div>
+
+                {onStartDropoffDrive && (
+                  <button
+                    type="button"
+                    disabled={!allThreeChecked}
+                    onClick={onStartDropoffDrive}
+                    className={`pr-btn w-full h-12 px-5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors ${
+                      allThreeChecked
+                        ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                        : 'bg-[#1f1b16]/10 text-[#5e554a] cursor-not-allowed'
+                    }`}
+                  >
+                    <span>Start Drive to {donation.hubName}</span>
+                    <ArrowRight className="w-4 h-4" weight="bold" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {donation.deliveryPhase === 'to_dropoff' && (
+              <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-[#1f1b16]">
+                    Heading to {donation.hubName}
+                  </p>
+                  <p className="text-xs text-[#5e554a]">
+                    Tap below once you hand over the meals at the Hub.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onCompleteDropoff}
+                  className="pr-btn h-11 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center gap-2"
+                >
+                  <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                  <span>Complete Hub Drop-off</span>
+                </button>
+              </div>
+            )}
+          </div>
         )}
 
       {acceptedByOtherVolunteer && !isAtOrPastHub && (
@@ -721,237 +812,30 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </div>
           </div>
 
-          <div className="p-6 space-y-5">
-            {isOffered && !isExpired && isPendingHubAfterVolAccept && (
-              <div className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-4 space-y-3">
-                <p className="text-sm font-medium text-[#78350f]">
-                  Ride accepted · Waiting for Hub approval
-                </p>
-                <p className="text-xs text-[#5e554a] leading-relaxed">
-                  You passed the AI food check and accepted this ride. Live delivery tracking will start as soon as <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> accepts the batch.
-                </p>
-                <button
-                  type="button"
-                  onClick={onGoToHub}
-                  className="pr-btn h-10 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#fdfbf7] text-[#15693b] text-xs font-medium hover:bg-[#efe9df]"
-                >
-                  Open Hub view →
-                </button>
-              </div>
-            )}
+          {!isExpired && (
+            <div className="px-5 pb-5 sm:px-6 sm:pb-6 flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={onAcceptLeg}
+                disabled={declinedByMe && !canAcceptLeg && false}
+                className="pr-btn flex-1 h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
+              >
+                <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
+                <span>Accept Pickup & Delivery</span>
+              </button>
 
-            {isOffered && !isExpired && !isPendingHubAfterVolAccept && declinedByMe && (
-              <div role="status" className="rounded-xl border border-[#1f1b16]/15 bg-[#efe9df] p-4 text-xs text-[#5e554a]">
-                You declined this delivery (zero penalty). It stays open for other nearby volunteers in the relay network.
-              </div>
-            )}
-
-            {isOffered && !isExpired && !isPendingHubAfterVolAccept && !declinedByMe && (
-              <div className="space-y-3">
-                <p className="text-xs text-[#5e554a]">
-                  Accept this delivery to start Google Maps navigation to{' '}
-                  <span className="font-medium text-[#1f1b16]">{donation.donorName}</span> (pickup)
-                  and then{' '}
-                  <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> (delivery).
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={onAcceptLeg}
-                    className="pr-btn h-14 px-5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]"
-                  >
-                    <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
-                    <span>{copy.volunteerExtra.acceptRideBtn}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onDeclineLeg}
-                    className="pr-btn h-14 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
-                  >
-                    <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                    <span>{copy.volunteerExtra.declineRideBtn}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {isExpired && !isAtOrPastHub && (
-              <div role="alert" className="rounded-lg bg-[#fef2f2] border border-[#dc2626]/20 p-3 text-xs text-[#7f1d1d]">
-                Time ran out on the Safe-Until Clock — do not pick up or deliver this batch.
-              </div>
-            )}
-
-            {isPickedUp && !isExpired && (
-              <div className="space-y-4">
-                {(donation.deliveryPhase || 'to_pickup') === 'to_pickup' && (
-                  <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
-                    <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-                    <span>
-                      Pickup from{' '}
-                      <span className="font-medium">{donation.donorName}</span>
-                    </span>
-                  </div>
-                )}
-
-                {(donation.deliveryPhase === 'to_pickup' || donation.deliveryPhase === 'pickup_check') && (
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium text-[#1f1b16]">
-                        {copy.volunteerExtra.stepPickupTitle}
-                      </p>
-                      {(
-                        [
-                          { key: 'containerSealed', label: t.volunteer.checkSealed },
-                          { key: 'looksSmellsNormal', label: t.volunteer.checkLooksNormal },
-                          { key: 'withinClock', label: t.volunteer.checkWithinClock },
-                        ] as const
-                      ).map((item) => {
-                        const checked = donation.pickupChecklist[item.key];
-                        return (
-                          <label
-                            key={item.key}
-                            className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors cursor-pointer ${
-                              checked
-                                ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
-                                : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
-                            } ${isAtOrPastHub || isExpired ? 'opacity-60 cursor-not-allowed' : ''}`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              disabled={isAtOrPastHub || isExpired}
-                              onChange={() => onToggleChecklist(item.key)}
-                              className="h-5 w-5 shrink-0 accent-[#15693b] cursor-pointer disabled:cursor-not-allowed"
-                            />
-                            <span>{item.label}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={!canAcceptLeg || !donation.donorHandedOver || Boolean(donation.volunteerPickedUp)}
-                      onClick={onStartDropoffDrive}
-                      className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
-                        canAcceptLeg
-                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-                      }`}
-                    >
-                      <span>{donation.volunteerPickedUp ? 'Picked up ✓' : 'Picked up'}</span>
-                      <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
-                    </button>
-                    {(!canAcceptLeg || !donation.donorHandedOver) && (
-                      <p className="text-xs text-[#5e554a] text-center">
-                        Wait for the donor to confirm handover, then tick all 3 pickup checks to enable Picked up.
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {donation.deliveryPhase === 'to_dropoff' && (
-                  <div className="space-y-3">
-                    <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
-                      <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-                      <span>
-                        Drive food to delivery point{' '}
-                        <span className="font-medium">{donation.hubName}</span>
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isExpired || Boolean(donation.volunteerHandedOff)}
-                      onClick={onCompleteDropoff}
-                      className={`pr-btn w-full h-14 px-5 rounded-xl text-base font-medium flex items-center justify-center gap-2 ${
-                        !isExpired
-                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-                      }`}
-                    >
-                      <span>{donation.volunteerHandedOff ? 'Handed off ✓' : 'Handed off'}</span>
-                      <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {isAtOrPastHub && (
-              <div className="space-y-3">
-                <p className="rounded-xl bg-[#efe9df] p-4 text-sm text-[#1f1b16]">
-                  Great job! Delivered to {donation.hubName}. Your volunteer hours update when the Hub Helper confirms.
-                </p>
-                <button
-                  type="button"
-                  onClick={onGoToHub}
-                  className="pr-btn w-full h-11 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
-                >
-                  Open Hub view →
-                </button>
-              </div>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={onDeclineLeg}
+                className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] inline-flex items-center justify-center gap-2"
+              >
+                <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                <span>Decline</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
-
-      {isPlaceAccessible &&
-        donation.volunteerAccepted &&
-        !acceptedByOtherVolunteer &&
-        !isBlocked &&
-        !isEscalated &&
-        !isSearching &&
-        !isAtOrPastHub && (
-          (donation.deliveryPhase === 'pickup_check' || donation.deliveryPhase === 'to_dropoff') && (
-          <section aria-label="Delivery location" className="grid grid-cols-1 gap-3">
-            {donation.deliveryPhase === 'pickup_check' && (
-              <article className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-5 space-y-3">
-                <div className="flex items-center gap-2 text-[#15693b]">
-                  <MapPin className="h-5 w-5" weight="fill" aria-hidden="true" />
-                  <p className="text-xs font-semibold uppercase tracking-wider">Pickup location</p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-base font-semibold text-[#1f1b16]">{donation.donorName}</p>
-                  <p className="text-sm text-[#5e554a]">{donation.donorArea}</p>
-                </div>
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${pickupPointCoords.lat},${pickupPointCoords.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#15693b] px-4 text-xs font-semibold text-white hover:bg-[#115530]"
-                >
-                  <NavigationArrow className="h-4 w-4" weight="fill" aria-hidden="true" />
-                  Open pickup in Maps
-                  <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-                </a>
-              </article>
-            )}
-            {donation.deliveryPhase === 'to_dropoff' && (
-              <article className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 space-y-3">
-                <div className="flex items-center gap-2 text-[#15693b]">
-                  <MapPin className="h-5 w-5" weight="fill" aria-hidden="true" />
-                  <p className="text-xs font-semibold uppercase tracking-wider">Hub drop-off location</p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-base font-semibold text-[#1f1b16]">{donation.hubName}</p>
-                  <p className="text-sm text-[#5e554a]">{donation.hubArea}</p>
-                </div>
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${hubPointCoords.lat},${hubPointCoords.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#15693b] px-4 text-xs font-semibold text-white hover:bg-[#115530]"
-                >
-                  <NavigationArrow className="h-4 w-4" weight="fill" aria-hidden="true" />
-                  Open Hub in Maps
-                  <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-                </a>
-              </article>
-            )}
-          </section>
-          )
-        )}
-
     </div>
   );
 };
