@@ -11,53 +11,24 @@ import {
   formatClockTime,
 } from './safetyAndMatching';
 
-export type CloudAiProvider = 'cloud-proxy' | 'gemini' | 'groq' | 'openrouter' | 'local-siglip';
+export type CloudAiProvider = 'gemini';
 
-const PROVIDER_STORAGE = 'plate_relay_ai_provider';
-const PROVIDER_MIGRATED_KEY = 'plate_relay_ai_migrated_v2';
-const KEY_STORAGE_PREFIX = 'plate_relay_ai_key_';
+const KEY_STORAGE = 'plate_relay_ai_key_gemini';
 
 export function getSavedAiConfig(): { provider: CloudAiProvider; apiKey: string } {
   try {
-    if (!localStorage.getItem(PROVIDER_MIGRATED_KEY)) {
-      localStorage.setItem(PROVIDER_MIGRATED_KEY, '1');
-      if (localStorage.getItem(PROVIDER_STORAGE) === 'local-siglip') {
-        localStorage.setItem(PROVIDER_STORAGE, 'cloud-proxy');
-      }
-    }
-    const raw = localStorage.getItem(PROVIDER_STORAGE);
-    const provider: CloudAiProvider =
-      raw === 'cloud-proxy' ||
-      raw === 'gemini' ||
-      raw === 'groq' ||
-      raw === 'openrouter' ||
-      raw === 'local-siglip'
-        ? raw
-        : 'cloud-proxy';
-    const apiKey =
-      provider === 'gemini' || provider === 'groq' || provider === 'openrouter'
-        ? localStorage.getItem(`${KEY_STORAGE_PREFIX}${provider}`) || ''
-        : '';
-    return { provider, apiKey };
+    return { provider: 'gemini', apiKey: localStorage.getItem(KEY_STORAGE) || '' };
   } catch {
-    return { provider: 'cloud-proxy', apiKey: '' };
+    return { provider: 'gemini', apiKey: '' };
   }
 }
 
-export function saveAiConfig(provider: CloudAiProvider, apiKey?: string): void {
+export function saveAiConfig(_provider: CloudAiProvider, apiKey?: string): void {
   try {
-    localStorage.setItem(PROVIDER_STORAGE, provider);
-    if (
-      apiKey !== undefined &&
-      (provider === 'gemini' || provider === 'groq' || provider === 'openrouter')
-    ) {
-      const cleaned = apiKey.trim();
-      if (cleaned) {
-        localStorage.setItem(`${KEY_STORAGE_PREFIX}${provider}`, cleaned);
-      } else {
-        localStorage.removeItem(`${KEY_STORAGE_PREFIX}${provider}`);
-      }
-    }
+    if (apiKey === undefined) return;
+    const cleaned = apiKey.trim();
+    if (cleaned) localStorage.setItem(KEY_STORAGE, cleaned);
+    else localStorage.removeItem(KEY_STORAGE);
   } catch {
     // ignore storage errors
   }
@@ -428,7 +399,7 @@ const VISION_JSON_PROMPT = [
 ].join('\n');
 
 async function analyzeWithCloudVlm(params: {
-  provider: 'gemini' | 'groq' | 'openrouter';
+  provider: 'gemini';
   apiKey: string;
   photoDataUrl: string;
   donorSource: DonorSource;
@@ -467,45 +438,6 @@ async function analyzeWithCloudVlm(params: {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
     };
     rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  } else {
-    const isGroq = params.provider === 'groq';
-    providerId = isGroq ? 'groq-free' : 'openrouter-free';
-    modelLabel = isGroq
-      ? 'Groq Llama 4 Scout Vision'
-      : 'OpenRouter Gemma 3 27B Vision (Free)';
-    const endpoint = isGroq
-      ? 'https://api.groq.com/openai/v1/chat/completions'
-      : 'https://openrouter.ai/api/v1/chat/completions';
-    const modelName = isGroq
-      ? 'meta-llama/llama-4-scout-17b-16e-instruct'
-      : 'google/gemma-3-27b-it:free';
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${params.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: modelName,
-        temperature: 0.1,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: VISION_JSON_PROMPT },
-              { type: 'image_url', image_url: { url: params.photoDataUrl } },
-            ],
-          },
-        ],
-      }),
-    });
-    if (!res.ok) throw new Error(`${modelLabel} error ${res.status}`);
-    const data = (await res.json()) as {
-      choices?: { message?: { content?: string } }[];
-    };
-    rawText = data.choices?.[0]?.message?.content || '';
-  }
 
   const jsonMatch = rawText.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error('Model did not return structured JSON.');
@@ -945,53 +877,15 @@ export async function analyzeFoodPhotoQuality(params: {
   containerSealedConfirmed: boolean;
   onStatus?: (msg: string) => void;
 }): Promise<FoodQualityAnalysis> {
-  const { provider, apiKey } = getSavedAiConfig();
-
-  if (provider === 'cloud-proxy') {
-    params.onStatus?.('Checking food quality with Server AI ');
-    try {
-      return await analyzeWithCloudProxy({
-        photoDataUrl: params.photoDataUrl,
-        donorSource: params.donorSource,
-        keptTempControlled: params.keptTempControlled,
-      });
-    } catch {
-      params.onStatus?.('Server proxy unavailable — running built-in on-device Vision AI…');
-      return analyzeWithSiglipLocal(params);
-    }
+  const { apiKey } = getSavedAiConfig();
+  if (!apiKey) {
+    throw new Error('Add your Gemini API key to use food photo verification.');
   }
-
-  if (provider === 'gemini' || provider === 'groq' || provider === 'openrouter') {
-    if (!apiKey) {
-      throw new Error(
-        `Please paste your free ${provider} API key in AI settings (or switch to Instant Cloud AI Proxy).`
-      );
-    }
-    params.onStatus?.(`Analyzing food quality with ${provider} Vision AI (0 MB download)…`);
-    return analyzeWithCloudVlm({
-      provider,
-      apiKey,
-      photoDataUrl: params.photoDataUrl,
-      donorSource: params.donorSource,
-    });
-  }
-
-  if (provider === 'local-siglip') {
-    try {
-      return await analyzeWithSiglipLocal(params);
-    } catch (localError) {
-      params.onStatus?.('On-device AI unavailable — checking with Server AI…');
-      try {
-        return await analyzeWithCloudProxy({
-          photoDataUrl: params.photoDataUrl,
-          donorSource: params.donorSource,
-          keptTempControlled: params.keptTempControlled,
-        });
-      } catch {
-        throw localError;
-      }
-    }
-  }
-
-  return analyzeWithSiglipLocal(params);
+  params.onStatus?.('Analyzing food quality with Gemini 2.5 Flash Vision…');
+  return analyzeWithCloudVlm({
+    provider: 'gemini',
+    apiKey,
+    photoDataUrl: params.photoDataUrl,
+    donorSource: params.donorSource,
+  });
 }
