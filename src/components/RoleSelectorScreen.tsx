@@ -1,285 +1,707 @@
-import { ArrowRight, Leaf, Heart, Users, GlobeHemisphereWest } from '@phosphor-icons/react';
-import type { Language } from '../types';
-import type { UserAccount } from '../logic/auth';
-import { useLanguageCopy } from '../logic/languageContext';
+import React, { useState } from 'react';
+import {
+  Home,
+  Info,
+  Trophy,
+  BarChart2,
+  Globe,
+  ChevronDown,
+  User,
+  SlidersHorizontal,
+  Leaf,
+  Heart,
+  ArrowRight,
+  Play,
+  Users,
+} from 'lucide-react';
 
-export type OperationalRole = 'donor' | 'volunteer' | 'hub' | 'neighbour';
+export type UserRole = 'donor' | 'volunteer' | 'hub' | 'recipient';
 
-interface RoleSelectorScreenProps {
-  currentUser: UserAccount;
-  unreadVolunteerAlerts: number;
-  unreadReceiverAlerts: number;
-  pendingHubAlerts: number;
-  impactStats: { meals: number; people: number; hours: number };
-  onSelectRole: (role: OperationalRole) => void;
-  onOpenAuth: () => void;
-  onOpenCommunity: () => void;
-  onOpenLeaderboard: () => void;
+export interface RoleSelectorScreenProps {
+  onSelectRole?: (role: UserRole) => void;
+  onNavigate?: (tab: string) => void;
+  onOpenAbout?: () => void;
+  onOpenLeaderboard?: () => void;
+  onOpenImpact?: () => void;
+  onOpenSettings?: () => void;
+  onOpenHowItWorks?: () => void;
+  guestId?: string;
+  currentUser?: { name?: string; id?: string } | null;
+  language?: string;
+  onLanguageChange?: (lang: string) => void;
+  stats?: {
+    mealsShared: number;
+    peopleHelped: number;
+    volunteerHours: number;
+  };
 }
 
-const HOME_COPY: Record<Language, {
-  eyebrow: string;
-  title: string;
-  accent: string;
-  description: string;
-  start: string;
-  how: string;
-  actionsHeading: string;
-  impactHeading: string;
-  impactButton: string;
-  stats: [string, string, string];
-  tasks: Record<OperationalRole, { label: string; description: string }>;
-}> = {
-  en: {
-    eyebrow: 'A Zero Food Waste Community',
-    title: 'Good Food Deserves a Second',
-    accent: 'Chance',
-    description: 'Share surplus food, help those in need, and build a hunger-free community together.',
-    start: 'Get Started',
-    how: 'Watch How It Works',
-    actionsHeading: 'Choose how you want to help',
-    impactHeading: 'Small gestures. Big impact.',
-    impactButton: 'View Community Impact',
-    stats: ['Meals Shared', 'People Helped', 'Volunteer Hours'],
-    tasks: {
-      donor: { label: 'Share Food', description: 'Donate your surplus food' },
-      volunteer: { label: 'Deliver Food', description: 'Be a volunteer' },
-      hub: { label: 'Help at a Hub', description: 'Verify & distribute' },
-      neighbour: { label: 'Find a Meal', description: 'Get food near you' },
-    },
-  },
-  si: {
-    eyebrow: 'ආහාර නාස්තියෙන් තොර ප්‍රජාවක්',
-    title: 'හොඳ ආහාරයට තවත්',
-    accent: 'අවස්ථාවක්',
-    description: 'ඉතිරි ආහාර බෙදාගෙන, අවශ්‍ය අයට උදව් කර, කුසගින්නෙන් තොර ප්‍රජාවක් ගොඩනඟමු.',
-    start: 'ආරම්භ කරන්න',
-    how: 'ක්‍රියා කරන ආකාරය',
-    actionsHeading: 'ඔබට උදව් කළ හැකි ආකාරය තෝරන්න',
-    impactHeading: 'කුඩා ක්‍රියාවක්. විශාල බලපෑමක්.',
-    impactButton: 'ප්‍රජා බලපෑම බලන්න',
-    stats: ['බෙදාදුන් ආහාර', 'උදව් ලැබූ අය', 'ස්වේච්ඡා පැය'],
-    tasks: {
-      donor: { label: 'ආහාර බෙදා දෙන්න', description: 'අමතර ආහාර පරිත්‍යාග කරන්න' },
-      volunteer: { label: 'ආහාර ගෙන යන්න', description: 'ස්වේච්ඡා සේවකයෙකු වන්න' },
-      hub: { label: 'මධ්‍යස්ථානයේ උදව් කරන්න', description: 'පරීක්ෂා කර බෙදා දෙන්න' },
-      neighbour: { label: 'ආහාර සොයන්න', description: 'ඔබ අසල ආහාර සොයන්න' },
-    },
-  },
-  ta: {
-    eyebrow: 'உணவு வீணாவதைத் தடுக்கும் சமூகம்',
-    title: 'நல்ல உணவுக்கு இன்னொரு',
-    accent: 'வாய்ப்பு',
-    description: 'மீதமுள்ள உணவைப் பகிர்ந்து, தேவைப்படுவோருக்கு உதவி, பசியில்லா சமூகத்தை உருவாக்குவோம்.',
-    start: 'தொடங்குங்கள்',
-    how: 'எப்படிச் செயல்படுகிறது',
-    actionsHeading: 'நீங்கள் உதவ விரும்பும் வழியைத் தேர்ந்தெடுக்கவும்',
-    impactHeading: 'சிறிய செயல். பெரிய தாக்கம்.',
-    impactButton: 'சமூகத் தாக்கத்தைப் பாருங்கள்',
-    stats: ['பகிர்ந்த உணவு', 'உதவி பெற்றோர்', 'தன்னார்வ நேரம்'],
-    tasks: {
-      donor: { label: 'உணவைப் பகிருங்கள்', description: 'கூடுதல் உணவை நன்கொடையாக வழங்குங்கள்' },
-      volunteer: { label: 'உணவைக் கொண்டு செல்லுங்கள்', description: 'தன்னார்வலராகுங்கள்' },
-      hub: { label: 'மையத்தில் உதவுங்கள்', description: 'சரிபார்த்து விநியோகியுங்கள்' },
-      neighbour: { label: 'உணவு தேடுங்கள்', description: 'அருகிலுள்ள உணவைக் கண்டறியுங்கள்' },
-    },
-  },
-};
+/* ============================================================================
+   CUSTOM VECTOR ILLUSTRATIONS (Pixel-matched to reference)
+   ============================================================================ */
 
-function ActionArt({ role }: { role: OperationalRole }) {
-  if (role === 'donor') return (
-    <svg viewBox="0 0 220 104" className="h-[102px] w-full" role="img" aria-label="Hands offering a food parcel">
-      <ellipse cx="111" cy="91" rx="65" ry="7" fill="#b7d4a0" opacity=".35"/>
-      <path d="M43 68c-10-7-17-7-22 0l-7 9c-3 4 1 9 6 7l19-10 15 13h35L71 68Z" fill="#d89a68"/>
-      <path d="M177 68c10-7 17-7 22 0l7 9c3 4-1 9-6 7l-19-10-15 13h-35l18-19Z" fill="#d89a68"/>
-      <path d="M54 42h111l-10 46H64Z" fill="#d9a45f" stroke="#9a6735" strokeWidth="2"/>
-      <path d="m54 42 29-22h53l29 22-55 13Z" fill="#f0c17a" stroke="#9a6735" strokeWidth="2"/>
-      <path d="m83 20 28 35 25-35" fill="#e8b66e" stroke="#9a6735" strokeWidth="2"/>
-      <path d="M105 17c-3-13 7-17 17-11-1 10-7 14-17 11Z" fill="#3c8b4e"/>
-      <path d="M111 16c0-8 8-13 16-12" fill="none" stroke="#276c3b" strokeWidth="2"/>
-      <path d="M33 24 25 14m-1 27-13-2m166-15 9-11m1 30 13-3" stroke="#70a54d" strokeWidth="3" strokeLinecap="round"/>
-    </svg>
-  );
-  if (role === 'volunteer') return (
-    <svg viewBox="0 0 220 104" className="h-[92px] w-full" role="img" aria-label="Volunteer delivering a food parcel by bicycle">
-      <ellipse cx="112" cy="91" rx="76" ry="7" fill="#e9c69e" opacity=".4"/>
-      <circle cx="64" cy="76" r="20" fill="none" stroke="#244c37" strokeWidth="4"/>
-      <circle cx="165" cy="76" r="20" fill="none" stroke="#244c37" strokeWidth="4"/>
-      <path d="m64 76 28-38 28 38H64l18-27h49l34 27-24-39" fill="none" stroke="#28754a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="m93 38 18-5m-24 0 10 5" stroke="#244c37" strokeWidth="3" strokeLinecap="round"/>
-      <path d="M112 29c-1-12 7-18 17-15 8 3 8 13 2 19l-10 4Z" fill="#e5a46f"/>
-      <path d="m115 32 20 9-9 19-19-12Z" fill="#247b4a"/>
-      <path d="m124 47 22 9-7 8-22-8" fill="#e7a16a"/>
-      <path d="m111 60-13 16m20-14 17 14" stroke="#244c37" strokeWidth="6" strokeLinecap="round"/>
-      <rect x="143" y="20" width="30" height="24" rx="4" fill="#78ad43" stroke="#2c7144" strokeWidth="2"/>
-      <path d="M150 27h16v10h-16z" fill="#f7f3df"/>
-      <path d="m156 30 4 4 4-4" stroke="#2c7144" strokeWidth="2" fill="none"/>
-      <path d="m184 13 7-8m-3 21 12-1" stroke="#ef8b24" strokeWidth="3" strokeLinecap="round"/>
-    </svg>
-  );
-  if (role === 'hub') return (
-    <svg viewBox="0 0 220 104" className="h-[92px] w-full" role="img" aria-label="Community food hub building">
-      <ellipse cx="110" cy="91" rx="77" ry="7" fill="#a8c5b1" opacity=".35"/>
-      <path d="M39 45 110 12l72 33v43H39Z" fill="#f5f1df" stroke="#527c58" strokeWidth="2.5" strokeLinejoin="round"/>
-      <path d="m29 47 81-39 81 39" fill="none" stroke="#2c7447" strokeWidth="7" strokeLinejoin="round"/>
-      <path d="M88 88V57h43v31" fill="#9bc28a" stroke="#527c58" strokeWidth="2"/>
-      <path d="M49 57h27v20H49zm96 0h27v20h-27z" fill="#b8d9cf" stroke="#527c58" strokeWidth="2"/>
-      <path d="M101 68h17" stroke="#527c58" strokeWidth="2"/>
-      <circle cx="110" cy="34" r="10" fill="#eaf4dd" stroke="#527c58" strokeWidth="2"/>
-      <path d="M110 40c-7-8-1-13 5-13-1 6-2 10-5 13Z" fill="#39864e"/>
-      <path d="M110 40c-7-1-10-5-9-9 5 1 8 4 9 9Z" fill="#78a94c"/>
-      <path d="M22 88h176" stroke="#73977a" strokeWidth="3" strokeLinecap="round"/>
-    </svg>
-  );
-  return (
-    <svg viewBox="0 0 220 104" className="h-[92px] w-full" role="img" aria-label="A bowl of freshly prepared food">
-      <ellipse cx="111" cy="87" rx="68" ry="8" fill="#d7d69a" opacity=".45"/>
-      <path d="M47 45c3 34 27 48 64 48s61-14 64-48Z" fill="#fff8df" stroke="#c5b779" strokeWidth="3"/>
-      <ellipse cx="111" cy="45" rx="64" ry="24" fill="#f5e8c5" stroke="#c5b779" strokeWidth="3"/>
-      <ellipse cx="111" cy="43" rx="51" ry="17" fill="#e6b24d"/>
-      <path d="M77 43c7-13 16-14 23-5 7-12 21-9 22 2 11-8 24-2 23 8-20 8-48 8-68-5Z" fill="#4c974b"/>
-      <path d="M91 38c9-12 20-11 27-1 8-9 18-7 23 1-16 9-34 9-50 0Z" fill="#f0a22c"/>
-      <circle cx="94" cy="48" r="5" fill="#d95e28"/><circle cx="130" cy="39" r="5" fill="#d95e28"/>
-      <path d="M79 26c-5-10 3-17 11-12m43 9c4-10 13-10 17-3" stroke="#69a34c" strokeWidth="3" fill="none" strokeLinecap="round"/>
-    </svg>
-  );
-}
+const BrandLogoSVG = () => (
+  <svg viewBox="0 0 48 48" className="w-11 h-11 shrink-0 rounded-xl overflow-hidden shadow-xs">
+    <defs>
+      <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#65B741" />
+        <stop offset="100%" stopColor="#1B5E3A" />
+      </linearGradient>
+    </defs>
+    <rect width="48" height="48" rx="12" fill="url(#logoBg)" />
+    {/* Warm orange/yellow accent swooshes */}
+    <path d="M0 32 C12 28, 22 36, 30 48 L0 48 Z" fill="#F58220" />
+    <path d="M16 48 C22 38, 34 34, 48 38 L48 48 Z" fill="#FBB03B" opacity="0.9" />
+    {/* Stylized white bowl / leaf relay */}
+    <path d="M12 24 C12 31, 36 31, 36 24 Z" fill="#FFFFFF" />
+    <path
+      d="M23 22 C23 15, 31 12, 35 14 C34 20, 28 23, 23 22 Z"
+      fill="#D9F2B4"
+    />
+    <path
+      d="M16 19 C19 16, 23 17, 24 21"
+      stroke="#FFFFFF"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      fill="none"
+    />
+  </svg>
+);
+
+const ShareFoodIllustration = () => (
+  <svg viewBox="0 0 220 115" className="w-48 h-26 mx-auto overflow-visible">
+    {/* Radiating motion lines */}
+    <g stroke="#1B5E3A" strokeWidth="2.2" strokeLinecap="round">
+      <line x1="78" y1="22" x2="70" y2="12" />
+      <line x1="65" y1="30" x2="54" y2="26" />
+      <line x1="142" y1="22" x2="150" y2="12" />
+      <line x1="155" y1="30" x2="166" y2="26" />
+    </g>
+    {/* Left Hand */}
+    <path
+      d="M24 64 L62 66 C70 66, 76 70, 82 75 L76 83 C66 81, 56 80, 44 79 L24 77 Z"
+      fill="#E89B6C"
+    />
+    <path
+      d="M58 66 C65 65, 72 67, 77 70"
+      stroke="#C97A4B"
+      strokeWidth="1.5"
+      fill="none"
+    />
+    {/* Right Hand */}
+    <path
+      d="M196 64 L158 66 C150 66, 144 70, 138 75 L144 83 C154 81, 164 80, 176 79 L196 77 Z"
+      fill="#E89B6C"
+    />
+    {/* Cardboard Box - Top Flaps & Body */}
+    <polygon points="110,10 152,22 110,36 68,22" fill="#E3B376" stroke="#8C5828" strokeWidth="1.2" />
+    <polygon points="68,22 110,36 110,76 68,60" fill="#D49B54" stroke="#8C5828" strokeWidth="1.2" />
+    <polygon points="152,22 110,36 110,76 152,60" fill="#C2863E" stroke="#8C5828" strokeWidth="1.2" />
+    {/* Box Tape */}
+    <polygon points="89,16 131,29 124,32 82,19" fill="#F3D5A5" opacity="0.85" />
+    {/* Front supporting fingers */}
+    <path
+      d="M72 72 C78 70, 88 73, 92 78 C86 82, 76 81, 70 77 Z"
+      fill="#F0A87B"
+      stroke="#C97A4B"
+      strokeWidth="1"
+    />
+    <path
+      d="M148 72 C142 70, 132 73, 128 78 C134 82, 144 81, 150 77 Z"
+      fill="#F0A87B"
+      stroke="#C97A4B"
+      strokeWidth="1"
+    />
+  </svg>
+);
+
+const DeliverFoodIllustration = () => (
+  <svg viewBox="0 0 220 115" className="w-48 h-26 mx-auto overflow-visible">
+    {/* Speed lines behind */}
+    <g stroke="#D97724" strokeWidth="2" strokeLinecap="round" opacity="0.75">
+      <line x1="36" y1="58" x2="54" y2="58" />
+      <line x1="28" y1="68" x2="50" y2="68" />
+      <line x1="42" y1="78" x2="56" y2="78" />
+    </g>
+    {/* Spark lines front right */}
+    <g stroke="#D97724" strokeWidth="2" strokeLinecap="round">
+      <line x1="164" y1="22" x2="170" y2="12" />
+      <line x1="171" y1="27" x2="180" y2="20" />
+      <line x1="174" y1="34" x2="184" y2="32" />
+    </g>
+    {/* Shadow under scooter */}
+    <ellipse cx="115" cy="96" rx="54" ry="5" fill="#E5C8A8" />
+    {/* Wheels */}
+    <g>
+      <circle cx="78" cy="83" r="13" fill="#263238" />
+      <circle cx="78" cy="83" r="6" fill="#CFD8DC" />
+      <circle cx="152" cy="83" r="13" fill="#263238" />
+      <circle cx="152" cy="83" r="6" fill="#CFD8DC" />
+    </g>
+    {/* Delivery Box on Back */}
+    <rect x="57" y="42" width="28" height="26" rx="3" fill="#2E7D32" stroke="#1B5E20" strokeWidth="1.5" />
+    {/* Leaf icon on delivery box */}
+    <path d="M67 57 C67 51, 74 49, 77 51 C76 56, 71 58, 67 57 Z" fill="#A5D6A7" />
+    {/* Scooter Body */}
+    <path
+      d="M64 76 L92 76 L104 84 L132 84 L142 54 L132 42 L124 42 L128 56 L116 74 L94 74 L86 68 L64 68 Z"
+      fill="#F59E0B"
+      stroke="#B45309"
+      strokeWidth="1.2"
+    />
+    {/* Front Fender */}
+    <path d="M138 78 C144 68, 158 68, 162 78 Z" fill="#F59E0B" stroke="#B45309" strokeWidth="1.2" />
+    {/* Rider Legs & Pants */}
+    <path d="M102 56 L118 58 L122 80 L113 80 L110 65 L98 63 Z" fill="#2E4053" />
+    {/* Rider Torso (Green Jacket) */}
+    <path d="M98 34 L112 34 L116 57 L96 57 Z" fill="#388E3C" />
+    {/* Rider Arm */}
+    <path d="M108 38 L131 46 L129 51 L105 44 Z" fill="#4CAF50" />
+    {/* Rider Head & Cap */}
+    <circle cx="106" cy="24" r="7" fill="#E89B6C" />
+    <path d="M99 22 C99 16, 113 16, 113 22 L119 23 L99 23 Z" fill="#2E7D32" />
+  </svg>
+);
+
+const HelpAtHubIllustration = () => (
+  <svg viewBox="0 0 220 115" className="w-48 h-26 mx-auto overflow-visible">
+    {/* Ground Base */}
+    <rect x="28" y="92" width="164" height="5" rx="2.5" fill="#90A4AE" />
+    {/* Left & Right Trees */}
+    <g>
+      <rect x="42" y="78" width="4" height="14" fill="#6D4C41" />
+      <circle cx="44" cy="70" r="11" fill="#66BB6A" />
+      <rect x="174" y="78" width="4" height="14" fill="#6D4C41" />
+      <circle cx="176" cy="70" r="11" fill="#66BB6A" />
+    </g>
+    {/* Main Building Walls */}
+    <rect x="54" y="46" width="112" height="46" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1.2" />
+    {/* Roof */}
+    <polygon points="48,47 110,16 172,47" fill="#455A64" />
+    <polygon points="55,47 110,20 165,47" fill="#546E7A" />
+    {/* Center Gable */}
+    <polygon points="88,47 110,27 132,47" fill="#ECEFF1" stroke="#455A64" strokeWidth="2" />
+    {/* Green Heart-Leaf Emblem in Gable */}
+    <circle cx="110" cy="40" r="8" fill="#1B5E3A" />
+    <path d="M107 42 C107 38, 112 36, 114 38 C113 41, 110 43, 107 42 Z" fill="#A5D6A7" />
+    {/* Center Wooden Double Door */}
+    <rect x="99" y="64" width="22" height="28" fill="#8D6E63" stroke="#5D4037" strokeWidth="1.2" />
+    <line x1="110" y1="64" x2="110" y2="92" stroke="#5D4037" strokeWidth="1.2" />
+    {/* Windows (2 left, 2 right) */}
+    {[62, 79, 129, 146].map((wx) => (
+      <g key={wx}>
+        <rect x={wx} y="63" width="12" height="14" fill="#B3E5FC" stroke="#546E7A" strokeWidth="1.2" />
+        <line x1={wx + 6} y1="63" x2={wx + 6} y2="77" stroke="#546E7A" strokeWidth="1" />
+        <line x1={wx} y1="70" x2={wx + 12} y2="70" stroke="#546E7A" strokeWidth="1" />
+        {/* Window flower box */}
+        <rect x={wx - 1} y="77" width="14" height="4" rx="1" fill="#4CAF50" />
+      </g>
+    ))}
+  </svg>
+);
+
+const FindMealIllustration = () => (
+  <svg viewBox="0 0 220 115" className="w-48 h-26 mx-auto overflow-visible">
+    {/* Shadow */}
+    <ellipse cx="110" cy="94" rx="46" ry="6" fill="#DCE7C8" />
+    {/* Background leafy herbs */}
+    <path d="M66 44 C56 32, 62 22, 74 34 Z" fill="#689F38" />
+    <path d="M76 38 C70 24, 80 18, 86 32 Z" fill="#8BC34A" />
+    <path d="M154 44 C164 32, 158 22, 146 34 Z" fill="#689F38" />
+    <path d="M144 38 C150 24, 140 18, 134 32 Z" fill="#8BC34A" />
+    {/* Golden Curry / Stew Mound */}
+    <path d="M66 48 C72 26, 148 26, 154 48 Z" fill="#E67E22" />
+    {/* Curry chunks & veggies */}
+    <circle cx="92" cy="40" r="8" fill="#F39C12" />
+    <circle cx="112" cy="36" r="9" fill="#D35400" />
+    <circle cx="130" cy="41" r="7" fill="#F1C40F" />
+    <circle cx="80" cy="44" r="6" fill="#E74C3C" />
+    <circle cx="122" cy="45" r="6" fill="#27AE60" />
+    <circle cx="102" cy="44" r="6" fill="#2ECC71" />
+    {/* White Ceramic Bowl */}
+    <path
+      d="M62 48 L158 48 C155 78, 134 90, 110 90 C86 90, 65 78, 62 48 Z"
+      fill="#F8FAFC"
+      stroke="#CBD5E1"
+      strokeWidth="1.5"
+    />
+    {/* Bowl Rim & Subtle Shading */}
+    <ellipse cx="110" cy="48" rx="48" ry="6" fill="none" stroke="#E2E8F0" strokeWidth="2" />
+    <path d="M88 90 L132 90 L128 94 L92 94 Z" fill="#E2E8F0" />
+  </svg>
+);
+
+/* ============================================================================
+   MAIN COMPONENT (Named + Default Export)
+   ============================================================================ */
 
 export function RoleSelectorScreen({
-  currentUser,
-  unreadVolunteerAlerts,
-  unreadReceiverAlerts,
-  pendingHubAlerts,
-  impactStats,
   onSelectRole,
-  onOpenAuth,
-  onOpenCommunity,
+  onNavigate,
+  onOpenAbout,
   onOpenLeaderboard,
+  onOpenImpact,
+  onOpenSettings,
+  onOpenHowItWorks,
+  guestId,
+  currentUser,
+  language,
+  onLanguageChange,
+  stats = {
+    mealsShared: 0,
+    peopleHelped: 0,
+    volunteerHours: 0,
+  },
 }: RoleSelectorScreenProps) {
-  const { language, copy } = useLanguageCopy();
-  const home = HOME_COPY[language];
-  const alerts: Record<OperationalRole, number> = {
-    donor: 0,
-    volunteer: unreadVolunteerAlerts,
-    hub: pendingHubAlerts,
-    neighbour: unreadReceiverAlerts,
+  const [activeNav, setActiveNav] = useState<'Home' | 'About' | 'Leaderboard' | 'Impact'>('Home');
+  const [internalLang, setInternalLang] = useState<'EN' | 'SI' | 'TA'>('EN');
+  const [showLangMenu, setShowLangMenu] = useState(false);
+
+  const displayLang = (language?.toUpperCase() as 'EN' | 'SI' | 'TA') || internalLang;
+  const displayGuest = currentUser?.name || guestId || 'Guest #3570';
+
+  const handleNavClick = (tab: 'Home' | 'About' | 'Leaderboard' | 'Impact') => {
+    setActiveNav(tab);
+    onNavigate?.(tab.toLowerCase());
+    if (tab === 'About') onOpenAbout?.();
+    if (tab === 'Leaderboard') onOpenLeaderboard?.();
+    if (tab === 'Impact') onOpenImpact?.();
   };
-  const roles = [
-    { id: 'donor' as const, tone: 'donor', arrow: 'green' },
-    { id: 'volunteer' as const, tone: 'volunteer', arrow: 'orange' },
-    { id: 'hub' as const, tone: 'hub', arrow: 'blue' },
-    { id: 'neighbour' as const, tone: 'neighbour', arrow: 'lime' },
+
+  const handleLangSelect = (code: 'EN' | 'SI' | 'TA') => {
+    setInternalLang(code);
+    onLanguageChange?.(code.toLowerCase());
+    setShowLangMenu(false);
+  };
+
+  const roleCards: Array<{
+    id: UserRole;
+    title: string;
+    subtitle: string;
+    bgClass: string;
+    hoverBgClass: string;
+    btnBgClass: string;
+    Illustration: React.FC;
+  }> = [
+    {
+      id: 'donor',
+      title: 'Share Food',
+      subtitle: 'Donate your surplus food',
+      bgClass: 'bg-[#E3F3DF]',
+      hoverBgClass: 'hover:bg-[#d8eed2]',
+      btnBgClass: 'bg-[#195E38] hover:bg-[#13492b]',
+      Illustration: ShareFoodIllustration,
+    },
+    {
+      id: 'volunteer',
+      title: 'Deliver Food',
+      subtitle: 'Be a volunteer',
+      bgClass: 'bg-[#FBEAD8]',
+      hoverBgClass: 'hover:bg-[#f7e0c7]',
+      btnBgClass: 'bg-[#F08A24] hover:bg-[#d97716]',
+      Illustration: DeliverFoodIllustration,
+    },
+    {
+      id: 'hub',
+      title: 'Help at a Hub',
+      subtitle: 'Verify & distribute',
+      bgClass: 'bg-[#E6ECFB]',
+      hoverBgClass: 'hover:bg-[#d8e2f8]',
+      btnBgClass: 'bg-[#5B45F8] hover:bg-[#4934e0]',
+      Illustration: HelpAtHubIllustration,
+    },
+    {
+      id: 'recipient',
+      title: 'Find a Meal',
+      subtitle: 'Get food near you',
+      bgClass: 'bg-[#EEF6D8]',
+      hoverBgClass: 'hover:bg-[#e4f0c5]',
+      btnBgClass: 'bg-[#7FB414] hover:bg-[#6c9b0f]',
+      Illustration: FindMealIllustration,
+    },
   ];
-  const number = (n: number) => n.toLocaleString(language === 'si' ? 'si-LK' : language === 'ta' ? 'ta-LK' : 'en-US');
 
   return (
-    <section aria-labelledby="home-heading" className="pr-home space-y-5 sm:space-y-[30px]">
-      <section id="home-about" className="pr-home-hero relative grid items-center gap-5 lg:grid-cols-[0.87fr_1.13fr] xl:gap-5">
-        <div className="pr-home-copy relative z-10 order-2 space-y-3 lg:order-1">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#e5f1d7] px-3 py-1.5 text-[11px] font-semibold tracking-wide text-[#245b38]">
-            <Leaf size={14} weight="fill" aria-hidden="true" />
-            {home.eyebrow}
-          </span>
-          <h1 id="home-heading" className="max-w-[570px] font-display text-[2.6rem] font-bold leading-[0.98] tracking-[-0.045em] text-[#073e2c] sm:text-5xl xl:text-[3.55rem]">
-            {home.title}{' '}
-            <span className="relative inline-block text-[#f47b16]">
-              {home.accent}
-              <span className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-[#f47b16]" aria-hidden="true" />
+    <div
+      className="min-h-screen w-full bg-[#FBF9F4] text-[#172B21] flex flex-col justify-between selection:bg-[#195E38] selection:text-white"
+      style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
+    >
+      {/* =====================================================================
+          TOP NAVIGATION BAR
+         ===================================================================== */}
+      <header className="w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
+        {/* Left: Logo + Brand Title */}
+        <div
+          onClick={() => handleNavClick('Home')}
+          className="flex items-center gap-3 cursor-pointer select-none"
+        >
+          <BrandLogoSVG />
+          <div className="flex flex-col">
+            <div className="text-[22px] leading-tight font-extrabold tracking-tight">
+              <span className="text-[#195E38]">Plate </span>
+              <span className="text-[#F08A24]">Relay</span>
+            </div>
+            <span className="text-[11.5px] font-medium text-[#5C6B63] tracking-wide">
+              Share • Care • Nourish
             </span>
-          </h1>
-          <p className="max-w-[390px] text-[14px] leading-[1.45] text-[#536057] sm:text-[15px]">
-            {home.description}
-          </p>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button type="button" onClick={() => onSelectRole('donor')} className="pr-btn inline-flex min-h-11 items-center gap-2 rounded-full bg-[#075b37] px-5 text-sm font-semibold text-white shadow-[0_7px_18px_-9px_rgba(7,91,55,.65)] transition hover:-translate-y-0.5 hover:bg-[#06492e]">
-              <Heart size={16} weight="fill" aria-hidden="true" />
-              {home.start}
-              <ArrowRight size={16} weight="bold" aria-hidden="true" />
-            </button>
-            <a href="#home-impact" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs font-semibold text-[#263c2e] hover:bg-white/60">
-              <span className="grid size-8 place-items-center rounded-full border border-[#e6dfca] bg-white/70 text-[#245b38]">▶</span>
-              {home.how}
-            </a>
           </div>
         </div>
 
-        <div className="pr-home-photo relative order-1 min-h-[210px] overflow-hidden rounded-[34%_2rem_34%_2rem] bg-[#d8d0a6] lg:order-2 lg:min-h-[358px]">
-          <img
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1500&q=90"
-            alt="A freshly prepared meal with rice and vegetables, ready to be shared"
-            className="absolute inset-0 h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#173e2c]/10 via-transparent to-[#173e2c]/20" />
-          <div className="absolute right-5 top-5 max-w-[150px] rotate-[-5deg] text-right font-display text-xl font-semibold italic leading-tight text-white drop-shadow-[0_2px_6px_rgba(0,0,0,.55)] sm:right-7 sm:top-8">
-            Together<br/>for a kinder<br/>community
-            <span className="block text-3xl leading-none">♡</span>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="home-actions-heading" className="space-y-3">
-        <h2 id="home-actions-heading" className="sr-only">{home.actionsHeading}</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {roles.map(({ id, tone, arrow }) => {
-            const task = home.tasks[id];
-            const preferred = !currentUser.isGuest && currentUser.preferredRole === id;
-            const alertCount = alerts[id];
+        {/* Center: Navigation Links */}
+        <nav className="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-center gap-1 sm:gap-2 overflow-x-auto py-1">
+          {[
+            { id: 'Home' as const, icon: Home, label: 'Home' },
+            { id: 'About' as const, icon: Info, label: 'About' },
+            { id: 'Leaderboard' as const, icon: Trophy, label: 'Leaderboard' },
+            { id: 'Impact' as const, icon: BarChart2, label: 'Impact' },
+          ].map(({ id, icon: Icon, label }) => {
+            const isActive = activeNav === id;
             return (
               <button
                 key={id}
-                type="button"
-                onClick={() => onSelectRole(id)}
-                className={`pr-home-action pr-home-action--${tone} group relative flex min-h-[166px] flex-col items-stretch overflow-hidden rounded-[19px] border border-white/65 px-4 pb-3 pt-1 text-left shadow-[0_7px_18px_-12px_rgba(46,68,38,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_22px_-12px_rgba(46,68,38,.42)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17613d]`}
-                aria-label={`${task.label}. ${task.description}`}
+                onClick={() => handleNavClick(id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#195E38] text-white shadow-xs'
+                    : 'text-[#33443B] hover:bg-[#EFECE4]'
+                }`}
               >
-                <div className="flex h-[105px] items-center justify-center">
-                  <ActionArt role={id} />
-                </div>
-                <span className="flex items-center justify-between gap-2">
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-bold leading-tight text-[#123d2d]">{task.label}</span>
-                    <span className="mt-0.5 block text-[11px] leading-tight text-[#526052]">{task.description}</span>
-                    {(preferred || alertCount > 0) && <span className="mt-1 block text-[10px] font-semibold text-[#17613d]">{preferred ? copy.roles.yourRoleTag : ''}{preferred && alertCount > 0 ? ' · ' : ''}{alertCount > 0 ? `${alertCount} ${copy.roles.newAlertSuffix}` : ''}</span>}
-                  </span>
-                  <span className={`grid size-8 shrink-0 place-items-center rounded-full text-white shadow-sm transition group-hover:translate-x-0.5 ${arrow === 'orange' ? 'bg-[#ff790e]' : arrow === 'blue' ? 'bg-[#4030d9]' : arrow === 'lime' ? 'bg-[#789414]' : 'bg-[#08603a]'}`}>
-                    <ArrowRight size={17} weight="bold" aria-hidden="true" />
-                  </span>
-                </span>
+                <Icon className="w-4 h-4 stroke-[2.2]" />
+                <span>{label}</span>
               </button>
             );
           })}
-        </div>
-      </section>
+        </nav>
 
-      <section id="home-impact" aria-label="Plate Relay community impact" className="pr-home-impact grid items-center gap-4 rounded-[22px] border border-white/70 bg-white/55 px-5 py-4 shadow-[0_8px_22px_-18px_rgba(58,66,43,.35)] backdrop-blur-sm sm:grid-cols-[1fr_auto] sm:px-7">
-        <div className="grid grid-cols-3 gap-3 sm:gap-5">
-          <div className="flex items-center gap-2">
-            <Leaf className="hidden size-8 shrink-0 text-[#4e8a4d] sm:block" weight="fill" aria-hidden="true" />
-            <div><strong className="block text-lg font-bold leading-none text-[#16442f] sm:text-xl">{number(impactStats.meals)}</strong><span className="text-[10px] leading-tight text-[#586357] sm:text-[11px]">{home.stats[0]}</span></div>
+        {/* Right: Language, Guest Pill, Settings */}
+        <div className="order-2 lg:order-3 flex items-center gap-2.5 sm:gap-3">
+          {/* Language Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setShowLangMenu((prev) => !prev)}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13px] font-semibold text-[#2E3D35] hover:bg-[#EFECE4] transition-colors cursor-pointer"
+            >
+              <Globe className="w-4 h-4 text-[#4B5B53]" />
+              <span>{displayLang}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#4B5B53]" />
+            </button>
+            {showLangMenu && (
+              <div className="absolute right-0 mt-1.5 w-24 bg-white border border-[#E6E2D8] rounded-xl shadow-lg py-1 z-30">
+                {(['EN', 'SI', 'TA'] as const).map((code) => (
+                  <button
+                    key={code}
+                    onClick={() => handleLangSelect(code)}
+                    className={`w-full text-left px-3 py-1.5 text-xs font-semibold hover:bg-[#F5F2EA] ${
+                      displayLang === code ? 'text-[#195E38]' : 'text-[#33443B]'
+                    }`}
+                  >
+                    {code === 'EN' ? 'English' : code === 'SI' ? 'සිංහල' : 'தமிழ்'}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-2 border-l border-[#d8d5c8] pl-3 sm:pl-5">
-            <Users className="hidden size-8 shrink-0 text-[#668a4b] sm:block" weight="fill" aria-hidden="true" />
-            <div><strong className="block text-lg font-bold leading-none text-[#16442f] sm:text-xl">{number(impactStats.people)}</strong><span className="text-[10px] leading-tight text-[#586357] sm:text-[11px]">{home.stats[1]}</span></div>
+
+          {/* Guest Pill */}
+          <div className="flex items-center gap-2 bg-white border border-[#E6E2D8] px-3.5 py-1.5 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <span className="w-5 h-5 rounded-full bg-[#1F3A2E] text-white flex items-center justify-center">
+              <User className="w-3 h-3" />
+            </span>
+            <span className="text-[13px] font-semibold text-[#1F3A2E]">{displayGuest}</span>
           </div>
-          <div className="flex items-center gap-2 border-l border-[#d8d5c8] pl-3 sm:pl-5">
-            <GlobeHemisphereWest className="hidden size-8 shrink-0 text-[#4e8a4d] sm:block" weight="fill" aria-hidden="true" />
-            <div><strong className="block text-lg font-bold leading-none text-[#16442f] sm:text-xl">{number(impactStats.hours)}</strong><span className="text-[10px] leading-tight text-[#586357] sm:text-[11px]">{home.stats[2]}</span></div>
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-3 sm:justify-end">
-          <p className="hidden max-w-[170px] text-center font-display text-lg font-semibold italic leading-tight text-[#245b38] sm:block">Small gestures.<br/>Big impact.</p>
-          <button type="button" onClick={onOpenCommunity} className="pr-btn inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#075b37] px-4 text-[11px] font-semibold text-white shadow-md transition hover:bg-[#06492e]">
-            {home.impactButton}<ArrowRight size={14} weight="bold" aria-hidden="true"/>
+
+          {/* Settings Button */}
+          <button
+            onClick={() => {
+              onNavigate?.('settings');
+              onOpenSettings?.();
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13px] font-semibold text-[#2E3D35] hover:bg-[#EFECE4] transition-colors cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-[#4B5B53]" />
+            <span className="hidden sm:inline">Settings</span>
           </button>
         </div>
-      </section>
+      </header>
 
-      <div className="sr-only">
-        <button type="button" onClick={onOpenAuth}>{currentUser.isGuest ? copy.roles.signUpInBtn : copy.roles.myProfileBtn}</button>
-        <button type="button" onClick={onOpenLeaderboard}>{copy.roles.leaderboardBtn}</button>
-        <button type="button" onClick={onOpenCommunity}>{copy.roles.badgesBtn}</button>
-      </div>
-    </section>
+      {/* =====================================================================
+          MAIN CONTENT CONTAINER
+         ===================================================================== */}
+      <main className="w-full max-w-[1380px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-center gap-6">
+        {/* -------------------------------------------------------------------
+            HERO SECTION (2-Column Asymmetric Split)
+           ------------------------------------------------------------------- */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
+          {/* Left Copy Column (5 cols on lg) */}
+          <div className="lg:col-span-5 flex flex-col items-start">
+            {/* Pill Badge */}
+            <div className="inline-flex items-center gap-2 bg-[#E6F2E2] text-[#195E38] px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold mb-5">
+              <Leaf className="w-3.5 h-3.5 fill-[#4CAF50] text-[#195E38]" />
+              <span>A Zero Food Waste Community</span>
+            </div>
+
+            {/* Hero Headline */}
+            <h1 className="text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
+              <span className="block whitespace-nowrap">Good Food Deserves</span>
+              <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
+                <span>a Second</span>
+                <span className="relative inline-block text-[#F08A24]">
+                  Chance
+                  {/* Hand-drawn orange underline */}
+                  <svg
+                    viewBox="0 0 180 14"
+                    fill="none"
+                    className="absolute -bottom-2 left-0 w-full h-3 overflow-visible"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M3 9.5C52 3.5 126 3.5 177 9.5"
+                      stroke="#F08A24"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  {/* Three golden burst rays at top-right */}
+                  <svg
+                    viewBox="0 0 36 32"
+                    fill="none"
+                    className="w-8 h-7 absolute -top-9 -right-10 hidden sm:block"
+                  >
+                    <path
+                      d="M4 16 L12 4 M12 21 L25 11 M16 28 L31 25"
+                      stroke="#EAB308"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </span>
+            </h1>
+
+            {/* Hero Subtext */}
+            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.6] text-[#45564D] max-w-[440px] mb-7 font-normal">
+              Share surplus food, help those in need, and build a hunger-free
+              community together.
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                onClick={() => onSelectRole?.('donor')}
+                className="inline-flex items-center gap-2.5 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[14.5px] px-6 py-3.5 rounded-full shadow-[0_6px_16px_rgba(25,94,56,0.22)] transition-all cursor-pointer active:scale-[0.99]"
+              >
+                <Heart className="w-4 h-4 fill-white text-white" />
+                <span>Get Started</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.4]" />
+              </button>
+
+              <button
+                onClick={() => {
+                  onNavigate?.('how-it-works');
+                  onOpenHowItWorks?.();
+                }}
+                className="inline-flex items-center gap-3 text-[#1F3228] hover:text-[#195E38] font-semibold text-[14.5px] py-2 pr-3 rounded-full transition-colors cursor-pointer group"
+              >
+                <span className="w-10 h-10 rounded-full bg-white border border-[#E2DFD5] shadow-xs flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <Play className="w-3.5 h-3.5 fill-[#195E38] text-[#195E38] ml-0.5" />
+                </span>
+                <span>Watch How It Works</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Hero Image Container (7 cols on lg) */}
+          <div className="lg:col-span-7 relative">
+            <div className="relative w-full h-[270px] sm:h-[330px] lg:h-[345px] rounded-[28px] overflow-hidden shadow-[0_14px_34px_rgba(23,43,33,0.12)] bg-[#3D2B1F]">
+              {/* Traditional Banana Leaf Meal Photo */}
+              <img
+                src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1400&q=85"
+                alt="Traditional meal served on a fresh green banana leaf"
+                className="w-full h-full object-cover object-center scale-[1.01]"
+              />
+              {/* Subtle vignette on top-right so handwritten overlay pops */}
+              <div className="absolute inset-0 bg-gradient-to-bl from-black/55 via-black/10 to-transparent pointer-events-none" />
+
+              {/* Handwritten Overlay Badge (Top Right) */}
+              <div
+                className="absolute top-4 right-5 sm:top-6 sm:right-7 text-right select-none pointer-events-none transform -rotate-3"
+                style={{ fontFamily: "'Caveat', cursive" }}
+              >
+                <p className="text-white text-[22px] sm:text-[26px] leading-[1.05] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                  Together
+                  <br />
+                  for a kinder
+                  <br />
+                  community
+                </p>
+                {/* Curved white underline */}
+                <svg
+                  viewBox="0 0 110 12"
+                  fill="none"
+                  className="w-24 sm:w-28 h-3 ml-auto mt-0.5"
+                >
+                  <path
+                    d="M4 9 C38 3, 74 3, 106 7"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {/* Hand-drawn white heart */}
+                <svg
+                  viewBox="0 0 36 34"
+                  fill="none"
+                  className="w-7 h-7 sm:w-8 sm:h-8 ml-auto mr-1 mt-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
+                >
+                  <path
+                    d="M18 30 C18 30 4 20.5 4 11.5 C4 7 7.5 4 11.5 4 C14.5 4 16.8 5.8 18 8 C19.2 5.8 21.5 4 24.5 4 C28.5 4 32 7 32 11.5 C32 20.5 18 30 18 30 Z"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* -------------------------------------------------------------------
+            4-CARD ROLE SELECTION GRID
+           ------------------------------------------------------------------- */}
+        <section
+          aria-label="Choose your role"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        >
+          {roleCards.map(({ id, title, subtitle, bgClass, hoverBgClass, btnBgClass, Illustration }) => (
+            <div
+              key={id}
+              onClick={() => onSelectRole?.(id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectRole?.(id);
+                }
+              }}
+              className={`${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
+            >
+              {/* Top Custom Illustration */}
+              <div className="pt-1 pb-4 flex items-center justify-center">
+                <Illustration />
+              </div>
+
+              {/* Bottom Text + Circular Action Button */}
+              <div className="flex items-end justify-between gap-3 pt-1">
+                <div>
+                  <h2 className="text-[19px] font-extrabold text-[#172B21] leading-snug">
+                    {title}
+                  </h2>
+                  <p className="text-[13px] font-medium text-[#4B5B53] mt-0.5">
+                    {subtitle}
+                  </p>
+                </div>
+
+                <span
+                  className={`w-10 h-10 rounded-full ${btnBgClass} text-white flex items-center justify-center shrink-0 shadow-xs transition-transform duration-200 group-hover:translate-x-0.5`}
+                >
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                </span>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* -------------------------------------------------------------------
+            BOTTOM COMMUNITY IMPACT & STATS BAR
+           ------------------------------------------------------------------- */}
+        <section className="bg-white border border-[#ECE8DE] rounded-[24px] px-6 py-4 sm:px-8 sm:py-5 shadow-[0_4px_20px_rgba(23,43,33,0.03)] flex flex-col lg:flex-row items-center justify-between gap-6">
+          {/* 3 Metric Blocks */}
+          <div className="w-full lg:w-auto grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10 lg:gap-12">
+            {/* Stat 1: Meals Shared */}
+            <div className="flex items-center gap-3.5 sm:pr-8 sm:border-r sm:border-[#ECE8DE]">
+              <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
+                <Leaf className="w-6 h-6 fill-[#195E38] text-[#195E38]" />
+              </div>
+              <div>
+                <div className="text-[22px] font-extrabold text-[#172B21] leading-none">
+                  {stats.mealsShared}
+                </div>
+                <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
+                  Meals Shared
+                </div>
+              </div>
+            </div>
+
+            {/* Stat 2: People Helped */}
+            <div className="flex items-center gap-3.5 sm:pr-8 sm:border-r sm:border-[#ECE8DE]">
+              <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
+                <Users className="w-6 h-6 fill-[#195E38] text-[#195E38]" />
+              </div>
+              <div>
+                <div className="text-[22px] font-extrabold text-[#172B21] leading-none">
+                  {stats.peopleHelped}
+                </div>
+                <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
+                  People Helped
+                </div>
+              </div>
+            </div>
+
+            {/* Stat 3: Volunteer Hours */}
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
+                <Globe className="w-6 h-6 text-[#195E38] stroke-[2.2]" />
+              </div>
+              <div>
+                <div className="text-[22px] font-extrabold text-[#172B21] leading-none">
+                  {stats.volunteerHours}
+                </div>
+                <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
+                  Volunteer Hours
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Handwritten Tagline + CTA Button */}
+          <div className="w-full lg:w-auto flex flex-col sm:flex-row items-center justify-between lg:justify-end gap-5 sm:gap-7 pt-4 lg:pt-0 border-t lg:border-t-0 border-[#ECE8DE]">
+            <div
+              className="text-center sm:text-right select-none transform -rotate-2"
+              style={{ fontFamily: "'Caveat', cursive" }}
+            >
+              <p className="text-[#195E38] text-[24px] sm:text-[26px] leading-[1.02] font-bold">
+                Small gestures.
+                <br />
+                Big impact.
+              </p>
+              <svg
+                viewBox="0 0 110 10"
+                fill="none"
+                className="w-24 h-2.5 ml-auto mt-0.5"
+              >
+                <path
+                  d="M4 7 C38 2, 74 2, 106 7"
+                  stroke="#F08A24"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+
+            <button
+              onClick={() => handleNavClick('Impact')}
+              className="inline-flex items-center gap-2 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[13.5px] px-5 py-3 rounded-full shadow-xs transition-all cursor-pointer whitespace-nowrap"
+            >
+              <span>View Community Impact</span>
+              <ArrowRight className="w-4 h-4 stroke-[2.3]" />
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }
+
+export default RoleSelectorScreen;
