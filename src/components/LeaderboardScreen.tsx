@@ -1,9 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import {
   Trophy,
-  Crown,
   Flame,
-  Medal,
   ArrowUpRight,
   Sparkle,
 } from '@phosphor-icons/react';
@@ -19,8 +17,6 @@ interface LeaderboardScreenProps {
   onGoToShareFood: () => void;
 }
 
-type LeaderboardFilter = 'all' | 'guests' | 'members';
-
 export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   leaderboard,
   currentUserId,
@@ -30,23 +26,14 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
-  const [filter, setFilter] = useState<LeaderboardFilter>('all');
 
   const myIndex = leaderboard.findIndex((e) => e.userId === currentUserId);
   const myRank = myIndex >= 0 ? myIndex + 1 : leaderboard.length + 1;
   const me = myIndex >= 0 ? leaderboard[myIndex] : null;
-  const aheadEntry = myIndex > 0 ? leaderboard[myIndex - 1] : null;
-  const pointsToOvertake = aheadEntry && me
-    ? Math.max(1, aheadEntry.totalPoints - me.totalPoints + 1)
-    : 0;
   const topScore = Math.max(1, leaderboard[0]?.totalPoints || 1);
 
-  const filtered = leaderboard.filter((entry) => {
-    if (filter === 'guests') return entry.isGuest;
-    if (filter === 'members') return !entry.isGuest;
-    return true;
-  });
-  useScreenCardEffects(screenRef, [filter]);
+  const filtered = leaderboard;
+  useScreenCardEffects(screenRef, []);
 
   return (
     <div ref={screenRef} className="pr-leaderboard-screen max-w-5xl mx-auto space-y-6">
@@ -89,11 +76,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
               {me ? me.displayName : copy.roles.personalSubtitle}
             </p>
             <p className="text-xs text-[#68776b]">
-              {myRank === 1
-                ? copy.leaderboardExtra.leadingMsg
-                : aheadEntry
-                ? `${pointsToOvertake} ${copy.leaderboardExtra.passAheadPrefix} ${aheadEntry.displayName} (#${myRank - 1})`
-                : copy.leaderboardExtra.moveUpMsg}
+              {myRank === 1 ? copy.leaderboardExtra.leadingMsg : copy.leaderboardExtra.moveUpMsg}
             </p>
           </div>
         </div>
@@ -121,84 +104,6 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         </div>
       </section>
 
-      {/* Top 3 Champions Podium */}
-      {leaderboard.length >= 2 && (
-        <section aria-label="Top 3 champions podium" className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          {leaderboard.slice(0, 3).map((entry, idx) => {
-            const isMe = entry.userId === currentUserId;
-            const rank = idx + 1;
-            const cardTone =
-              rank === 1
-                ? 'border-[#b45309]/45 bg-[#fffbeb]'
-                : rank === 2
-                ? 'border-[#1f1b16]/20 bg-[#fdfbf7]'
-                : 'border-[#c2410c]/30 bg-[#fff7ed]';
-            const pillTone =
-              rank === 1
-                ? 'bg-[#fde68a] text-[#78350f]'
-                : rank === 2
-                ? 'bg-[#e5e0d5] text-[#1f1b16]'
-                : 'bg-[#fed7aa] text-[#7c2d12]';
-            return (
-              <div
-                key={entry.userId}
-                className={`pr-card-interactive pr-card-anim rounded-2xl border p-5 space-y-3 ${cardTone} ${
-                  isMe ? 'ring-2 ring-[#15693b]' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-xs font-bold ${pillTone}`}
-                  >
-                    {rank === 1 ? (
-                      <Crown className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
-                    ) : (
-                      <Medal className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
-                    )}
-                    #{rank}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {isMe && (
-                      <span className="px-2 py-0.5 rounded bg-[#15693b] text-[#fdfbf7] text-[10px] font-semibold">
-                        {copy.leaderboardExtra.youTag}
-                      </span>
-                    )}
-                    {entry.isGuest && !isMe && (
-                      <span className="px-2 py-0.5 rounded bg-[#efe9df] text-[#5e554a] text-[10px] font-mono">
-                        {copy.leaderboardExtra.guestTag}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="font-display text-lg font-semibold text-[#1f1b16] truncate">
-                    {entry.displayName}
-                  </p>
-                  <p className="text-xs text-[#5e554a]">
-                    {copy.tierTitles[entry.currentTierTitle] || entry.currentTierTitle}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-[#1f1b16]/10">
-                  <span className="font-mono text-xl font-bold text-[#15693b]">
-                    {entry.totalPoints} {copy.leaderboardExtra.ptsWord}
-                  </span>
-                  <span className="text-xs text-[#5e554a] inline-flex items-center gap-2">
-                    <span className="inline-flex items-center gap-0.5 font-mono">
-                      <Flame className="w-3.5 h-3.5 text-[#c2410c]" weight="fill" aria-hidden="true" />
-                      {entry.streakDays}{copy.header.dayShort}
-                    </span>
-                    <span>·</span>
-                    <span>{entry.badgesCount} {copy.leaderboardExtra.badgesWord}</span>
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </section>
-      )}
-
       {/* Full Filterable Leaderboard List */}
       <section className="rounded-3xl border border-[#e9e1d2] bg-[#fffdf7] p-5 sm:p-6 space-y-4 shadow-[0_8px_24px_rgba(36,55,35,0.05)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -207,30 +112,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
             <span>{copy.leaderboardExtra.allHelpersHeading} ({filtered.length})</span>
           </h2>
 
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={copy.leaderboardExtra.allHelpersHeading}>
-            {(
-              [
-                { id: 'all', label: `${copy.leaderboardExtra.allTab} (${leaderboard.length})` },
-                { id: 'guests', label: copy.leaderboardExtra.guestsTab },
-                { id: 'members', label: copy.leaderboardExtra.membersTab },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={filter === item.id}
-                onClick={() => setFilter(item.id)}
-                className={`h-8 px-3 rounded-lg text-xs font-medium border transition-colors ${
-                  filter === item.id
-                    ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                    : 'bg-[#f6f4eb] text-[#5e6c60] border-[#e9e1d2] hover:bg-[#edf3e8]'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <p className="text-xs text-[#68776b]">{filtered.length} {copy.leaderboardExtra.allHelpersHeading}</p>
         </div>
 
         <div className="space-y-2.5">
@@ -282,11 +164,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                           )}
                         </p>
                         <p className="text-xs text-[#5e554a] flex items-center gap-2 flex-wrap">
-                          <span>{copy.tierTitles[entry.currentTierTitle] || entry.currentTierTitle}</span>
-                          <span>·</span>
-                          <span>{entry.streakDays}{copy.header.dayShort}</span>
-                          <span>·</span>
-                          <span>{entry.badgesCount} {copy.leaderboardExtra.badgesWord}</span>
+                          <span>{entry.streakDays}{copy.header.dayShort} {copy.leaderboardExtra.streakLabel}</span>
                         </p>
                       </div>
                     </div>

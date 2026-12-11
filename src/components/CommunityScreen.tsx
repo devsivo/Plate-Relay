@@ -137,35 +137,17 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 </span>
               </div>
               <p className="text-xs text-[#68776b] mt-0.5">
-                {gamification.nextTierTitle
-                  ? `${gamification.pointsToNextTier} ${copy.communityExtra.ptsToReach} ${copy.tierTitles[gamification.nextTierTitle] || gamification.nextTierTitle}`
-                  : copy.communityExtra.topRank}
-                {' · '}
                 {earnedBadgesCount}/{gamification.badges.length} {copy.communityExtra.badgesLabel}
               </p>
             </div>
           </div>
 
-          <div className="text-right font-mono text-xs text-[#68776b]">
-            <span className="text-[#17613d] font-semibold">
-              {copy.communityExtra.todayLabel} {gamification.carePointsToday}/{gamification.dailyPointsCap}
-            </span>{' '}
-            <span className="text-[#899487]">XP</span>
-          </div>
+          <div className="text-right text-sm text-[#68776b]"><span className="block text-xs">{copy.communityExtra.todayLabel}</span><span className="text-lg font-bold text-[#17613d]">{gamification.carePointsToday} {copy.communityExtra.pts}</span></div>
         </div>
 
         {/* Clean 7-Day Streak Bar */}
         <div className="pt-3 border-t border-[#e9e1d2] space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[#315540] font-medium">
-              {copy.communityExtra.streakOf7} {gamification.streakDays}/7 ({streakPctTo7}%)
-            </span>
-            <span className="font-mono text-[#fbbf24]">
-              {nextStreakReward
-                ? `${copy.communityExtra.nextGiftPrefix} ${copy.streakGifts[nextStreakReward.days]?.giftName || nextStreakReward.giftName} (${copy.header.dayShort}${nextStreakReward.days})`
-                : copy.communityExtra.allGiftsUnlocked}
-            </span>
-          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="text-[#315540] font-semibold">{copy.communityExtra.streakOf7} {gamification.streakDays}/7</span><span className="text-xs text-[#68776b]">{nextStreakReward ? `${copy.communityExtra.nextGiftPrefix} ${copy.header.dayShort}${nextStreakReward.days}` : copy.communityExtra.allGiftsUnlocked}</span></div>
 
           <div
             className="h-2 w-full rounded-full bg-[#edf0e8] overflow-hidden"
@@ -195,7 +177,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                       : 'border-[#efe9de]/10 bg-[#262421] text-[#8d867c]'
                   }`}
                 >
-                  <span>D{dayNum}</span>
+                  <span>{dayNum}</span>
                   {isGift && <span className="text-[9px]">{lit ? '★' : '·'}</span>}
                 </div>
               );
