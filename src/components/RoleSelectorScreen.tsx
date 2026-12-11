@@ -162,12 +162,19 @@ export function RoleSelectorScreen({
     neighbour: unreadReceiverAlerts,
   };
 
-  const hero = HERO_COPY[language];
-
   return (
-    <section aria-labelledby="role-selector-heading" className="space-y-7 sm:space-y-9">
-      <div className="flex justify-end">
-        <div role="group" aria-label={copy.modals.languageLabel} className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-[#dfe5dc] bg-white/90 p-1 shadow-sm">
+    <section aria-labelledby="role-selector-heading" className="space-y-7 sm:space-y-8">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <h1 id="role-selector-heading" className="font-display text-[2rem] font-bold leading-tight tracking-[-0.035em] text-[#111827] sm:text-[2.35rem]">
+            {home.heading}
+          </h1>
+          <p className="text-base leading-relaxed text-[#596579] sm:text-lg">
+            {home.intro} {home.guestNote}
+          </p>
+        </div>
+
+        <div role="group" aria-label={copy.modals.languageLabel} className="inline-flex w-fit shrink-0 items-center gap-1 rounded-2xl border border-[#dedfe2] bg-white p-1.5 shadow-sm">
           {LANGUAGES.map(({ id, label }) => (
             <button
               key={id}
@@ -175,7 +182,7 @@ export function RoleSelectorScreen({
               lang={id}
               onClick={() => onChangeLanguage(id)}
               aria-pressed={language === id}
-              className={`min-h-10 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#17613d] ${language === id ? 'bg-[#eaf1e9] text-[#173f2c]' : 'text-[#59675e] hover:bg-[#f4f6f1]'}`}
+              className={`min-h-11 rounded-xl px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#17613d] sm:px-4 ${language === id ? 'bg-[#f0f1f4] text-[#18212f] underline underline-offset-4' : 'text-[#30394a] hover:bg-[#f6f7f8]'}`}
             >
               {label}
             </button>
@@ -183,158 +190,77 @@ export function RoleSelectorScreen({
         </div>
       </div>
 
-      <div className="grid items-center gap-7 lg:grid-cols-[0.92fr_1.08fr] lg:gap-10">
-        <div className="space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#e8f2df] px-3.5 py-2 text-xs font-semibold tracking-wide text-[#245c38]">
-            <span aria-hidden="true">✦</span>
-            <span>{hero.eyebrow}</span>
-          </div>
-          <div className="space-y-4">
-            <h1 id="role-selector-heading" className="max-w-2xl font-display text-4xl font-bold leading-[1.04] tracking-[-0.045em] text-[#123d2d] sm:text-5xl lg:text-[3.65rem]">
-              {hero.title}{' '}
-              <span className="relative inline-block text-[#ef7d22]">
-                {hero.accent}
-                <span aria-hidden="true" className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-[#ef7d22]" />
-              </span>
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[#58665d] sm:text-lg">
-              {hero.description}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => onSelectRole('donor')}
-              className="pr-btn inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#12613d] px-6 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(18,97,61,0.55)] hover:bg-[#0e5032] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12613d]"
-            >
-              {hero.primary}
-              <ArrowRight className="size-4" weight="bold" aria-hidden="true" />
-            </button>
-            <a
-              href="#relay-guide-heading"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#284b39] transition-colors hover:bg-[#eaf1e9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12613d]"
-            >
-              <span className="grid size-9 place-items-center rounded-full border border-[#cbd9cc] bg-white text-[#12613d]" aria-hidden="true">▶</span>
-              {hero.secondary}
-            </a>
-          </div>
-        </div>
-
-        <div className="relative min-h-[250px] overflow-hidden rounded-[2rem] bg-[#e9e6d8] shadow-[0_18px_42px_-28px_rgba(25,54,36,0.45)] sm:min-h-[330px]">
-          <img
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=88"
-            alt="A freshly prepared colourful meal made with vegetables and rice"
-            className="absolute inset-0 h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#183b2b]/15 via-transparent to-[#183b2b]/10" />
-          <div className="absolute bottom-4 right-4 rounded-2xl border border-white/50 bg-white/90 px-4 py-3 shadow-lg backdrop-blur-sm sm:bottom-6 sm:right-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#66806d]">Plate Relay</p>
-            <p className="mt-0.5 text-sm font-bold text-[#173f2c]">Share · Care · Nourish</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-4" id="choose-action">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d97722]">Choose your next step</p>
-            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#173f2c] sm:text-[1.8rem]">
-              {hero.actionsHeading}
-            </h2>
-          </div>
-          {currentUser.isGuest && (
-            <span className="rounded-full bg-[#f1f4eb] px-3 py-1.5 text-xs font-medium text-[#637263]">
-              {home.guestNote}
-            </span>
-          )}
-        </div>
-
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {ROLE_ORDER.map((role, index) => {
-            const task = home.tasks[role];
-            const isPreferred = !currentUser.isGuest && currentUser.preferredRole === role;
-            const alertCount = alerts[role];
-            const palettes = [
-              'bg-[#eaf3df] border-[#d8e8c9]',
-              'bg-[#fff0dc] border-[#f8dfbd]',
-              'bg-[#eaf1ed] border-[#d7e5dc]',
-              'bg-[#fff5dc] border-[#f3e5bc]',
-            ];
-            const arrowPalettes = ['bg-[#17613d]', 'bg-[#ef7d22]', 'bg-[#17613d]', 'bg-[#7b8f20]'];
-
-            return (
-              <li key={role} className="list-none">
-                <button
-                  type="button"
-                  aria-labelledby={`role-${role}-label`}
-                  aria-describedby={`role-${role}-description${isPreferred || alertCount > 0 ? ` role-${role}-status` : ''}`}
-                  onClick={() => onSelectRole(role)}
-                  className={`pr-card-interactive group relative flex min-h-[205px] w-full flex-col items-start rounded-[1.5rem] border p-5 text-left shadow-[0_8px_22px_-18px_rgba(25,54,36,0.45)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17613d] sm:min-h-[220px] ${palettes[index]}`}
-                >
-                  <div className="mb-3 flex h-[92px] w-full items-center justify-center">
-                    <RoleEmblemLogo role={role} size={88} className="text-[#17613d] transition-transform duration-200 group-hover:scale-105" />
-                  </div>
-                  <span className="mt-auto block w-full">
-                    <span className="flex items-center justify-between gap-2">
-                      <span id={`role-${role}-label`} className="text-lg font-bold tracking-tight text-[#173f2c]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.85fr_1fr] xl:gap-9">
+        <div className="overflow-hidden rounded-[1.35rem] border border-[#e0e4e9] bg-white shadow-[0_2px_7px_rgba(15,23,42,0.05)]">
+          <ul>
+            {ROLE_ORDER.map((role, index) => {
+              const task = home.tasks[role];
+              const isPreferred = !currentUser.isGuest && currentUser.preferredRole === role;
+              const alertCount = alerts[role];
+              return (
+                <li key={role} className={index === ROLE_ORDER.length - 1 ? '' : 'border-b border-[#dedfe2]'}>
+                  <button
+                    type="button"
+                    aria-labelledby={`role-${role}-label`}
+                    aria-describedby={`role-${role}-description${isPreferred || alertCount > 0 ? ` role-${role}-status` : ''}`}
+                    onClick={() => onSelectRole(role)}
+                    className="group flex min-h-[100px] w-full items-center gap-5 px-5 py-4 text-left transition-colors hover:bg-[#f8faf9] focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#17613d] sm:min-h-[101px] sm:px-7"
+                  >
+                    <span className="flex w-11 shrink-0 items-center justify-center text-[#17613d]">
+                      <RoleEmblemLogo role={role} size={43} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span id={`role-${role}-label`} className="block text-[1.1rem] font-bold leading-snug text-[#18212f]">
                         {task.label}
                       </span>
-                      <span className={`grid size-10 shrink-0 place-items-center rounded-full text-white shadow-sm transition-transform duration-200 group-hover:translate-x-1 ${arrowPalettes[index]}`}>
-                        <ArrowRight className="size-5" weight="bold" aria-hidden="true" />
+                      <span id={`role-${role}-description`} className="mt-1 block text-[0.98rem] leading-snug text-[#596579]">
+                        {task.description}
                       </span>
+                      {(isPreferred || alertCount > 0) && (
+                        <span id={`role-${role}-status`} className="mt-1 block text-xs font-semibold text-[#17613d]">
+                          {isPreferred && copy.roles.yourRoleTag}
+                          {isPreferred && alertCount > 0 ? ' · ' : ''}
+                          {alertCount > 0 && `${alertCount} ${copy.roles.newAlertSuffix}`}
+                        </span>
+                      )}
                     </span>
-                    <span id={`role-${role}-description`} className="mt-1 block pr-2 text-sm leading-snug text-[#59675e]">
-                      {task.description}
-                    </span>
-                    {(isPreferred || alertCount > 0) && (
-                      <span id={`role-${role}-status`} className="mt-2 flex flex-wrap gap-x-2 text-xs font-semibold text-[#17613d]">
-                        {isPreferred && <span>{copy.roles.yourRoleTag}</span>}
-                        {alertCount > 0 && <span>{alertCount} {copy.roles.newAlertSuffix}</span>}
-                      </span>
-                    )}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <div className="grid gap-4 rounded-[1.75rem] border border-[#e8eadf] bg-[#fffdf6] p-5 shadow-[0_8px_28px_-24px_rgba(25,54,36,0.35)] sm:grid-cols-[1fr_auto] sm:items-center sm:px-7 sm:py-6">
-        <div className="flex items-center gap-4">
-          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#e8f2df] text-[#17613d]">
-            <span className="text-3xl" aria-hidden="true">🌱</span>
-          </div>
-          <div>
-            <h2 className="font-display text-xl font-bold text-[#173f2c] sm:text-2xl">{hero.impactHeading}</h2>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#657168]">{hero.impactText}</p>
-          </div>
+                    <ArrowRight className="mr-1 size-5 shrink-0 text-[#17613d] transition-transform group-hover:translate-x-1" weight="regular" aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <button
-          type="button"
-          onClick={onOpenCommunity}
-          className="pr-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#17613d] px-5 text-sm font-semibold text-white hover:bg-[#104d30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17613d]"
-        >
-          {hero.impactAction}
-          <ArrowRight className="size-4" weight="bold" aria-hidden="true" />
-        </button>
+
+        <aside aria-labelledby="relay-guide-heading" className="rounded-[1.35rem] border border-[#e0e8e3] bg-[#e7eeea] px-6 py-7 shadow-[0_2px_7px_rgba(15,23,42,0.04)] sm:px-8">
+          <h2 id="relay-guide-heading" className="font-display text-xl font-bold tracking-tight text-[#18212f]">
+            {home.guideHeading}
+          </h2>
+          <ol className="relative mt-6 space-y-5 before:absolute before:bottom-1 before:left-[5px] before:top-1 before:w-px before:bg-[#b9c9bf]">
+            {ROLE_ORDER.map((role) => (
+              <li key={role} className="relative flex items-start gap-4">
+                <span className="relative z-10 mt-[5px] size-[11px] shrink-0 rounded-full bg-[#17613d] ring-4 ring-[#e7eeea]" aria-hidden="true" />
+                <span className="text-[0.98rem] leading-relaxed text-[#596579]">{home.guide[role]}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </div>
 
-      <div className="flex flex-wrap gap-x-2 gap-y-1 border-t border-[#dfe5dc] pt-3">
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-2 border-t border-[#d5d9dd] pt-5 sm:gap-x-8">
         <button type="button" onClick={onOpenAuth} className={utilityControl}>
-          <UserCircle className="size-4" aria-hidden="true" />
+          <UserCircle className="size-[18px]" aria-hidden="true" />
           {currentUser.isGuest ? copy.roles.signUpInBtn : copy.roles.myProfileBtn}
         </button>
         <button type="button" onClick={onOpenCommunity} className={utilityControl}>
-          <Medal className="size-4" aria-hidden="true" />
+          <Medal className="size-[18px]" aria-hidden="true" />
           {copy.roles.badgesBtn}
         </button>
         <button type="button" onClick={onOpenLeaderboard} className={utilityControl}>
-          <Trophy className="size-4" aria-hidden="true" />
+          <Trophy className="size-[18px]" aria-hidden="true" />
           {copy.roles.leaderboardBtn}
         </button>
       </div>
     </section>
-  );
+
 }
