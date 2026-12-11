@@ -23,8 +23,7 @@ export const CLOUD_VISION_PROMPT = [
 ].join('\n');
 
 /**
- * Forward compressed food photo to whichever free server-side Vision API key is configured.
- * Supports Gemini, Groq, and OpenRouter using standard Fetch (Node 18+, Vercel, Cloudflare Workers).
+ * Forward a compressed food photo to Gemini using a server-side API key.
  */
 export async function forwardVisionRequest({ photoDataUrl, env }) {
   if (!photoDataUrl || typeof photoDataUrl !== 'string') {
@@ -35,124 +34,67 @@ export async function forwardVisionRequest({ photoDataUrl, env }) {
   }
 
   const geminiKey = (env.GEMINI_API_KEY || '').trim();
-  const groqKey = (env.GROQ_API_KEY || '').trim();
-  const openrouterKey = (env.OPENROUTER_API_KEY || '').trim();
-
-  if (!geminiKey && !groqKey && !openrouterKey) {
+  if (!geminiKey) {
     return {
       status: 503,
       body: {
-        error: 'NO_SERVER_KEY',
-        message:
-          'No cloud AI key configured on server. Add GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY in .env.local (or server environment).',
+        error: 'MISSING_GEMINI_KEY',
+        message: 'Gemini is not configured on the server. Add GEMINI_API_KEY to your hosting environment variables.',
       },
     };
   }
 
-  let rawText = '';
-  let provider = 'gemini-free';
-  let modelLabel = 'Gemini 2.5 Flash Vision (Cloud Proxy)';
-
-  if (geminiKey) {
-    const match = photoDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-    if (!match) {
-      return {
-        status: 400,
-        body: { error: 'BAD_IMAGE', message: 'Invalid image data URL.' },
-      };
-    }
-
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        geminiKey
-      )}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: CLOUD_VISION_PROMPT },
-                { inline_data: { mime_type: match[1], data: match[2] } },
-              ],
-            },
-          ],
-          generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
-        }),
-      }
-    );
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      return {
-        status: res.status,
-        body: { error: 'UPSTREAM_ERROR', message: `Gemini API error ${res.status}: ${errText.slice(0, 180)}` },
-      };
-    }
-
-    const data = await res.json();
-    rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  } else {
-    const isGroq = Boolean(groqKey);
-    const apiKey = isGroq ? groqKey : openrouterKey;
-    provider = isGroq ? 'groq-free' : 'openrouter-free';
-    modelLabel = isGroq
-      ? 'Groq Llama 4 Scout Vision (Cloud Proxy)'
-      : 'OpenRouter Gemma 3 27B Vision (Cloud Proxy)';
-    const endpoint = isGroq
-      ? 'https://api.groq.com/openai/v1/chat/completions'
-      : 'https://openrouter.ai/api/v1/chat/completions';
-    const modelName = isGroq
-      ? 'meta-llama/llama-4-scout-17b-16e-instruct'
-      : 'google/gemma-3-27b-it:free';
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: modelName,
-        temperature: 0.1,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: CLOUD_VISION_PROMPT },
-              { type: 'image_url', image_url: { url: photoDataUrl } },
-            ],
-          },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      return {
-        status: res.status,
-        body: { error: 'UPSTREAM_ERROR', message: `${modelLabel} error ${res.status}: ${errText.slice(0, 180)}` },
-      };
-    }
-
-    const data = await res.json();
-    rawText = data?.choices?.[0]?.message?.content || '';
+  const match = photoDataUrl.match(/^data:(image\\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) {
+    return {
+      status: 400,
+      body: { error: 'BAD_IMAGE', message: 'Invalid image data URL.' },
+    };
   }
 
-  const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: CLOUD_VISION_PROMPT },
+            { inline_data: { mime_type: match[1], data: match[2] } },
+          ],
+        }],
+        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const details = await response.text().catch(() => '');
+    return {
+      status: response.status,
+      body: {
+        error: 'GEMINI_UPSTREAM_ERROR',
+        message: `Gemini API error ${response.status}: ${details.slice(0, 180)}`,
+      },
+    };
+  }
+
+  const data = await response.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const jsonMatch = rawText.match(/\\{[\\s\\S]*\\}/);
   if (!jsonMatch) {
     return {
       status: 502,
-      body: { error: 'INVALID_AI_RESPONSE', message: 'Vision model did not return structured JSON.' },
+      body: { error: 'INVALID_AI_RESPONSE', message: 'Gemini did not return structured JSON.' },
     };
   }
 
   return {
     status: 200,
     body: {
-      provider,
-      modelLabel,
+      provider: 'gemini-free',
+      modelLabel: 'Gemini 2.5 Flash Vision',
       result: JSON.parse(jsonMatch[0]),
     },
   };
