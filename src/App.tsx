@@ -2671,29 +2671,6 @@ export function App() {
 
   const ui = UI_COPY[language];
 
-  const navItems: {
-    id: RoleTab;
-    label: string;
-    Icon: typeof BowlFood;
-  }[] = [
-    { id: 'donor', label: t.nav.donor, Icon: BowlFood },
-    { id: 'volunteer', label: t.nav.volunteer, Icon: Bicycle },
-    { id: 'hub', label: t.nav.hub, Icon: Storefront },
-    { id: 'neighbour', label: t.nav.neighbour, Icon: Ticket },
-    { id: 'community', label: t.nav.community, Icon: UsersThree },
-    { id: 'leaderboard', label: t.nav.leaderboard, Icon: Trophy },
-  ];
-
-  const visibleNavItems = useMemo(() => {
-    if (!selectedUserRole) return [];
-    return navItems.filter(
-      (item) =>
-        item.id === selectedUserRole ||
-        item.id === 'community' ||
-        item.id === 'leaderboard'
-    );
-  }, [selectedUserRole, navItems]);
-
   const roleDisplayName = (role: OperationalRole): string => {
     return ui.roles.names[role];
   };
@@ -2763,22 +2740,6 @@ export function App() {
         areaLabel: userLocation.areaLabel,
       }
     );
-
-  const unreadVolunteerMessagesCount = useMemo(
-    () =>
-      liveDonations.reduce((count, d) => {
-        if (!getAccessibility(d).accessible) return count;
-        return (
-          count +
-          (d.volunteerMessages || []).filter((m) => !m.read).length +
-          (d.outsiderDeliveryMessages || []).filter((m) => !m.read).length
-        );
-      }, 0),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [liveDonations, userLocation]
-  );
-
-
 
   return (
     <LanguageProvider language={language}>
