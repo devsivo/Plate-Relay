@@ -17,6 +17,7 @@ import {
   House,
   Info,
   ChartBar,
+  GlobeHemisphereWest,
 } from '@phosphor-icons/react';
 import type {
   CelebrationEvent,
@@ -2667,7 +2668,7 @@ export function App() {
   return (
     <LanguageProvider language={language}>
     <div
-      className={`min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
+      className={`pr-app-root ${!selectedUserRole ? 'pr-app-root--home' : ''} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
         lowDataMode ? 'low-data-mode' : ''
       }`}
     >
@@ -2685,7 +2686,7 @@ export function App() {
       </div>
 
       {/* Clean glossy white header with brand orange signature accent */}
-      <header className={`pr-site-header sticky top-0 z-30 backdrop-blur-md no-print ${!selectedUserRole ? "mx-auto mt-4 w-[calc(100%-2rem)] max-w-[1080px] rounded-[22px] border border-white/80 bg-[#fffdf6]/85 shadow-[0_8px_28px_-18px_rgba(52,65,42,.28)]" : "w-full border-b border-[#e8dfce] bg-[#fffdf6]/95 shadow-[0_6px_20px_-14px_rgba(24,24,27,0.12)]"}`}>
+      <header className={`pr-site-header sticky top-0 z-30 backdrop-blur-md no-print ${!selectedUserRole ? "mx-auto mt-0 w-[calc(100%-2rem)] max-w-[1080px] rounded-[22px] border border-white/80 bg-[#fffdf6]/85 shadow-[0_8px_28px_-18px_rgba(52,65,42,.28)]" : "w-full border-b border-[#e8dfce] bg-[#fffdf6]/95 shadow-[0_6px_20px_-14px_rgba(24,24,27,0.12)]"}`}>
         <div className={`mx-auto flex items-center justify-between gap-2 px-3 sm:px-5 ${!selectedUserRole ? "max-w-[1040px] h-[60px]" : "max-w-[1080px] h-[68px]"} sm:gap-3`}>
           {/* Brand */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
@@ -2696,7 +2697,7 @@ export function App() {
               title={ui.header.backToRoles}
               className="shrink-0 rounded-xl transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
             >
-              <PlateRelayLogo size={34} />
+              <PlateRelayLogo size={!selectedUserRole ? 48 : 34} />
             </button>
             <div className="min-w-0">
               <button type="button" onClick={handleReturnToRoleSelector} title={ui.header.backToRoles} className="block truncate text-left font-brand text-[21px] leading-none text-[#12432e] transition-colors hover:text-[#17613d] sm:text-[23px]">
@@ -2752,6 +2753,7 @@ export function App() {
             )}
 
             <label className="sr-only" htmlFor="site-language">Language</label>
+            <span className="hidden text-[#59675e] sm:inline-flex"><GlobeHemisphereWest size={15} aria-hidden="true" /></span>
             <select id="site-language" value={language} onChange={(event) => handleChangeLanguage(event.target.value as Language)} aria-label="Choose language" className="h-9 max-w-[70px] rounded-full border border-[#e5dfd0] bg-[#fffdf6] px-2 text-xs font-semibold text-[#35463a] outline-none focus:ring-2 focus:ring-[#17613d]/30 sm:max-w-[78px]">
               <option value="en">EN</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option>
             </select>
