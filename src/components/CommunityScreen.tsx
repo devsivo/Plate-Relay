@@ -145,42 +145,51 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           <div className="text-right text-sm text-[#68776b]"><span className="block text-xs">{copy.communityExtra.todayLabel}</span><span className="text-lg font-bold text-[#17613d]">{gamification.carePointsToday} {copy.communityExtra.pts}</span></div>
         </div>
 
-        {/* Clean 7-Day Streak Bar */}
-        <div className="pt-3 border-t border-[#e9e1d2] space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="text-[#315540] font-semibold">{copy.communityExtra.streakOf7} {gamification.streakDays}/7</span><span className="text-xs text-[#68776b]">{nextStreakReward ? `${copy.communityExtra.nextGiftPrefix} ${copy.header.dayShort}${nextStreakReward.days}` : copy.communityExtra.allGiftsUnlocked}</span></div>
+        {/* Game-style 7-day streak journey */}
+        <div className="pr-streak-game mt-1 rounded-2xl border border-[#e8dfcf] bg-[linear-gradient(135deg,#fff9e9_0%,#f5f7ed_55%,#edf5eb_100%)] p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="pr-streak-flame" aria-hidden="true">🔥</span>
+              <div>
+                <p className="text-sm font-extrabold tracking-tight text-[#214d34]">{copy.communityExtra.streakOf7} {Math.min(7, gamification.streakDays)}/7</p>
+                <p className="text-[11px] font-medium text-[#718071]">Keep going to unlock your next reward!</p>
+              </div>
+            </div>
+            <div className="pr-streak-next rounded-full border border-[#e5c77f] bg-[#fff4d4] px-3 py-1 text-[11px] font-bold text-[#8a5a13]">
+              🎁 {nextStreakReward ? `${copy.communityExtra.nextGiftPrefix} ${copy.header.dayShort}${nextStreakReward.days}` : copy.communityExtra.allGiftsUnlocked}
+            </div>
+          </div>
 
           <div
-            className="h-2 w-full rounded-full bg-[#edf0e8] overflow-hidden"
+            className="pr-streak-track"
             role="progressbar"
             aria-label={`Streak progress ${gamification.streakDays} of 7 days`}
             aria-valuenow={Math.min(7, gamification.streakDays)}
             aria-valuemin={0}
             aria-valuemax={7}
           >
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#d97706] to-[#fbbf24] transition-[width] duration-500 ease-out"
-              style={{ width: `${streakPctTo7}%` }}
-            />
+            <div className="pr-streak-track-fill" style={{ width: `${streakPctTo7}%` }} />
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 pt-0.5">
+          <div className="pr-streak-journey">
             {[1, 2, 3, 4, 5, 6, 7].map((dayNum) => {
-              const lit = gamification.streakDays >= dayNum;
+              const completed = gamification.streakDays >= dayNum;
+              const current = !completed && dayNum === Math.min(7, gamification.streakDays + 1);
               const isGift = dayNum === 1 || dayNum === 2 || dayNum === 3 || dayNum === 7;
               return (
                 <div
                   key={dayNum}
                   title={`Day ${dayNum}${isGift ? ' gift milestone' : ''}`}
-                  className={`pr-streak-day h-8 rounded-lg font-mono text-xs flex items-center justify-center gap-1 border transition-colors ${
-                    lit ? 'pr-streak-day--earned' : 'pr-streak-day--pending'
-                  }`}
+                  className={`pr-streak-stop ${completed ? 'is-complete' : ''} ${current ? 'is-current' : ''} ${isGift ? 'is-gift' : ''}`}
+                  aria-label={`Day ${dayNum}: ${completed ? 'completed' : current ? 'next day' : 'locked'}${isGift ? ', reward day' : ''}`}
                 >
-                  <span>{dayNum}</span>
-                  {isGift && <span className="text-[9px]">{lit ? '★' : '·'}</span>}
+                  <span className="pr-streak-stop-icon" aria-hidden="true">{completed ? '✓' : isGift ? '🎁' : dayNum}</span>
+                  <span className="pr-streak-stop-label">{copy.header.dayShort} {dayNum}</span>
                 </div>
               );
             })}
           </div>
+          <p className="text-center text-[11px] font-semibold text-[#718071]">Every day counts. Your next check-in moves you forward!</p>
         </div>
       </section>
 
