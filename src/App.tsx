@@ -49,7 +49,7 @@ import {
 } from './components/RoleSelectorScreen';
 import { SettingsModal, type ThemeMode } from './components/SettingsModal';
 import { AuthModal } from './components/AuthModal';
-import { toast, ToastProvider } from 'react-toast-kit';
+import { toast, Toaster } from './components/ui/rar-toast';
 import {
   getInitialSessionUser,
   type UserAccount,
@@ -494,32 +494,27 @@ export function App() {
 
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
 
-  const announceStatus = (message: string) => setStatusAnnouncement(message);
+  const announceStatus = (message: string, type?: 'success' | 'error' | 'warning' | 'info') => {
+    setStatusAnnouncement(message);
+    const resolvedType = type ?? (
+      /cannot|failed|error|unable|not available/i.test(message) ? 'error' :
+      /please wait|waiting|already|must |complete all|not yet/i.test(message) ? 'warning' :
+      /confirmed|accepted|picked up|delivered|received|handed over|saved|created|earned|unlocked|enabled|disabled/i.test(message) ? 'success' :
+      'info'
+    );
+    toast[resolvedType](message);
+  };
 
   const showRewardToast = (event: CelebrationEvent) => {
     const details = [
       event.subtitle,
       event.pointsEarned > 0 ? '+' + event.pointsEarned + ' pts' : '',
-      event.streakDays + '-day streak',
+      event.streakDays > 0 ? event.streakDays + '-day streak' : '',
       event.unlockedBadge ? '🏅 ' + event.unlockedBadge : '',
       event.unlockedGift ? '🎁 ' + event.unlockedGift : '',
       event.unlockedReward || '',
     ].filter(Boolean).join(' · ');
-
-    toast({
-      title: event.title,
-      description: details,
-      emoji: '🏆',
-      variant: 'success',
-      visualStyle: 'confetti',
-      animation: 'bounce',
-      position: 'top-center',
-      theme: resolvedDark ? 'dark' : 'light',
-      duration: 6000,
-      priority: 'high',
-      dismissible: true,
-      pauseOnHover: true,
-    });
+    toast.celebrate(event.title, details || 'Your kindness made a difference!');
   };
 
   // Sync root document accessibility & theme attributes (lang, dark, root font scaling, high contrast)
@@ -2693,7 +2688,7 @@ export function App() {
 
   return (
     <LanguageProvider language={language}>
-    <ToastProvider theme={resolvedDark ? 'dark' : 'light'} position="top-center" maxToasts={3} defaultAnimation="slide" defaultStyle="glass" topOffset={92} />
+    <Toaster position="top-center" />
     <div
       lang={language}
       className={`pr-app-root ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
