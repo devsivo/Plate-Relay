@@ -90,56 +90,6 @@ const HOME_COPY: Record<Language, {
 };
 
 
-const HERO_COPY: Record<Language, {
-  eyebrow: string;
-  title: string;
-  accent: string;
-  description: string;
-  primary: string;
-  secondary: string;
-  actionsHeading: string;
-  impactHeading: string;
-  impactText: string;
-  impactAction: string;
-}> = {
-  en: {
-    eyebrow: 'A zero food waste community',
-    title: 'Good Food Deserves a Second',
-    accent: 'Chance',
-    description: 'Share surplus food, help those in need, and build a hunger-free community together.',
-    primary: 'Get Started',
-    secondary: 'See how it works',
-    actionsHeading: 'What would you like to do today?',
-    impactHeading: 'Small gestures. Big impact.',
-    impactText: 'Every safe handover helps good food reach someone nearby.',
-    impactAction: 'Explore community impact',
-  },
-  si: {
-    eyebrow: 'ආහාර නාස්තියෙන් තොර ප්‍රජාවක්',
-    title: 'හොඳ ආහාරයට තවත්',
-    accent: 'අවස්ථාවක්',
-    description: 'ඉතිරි ආහාර බෙදාගෙන, අවශ්‍ය අයට උදව් කර, කුසගින්නෙන් තොර ප්‍රජාවක් ගොඩනඟමු.',
-    primary: 'ආරම්භ කරන්න',
-    secondary: 'ක්‍රියා කරන ආකාරය',
-    actionsHeading: 'අද ඔබට කළ හැක්කේ කුමක්ද?',
-    impactHeading: 'කුඩා ක්‍රියාවක්. විශාල බලපෑමක්.',
-    impactText: 'සෑම ආරක්ෂිත භාරදීමකින්ම හොඳ ආහාරයක් අසල සිටින අයෙකු වෙත ළඟා වේ.',
-    impactAction: 'ප්‍රජා බලපෑම බලන්න',
-  },
-  ta: {
-    eyebrow: 'உணவு வீணாவதைத் தடுக்கும் சமூகம்',
-    title: 'நல்ல உணவுக்கு இன்னொரு',
-    accent: 'வாய்ப்பு',
-    description: 'மீதமுள்ள உணவைப் பகிர்ந்து, தேவைப்படுவோருக்கு உதவி, பசியில்லா சமூகத்தை உருவாக்குவோம்.',
-    primary: 'தொடங்குங்கள்',
-    secondary: 'எப்படிச் செயல்படுகிறது',
-    actionsHeading: 'இன்று நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?',
-    impactHeading: 'சிறிய செயல். பெரிய தாக்கம்.',
-    impactText: 'ஒவ்வொரு பாதுகாப்பான ஒப்படைப்பும் நல்ல உணவை அருகிலுள்ள ஒருவரிடம் சேர்க்கிறது.',
-    impactAction: 'சமூகத் தாக்கத்தைப் பாருங்கள்',
-  },
-};
-
 const utilityControl = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 
 export function RoleSelectorScreen({
