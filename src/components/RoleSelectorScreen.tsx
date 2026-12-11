@@ -1,7 +1,7 @@
-import donorRoleImage from '../../img/gal_(3).webp';
-import volunteerRoleImage from '../../img/gal_(4).webp';
-import hubRoleImage from '../../img/gal_(1).webp';
-import neighbourRoleImage from '../../img/gal_(2).webp';
+import donorRoleImage from '../../img/gal (3).webp';
+import volunteerRoleImage from '../../img/gal (4).webp';
+import hubRoleImage from '../../img/gal (1).webp';
+import neighbourRoleImage from '../../img/gal (2).webp';
 
 import {
   Leaf,
