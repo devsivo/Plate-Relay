@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 export type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info' | 'loading' | 'celebration';
@@ -58,7 +58,7 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
     <div className={`pr-rare-toaster pr-rare-toaster--${position}`} aria-live="polite" aria-atomic="false">
       {items.map((item) => (
         <div key={item.id} className={`pr-rare-toast pr-rare-toast--${item.type}`} role={item.type === 'error' ? 'alert' : 'status'}>
-          {item.type === 'celebration' && <div className="pr-rare-burst" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--burst-angle': `${index * 20}deg`, '--burst-distance': `${42 + (index % 4) * 13}px` } as React.CSSProperties} />)}</div>}
+          {item.type === 'celebration' && <div className="pr-rare-burst" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--burst-angle': `${index * 20}deg`, '--burst-distance': `${42 + (index % 4) * 13}px` } as CSSProperties} />)}</div>}
           <span className="pr-rare-toast-icon" aria-hidden="true">{iconFor[item.type]}</span>
           <div className="pr-rare-toast-copy">
             <p>{item.title}</p>
