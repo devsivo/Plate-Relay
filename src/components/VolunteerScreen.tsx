@@ -554,14 +554,17 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         />
       )}
 
-      {isPickedUp && !isExpired && !acceptedByOtherVolunteer && (
-        <UberMapDriveCard
-          donation={donation}
-          phase={donation.deliveryPhase || 'to_pickup'}
-          onToggleRealGps={onToggleRealGps}
-          gpsError={gpsError}
-        />
-      )}
+      {isPickedUp &&
+        !isExpired &&
+        !acceptedByOtherVolunteer &&
+        donation.deliveryPhase !== 'pickup_check' && (
+          <UberMapDriveCard
+            donation={donation}
+            phase={donation.deliveryPhase || 'to_pickup'}
+            onToggleRealGps={onToggleRealGps}
+            gpsError={gpsError}
+          />
+        )}
 
       {acceptedByOtherVolunteer && !isAtOrPastHub && (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
