@@ -3097,3 +3097,36 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     transform: none !important;
   }
 }
+
+/* Landing-page entry polish: the main landmark is programmatically focused
+   for navigation, so suppress its decorative focus ring without affecting
+   keyboard focus indicators on interactive controls. */
+#main-content:focus,
+#main-content:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep the English desktop landing page within its designed viewport and
+   avoid a transient page scrollbar on first entry. Translated and mobile
+   homepages retain natural scrolling for their longer content. */
+@media (min-width: 1200px) {
+  html:has(.pr-app-root--home[lang="en"]),
+  body:has(.pr-app-root--home[lang="en"]) {
+    overflow-y: hidden;
+    scrollbar-gutter: auto;
+  }
+  .pr-app-root--home[lang="en"] {
+    height: 100svh;
+    min-height: 100svh !important;
+    overflow: hidden;
+  }
+  .pr-app-root--home[lang="en"] #main-content {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .pr-app-root--home[lang="en"] #main-content::-webkit-scrollbar {
+    display: none;
+  }
+}
