@@ -273,6 +273,69 @@ function loadSavedLocation(): ResolvedLocation | null {
   return null;
 }
 
+const OPERATIONAL_ROLE_IDS: readonly OperationalRole[] = [
+  'donor',
+  'volunteer',
+  'hub',
+  'neighbour',
+];
+
+interface AppRoute {
+  selectedUserRole: OperationalRole | null;
+  activeRole: RoleTab;
+}
+
+function getAppRouteFromPath(pathname: string): AppRoute {
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.length === 0) {
+    return { selectedUserRole: null, activeRole: 'donor' };
+  }
+
+  const role = segments[0] as OperationalRole;
+  if (!OPERATIONAL_ROLE_IDS.includes(role)) {
+    return { selectedUserRole: null, activeRole: 'donor' };
+  }
+
+  if (
+    segments.length === 2 &&
+    (segments[1] === 'community' || segments[1] === 'leaderboard')
+  ) {
+    return {
+      selectedUserRole: role,
+      activeRole: segments[1],
+    };
+  }
+
+  if (segments.length === 1) {
+    return { selectedUserRole: role, activeRole: role };
+  }
+
+  return { selectedUserRole: null, activeRole: 'donor' };
+}
+
+function isSupportedAppPath(pathname: string): boolean {
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.length === 0) return true;
+
+  const role = segments[0] as OperationalRole;
+  if (!OPERATIONAL_ROLE_IDS.includes(role)) return false;
+
+  return (
+    segments.length === 1 ||
+    (segments.length === 2 &&
+      (segments[1] === 'community' || segments[1] === 'leaderboard'))
+  );
+}
+
+function getPathForAppRoute(
+  selectedUserRole: OperationalRole | null,
+  activeRole: RoleTab
+): string {
+  if (!selectedUserRole) return '/';
+  if (activeRole === selectedUserRole) return `/${selectedUserRole}`;
+  return `/${selectedUserRole}/${activeRole}`;
+}
+
 export function App() {
   const [language, setLanguage] = useState<Language>(() => {
     try {
@@ -284,8 +347,12 @@ export function App() {
   });
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const languageMenuRef = useRef<HTMLDivElement | null>(null);
-  const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(null);
-  const [activeRole, setActiveRole] = useState<RoleTab>('donor');
+  const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(
+    () => getAppRouteFromPath(window.location.pathname).selectedUserRole
+  );
+  const [activeRole, setActiveRole] = useState<RoleTab>(
+    () => getAppRouteFromPath(window.location.pathname).activeRole
+  );
   const mainRef = useRef<HTMLElement | null>(null);
   const focusMainAfterNavigation = useRef(false);
 
@@ -357,11 +424,54 @@ export function App() {
 
   const t = TRANSLATIONS[language];
 
+  // Keep the address bar in sync with the active screen and support browser history.
   useEffect(() => {
-    if (!focusMainAfterNavigation.current) return;
+    const handlePopState = () => {
+      const route = getAppRouteFromPath(window.location.pathname);
+      focusMainAfterNavigation.current = true;
+      setSelectedUserRole(route.selectedUserRole);
+      setActiveRole(route.activeRole);
+    };
+
+    const previousScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.history.scrollRestoration = previousScrollRestoration;
+    };
+  }, []);
+
+  useEffect(() => {
+    const nextPath = getPathForAppRoute(selectedUserRole, activeRole);
+    const currentPath = window.location.pathname;
+
+    if (!isSupportedAppPath(currentPath)) {
+      window.history.replaceState({ plateRelayRoute: true }, '', nextPath);
+      return;
+    }
+
+    const currentRoute = getAppRouteFromPath(currentPath);
+    const canonicalCurrentPath = getPathForAppRoute(
+      currentRoute.selectedUserRole,
+      currentRoute.activeRole
+    );
+
+    if (canonicalCurrentPath !== currentPath) {
+      window.history.replaceState({ plateRelayRoute: true }, '', canonicalCurrentPath);
+    }
+
+    if (canonicalCurrentPath !== nextPath) {
+      window.history.pushState({ plateRelayRoute: true }, '', nextPath);
+    }
+  }, [selectedUserRole, activeRole]);
+
+  // Every screen transition starts at the top, including Back/Forward navigation.
+  useEffect(() => {
     focusMainAfterNavigation.current = false;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     mainRef.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
   }, [selectedUserRole, activeRole]);
 
   // Auto-dismiss celebration toast after 4s
