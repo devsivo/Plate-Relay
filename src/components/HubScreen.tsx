@@ -808,6 +808,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     </div>
                   </div>
                 )}
+              </>
             )}
           </div>
         </div>
