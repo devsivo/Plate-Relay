@@ -165,29 +165,7 @@ export function RoleSelectorScreen({
             </p>
 
             {/* CTA Buttons */}
-            <div className="pr-home-cta flex flex-wrap items-center gap-4">
-              <button
-                onClick={() => onSelectRole?.('donor')}
-                className="inline-flex items-center gap-2.5 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[14.5px] px-6 py-3.5 rounded-full shadow-[0_6px_16px_rgba(25,94,56,0.22)] transition-all cursor-pointer active:scale-[0.99]"
-              >
-                <Heart className="w-4 h-4 fill-white text-white" />
-                <span>{home.getStarted}</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.4]" />
-              </button>
-
-              <button
-                onClick={() => {
-                  onNavigate?.('how-it-works');
-                  onOpenHowItWorks?.();
-                }}
-                className="inline-flex items-center gap-3 text-[#1F3228] hover:text-[#195E38] font-semibold text-[14.5px] py-2 pr-3 rounded-full transition-colors cursor-pointer group"
-              >
-                <span className="w-10 h-10 rounded-full bg-white border border-[#E2DFD5] shadow-xs flex items-center justify-center group-hover:scale-105 transition-transform">
-                  <Play className="w-3.5 h-3.5 fill-[#195E38] text-[#195E38] ml-0.5" />
-                </span>
-                <span>{home.watchHowItWorks}</span>
-              </button>
-            </div>
+           
           </div>
 
           {/* Right Hero Image Container — Bleeds to right edge with soft feathered fade */}
@@ -215,7 +193,7 @@ export function RoleSelectorScreen({
 
               {/* Handwritten Overlay Badge (Top Right) */}
               <div
-                className="absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
+                className=" absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
                 style={{ fontFamily: "'Caveat', cursive" }}
               >
                 <p className="text-white text-[22px] sm:text-[26px] leading-[1.05] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
