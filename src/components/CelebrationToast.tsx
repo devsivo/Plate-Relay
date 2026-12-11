@@ -2,7 +2,6 @@ import React from 'react';
 import { Trophy, Flame, Sparkle, X, Medal, Gift } from '@phosphor-icons/react';
 import type { CelebrationEvent } from '../types';
 import { useLanguageCopy } from '../logic/languageContext';
-import { IslandToast } from './IslandToast';
 
 interface CelebrationToastProps {
   event: CelebrationEvent | null;
