@@ -5,10 +5,8 @@ import {
   Storefront,
   Ticket,
   UsersThree,
-  MapPin,
   CaretDown,
   Check,
-  CircleNotch,
   Trash,
   SlidersHorizontal,
   ArrowsLeftRight,
@@ -2770,34 +2768,7 @@ export function App() {
     [liveDonations, userLocation]
   );
 
-  const unreadReceiverAlertsCount = useMemo(
-    () =>
-      liveDonations.filter(
-        (d) =>
-          d.clockState !== 'RED' &&
-          getAccessibility(d).accessible &&
-          d.hubAccepted !== false &&
-          (d.outsiderPortionsAvailable ?? d.portionsPosted) > 0 &&
-          (d.stage === 'awaiting_receiver' ||
-            (d.receiverNotification && !d.receiverNotification.read))
-      ).length,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [liveDonations, userLocation]
-  );
 
-  const pendingHubAcceptCount = useMemo(
-    () =>
-      liveDonations.filter(
-        (d) =>
-          getAccessibility(d).accessible &&
-          d.stage !== 'blocked_unsafe' &&
-          d.stage !== 'hub_rejected' &&
-          d.stage !== 'collected' &&
-          d.hubAccepted === false
-      ).length,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [liveDonations, userLocation]
-  );
 
   return (
     <LanguageProvider language={language}>
