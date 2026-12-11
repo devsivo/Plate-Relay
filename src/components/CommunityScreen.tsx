@@ -97,7 +97,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   useScreenCardEffects(screenRef, [activeTab, badgeFilter]);
 
   return (
-    <div ref={screenRef} className="max-w-4xl mx-auto space-y-5">
+    <div ref={screenRef} className="pr-community-screen max-w-5xl mx-auto space-y-5">
       {/* Minimalist Page Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -122,21 +122,21 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       {/* Compact Summary Card */}
       <section
         aria-label={t.community.heading}
-        className="rounded-2xl bg-[#1c1a18] text-[#efe9de] border border-[#1f1b16]/15 p-5 space-y-4"
+        className="pr-community-summary rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-5 sm:p-6 space-y-4 shadow-[0_8px_24px_rgba(36,55,35,0.06)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <GameBadgeEmblem id="tier-hero" earned size={48} />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <p className="font-display text-xl font-semibold text-[#fdfbf7] truncate">
+                <p className="font-display text-xl font-semibold text-[#17452f] truncate">
                   {volunteerName}
                 </p>
                 <span className="px-2 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold">
                   {copy.communityExtra.lv} {myTierIndex + 1} · {copy.tierTitles[gamification.currentTierTitle] || gamification.currentTierTitle}
                 </span>
               </div>
-              <p className="text-xs text-[#aaa398] mt-0.5">
+              <p className="text-xs text-[#68776b] mt-0.5">
                 {gamification.nextTierTitle
                   ? `${gamification.pointsToNextTier} ${copy.communityExtra.ptsToReach} ${copy.tierTitles[gamification.nextTierTitle] || gamification.nextTierTitle}`
                   : copy.communityExtra.topRank}
@@ -146,18 +146,18 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             </div>
           </div>
 
-          <div className="text-right font-mono text-xs text-[#cfc7ba]">
-            <span className="text-[#4cc38a] font-semibold">
+          <div className="text-right font-mono text-xs text-[#68776b]">
+            <span className="text-[#17613d] font-semibold">
               {copy.communityExtra.todayLabel} {gamification.carePointsToday}/{gamification.dailyPointsCap}
             </span>{' '}
-            <span className="text-[#8d867c]">XP</span>
+            <span className="text-[#899487]">XP</span>
           </div>
         </div>
 
         {/* Clean 7-Day Streak Bar */}
-        <div className="pt-3 border-t border-[#efe9de]/10 space-y-2">
+        <div className="pt-3 border-t border-[#e9e1d2] space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[#efe9de] font-medium">
+            <span className="text-[#315540] font-medium">
               {copy.communityExtra.streakOf7} {gamification.streakDays}/7 ({streakPctTo7}%)
             </span>
             <span className="font-mono text-[#fbbf24]">
@@ -168,7 +168,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           </div>
 
           <div
-            className="h-2 w-full rounded-full bg-[#262421] overflow-hidden"
+            className="h-2 w-full rounded-full bg-[#edf0e8] overflow-hidden"
             role="progressbar"
             aria-label={`Streak progress ${gamification.streakDays} of 7 days`}
             aria-valuenow={Math.min(7, gamification.streakDays)}
@@ -191,7 +191,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   title={`Day ${dayNum}${isGift ? ' gift milestone' : ''}`}
                   className={`h-7 rounded-lg font-mono text-[11px] flex items-center justify-center gap-1 border ${
                     lit
-                      ? 'border-[#fbbf24]/60 bg-[#b45309]/30 text-[#fde68a] font-semibold'
+                      ? 'border-[#e9b65d] bg-[#fff3d7] text-[#9b5a12] font-semibold'
                       : 'border-[#efe9de]/10 bg-[#262421] text-[#8d867c]'
                   }`}
                 >
