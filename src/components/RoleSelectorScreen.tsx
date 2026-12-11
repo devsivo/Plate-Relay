@@ -101,7 +101,7 @@ export function RoleSelectorScreen({
   return (
     <div
       className="w-full overflow-x-hidden text-[#172B21] selection:bg-[#195E38] selection:text-white"
-      style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
+      style={{ fontFamily: language === 'si' ? "'Noto Sans Sinhala', 'Iskoola Pota', sans-serif" : language === 'ta' ? "'Noto Sans Tamil', 'Latha', sans-serif" : "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
       {/* =====================================================================
           MAIN CONTENT CONTAINER
