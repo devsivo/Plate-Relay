@@ -106,7 +106,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
   if (!donation) {
     return (
-      <div ref={screenRef} className="max-w-2xl mx-auto space-y-6">
+      <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {copy.volunteerExtra.title}
@@ -210,7 +210,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   });
 
   return (
-    <div ref={screenRef} className="max-w-3xl mx-auto space-y-6">
+    <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
