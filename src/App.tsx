@@ -35,6 +35,15 @@ import {
   getActivePlatePass,
   rankVolunteerCandidates,
 } from './logic/safetyAndMatching';
+import {
+  getAvailableReceiverPortions,
+  getReceiverPlatePass,
+  getReservedHubPortions,
+  getUnreservedHubPortions,
+  isOpenPlatePass,
+  isReservedPlatePass,
+  trimUnreservedPlatePasses,
+} from './logic/platePass';
 import { DonorScreen } from './components/DonorScreen';
 import { VolunteerScreen } from './components/VolunteerScreen';
 import { HubScreen } from './components/HubScreen';
@@ -1463,25 +1472,21 @@ export function App() {
     customSmallPortions?: number
   ) => {
     if (!activeDonation) return;
+    const now = Date.now();
+    if (activeDonation.clockState === 'RED' || now >= activeDonation.safeUntilMs ||
+      activeDonation.stage === 'collected' || getReceiverPlatePass(activeDonation, currentUser.id)) return;
     if (activeDonation.hubAccepted === false) {
       announceStatus('Please wait for the Hub to finish checking in its own portions first.');
       return;
     }
-    const maxOutsiderPool = Math.max(
-      1,
-      activeDonation.outsiderPortionsAvailable ?? activeDonation.portionsPosted
-    );
     const existingClaims = activeDonation.receiverClaims || [];
-    const claimedByOthers = existingClaims
-      .filter((c) => c.userId !== currentUser.id)
-      .reduce((sum, c) => sum + c.portions, 0);
-    const remainingAvailable = Math.max(0, maxOutsiderPool - claimedByOthers);
+    if (existingClaims.some((claim) => claim.userId === currentUser.id)) return;
+    const remainingAvailable = getAvailableReceiverPortions(activeDonation);
     if (remainingAvailable <= 0) {
       announceStatus('All outsider meals in this batch have already been claimed by neighbours.');
       return;
     }
 
-    const now = Date.now();
     const nowLabel = formatClockTime(now);
     const chosenPortions =
       decision === 'accepted_full'
@@ -1490,18 +1495,17 @@ export function App() {
             1,
             Math.min(
               remainingAvailable,
-              customSmallPortions ?? Math.max(1, Math.floor(remainingAvailable / 2))
+              Math.floor(customSmallPortions ?? remainingAvailable / 2)
             )
           );
 
-    const existingOwnClaim = existingClaims.find((c) => c.userId === currentUser.id);
     const existingCodes = new Set(
       workingState.donations.flatMap((d) => [
         ...d.platePasses.map((p) => p.code),
         ...(d.receiverClaims || []).map((c) => c.passCode),
       ])
     );
-    const myPassCode = existingOwnClaim?.passCode || generateUniquePassCode(existingCodes);
+    const myPassCode = generateUniquePassCode(existingCodes);
     const newClaim = {
       userId: currentUser.id,
       userName: currentUser.displayName,
@@ -1510,11 +1514,16 @@ export function App() {
       passCode: myPassCode,
       claimedAtMs: now,
     };
-    const nextClaims = [
-      ...existingClaims.filter((c) => c.userId !== currentUser.id),
-      newClaim,
-    ];
+    const nextClaims = [...existingClaims, newClaim];
     const totalRequested = nextClaims.reduce((sum, c) => sum + c.portions, 0);
+    const newPass = {
+      code: myPassCode,
+      portions: chosenPortions,
+      status: 'active' as const,
+      neighbourAlias: currentUser.displayName,
+      userId: currentUser.id,
+      issuedAtMs: now,
+    };
 
     const ranked = rankVolunteerCandidates(
       workingState.volunteers,
@@ -1554,54 +1563,46 @@ export function App() {
     setWorkingState((prev) => ({
       ...prev,
       volunteers: needsVolunteerDispatch ? ranked : prev.volunteers,
-      donations: prev.donations.map((d) =>
-        d.id === activeDonation.id
-          ? {
-              ...d,
-              receiverDecision: decision,
-              requestedPortions: totalRequested,
-              acceptedReceiverUserId: currentUser.id,
-              receiverClaims: nextClaims,
-              platePasses: [
-                ...d.platePasses.filter((p) => p.userId !== currentUser.id && p.code !== myPassCode),
-                {
-                  code: myPassCode,
-                  portions: chosenPortions,
-                  status: 'active' as const,
-                  neighbourAlias: currentUser.displayName,
-                  userId: currentUser.id,
-                  issuedAtMs: now,
-                },
-              ],
-              platePassCode: d.platePassCode === '0000' ? myPassCode : d.platePassCode,
-              matchedReceiver: d.matchedReceiver
-                ? { ...d.matchedReceiver, alias: currentUser.displayName }
-                : undefined,
-              receiverNotification: d.receiverNotification
-                ? { ...d.receiverNotification, read: true }
-                : undefined,
-              assignedVolunteerId:
-                needsVolunteerDispatch && firstEligible ? firstEligible.id : d.assignedVolunteerId,
-              legEtaMinutes:
-                needsVolunteerDispatch && firstEligible ? firstEligible.etaMinutes : d.legEtaMinutes,
-              legDistanceKm:
-                needsVolunteerDispatch && firstEligible ? firstEligible.distanceKm : d.legDistanceKm,
-              stage: needsVolunteerDispatch ? 'offered_to_volunteer' : d.stage,
-              volunteerMessages: newVolMessage
-                ? [...(d.volunteerMessages || []), newVolMessage]
-                : d.volunteerMessages || [],
-              handoverLog: appendLog(
-                d.handoverLog,
-                'Neighbour',
-                currentUser.displayName,
-                decision === 'accepted_full'
-                  ? 'Accepted full available portion'
-                  : 'Accepted portion',
-                `${chosenPortions} portions reserved at ${d.hubName}.`
-              ),
-            }
-          : d
-      ),
+      donations: prev.donations.map((d) => {
+        if (d.id !== activeDonation.id) return d;
+        const platePasses = [...d.platePasses, newPass];
+        return {
+          ...d,
+          receiverDecision: decision,
+          requestedPortions: totalRequested,
+          acceptedReceiverUserId: currentUser.id,
+          receiverClaims: nextClaims,
+          platePasses: d.stage === 'ready_for_neighbour'
+            ? trimUnreservedPlatePasses({ ...d, receiverClaims: nextClaims, platePasses })
+            : platePasses,
+          platePassCode: d.platePassCode === '0000' ? myPassCode : d.platePassCode,
+          matchedReceiver: d.matchedReceiver
+            ? { ...d.matchedReceiver, alias: currentUser.displayName }
+            : undefined,
+          receiverNotification: d.receiverNotification
+            ? { ...d.receiverNotification, read: true }
+            : undefined,
+          assignedVolunteerId:
+            needsVolunteerDispatch && firstEligible ? firstEligible.id : d.assignedVolunteerId,
+          legEtaMinutes:
+            needsVolunteerDispatch && firstEligible ? firstEligible.etaMinutes : d.legEtaMinutes,
+          legDistanceKm:
+            needsVolunteerDispatch && firstEligible ? firstEligible.distanceKm : d.legDistanceKm,
+          stage: needsVolunteerDispatch ? 'offered_to_volunteer' : d.stage,
+          volunteerMessages: newVolMessage
+            ? [...(d.volunteerMessages || []), newVolMessage]
+            : d.volunteerMessages || [],
+          handoverLog: appendLog(
+            d.handoverLog,
+            'Neighbour',
+            currentUser.displayName,
+            decision === 'accepted_full'
+              ? 'Accepted full available portion'
+              : 'Accepted portion',
+            `${chosenPortions} portions reserved at ${d.hubName}.`
+          ),
+        };
+      }),
     }));
 
     announceStatus(`Reserved ${chosenPortions} meals for pickup at ${activeDonation.hubName}.`);
@@ -2318,18 +2319,18 @@ export function App() {
   };
 
   // Hub Actions
-  const handleToggleHubChecklist = (key: keyof RelayDonation['hubChecklist']) => {
+  const handleToggleHubChecklist = (key: keyof RelayDonation['hubChecklist'], checked: boolean) => {
     updateActiveDonation((d) => ({
       ...d,
       hubChecklist: {
         ...d.hubChecklist,
-        [key]: !d.hubChecklist[key],
+        [key]: checked,
       },
     }));
   };
 
   const handleMarkArrivedAtHub = () => {
-    if (!activeDonation) return;
+    if (!activeDonation || activeDonation.stage !== 'picked_up') return;
     if (!hasLocationArrived(activeDonation)) {
       announceStatus(
         `Cannot mark as arrived yet — delivery is still ${
@@ -2343,6 +2344,7 @@ export function App() {
       stage: 'arrived_at_hub',
       // Hub's explicit arrival confirmation is also the volunteer handoff confirmation.
       volunteerHandedOff: true,
+      hubReceived: true,
       liveTracking: d.liveTracking
         ? {
             ...d.liveTracking,
@@ -2363,26 +2365,20 @@ export function App() {
     }));
   };
 
-  const handleConfirmCheckIn = () => {
-    // Support both the volunteer's Handed off action and the Hub's explicit
-    // Confirm arrival action; both establish that the batch reached the Hub.
-    if (
-      !activeDonation ||
-      (!activeDonation.volunteerHandedOff && activeDonation.stage !== 'arrived_at_hub')
-    ) return;
-    if (!hasLocationArrived(activeDonation)) {
-      announceStatus(
-        `Cannot approve arrival yet — delivery has not reached ${activeDonation.hubName}.`
-      );
+  const handleConfirmCheckIn = (checklist: RelayDonation['hubChecklist']) => {
+    if (!activeDonation || activeDonation.stage !== 'arrived_at_hub') return;
+    const now = Date.now();
+    if (now >= activeDonation.safeUntilMs || !checklist.sealedIntact ||
+      !checklist.looksSmellsNormal || !checklist.clockGreenOrAcceptable) return;
+    if (activeDonation.portionsConfirmed < getReservedHubPortions(activeDonation)) {
+      announceStatus('Cannot approve: fewer meals arrived than neighbours reserved.', 'error');
       return;
     }
-    const now = Date.now();
     const existingCodes = new Set(
       workingState.donations.flatMap((d) => d.platePasses.map((p) => p.code))
     );
-    const existingClaimedPasses = activeDonation.platePasses.filter((p) => Boolean(p.userId));
-    const claimedTotal = existingClaimedPasses.reduce((sum, p) => sum + p.portions, 0);
-    const unclaimedPortions = Math.max(0, activeDonation.portionsConfirmed - claimedTotal);
+    const existingClaimedPasses = activeDonation.platePasses.filter((p) => isReservedPlatePass(activeDonation, p));
+    const unclaimedPortions = getUnreservedHubPortions(activeDonation);
     const extraPasses =
       unclaimedPortions > 0
         ? generatePlatePasses(unclaimedPortions, now, existingCodes)
@@ -2407,6 +2403,7 @@ export function App() {
                 ...d,
                 stage: 'ready_for_neighbour',
                 hubReceived: true,
+                hubChecklist: checklist,
                 platePasses: passes,
                 platePassCode: firstPass ? firstPass.code : '0000',
                 neighbourCodeAlias: firstPass ? firstPass.neighbourAlias : 'Neighbour #N-11',
@@ -2466,8 +2463,12 @@ export function App() {
     if (!activeDonation) {
       return { ok: false, message: 'No active batch.' };
     }
-    if (activeDonation.clockState === 'RED') {
+    const now = Date.now();
+    if (activeDonation.clockState === 'RED' || now >= activeDonation.safeUntilMs) {
       return { ok: false, message: 'Safe-Until Clock expired. Cannot hand out.' };
+    }
+    if (activeDonation.stage !== 'ready_for_neighbour') {
+      return { ok: false, message: 'This batch is not ready for pickup.' };
     }
 
     const remainingAvailable = Math.max(
@@ -2478,39 +2479,39 @@ export function App() {
       return { ok: false, message: 'All meals have already been handed out.' };
     }
 
-    const now = Date.now();
-    const trimmed = (targetCodeOrEmpty || '').trim();
-    const matchedPass = trimmed
-      ? activeDonation.platePasses.find((p) => p.code === trimmed && p.status !== 'collected') ||
-        null
-      : null;
+    const code = targetCodeOrEmpty?.trim();
+    const matchedPass = activeDonation.platePasses.find((p) => p.code === code && isOpenPlatePass(p));
+    if (targetCodeOrEmpty !== undefined && !matchedPass) {
+      return { ok: false, message: 'Enter a valid, unused pickup code for this batch.' };
+    }
 
-    const handOutPortions = matchedPass
-      ? matchedPass.portions
-      : Math.min(remainingAvailable, Math.max(1, Math.round(directPortionsCount)));
-    const nextHanded = Math.min(
-      activeDonation.portionsConfirmed,
-      activeDonation.portionsHandedOut + handOutPortions
-    );
+    const available = matchedPass && isReservedPlatePass(activeDonation, matchedPass)
+      ? remainingAvailable
+      : getUnreservedHubPortions(activeDonation);
+    const handOutPortions = matchedPass?.portions ?? Math.round(directPortionsCount);
+    if (!Number.isFinite(handOutPortions) || handOutPortions < 1 || handOutPortions > available) {
+      return { ok: false, message: 'There are not enough meals available for this handout.' };
+    }
+    const nextHanded = activeDonation.portionsHandedOut + handOutPortions;
     const allCollected = nextHanded >= activeDonation.portionsConfirmed;
 
-    const updatedPasses = matchedPass
+    const platePasses = matchedPass
       ? activeDonation.platePasses.map((p) =>
           p.code === matchedPass.code
             ? { ...p, status: 'collected' as const, collectedAtMs: now }
             : p
         )
       : activeDonation.platePasses;
-    const nextActivePass =
-      updatedPasses.find((p) => p.status === 'on_the_way') ||
-      updatedPasses.find((p) => p.status === 'active') ||
-      null;
+    const updatedPasses = trimUnreservedPlatePasses({ ...activeDonation, platePasses, portionsHandedOut: nextHanded });
+    const nextActivePass = getActivePlatePass({ ...activeDonation, platePasses: updatedPasses });
+    const legacyPass = !activeDonation.receiverClaims?.length &&
+      getReceiverPlatePass(activeDonation, activeDonation.acceptedReceiverUserId);
 
     updateActiveDonation((d) => ({
       ...d,
       portionsHandedOut: nextHanded,
       platePasses: updatedPasses,
-      platePassCode: nextActivePass ? nextActivePass.code : d.platePassCode,
+      platePassCode: legacyPass ? d.platePassCode : nextActivePass?.code ?? '0000',
       stage: allCollected ? 'collected' : 'ready_for_neighbour',
       neighbourStatus: allCollected ? 'collected' : 'waiting',
       handoverLog: appendLog(
@@ -2539,12 +2540,11 @@ export function App() {
 
   // Neighbour Actions
   const handleMarkOnMyWay = () => {
-    if (!activeDonation) return;
-    const myPass =
-      activeDonation.platePasses.find(
-        (p) => p.userId === currentUser.id && p.status !== 'collected'
-      ) || getActivePlatePass(activeDonation);
-    const code = myPass?.code || activeDonation.platePassCode;
+    if (!activeDonation || activeDonation.stage !== 'ready_for_neighbour' ||
+      Date.now() >= activeDonation.safeUntilMs) return;
+    const myPass = getReceiverPlatePass(activeDonation, currentUser.id);
+    if (myPass?.status !== 'active') return;
+    const code = myPass.code;
     const nowLabel = formatClockTime(Date.now());
 
     updateActiveDonation((d) => ({
@@ -2558,7 +2558,7 @@ export function App() {
         { sender: 'neighbour', text: '1', time: nowLabel },
         {
           sender: 'system',
-          text: `Confirmed: holding ${myPass?.portions || 1} portions until ${d.safeUntilLabel}. Show code ${code}.`,
+          text: `Confirmed: holding ${myPass.portions} portions until ${d.safeUntilLabel}. Show code ${code}.`,
           time: nowLabel,
         },
       ],
@@ -2574,7 +2574,8 @@ export function App() {
   };
 
   const handlePassItOn = () => {
-    if (!activeDonation || activeDonation.stage !== 'ready_for_neighbour' || activeDonation.clockState === 'RED') return;
+    if (!activeDonation || activeDonation.stage !== 'ready_for_neighbour' ||
+      Date.now() >= activeDonation.safeUntilMs) return;
     const nowLabel = formatClockTime(Date.now());
 
     updateActiveDonation((donation) => {

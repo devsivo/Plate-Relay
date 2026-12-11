@@ -263,7 +263,6 @@ export interface UiCopyPack {
     rejectBtn: string;
     pickRejectReason: string;
     handOutHeading: string;
-    enterCodeHint: string;
     handOutBtn: string;
     handedOutOf: string;
     goToCollectorBtn: string;
@@ -504,7 +503,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       confirmBtn: 'Approve arrival',
       rejectBtn: 'Reject food',
       handOutTitle: 'Supply meals',
-      enterCodePlaceholder: 'Collector name',
+      enterCodePlaceholder: '4-digit pickup code',
       goBtn: 'Hand out',
       handedOutProgress: 'Handed out',
       paperBackupBtn: 'Print paper list',
@@ -589,7 +588,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       confirmBtn: 'ලැබුණු බව තහවුරු කරන්න',
       rejectBtn: 'ආපසු හරවන්න',
       handOutTitle: 'ආහාර බෙදා දෙන්න',
-      enterCodePlaceholder: 'ලබන්නාගේ නම',
+      enterCodePlaceholder: 'ලබාගැනීමේ ඉලක්කම් 4 කේතය',
       goBtn: 'දෙන්න',
       handedOutProgress: 'ලබා දුන් ගණන',
       paperBackupBtn: 'ලැයිස්තුව මුද්‍රණය කරන්න',
@@ -674,7 +673,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       confirmBtn: 'வருகையை ஏற்றுக்கொள்',
       rejectBtn: 'நிராகரி',
       handOutTitle: 'உணவு வழங்கவும்',
-      enterCodePlaceholder: 'பெறுபவர் பெயர்',
+      enterCodePlaceholder: 'உணவு பெறுவதற்கான 4 இலக்கக் குறியீடு',
       goBtn: 'வழங்கு',
       handedOutProgress: 'வழங்கப்பட்டது',
       paperBackupBtn: 'பட்டியலை அச்சிடு',
@@ -932,7 +931,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       rejectBtn: 'Reject',
       pickRejectReason: 'Pick reason why food was rejected:',
       handOutHeading: 'Step 2 · Supply meals',
-      enterCodeHint: 'Or tap a reserved person below to mark handed out:',
       handOutBtn: 'Hand out',
       handedOutOf: 'handed out',
       goToCollectorBtn: 'Open Collect Meal view',
@@ -1398,7 +1396,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       rejectBtn: 'ප්‍රතික්ෂේප කරන්න',
       pickRejectReason: 'ආපසු හැරවීමට හේතුව තෝරන්න:',
       handOutHeading: 'පියවර 2 · ආහාර බෙදා දෙන්න',
-      enterCodeHint: 'වෙන් කළ අයෙකු තෝරන්න හෝ ඉහතින් කෙලින්ම දෙන්න:',
       handOutBtn: 'දෙන්න',
       handedOutOf: 'ලබා දුන්නා',
       goToCollectorBtn: 'ආහාර ගන්නා පිටුව බලන්න',
@@ -1864,7 +1861,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       rejectBtn: 'நிராகரி',
       pickRejectReason: 'நிராகரித்த காரணத்தைத் தேர்ந்தெடுக்கவும்:',
       handOutHeading: 'படி 2 · உணவு வழங்கவும்',
-      enterCodeHint: 'கீழே உள்ள பெறுபவரைத் தட்டவும் அல்லது நேரடியாக வழங்கவும்:',
       handOutBtn: 'வழங்கு',
       handedOutOf: 'வழங்கப்பட்டது',
       goToCollectorBtn: 'உணவு பெறுவோர் பக்கம் செல்',

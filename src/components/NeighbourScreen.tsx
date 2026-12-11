@@ -20,6 +20,7 @@ import {
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
+import { getAvailableReceiverPortions, getReceiverPlatePass } from '../logic/platePass';
 
 interface NeighbourScreenProps {
   t: TranslationPack;
@@ -122,9 +123,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const myClaim = currentUserId
     ? claims.find((c) => c.userId === currentUserId) || null
     : null;
-  const claimedByOthersCount = claims
-    .filter((c) => !currentUserId || c.userId !== currentUserId)
-    .reduce((sum, c) => sum + c.portions, 0);
   const legacyClaimedByOther = Boolean(
     claims.length === 0 &&
       donation.neighbourStatus !== 'passed_on' &&
@@ -133,7 +131,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       donation.acceptedReceiverUserId !== currentUserId &&
       donation.stage !== 'collected'
   );
-  const remainingOutsiderMeals = Math.max(0, outsiderAvailable - claimedByOthersCount);
+  const remainingOutsiderMeals = getAvailableReceiverPortions(donation);
   const claimedByOther =
     legacyClaimedByOther ||
     (!myClaim && claims.length > 0 && remainingOutsiderMeals <= 0 && donation.stage !== 'collected');
@@ -142,19 +140,16 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     !isAllReservedForHub &&
     !claimedByOther &&
     !myClaim &&
-    (claims.length > 0
-      ? remainingOutsiderMeals > 0
-      : donation.stage === 'awaiting_receiver' ||
-        (donation.hubAccepted === true && donation.receiverDecision === 'pending') ||
-        (donation.stage === 'ready_for_neighbour' && donation.neighbourStatus === 'passed_on')) &&
+    remainingOutsiderMeals > 0 &&
+    (claims.length > 0 || donation.stage === 'ready_for_neighbour' || donation.stage === 'awaiting_receiver' ||
+      (donation.hubAccepted === true && donation.receiverDecision === 'pending')) &&
     donation.stage !== 'blocked_unsafe' &&
     donation.stage !== 'hub_rejected';
   const count = Math.min(
     Math.max(1, remainingOutsiderMeals),
     mealQuantity.donationId === donation.id ? mealQuantity.count : 1
   );
-  const ownPasses = donation.platePasses.filter((pass) => currentUserId && pass.userId === currentUserId);
-  const myPass = ownPasses.find((pass) => pass.status !== 'collected') ?? ownPasses[0];
+  const myPass = getReceiverPlatePass(donation, currentUserId);
   const legacyReservation =
     claims.length === 0 &&
     donation.neighbourStatus !== 'passed_on' &&
@@ -163,7 +158,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const hasReservation = Boolean(myClaim || myPass || legacyReservation);
   const reservedPortions = myPass?.portions ?? myClaim?.portions;
   const pickupComplete = donation.stage === 'collected' || myPass?.status === 'collected';
-  const onMyWay = myPass?.status === 'on_the_way' || (!myPass && donation.neighbourStatus === 'on_the_way');
+  const onMyWay = myPass?.status === 'on_the_way';
 
   const locationArrived = hasLocationArrived(donation);
   const matchesDietaryPrefs = neighbourDietaryPrefs.every((pref) =>
@@ -626,7 +621,14 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             <NavigationArrow className="size-5" aria-hidden="true" />
             {copy.neighbourExtra.getDirections}
           </a>
-          <p className="text-sm text-[#5e554a]">{copy.neighbourExtra.showCodeSub}</p>
+          {myPass ? (
+            <p className="flex flex-wrap items-center gap-3 text-sm text-[#5e554a]">
+              <strong className="font-mono text-xl tracking-widest text-[#1f1b16]">{myPass.code}</strong>
+              {t.neighbour.showCodeHint}
+            </p>
+          ) : (
+            <p className="text-sm text-[#5e554a]">{copy.neighbourExtra.showCodeSub}</p>
+          )}
 
           {hasReservation && (
             <div className="flex flex-wrap items-center gap-2">
@@ -635,7 +637,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                   <CheckCircle className="size-4 shrink-0" aria-hidden="true" />
                   {copy.neighbourExtra.pickupConnected}
                 </p>
-              ) : (
+              ) : myPass && (
                 <button
                   type="button"
                   onClick={onMarkOnMyWay}

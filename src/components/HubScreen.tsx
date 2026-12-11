@@ -14,6 +14,7 @@ import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { hasLocationArrived } from '../logic/location';
+import { getUnreservedHubPortions } from '../logic/platePass';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 
@@ -25,11 +26,11 @@ interface HubScreenProps {
   userAreaLabel?: string;
   userHubName?: string;
   onOpenLocationModal?: () => void;
-  onToggleHubCheck: (key: keyof RelayDonation['hubChecklist']) => void;
+  onToggleHubCheck: (key: keyof RelayDonation['hubChecklist'], checked: boolean) => void;
   onChangeReceivedPortions: (n: number) => void;
   onMarkArrivedAtHub: () => void;
   onHubAcceptDonation?: (hubOwnNeeded: number) => void;
-  onConfirmCheckIn: () => void;
+  onConfirmCheckIn: (checklist: RelayDonation['hubChecklist']) => void;
   onRejectCheckIn: (reason: string) => void;
   onHandOutByCode: (code?: string, directPortionsCount?: number) => { ok: boolean; message: string };
   onGoToDonor: () => void;
@@ -61,6 +62,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
     null
   );
+  const [pickupCode, setPickupCode] = useState('');
   const [receivedInput, setReceivedInput] = useState<string>(
     String(donation?.portionsConfirmed ?? 1)
   );
@@ -70,31 +72,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [showRejectPicker, setShowRejectPicker] = useState(false);
   const [showPaperSheet, setShowPaperSheet] = useState(false);
 
-  const [localChecklist, setLocalChecklist] = useState<RelayDonation['hubChecklist']>({
-    sealedIntact: donation?.hubChecklist.sealedIntact ?? false,
-    looksSmellsNormal: donation?.hubChecklist.looksSmellsNormal ?? false,
-    clockGreenOrAcceptable: donation?.hubChecklist.clockGreenOrAcceptable ?? false,
-  });
+  const [checklistEdits, setChecklistEdits] = useState<Partial<RelayDonation['hubChecklist']>>({});
 
   useEffect(() => {
     setHandoutFeedback(null);
+    setPickupCode('');
     setShowRejectPicker(false);
+    setChecklistEdits({});
   }, [donation?.id]);
-
-  useEffect(() => {
-    if (donation) {
-      setLocalChecklist({
-        sealedIntact: Boolean(donation.hubChecklist.sealedIntact),
-        looksSmellsNormal: Boolean(donation.hubChecklist.looksSmellsNormal),
-        clockGreenOrAcceptable: Boolean(donation.hubChecklist.clockGreenOrAcceptable),
-      });
-    }
-  }, [
-    donation?.id,
-    donation?.hubChecklist.sealedIntact,
-    donation?.hubChecklist.looksSmellsNormal,
-    donation?.hubChecklist.clockGreenOrAcceptable,
-  ]);
 
   useEffect(() => {
     if (donation) {
@@ -134,39 +119,18 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     );
   }
 
-  const handleToggleCheckItem = (key: keyof RelayDonation['hubChecklist']) => {
-    setLocalChecklist((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-    onToggleHubCheck(key);
-  };
+  const checklist = donation.stage === 'arrived_at_hub'
+    ? { ...donation.hubChecklist, ...checklistEdits }
+    : donation.hubChecklist;
 
-  const handleApproveAndReady = () => {
-    // Re-sync any checklist item if parent state lagged behind rapid clicks
-    const keys: Array<keyof RelayDonation['hubChecklist']> = [
-      'sealedIntact',
-      'looksSmellsNormal',
-      'clockGreenOrAcceptable',
-    ];
-    let hadDrift = false;
-    for (const k of keys) {
-      if (localChecklist[k] && !donation.hubChecklist[k]) {
-        hadDrift = true;
-        onToggleHubCheck(k);
-      }
-    }
-    if (hadDrift) {
-      setTimeout(() => onConfirmCheckIn(), 0);
-    } else {
-      onConfirmCheckIn();
-    }
+  const handleToggleCheckItem = (key: keyof RelayDonation['hubChecklist']) => {
+    const checked = !checklist[key];
+    setChecklistEdits((prev) => ({ ...prev, [key]: checked }));
+    onToggleHubCheck(key, checked);
   };
 
   const allChecked =
-    localChecklist.sealedIntact &&
-    localChecklist.looksSmellsNormal &&
-    localChecklist.clockGreenOrAcceptable;
+    checklist.sealedIntact && checklist.looksSmellsNormal && checklist.clockGreenOrAcceptable;
 
   const isExpired = donation.clockState === 'RED';
   const isHubAccepted = donation.hubAccepted !== false;
@@ -189,12 +153,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const isEnRoute = donation.stage === 'picked_up' && isHubAccepted;
   const locationArrived = hasLocationArrived(donation);
 
-  const uncollectedPasses = donation.platePasses.filter((p) => p.status !== 'collected');
   const remainingSupply = Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut);
+  const unreservedSupply = getUnreservedHubPortions(donation);
 
   const handleDirectHandOut = (passCode?: string, count = 1) => {
     const res = onHandOutByCode(passCode, count);
     setHandoutFeedback(res);
+    if (res.ok && passCode) setPickupCode('');
   };
 
   return (
@@ -254,6 +219,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <thead>
                   <tr className="bg-[#efe9df] text-[#1f1b16]">
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Collector</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{t.hub.enterCodePlaceholder}</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Meals</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">Food tags</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">OK Until</th>
@@ -264,6 +230,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   {donation.platePasses.map((pass) => (
                     <tr key={pass.code}>
                       <td className="border border-[#1f1b16]/15 p-2 font-medium">{pass.neighbourAlias}</td>
+                      <td className="border border-[#1f1b16]/15 p-2">{pass.code}</td>
                       <td className="border border-[#1f1b16]/15 p-2">{pass.portions}</td>
                       <td className="border border-[#1f1b16]/15 p-2">
                         {donation.dietaryTags.join(', ')}
@@ -581,7 +548,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                               },
                             ] as const
                           ).map((item) => {
-                            const checked = localChecklist[item.key];
+                            const checked = checklist[item.key];
                             const disabled = isConfirmedReady || isExpired;
                             return (
                               <button
@@ -683,7 +650,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                           <button
                             type="button"
                             disabled={!allChecked || isExpired}
-                            onClick={handleApproveAndReady}
+                            onClick={() => onConfirmCheckIn(checklist)}
                             className={`pr-btn h-12 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
                               allChecked && !isExpired
                                 ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530] cursor-pointer'
@@ -783,46 +750,56 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       </div>
                     ) : (
                       <>
-                        <div className="flex flex-wrap gap-2.5">
+                        <form
+                          className="flex flex-wrap items-end gap-2.5"
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            handleDirectHandOut(pickupCode);
+                          }}
+                        >
+                          <label className="flex flex-col gap-1.5 text-xs font-medium text-[#5e554a]">
+                            {t.hub.enterCodePlaceholder}
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={4}
+                              pattern="[0-9]{4}"
+                              required
+                              value={pickupCode}
+                              onChange={(event) => setPickupCode(event.target.value.replace(/\D/g, ''))}
+                              disabled={isExpired || remainingSupply <= 0}
+                              className="h-11 w-32 rounded-lg border border-[#1f1b16]/20 px-3 font-mono text-base"
+                            />
+                          </label>
                           <button
-                            type="button"
-                            disabled={isExpired || donation.stage === 'collected' || remainingSupply <= 0}
-                            onClick={() => handleDirectHandOut(undefined, 1)}
-                            className="pr-btn flex-1 min-w-[140px] h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347]"
+                            type="submit"
+                            disabled={isExpired || remainingSupply <= 0}
+                            className="pr-btn h-11 rounded-lg bg-[#15693b] px-4 text-sm font-medium text-[#fdfbf7] disabled:opacity-40"
                           >
-                            {copy.hubExtra.handOutBtn} (1 {copy.donorExtra.mealsWord})
+                            {t.hub.goBtn}
                           </button>
-                          {remainingSupply > 1 && (
+                        </form>
+
+                        {unreservedSupply > 0 && (
+                          <div className="flex flex-wrap gap-2.5">
                             <button
                               type="button"
-                              disabled={isExpired || donation.stage === 'collected'}
-                              onClick={() => handleDirectHandOut(undefined, remainingSupply)}
-                              className="pr-btn h-12 px-4 rounded-[10px] border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs font-medium hover:bg-[#15693b]/15 disabled:opacity-40"
+                              disabled={isExpired}
+                              onClick={() => handleDirectHandOut(undefined, 1)}
+                              className="pr-btn flex-1 min-w-[140px] h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347]"
                             >
-                              {copy.hubExtra.handOutBtn} ({remainingSupply})
+                              {copy.hubExtra.handOutBtn} (1 {copy.donorExtra.mealsWord})
                             </button>
-                          )}
-                        </div>
-
-                        {uncollectedPasses.length > 0 && remainingSupply > 0 && (
-                          <div className="space-y-2">
-                            <span className="block text-xs text-[#5e554a]">
-                              {copy.hubExtra.enterCodeHint} ({uncollectedPasses.length})
-                            </span>
-                            <div className="flex flex-wrap gap-2">
-                              {uncollectedPasses.map((pass) => (
-                                <button
-                                  key={pass.code}
-                                  type="button"
-                                  disabled={isExpired || donation.stage === 'collected'}
-                                  onClick={() => handleDirectHandOut(pass.code, pass.portions)}
-                                  className="pr-btn h-9 px-3 rounded-lg text-xs font-medium border bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16] hover:border-[#15693b]/40 hover:bg-[#15693b]/10 transition-colors disabled:opacity-40"
-                                >
-                                  {pass.neighbourAlias} ({pass.portions} {copy.donorExtra.mealsWord})
-                                  {pass.status === 'on_the_way' ? ' ✓' : ''}
-                                </button>
-                              ))}
-                            </div>
+                            {unreservedSupply > 1 && (
+                              <button
+                                type="button"
+                                disabled={isExpired}
+                                onClick={() => handleDirectHandOut(undefined, unreservedSupply)}
+                                className="pr-btn h-12 px-4 rounded-[10px] border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs font-medium hover:bg-[#15693b]/15 disabled:opacity-40"
+                              >
+                                {copy.hubExtra.handOutBtn} ({unreservedSupply})
+                              </button>
+                            )}
                           </div>
                         )}
                       </>
