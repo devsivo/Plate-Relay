@@ -38,7 +38,6 @@ interface NeighbourScreenProps {
   onAcceptPortion?: (decision: 'accepted_full' | 'accepted_small', customSmallPortions?: number) => void;
   onRequestOutsiderDelivery?: (coords?: { lat?: number; lng?: number; areaNote?: string }) => void;
   onPassItOn: () => void;
-  onGoToCommunity: () => void;
 }
 
 const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
@@ -59,7 +58,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onAcceptPortion,
   onRequestOutsiderDelivery,
   onPassItOn,
-  onGoToCommunity,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -427,13 +425,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             {hasReservation ? copy.neighbourExtra.collectedTitle : copy.neighbourExtra.allPickedUp}
           </h2>
           <p className="text-sm text-[#5e554a]">{donation.title}</p>
-          <button
-            type="button"
-            onClick={onGoToCommunity}
-            className="pr-btn min-h-11 rounded-lg border border-[#1f1b16]/15 px-3 text-sm font-medium hover:bg-[#efe9df]"
-          >
-            {copy.roles.badgesBtn}
-          </button>
         </div>
       ) : accessibleInfo?.accessible === false && !hasReservation ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#b45309]/25 bg-[#fffbeb] p-7 text-center space-y-3">
