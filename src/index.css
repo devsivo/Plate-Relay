@@ -3659,3 +3659,70 @@ html.dark [class~="text-[#7f1d1d]"] {
     padding-bottom: 16px !important;
   }
 }
+
+
+/* Keep all three community-impact icons visible on mobile, including compact
+   viewport layouts that previously hid them to save height. */
+@media (max-width: 767px) {
+  .pr-app-root--home .pr-home-impact {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid {
+    display: grid !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div,
+  .pr-app-root--home .pr-home-stats-grid > div:nth-child(3) {
+    display: flex !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    padding: 0 2px !important;
+    border: 0 !important;
+    text-align: center !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div > div:first-child {
+    display: flex !important;
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 11px !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div > div:first-child svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div > div:last-child {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div > div:last-child > div:first-child {
+    font-size: clamp(15px, 4.2vw, 18px) !important;
+    line-height: 1.1 !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div > div:last-child > div:last-child {
+    font-size: clamp(9px, 2.6vw, 11px) !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere;
+  }
+}
