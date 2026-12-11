@@ -1,3 +1,4 @@
+import { compareHandoverHistory } from './handoverHistory';
 import type {
   DietaryTag,
   DonorDraft,
@@ -99,10 +100,13 @@ export function mergeSharedNetworkStates(
     if (!prev) {
       donationMap.set(d.id, d);
     } else {
-      donationMap.set(
-        d.id,
-        getDonationProgressScore(d) >= getDonationProgressScore(prev) ? d : prev
-      );
+      const history = d.stage === prev.stage
+        ? compareHandoverHistory(prev.handoverLog, d.handoverLog)
+        : 0;
+      const preferIncoming = history === 0
+        ? getDonationProgressScore(d) >= getDonationProgressScore(prev)
+        : history > 0;
+      donationMap.set(d.id, preferIncoming ? d : prev);
     }
   }
   const mergedDonations = Array.from(donationMap.values()).sort(

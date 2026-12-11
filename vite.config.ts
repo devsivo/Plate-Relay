@@ -5,6 +5,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { compareHandoverHistory } from './src/logic/handoverHistory.ts';
 // @ts-expect-error ESM helper shared with Vercel/Cloudflare serverless endpoints
 import { forwardVisionRequest } from './api/_visionHandler.js';
 
@@ -170,7 +171,11 @@ function attachRelayStateMiddleware(middlewares: Connect.Server) {
           baseDonations as Record<string, unknown>[],
           incomingDonations as Record<string, unknown>[],
           'id',
-          (a, b) => (donationScore(b) >= donationScore(a) ? b : a)
+          (a, b) => {
+            const history = a.stage === b.stage ? compareHandoverHistory(a.handoverLog, b.handoverLog) : 0;
+            const preferIncoming = history === 0 ? donationScore(b) >= donationScore(a) : history > 0;
+            return preferIncoming ? b : a;
+          }
         ).sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
 
         const cleanVols = (list: unknown[]) =>

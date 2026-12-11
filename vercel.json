@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/:role(donor|volunteer|hub|receiver|neighbour)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:role(donor|volunteer|hub|receiver|neighbour)/:view(community|leaderboard)",
+      "destination": "/index.html"
+    }
+  ]
+}

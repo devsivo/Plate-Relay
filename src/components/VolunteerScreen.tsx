@@ -3,8 +3,6 @@ import {
   MapPin,
   Clock,
   CheckCircle,
-  CheckSquare,
-  Square,
   HandHeart,
   XCircle,
   CalendarCheck,

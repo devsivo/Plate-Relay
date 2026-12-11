@@ -127,6 +127,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     .reduce((sum, c) => sum + c.portions, 0);
   const legacyClaimedByOther = Boolean(
     claims.length === 0 &&
+      donation.neighbourStatus !== 'passed_on' &&
       currentUserId &&
       donation.acceptedReceiverUserId &&
       donation.acceptedReceiverUserId !== currentUserId &&
@@ -144,7 +145,8 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     (claims.length > 0
       ? remainingOutsiderMeals > 0
       : donation.stage === 'awaiting_receiver' ||
-        (donation.hubAccepted === true && donation.receiverDecision === 'pending')) &&
+        (donation.hubAccepted === true && donation.receiverDecision === 'pending') ||
+        (donation.stage === 'ready_for_neighbour' && donation.neighbourStatus === 'passed_on')) &&
     donation.stage !== 'blocked_unsafe' &&
     donation.stage !== 'hub_rejected';
   const count = Math.min(

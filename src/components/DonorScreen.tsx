@@ -52,7 +52,6 @@ interface DonorScreenProps {
   activeDonation: RelayDonation | null;
   assignedVolunteer: VolunteerCandidate | null;
   hasLastPost: boolean;
-  hasPostedCurrent: boolean;
   lastPostedTitle?: string;
   onUpdateDraft: (patch: Partial<DonorDraft>) => void;
   onToggleDietaryTag: (tag: DietaryTag) => void;
@@ -84,7 +83,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   activeDonation,
   assignedVolunteer,
   hasLastPost,
-  hasPostedCurrent,
   lastPostedTitle,
   onUpdateDraft,
   onToggleDietaryTag,

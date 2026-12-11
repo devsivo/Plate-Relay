@@ -1,6 +1,5 @@
 import React from 'react';
 import { Clock, MapPin, NavigationArrow, Users } from '@phosphor-icons/react';
-import { getHubCoordinates, getPickupCoordinates } from '../logic/location';
 
 type NearbyDispatchMapProps = {
   mode: 'hubs' | 'volunteers';
@@ -63,7 +62,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
             <span className="absolute -inset-2 animate-ping rounded-full border border-[#15693b]/60" />
           </span>
         </div>
-        {items.map((item, index) => (
+        {items.map((item) => (
           <div key={item.name} className="absolute z-20 -translate-x-1/2 -translate-y-1/2" style={{ left: item.x, top: item.y }}>
             <div className="flex items-center gap-1.5 rounded-full border border-white bg-white px-2 py-1 shadow-lg">
               <span className={`flex h-6 w-6 items-center justify-center rounded-full text-white ${isHubMode ? 'bg-[#15693b]' : 'bg-[#252a31]'}`}>
@@ -84,7 +83,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
       </div>
 
       <div className="space-y-1 p-3">
-        {items.map((item, index) => (
+        {items.map((item) => (
           <div key={item.name} className="flex items-center gap-3 rounded-xl px-2 py-2.5">
             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${isHubMode ? 'bg-[#e7f2e4] text-[#15693b]' : 'bg-[#e9edf4] text-[#26374d]'}`}>
               {isHubMode ? <MapPin size={17} weight="fill" /> : <Users size={17} weight="fill" />}
