@@ -2583,3 +2583,17 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   border-color: #e3ddcf !important;
   color: #657267 !important;
 }
+
+/* Gentle content transition when the interface language changes. */
+@keyframes pr-language-content-enter {
+  from { opacity: .72; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pr-app-root.pr-language-transition #main-content {
+  animation: pr-language-content-enter 300ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-app-root.pr-language-transition #main-content {
+    animation: none;
+  }
+}
