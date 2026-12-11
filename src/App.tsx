@@ -3157,52 +3157,6 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile & Tablet Bottom Navigation Bar */}
-      {visibleNavItems.length > 0 && (
-        <nav
-          aria-label="Mobile navigation"
-          className={`pr-mobile-bottom-nav lg:hidden fixed bottom-3 inset-x-3 z-30 rounded-2xl border border-white/85 bg-[#fffdf6]/95 shadow-[0_12px_36px_-18px_rgba(25,55,35,.38)] backdrop-blur-xl grid gap-1 p-1 pb-[calc(env(safe-area-inset-bottom)+.25rem)] no-print ${
-            visibleNavItems.length === 2
-              ? 'grid-cols-2'
-              : visibleNavItems.length === 3
-              ? 'grid-cols-3'
-              : visibleNavItems.length === 4
-              ? 'grid-cols-4'
-              : 'grid-cols-5'
-          }`}
-        >
-          {visibleNavItems.map(({ id, label, Icon }) => {
-            const active = activeRole === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveRole(id)}
-                aria-current={active ? 'page' : undefined}
-                className={`h-14 min-w-0 rounded-xl px-1 py-2 flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors sm:text-xs ${
-                  active
-                    ? 'text-white bg-[#075b38] shadow-sm'
-                    : 'text-[#526257] hover:bg-[#edf2e7]'
-                }`}
-              >
-                <div className="relative">
-                  <Icon className="w-4 h-4" weight="regular" />
-                  {id === 'volunteer' && unreadVolunteerMessagesCount > 0 && (
-                    <span
-                      className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[9px] font-mono flex items-center justify-center"
-                      aria-hidden="true"
-                    >
-                      {unreadVolunteerMessagesCount}
-                    </span>
-                  )}
-                </div>
-                <span className="truncate max-w-full">{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      )}
-
       <AuthModal
         isOpen={authModalOpen}
         currentUser={currentUser}
