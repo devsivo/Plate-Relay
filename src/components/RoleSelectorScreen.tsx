@@ -1,4 +1,4 @@
-import { ArrowRight, Medal, Trophy, UserCircle, Leaf, Heart, Users, GlobeHemisphereWest } from '@phosphor-icons/react';
+import { ArrowRight, Leaf, Heart, Users, GlobeHemisphereWest } from '@phosphor-icons/react';
 import type { Language } from '../types';
 import type { UserAccount } from '../logic/auth';
 import { useLanguageCopy } from '../logic/languageContext';
@@ -16,8 +16,6 @@ interface RoleSelectorScreenProps {
   onOpenCommunity: () => void;
   onOpenLeaderboard: () => void;
 }
-
-const ROLE_ORDER = ['donor', 'volunteer', 'hub', 'neighbour'] as const;
 
 const HOME_COPY: Record<Language, {
   eyebrow: string;
