@@ -282,14 +282,25 @@ interface AppRoute {
   activeRole: RoleTab;
 }
 
+function getOperationalRoleFromPath(segment: string): OperationalRole | null {
+  if (segment === 'receiver' || segment === 'neighbour') return 'neighbour';
+  return OPERATIONAL_ROLE_IDS.includes(segment as OperationalRole)
+    ? (segment as OperationalRole)
+    : null;
+}
+
+function getRouteSegmentForRole(role: OperationalRole): string {
+  return role === 'neighbour' ? 'receiver' : role;
+}
+
 function getAppRouteFromPath(pathname: string): AppRoute {
   const segments = pathname.split('/').filter(Boolean);
   if (segments.length === 0) {
     return { selectedUserRole: null, activeRole: 'donor' };
   }
 
-  const role = segments[0] as OperationalRole;
-  if (!OPERATIONAL_ROLE_IDS.includes(role)) {
+  const role = getOperationalRoleFromPath(segments[0]);
+  if (!role) {
     return { selectedUserRole: null, activeRole: 'donor' };
   }
 
@@ -314,8 +325,8 @@ function isSupportedAppPath(pathname: string): boolean {
   const segments = pathname.split('/').filter(Boolean);
   if (segments.length === 0) return true;
 
-  const role = segments[0] as OperationalRole;
-  if (!OPERATIONAL_ROLE_IDS.includes(role)) return false;
+  const role = getOperationalRoleFromPath(segments[0]);
+  if (!role) return false;
 
   return (
     segments.length === 1 ||
@@ -329,8 +340,9 @@ function getPathForAppRoute(
   activeRole: RoleTab
 ): string {
   if (!selectedUserRole) return '/';
-  if (activeRole === selectedUserRole) return `/${selectedUserRole}`;
-  return `/${selectedUserRole}/${activeRole}`;
+  const rolePath = getRouteSegmentForRole(selectedUserRole);
+  if (activeRole === selectedUserRole) return `/${rolePath}`;
+  return `/${rolePath}/${activeRole}`;
 }
 
 export function App() {
@@ -2792,12 +2804,24 @@ export function App() {
       {/* Shared Plate Relay navigation — one header across landing and workspaces */}
       <header className="pr-site-header sticky top-0 z-40 mx-auto mt-3 w-[calc(100%-24px)] max-w-[1380px] rounded-[26px] border border-white/85 bg-[#fffdf6]/90 shadow-[0_10px_32px_-20px_rgba(52,65,42,.34)] backdrop-blur-xl no-print">
         <div className="pr-site-header-inner mx-auto flex min-h-[76px] flex-wrap items-center justify-between gap-3 px-3 py-2.5 sm:px-5 lg:flex-nowrap lg:px-7">
-          <div className="pr-site-header-brand flex min-w-0 items-center gap-3">
-            <button type="button" onClick={handleReturnToRoleSelector} aria-label="Plate Relay home" className="shrink-0 rounded-2xl transition-transform hover:scale-[1.03] active:scale-95"><PlateRelayLogo size={54} /></button>
-            <div className="min-w-0">
-              <button type="button" onClick={handleReturnToRoleSelector} className="block whitespace-nowrap text-left font-brand text-[21px] leading-none text-[#12432e] transition-colors hover:text-[#17613d] sm:text-[24px]"><span>Plate </span><span className="text-[#f47b16]">Relay</span></button>
-              <span className="mt-1.5 block whitespace-nowrap text-[9px] font-semibold tracking-wide text-[#586357] sm:text-[10px]">{ui.header.tagline}</span>
-            </div>
+          <div className="pr-site-header-brand flex min-w-0 items-center">
+            <a
+              href="/"
+              onClick={(event) => { event.preventDefault(); handleReturnToRoleSelector(); }}
+              aria-label="Plate Relay home — return to role selection"
+              title="Go to Plate Relay home"
+              className="pr-site-header-home-link group inline-flex min-w-0 items-center gap-3 rounded-2xl text-left outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-[#17613d]/40 focus-visible:ring-offset-4"
+            >
+              <span className="shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
+                <PlateRelayLogo size={48} />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="whitespace-nowrap font-brand text-[23px] leading-none tracking-tight text-[#12432e] sm:text-[25px]">
+                  <span>Plate </span><span className="text-[#f47b16]">Relay</span>
+                </span>
+                <span className="mt-1.5 whitespace-nowrap text-[9px] font-semibold tracking-wide text-[#586357] sm:text-[10px]">{ui.header.tagline}</span>
+              </span>
+            </a>
           </div>
           <nav aria-label="Primary navigation" className="pr-site-header-nav order-3 flex w-full items-center justify-center gap-0.5 overflow-x-auto pb-1 lg:order-none lg:w-auto lg:gap-1 lg:pb-0">
             <button type="button" onClick={handleReturnToRoleSelector} aria-current={!selectedUserRole ? "page" : undefined} className={!selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-5 text-[13px] font-bold text-white shadow-md" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><House size={16} weight="fill" aria-hidden="true" /> {ui.header.home}</button>

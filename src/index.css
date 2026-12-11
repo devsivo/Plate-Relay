@@ -2083,3 +2083,135 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     height: 106px !important;
   }
 }
+
+
+/* Clean, balanced shared header and an unmistakable clickable brand/home link. */
+.pr-site-header-inner {
+  min-height: 72px !important;
+  gap: 16px !important;
+  padding: 8px 20px !important;
+}
+
+.pr-site-header-brand {
+  flex: 0 0 auto;
+  min-width: max-content !important;
+}
+
+.pr-site-header-home-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pr-site-header-home-link:focus-visible {
+  outline: 2px solid #17613d;
+  outline-offset: 4px;
+}
+
+.pr-site-header-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 0 !important;
+}
+
+.pr-site-header-nav > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+.pr-site-header-utilities {
+  flex: 0 0 auto;
+  margin-left: 0 !important;
+}
+
+@media (max-width: 767px) {
+  .pr-site-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    row-gap: 6px !important;
+    padding: 8px 10px 7px !important;
+  }
+
+  .pr-site-header-brand {
+    min-width: 0 !important;
+  }
+
+  .pr-site-header-home-link {
+    gap: 8px !important;
+  }
+
+  .pr-site-header-home-link > span:first-child svg,
+  .pr-site-header-home-link > span:first-child img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .pr-site-header-home-link > span:last-child > span:first-child {
+    font-size: 19px !important;
+  }
+
+  .pr-site-header-home-link > span:last-child > span:last-child {
+    margin-top: 3px !important;
+    font-size: 8px !important;
+  }
+
+  .pr-site-header-nav {
+    justify-content: flex-start !important;
+    gap: 5px !important;
+  }
+
+  .pr-site-header-nav > button {
+    height: 35px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    font-size: 11px !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .pr-site-header-inner {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+  }
+
+  .pr-site-header-nav {
+    order: 0 !important;
+    width: auto !important;
+    overflow: visible !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  .pr-site-header-inner {
+    gap: 8px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .pr-site-header-home-link {
+    gap: 8px !important;
+  }
+
+  .pr-site-header-home-link > span:first-child svg,
+  .pr-site-header-home-link > span:first-child img {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .pr-site-header-home-link > span:last-child > span:first-child {
+    font-size: 20px !important;
+  }
+
+  .pr-site-header-nav {
+    gap: 2px !important;
+  }
+
+  .pr-site-header-nav > button {
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+    font-size: 11px !important;
+  }
+}
