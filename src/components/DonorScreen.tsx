@@ -312,12 +312,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </div>
           </div>
 
-          <NearbyDispatchMap
-            mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
-            anchor={activeDonation.hubAccepted === true ? getHubCoordinates(activeDonation.hubName) : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)}
-            placeLabel={activeDonation.hubAccepted === true ? activeDonation.hubArea : activeDonation.donorArea}
-            donationTitle={activeDonation.title}
-          />
+          {!activeDonation.volunteerAccepted && (
+            <NearbyDispatchMap
+              mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
+              anchor={activeDonation.hubAccepted === true ? getHubCoordinates(activeDonation.hubName) : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)}
+              placeLabel={activeDonation.hubAccepted === true ? activeDonation.hubArea : activeDonation.donorArea}
+              donationTitle={activeDonation.title}
+            />
+          )}
           <LiveTrackerCard
             donation={activeDonation}
             assignedVolunteer={assignedVolunteer}
