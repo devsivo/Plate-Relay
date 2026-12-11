@@ -3726,3 +3726,23 @@ html.dark [class~="text-[#7f1d1d]"] {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* RareUI-inspired toast stack */
+.pr-rare-toaster{position:fixed;z-index:9999;display:flex;flex-direction:column;gap:10px;width:min(420px,calc(100vw - 28px));pointer-events:none}
+.pr-rare-toaster--top-center{top:calc(env(safe-area-inset-top) + 88px);left:50%;transform:translateX(-50%)}
+.pr-rare-toaster--top-right{top:calc(env(safe-area-inset-top) + 18px);right:14px}
+.pr-rare-toaster--bottom-right{bottom:calc(env(safe-area-inset-bottom) + 18px);right:14px}
+.pr-rare-toast{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;border-radius:21px;background:#fff;color:#171717;box-shadow:0 8px 28px #00000018,0 1px 3px #00000012;outline:1px solid #0000000d;pointer-events:auto;overflow:visible;animation:prRareToastIn .42s cubic-bezier(.2,1.25,.35,1) both}
+.dark .pr-rare-toast{background:#1c1c1e;color:#fff;outline-color:#ffffff18;box-shadow:0 8px 28px #00000055}
+.pr-rare-toast-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:#f1f1f5;color:#6b7280;font-size:20px;font-weight:800}
+.pr-rare-toast--success .pr-rare-toast-icon{background:#34c759;color:white}.pr-rare-toast--error .pr-rare-toast-icon{background:#ff453a;color:white}.pr-rare-toast--warning .pr-rare-toast-icon{background:#ff9f0a;color:white}.pr-rare-toast--info .pr-rare-toast-icon{background:#0a84ff;color:white}.pr-rare-toast--loading .pr-rare-toast-icon{animation:prRareSpin 1s linear infinite}.pr-rare-toast--celebration .pr-rare-toast-icon{background:#e9a92e;color:#fff;animation:prBadgePulse .8s ease-in-out infinite}
+.pr-rare-toast-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.pr-rare-toast-copy p{margin:0;font-size:13px;font-weight:750;line-height:19px;letter-spacing:-.01em}.pr-rare-toast-copy span{font-size:12px;line-height:17px;color:#777}.dark .pr-rare-toast-copy span{color:#aaa}
+.pr-rare-toast>button{flex:0 0 25px;width:25px;height:25px;border:0;border-radius:50%;background:#f3f3f5;color:#777;font-size:18px;line-height:1;cursor:pointer}.dark .pr-rare-toast>button{background:#343438;color:#ddd}
+@keyframes prRareToastIn{from{opacity:0;transform:translateY(-12px) scale(.94)}65%{opacity:1;transform:translateY(2px) scale(1.01)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes prRareSpin{to{transform:rotate(360deg)}}
+.pr-rare-burst{position:absolute;z-index:-1;left:29px;top:28px;width:1px;height:1px;pointer-events:none}
+.pr-rare-burst i{position:absolute;left:0;top:0;width:6px;height:9px;border-radius:2px;background:hsl(calc(var(--burst-index, 40) * 8),75%,55%);animation:prRareBurst .9s cubic-bezier(.15,.8,.2,1) both;transform:rotate(var(--burst-angle)) translateY(calc(-1 * var(--burst-distance)));opacity:0}
+.pr-rare-burst i:nth-child(3n){background:#f4b942}.pr-rare-burst i:nth-child(3n + 1){background:#4b9b6a}.pr-rare-burst i:nth-child(3n + 2){background:#ed8750}
+@keyframes prRareBurst{0%{opacity:1;transform:rotate(var(--burst-angle)) translateY(0) scale(.5)}100%{opacity:0;transform:rotate(var(--burst-angle)) translateY(calc(-1 * var(--burst-distance))) scale(1)}}
+@media(prefers-reduced-motion:reduce){.pr-rare-toast,.pr-rare-burst i,.pr-rare-toast-icon{animation:none!important}}
