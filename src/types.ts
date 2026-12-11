@@ -52,7 +52,7 @@ export interface SafetyFlag {
 }
 
 export interface FoodQualityAnalysis {
-  provider: 'clip-vision-local' | 'gemini-free' | 'groq-free' | 'openrouter-free';
+  provider: 'gemini-free';
   modelLabel: string;
   isFood: boolean;
   detectedFoodTitle: string;
