@@ -215,7 +215,7 @@ export function RoleSelectorScreen({
 
               {/* Handwritten Overlay Badge (Top Right) */}
               <div
-                className="pr-home-kindness-badge absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
+                className="absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
                 style={{ fontFamily: "'Caveat', cursive" }}
               >
                 <p className="text-white text-[22px] sm:text-[26px] leading-[1.05] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
