@@ -2697,7 +2697,7 @@ export function App() {
               title={ui.header.backToRoles}
               className="shrink-0 rounded-xl transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
             >
-              <PlateRelayLogo size={!selectedUserRole ? 48 : 34} />
+              <PlateRelayLogo size={!selectedUserRole ? 60 : 34} />
             </button>
             <div className="min-w-0">
               <button type="button" onClick={handleReturnToRoleSelector} title={ui.header.backToRoles} className="block truncate text-left font-brand text-[21px] leading-none text-[#12432e] transition-colors hover:text-[#17613d] sm:text-[23px]">
