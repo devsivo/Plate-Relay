@@ -107,7 +107,7 @@ const EMPTY_DRAFT: DonorDraft = {
   portions: 10,
   minutesSinceCooked: 15,
   keptTempControlled: false,
-  dietaryTags: ['Veg'],
+  dietaryTags: [],
   photoDataUrl: undefined,
   containerSealedConfirmed: true,
   presetId: 'custom_upload',
@@ -1282,7 +1282,7 @@ export function App() {
       workingState.donations.length + 1
     ).padStart(2, '0')}`;
 
-    const matchedDietary = draft.dietaryTags.length ? draft.dietaryTags : (['Veg'] as DietaryTag[]);
+    const matchedDietary = draft.dietaryTags;
     const receiverAlias = `Neighbour #N-${11 + workingState.donations.length}`;
     const receiverDistance = Math.max(250, Math.round(userLocation.distanceMeters * 0.75));
     const nowTimeLabel = formatClockTime(now);
