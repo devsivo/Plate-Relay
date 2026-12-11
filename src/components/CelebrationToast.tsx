@@ -2,6 +2,7 @@ import React from 'react';
 import { Trophy, Flame, Sparkle, X, Medal, Gift } from '@phosphor-icons/react';
 import type { CelebrationEvent } from '../types';
 import { useLanguageCopy } from '../logic/languageContext';
+import { IslandToast } from './IslandToast';
 
 interface CelebrationToastProps {
   event: CelebrationEvent | null;
@@ -27,13 +28,8 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
   if (!event) return null;
 
   return (
-    <div
-      key={event.id}
-      className="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-40 pointer-events-none flex justify-center sm:justify-end no-print"
-      role="status"
-      aria-live="polite"
-    >
-      <div className="pr-pop-bounce pointer-events-auto relative w-full rounded-2xl border border-[#4cc38a]/40 bg-[#1c1a18] text-[#efe9de] p-4 shadow-xl">
+    <div key={event.id} className="pr-island-toast fixed left-1/2 top-[max(12px,env(safe-area-inset-top))] z-[81] w-[min(calc(100vw-24px),440px)] -translate-x-1/2 no-print" role="status" aria-live="polite">
+      <div className="pr-island-toast-card pr-pop-bounce pointer-events-auto relative w-full rounded-[24px] border border-[#4cc38a]/35 bg-[#171b18]/95 p-4 text-[#efe9de] shadow-[0_18px_55px_-18px_rgba(0,0,0,.65)] backdrop-blur-2xl">
         {/* Confetti burst from icon origin */}
         <div className="absolute left-8 top-6 pointer-events-none" aria-hidden="true">
           {CONFETTI_PARTICLES.map((p, idx) => (
