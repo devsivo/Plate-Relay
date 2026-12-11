@@ -94,7 +94,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onArrivedAtPickup,
   onStartDropoffDrive,
   onCompleteDropoff,
-  onMarkMessageRead,
   onAcceptOutsiderDelivery,
   onDeclineOutsiderDelivery,
   onCompleteOutsiderDelivery,
@@ -230,8 +229,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.stage === 'ready_for_neighbour' ||
     donation.stage === 'collected';
 
-  const volunteerMessages = donation.volunteerMessages || [];
-  const latestMessage = volunteerMessages[volunteerMessages.length - 1] || null;
   const outsiderMessages = donation.outsiderDeliveryMessages || [];
   const latestOutsiderMessage = outsiderMessages[outsiderMessages.length - 1] || null;
   const outsiderStatus = donation.outsiderDeliveryStatus;
@@ -241,6 +238,20 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       donation.outsiderDeliveryVolunteerUserId &&
       donation.outsiderDeliveryVolunteerUserId !== currentUserId
   );
+  const pickupPointCoords = getPickupCoordinates(donation.donorName, donation.hubName);
+  const hubPointCoords = getHubCoordinates(donation.hubName);
+  const pickupToHubMapUrl = buildGoogleMapsEmbedUrl({
+    originLat: pickupPointCoords.lat,
+    originLng: pickupPointCoords.lng,
+    destLat: hubPointCoords.lat,
+    destLng: hubPointCoords.lng,
+  });
+  const pickupToHubDirectionsUrl = buildGoogleMapsDirectionsUrl({
+    originLat: pickupPointCoords.lat,
+    originLng: pickupPointCoords.lng,
+    destLat: hubPointCoords.lat,
+    destLng: hubPointCoords.lng,
+  });
   const outsiderHubCoords = getHubCoordinates(donation.hubName);
   const outsiderDestFallback = getPickupCoordinates('outsider-home', donation.hubName);
   const outsiderDestLat = donation.outsiderDeliveryLat ?? outsiderDestFallback.lat;
@@ -355,44 +366,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           okLabel={t.common.safeUntil}
           compact
         />
-      )}
-
-      {isPlaceAccessible && latestMessage && !isAtOrPastHub && (
-        <div
-          className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 ${
-            latestMessage.read
-              ? 'border-[#1f1b16]/10 bg-[#fdfbf7]'
-              : 'border-[#15693b]/35 bg-[#15693b]/5'
-          }`}
-          role="status"
-        >
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <span className="w-10 h-10 rounded-full bg-[#15693b] text-[#fdfbf7] flex items-center justify-center shrink-0">
-              <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-[#15693b]">
-                  {latestMessage.read ? copy.volunteerExtra.rideAlertTitle : copy.volunteerExtra.newRideAlert}
-                </span>
-                <span className="text-xs text-[#5c5347] font-mono">
-                  For {latestMessage.volunteerName} · {latestMessage.timestamp}
-                </span>
-              </div>
-              <p className="text-sm font-medium text-[#1f1b16]">{latestMessage.title}</p>
-              <p className="text-xs text-[#5e554a] leading-relaxed">{latestMessage.body}</p>
-            </div>
-          </div>
-          {!latestMessage.read && (
-            <button
-              type="button"
-              onClick={() => onMarkMessageRead(latestMessage.id)}
-              className="h-9 px-3 rounded-lg border border-[#15693b]/25 bg-[#fdfbf7] text-xs font-medium text-[#15693b] shrink-0"
-            >
-              {copy.volunteerExtra.gotItBtn}
-            </button>
-          )}
-        </div>
       )}
 
       {!isPlaceAccessible && (
@@ -717,45 +690,93 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         !isAwaitingReceiver &&
         !acceptedByOtherVolunteer && (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
-          {/* Simple Route Strip */}
-          <div className="bg-[#1c1a18] text-[#efe9de] p-6">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[#4cc38a]">
-                {donation.portionsPosted} meals · {donation.title}
-              </span>
-              {assignedVolunteer && (
-                <span className="text-[#aaa398]">
-                  {assignedVolunteer.name} · {assignedVolunteer.vehicle}
-                </span>
-              )}
-            </div>
-
-            <div className="mt-5 flex items-center gap-2 sm:gap-3">
+          {/* Detailed pickup-to-hub delivery card */}
+          <div className="overflow-hidden bg-[#123f2d] text-[#f5f2e9]">
+            <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 sm:px-6">
               <div className="min-w-0">
-                <span className="inline-flex w-9 h-9 rounded-full bg-[#15693b] text-[#fdfbf7] font-mono font-medium text-xs items-center justify-center shrink-0">
-                  Pick
-                </span>
-                <p className="text-xs font-medium mt-1.5 text-[#efe9de] truncate max-w-[100px] sm:max-w-none">{donation.donorName}</p>
+                <p className="text-xs font-semibold text-[#68d5a0]">
+                  {donation.portionsPosted} meals · {donation.title}
+                </p>
+                <p className="mt-1 text-[11px] text-white/65">
+                  Pickup and hub drop-off details
+                </p>
               </div>
-              <div className="flex-1 border-t border-dashed border-[#efe9de]/30 relative min-w-[70px]">
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] sm:text-xs font-mono tabular-nums bg-[#262421] border border-[#efe9de]/15 text-[#efe9de] px-1.5 sm:px-2.5 py-0.5 rounded-md whitespace-nowrap">
-                  {donation.legEtaMinutes}m · {donation.legDistanceKm}km
-                </span>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white/85">
+                {donation.foodCategory}
+              </span>
+            </div>
+
+            <div className="relative h-48 w-full border-y border-white/10 bg-[#e7ece8] sm:h-56">
+              <iframe
+                title={`Route from ${donation.donorName} to ${donation.hubName}`}
+                src={pickupToHubMapUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="absolute inset-0 h-full w-full border-0"
+              />
+              <a
+                href={pickupToHubDirectionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-3 right-3 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#174a34] shadow-lg"
+              >
+                <NavigationArrow className="h-4 w-4" weight="fill" />
+                Open directions
+                <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 px-5 py-4 sm:grid-cols-2 sm:px-6">
+              <div className="flex min-w-0 gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1b7048] text-xs font-bold">1</span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#79d7a8]">Pickup point</p>
+                  <p className="mt-1 truncate text-sm font-semibold">{donation.donorName}</p>
+                  <p className="mt-0.5 truncate text-xs text-white/65">{donation.donorArea}</p>
+                </div>
               </div>
-              <div className="text-right min-w-0">
-                <span className="inline-flex w-9 h-9 rounded-full bg-[#efe9de] text-[#1c1a18] font-mono font-medium text-xs items-center justify-center shrink-0">
-                  Hub
-                </span>
-                <p className="text-xs font-medium mt-1.5 text-[#efe9de] truncate max-w-[100px] sm:max-w-none">{donation.hubName}</p>
+              <div className="flex min-w-0 gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#174a34]">2</span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#79d7a8]">Hub drop-off</p>
+                  <p className="mt-1 truncate text-sm font-semibold">{donation.hubName}</p>
+                  <p className="mt-0.5 truncate text-xs text-white/65">{donation.hubArea}</p>
+                </div>
               </div>
             </div>
 
-            <div className="mt-5 pt-4 border-t border-[#efe9de]/10 flex items-center justify-between text-xs">
-              <span className="text-[#aaa398]">Bring food here safely</span>
-              <span className="font-medium text-[#4cc38a] flex items-center gap-1.5">
-                <Clock className="w-4 h-4" weight="regular" aria-hidden="true" />
-                Drop off by {donation.deliverByLabel}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3 text-xs sm:px-6">
+              <span className="inline-flex items-center gap-2 font-medium text-white/85">
+                <Clock className="h-4 w-4 text-[#68d5a0]" />
+                {donation.legEtaMinutes} min · {donation.legDistanceKm} km estimated route
               </span>
+              <span className="font-semibold text-[#68d5a0]">Safe until {donation.deliverByLabel}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:p-6">
+            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#756b5e]">Portion allocation</p>
+              <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+                <span className="text-[#5e554a]">For hub</span>
+                <strong className="text-[#1f1b16]">{donation.hubOwnPortions ?? 0} meals</strong>
+              </div>
+              <div className="mt-1 flex items-center justify-between gap-3 text-sm">
+                <span className="text-[#5e554a]">For neighbours</span>
+                <strong className="text-[#1f1b16]">{donation.outsiderPortionsAvailable ?? 0} meals</strong>
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#756b5e]">Food requirements</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {donation.dietaryTags.length > 0 ? donation.dietaryTags.map((tag) => (
+                  <span key={tag} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#355b46] ring-1 ring-[#1f1b16]/10">
+                    {tag.replace(/_/g, ' ')}
+                  </span>
+                )) : (
+                  <span className="text-xs text-[#5e554a]">No special dietary tags listed</span>
+                )}
+              </div>
             </div>
           </div>
 
