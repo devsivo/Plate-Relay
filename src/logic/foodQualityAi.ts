@@ -170,29 +170,6 @@ function normalizeSuggestedDietaryTags(tags: DietaryTag[], preferNonVeg = false)
   return DIETARY_ORDER.filter((tag) => unique.has(tag));
 }
 
-const VISION_JSON_PROMPT = [
-  'You are an expert food safety inspector for a community surplus food relay.',
-  'First verify if the image actually shows real food (not a screenshot, certificate, text, or random object).',
-  'Return ONLY valid JSON with these exact keys:',
-  '{',
-  '  "isFood": boolean,',
-  '  "detectedFoodTitle": string (e.g. "Vegetable Rice & Curry" or "Screenshot / Certificate (Not Food)"),',
-  '  "detectedCategory": "cooked" | "bakery" | "packaged" | "produce",',
-  '  "estimatedPortions": number (1 to 60, estimated servings visible in image),',
-  '  "estimatedMinutesSinceCooked": number (0 for produce/packaged, 15-60 for fresh cooked/bakery),',
-  '  "keptTempControlled": boolean (true if hot warmer, insulated box, or chilled display visible),',
-  '  "suggestedDietaryTags": array including either "Veg" or "Non-Veg", plus applicable labels from ["Veg", "Non-Veg", "Halal", "No Beef", "No Pork", "Dairy-Free"],',
-  '  "qualityScore": number (0 if not food or spoiled, 1-100 if food),',
-  '  "spoilageRisk": "low" | "moderate" | "high",',
-  '  "isRawProhibited": boolean (true if raw fish, raw meat, or raw seafood),',
-  '  "isPartlyEaten": boolean (true if half-eaten plate leftovers),',
-  '  "containerSealedLikely": boolean,',
-  '  "lightingOk": boolean,',
-  '  "sharpnessOk": boolean,',
-  '  "recommendedSafeMinutes": number (0 if not food, raw, or spoiled; max 120 ambient cooked, 180 temp-controlled cooked, 240 bakery, 360 produce/packaged),',
-  '  "summary": string (1 clear sentence explaining what is in the image, quality, and safe time)',
-  '}',
-].join('\n');
 
 
 function buildAnalysisFromCloudJson(params: {
