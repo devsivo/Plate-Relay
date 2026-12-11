@@ -2878,7 +2878,7 @@ export function App() {
         className={`flex-1 overflow-x-hidden w-full mx-auto px-3 sm:px-6 pr-enter focus:outline-none ${
           !selectedUserRole
             ? 'pr-home-main max-w-[1336px] px-4 py-6 sm:px-6 sm:py-7'
-            : 'pr-workspace max-w-[1280px] my-5 px-4 py-6 sm:px-6 sm:py-8 pb-24 lg:pb-12'
+            : 'pr-workspace max-w-[1600px] my-5 px-4 py-6 sm:px-6 sm:py-8 pb-24 lg:pb-12'
         }`}
       >
         {!selectedUserRole ? (
