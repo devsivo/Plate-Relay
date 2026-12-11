@@ -3347,3 +3347,44 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     margin-block: 0 !important;
   }
 }
+
+
+/* Screen entry motion: every keyed screen (home, donor, volunteer, hub,
+   neighbour, community and leaderboard) gets the same calm transition. */
+@keyframes prScreenEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(.995);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+#main-content.pr-enter {
+  animation: prScreenEnter 420ms cubic-bezier(.2,.75,.25,1) both !important;
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #main-content.pr-enter {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+/* Bottom navigation has been removed; reclaim the space it reserved. */
+@media (max-width: 767px) {
+  .pr-mobile-bottom-nav {
+    display: none !important;
+  }
+
+  .pr-app-root--home #main-content {
+    padding-bottom: 12px !important;
+  }
+
+  .pr-app-root--workspace #main-content {
+    padding-bottom: 24px !important;
+  }
+}
