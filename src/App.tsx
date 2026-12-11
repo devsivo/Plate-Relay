@@ -509,6 +509,10 @@ export function App() {
     });
   };
 
+  const [statusAnnouncement, setStatusAnnouncement] = useState('');
+
+  const announceStatus = (message: string) => setStatusAnnouncement(message);
+
   const showRewardToast = (event: CelebrationEvent) => {
     const details = [
       event.subtitle,
@@ -707,7 +711,7 @@ export function App() {
     networkHydratedRef.current = false;
     setCurrentUser(nextUser);
     setAuthModalOpen(false);
-    notify(message);
+    announceStatus(message);
     setHasPostedCurrent(false);
 
     const nextState = loadWorkingStateForUser(nextUser, areaShort);
@@ -1433,7 +1437,7 @@ export function App() {
       }));
     }
     setHasPostedCurrent(true);
-    notify(
+    announceStatus(
       safety.isBlocked
         ? `Batch blocked by safety rule: ${safety.blockReason}`
         : `Food posted. Hub will check in how many meals are needed for Hub use, then outsiders will be notified.`
@@ -1479,7 +1483,7 @@ export function App() {
         `Quality ${result.analysis.qualityScore}/100 · ${result.analysis.summary}`
       ),
     }));
-    notify(
+    announceStatus(
       `Volunteer AI pickup check: ${result.analysis.qualityGrade}, quality ${result.analysis.qualityScore} out of 100.`
     );
   };
@@ -1513,7 +1517,7 @@ export function App() {
         `Quality ${result.analysis.qualityScore}/100 · ${result.analysis.summary}`
       ),
     }));
-    notify(
+    announceStatus(
       `Hub AI arrival check: ${result.analysis.qualityGrade}, quality ${result.analysis.qualityScore} out of 100.`
     );
   };
@@ -1535,7 +1539,7 @@ export function App() {
   ) => {
     if (!activeDonation) return;
     if (activeDonation.hubAccepted === false) {
-      notify('Please wait for the Hub to finish checking in its own portions first.');
+      announceStatus('Please wait for the Hub to finish checking in its own portions first.');
       return;
     }
     const maxOutsiderPool = Math.max(
@@ -1548,7 +1552,7 @@ export function App() {
       .reduce((sum, c) => sum + c.portions, 0);
     const remainingAvailable = Math.max(0, maxOutsiderPool - claimedByOthers);
     if (remainingAvailable <= 0) {
-      notify('All outsider meals in this batch have already been claimed by neighbours.');
+      announceStatus('All outsider meals in this batch have already been claimed by neighbours.');
       return;
     }
 
@@ -1681,7 +1685,7 @@ export function App() {
       decision === 'accepted_full' ? 'Meals reserved!' : 'Portion reserved!',
       `${chosenPortions} meals reserved under ${currentUser.displayName}. Open Google Maps to ${activeDonation.hubName}.`
     );
-    notify(
+    announceStatus(
       `Reserved ${chosenPortions} meals for pickup at ${activeDonation.hubName}. Your private code and Google Maps route are ready.`
     );
   };
@@ -1819,7 +1823,7 @@ export function App() {
         ? `Volunteer dispatched for Hub · ${outsiderLeft} meals opened for Food Receivers.`
         : `Reserved all ${safeHubOwn} meals for ${activeDonation.hubName}.`
     );
-    notify(
+    announceStatus(
       outsiderLeft > 0
         ? `Hub reserved ${safeHubOwn} meals. Volunteer notified to deliver to Hub, and outsiders notified (${outsiderLeft} meals available).`
         : `Hub reserved all ${safeHubOwn} meals. Volunteer notified for Hub delivery.`
@@ -1875,7 +1879,7 @@ export function App() {
           : `Volunteer accepted ride. Tracker stays pending until ${d.hubName} accepts.`
       ),
     }));
-    notify(
+    announceStatus(
       `Ride accepted! You can now share your live GPS location with ${activeDonation.donorName} and ${activeDonation.hubName}.`
     );
     triggerReward(
@@ -1914,7 +1918,7 @@ export function App() {
         `At ${d.donorName}. Completing AI photo check & 3-point inspection.`
       ),
     }));
-    notify(`Arrived at pickup (${activeDonation.donorName}). Complete AI food photo check before leaving.`);
+    announceStatus(`Arrived at pickup (${activeDonation.donorName}). Complete AI food photo check before leaving.`);
   };
 
   const handleVolunteerStartDropoffDrive = () => {
@@ -1925,7 +1929,7 @@ export function App() {
       !activeDonation.pickupAiAnalysis.isFood ||
       activeDonation.pickupAiAnalysis.qualityGrade === 'Unsafe / Blocked'
     ) {
-      notify('AI food photo check must pass before starting delivery drive.');
+      announceStatus('AI food photo check must pass before starting delivery drive.');
       return;
     }
     const now = Date.now();
@@ -1959,7 +1963,7 @@ export function App() {
         `AI check passed. Navigating to ${d.hubName} (${d.legEtaMinutes} min).`
       ),
     }));
-    notify(`Food picked up! Google Maps route started to ${activeDonation.hubName}.`);
+    announceStatus(`Food picked up! Google Maps route started to ${activeDonation.hubName}.`);
   };
 
   const handleToggleRealGps = () => {
@@ -2048,7 +2052,7 @@ export function App() {
         `Outsider unable to pick up at ${d.hubName}. Separate delivery notification sent to volunteers (${areaNote}).`
       ),
     }));
-    notify(
+    announceStatus(
       'Home delivery requested. A separate notification was sent to nearby volunteers.'
     );
   };
@@ -2117,7 +2121,7 @@ export function App() {
       'Home delivery accepted!',
       `Deliver ${activeDonation.title} from ${activeDonation.hubName} to outsider.`
     );
-    notify('Accepted outsider delivery request. Google Maps route is active.');
+    announceStatus('Accepted outsider delivery request. Google Maps route is active.');
   };
 
   const handleDeclineOutsiderDelivery = () => {
@@ -2136,7 +2140,7 @@ export function App() {
         'Outsider home delivery request remains open for another volunteer.'
       ),
     }));
-    notify('Declined outsider delivery request.');
+    announceStatus('Declined outsider delivery request.');
   };
 
   const handleCompleteOutsiderDelivery = () => {
@@ -2192,7 +2196,7 @@ export function App() {
       `Home delivery completed for ${activeDonation.title}.`,
       { donations: updatedDonations }
     );
-    notify(`Delivered ${activeDonation.title} to outsider!`);
+    announceStatus(`Delivered ${activeDonation.title} to outsider!`);
   };
 
   const handleDeclineLeg = () => {
@@ -2321,7 +2325,7 @@ export function App() {
       }
     );
     setHasPostedCurrent(false);
-    notify(
+    announceStatus(
       nextPendingDelivery
         ? `Delivered to Hub. Next delivery loaded: ${nextPendingDelivery.title}.`
         : `Delivered to Hub. Ready for next delivery.`
@@ -2410,7 +2414,7 @@ export function App() {
   const handleMarkArrivedAtHub = () => {
     if (!activeDonation) return;
     if (!hasLocationArrived(activeDonation)) {
-      notify(
+      announceStatus(
         `Cannot mark as arrived yet — delivery is still ${
           activeDonation.liveTracking?.distanceRemainingKm ?? activeDonation.legDistanceKm
         } km away from ${activeDonation.hubName}.`
@@ -2443,7 +2447,7 @@ export function App() {
   const handleConfirmCheckIn = () => {
     if (!activeDonation) return;
     if (!hasLocationArrived(activeDonation)) {
-      notify(
+      announceStatus(
         `Cannot approve arrival yet — delivery has not reached ${activeDonation.hubName}.`
       );
       return;
@@ -2707,13 +2711,13 @@ export function App() {
     focusMainAfterNavigation.current = true;
     setSelectedUserRole(role);
     setActiveRole(role);
-    notify(`Opened ${roleDisplayName(role)} workspace.`);
+    announceStatus(`Opened ${roleDisplayName(role)} workspace.`);
   };
 
   const handleReturnToRoleSelector = () => {
     if (selectedUserRole) focusMainAfterNavigation.current = true;
     setSelectedUserRole(null);
-    notify('Returned to role selection screen.');
+    announceStatus('Returned to role selection screen.');
   };
 
   const openHomeSection = (target: 'community' | 'leaderboard') => {
@@ -2745,7 +2749,7 @@ export function App() {
   const handleChangeLanguage = (lang: Language) => {
     setLanguage(lang);
     setLanguageMenuOpen(false);
-    notify(`Language changed to ${lang}`);
+    announceStatus(`Language changed to ${lang}`);
   };
 
   const navigateToRole = (target: RoleTab) => {
@@ -2778,6 +2782,8 @@ export function App() {
         lowDataMode ? 'low-data-mode' : ''
       }`}
     >
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{statusAnnouncement}</div>
+
       {/* Skip to main content for keyboard & screen reader users */}
       <a
         href="#main-content"
@@ -3172,26 +3178,26 @@ export function App() {
         onChangeLanguage={handleChangeLanguage}
         onChangeTheme={(mode) => {
           setThemeMode(mode);
-          notify(`Theme set to ${mode}`);
+          announceStatus(`Theme set to ${mode}`);
         }}
         onToggleLargeText={() =>
           setLargeText((v) => {
             const next = !v;
-            notify(next ? 'Bigger text enabled' : 'Bigger text disabled');
+            announceStatus(next ? 'Bigger text enabled' : 'Bigger text disabled');
             return next;
           })
         }
         onToggleHighContrast={() =>
           setHighContrast((v) => {
             const next = !v;
-            notify(next ? 'High contrast enabled' : 'High contrast disabled');
+            announceStatus(next ? 'High contrast enabled' : 'High contrast disabled');
             return next;
           })
         }
         onToggleLowData={() =>
           setLowDataMode((v) => {
             const next = !v;
-            notify(next ? 'Save mobile data enabled' : 'Save mobile data disabled');
+            announceStatus(next ? 'Save mobile data enabled' : 'Save mobile data disabled');
             return next;
           })
         }
