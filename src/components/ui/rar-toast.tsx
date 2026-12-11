@@ -5,7 +5,26 @@ export type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info' | '
 type ToastItem = { id: number; type: ToastType; title: ReactNode; description?: ReactNode; duration: number };
 
 let nextId = 1;
+let lastEmissionKey = '';
+let lastEmissionAt = 0;
+
+const getToastText = (value: ReactNode): string => {
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+  if (value == null || typeof value === 'boolean') return '';
+  return '[rich-content]';
+};
+
 const emit = (type: ToastType, title: ReactNode, description?: ReactNode, duration = 4200) => {
+  // React StrictMode may evaluate state updater callbacks more than once in development.
+  // Suppress an identical notification emitted again during that same interaction.
+  const now = Date.now();
+  const emissionKey = [type, getToastText(title), getToastText(description)].join('|');
+  if (emissionKey === lastEmissionKey && now - lastEmissionAt < 1200) {
+    return nextId - 1;
+  }
+  lastEmissionKey = emissionKey;
+  lastEmissionAt = now;
+
   const id = nextId++;
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent<ToastItem>('plate-relay:toast', { detail: { id, type, title, description, duration } }));
