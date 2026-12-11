@@ -538,3 +538,149 @@ html.a11y-high-contrast *:focus-visible {
     display: none !important;
   }
 }
+
+
+/* Plate Relay — warm editorial visual system from the approved reference */
+html:not(.dark):not(.a11y-high-contrast) body {
+  background: #fbf7ee;
+  color: #173c2b;
+}
+
+.pr-site-header {
+  isolation: isolate;
+}
+
+.pr-home-main {
+  width: 100%;
+}
+
+.pr-home {
+  color: #173c2b;
+}
+
+.pr-home-hero {
+  min-height: 290px;
+}
+
+.pr-home-copy {
+  padding-left: 14px;
+}
+
+.pr-home-photo {
+  min-height: 286px;
+  box-shadow: 0 18px 38px -26px rgba(31, 54, 28, 0.48);
+}
+
+.pr-home-action {
+  min-width: 0;
+  transform: translateZ(0);
+}
+
+.pr-home-action--donor {
+  background: linear-gradient(135deg, #e8f3dc 0%, #e0efcf 100%);
+}
+
+.pr-home-action--volunteer {
+  background: linear-gradient(135deg, #fff0dc 0%, #ffe5c5 100%);
+}
+
+.pr-home-action--hub {
+  background: linear-gradient(135deg, #e9e9ff 0%, #dcdfff 100%);
+}
+
+.pr-home-action--neighbour {
+  background: linear-gradient(135deg, #f6f5d7 0%, #f0f0c5 100%);
+}
+
+.pr-home-impact {
+  min-height: 78px;
+}
+
+.pr-home-impact strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-workspace {
+  color: #263c2e;
+}
+
+.pr-workspace h1 {
+  color: #123d2d !important;
+  font-family: var(--font-display);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.pr-workspace h2,
+.pr-workspace h3 {
+  color: #194630;
+}
+
+.pr-workspace .pr-card-reveal,
+.pr-workspace .pr-card {
+  border-radius: 20px;
+  box-shadow: 0 8px 24px -19px rgba(40, 62, 43, 0.34);
+}
+
+.pr-workspace input:not([type="checkbox"]):not([type="radio"]),
+.pr-workspace select,
+.pr-workspace textarea {
+  border-color: #ded8c9;
+  border-radius: 12px;
+  background-color: #fffdf7;
+  color: #243d2e;
+}
+
+.pr-workspace input:focus,
+.pr-workspace select:focus,
+.pr-workspace textarea:focus {
+  border-color: #47835a;
+  outline-color: #47835a;
+}
+
+.pr-workspace button.pr-btn {
+  border-radius: 999px;
+}
+
+.pr-workspace .bg-\\[\\#1c1a18\\] {
+  background: #17432f !important;
+  border-color: rgba(255,255,255,.14) !important;
+}
+
+.pr-workspace .bg-\\[\\#262421\\] {
+  background: #24543a !important;
+}
+
+.pr-workspace .text-\\[\\#1f1b16\\] {
+  color: #173c2b !important;
+}
+
+.pr-workspace .text-\\[\\#5e554a\\],
+.pr-workspace .text-\\[\\#7b7266\\] {
+  color: #647064 !important;
+}
+
+@media (max-width: 1023px) {
+  .pr-home-hero {
+    min-height: 0;
+  }
+  .pr-home-copy {
+    padding: 4px 2px 0;
+  }
+  .pr-home-photo {
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 639px) {
+  .pr-home-photo {
+    min-height: 205px;
+    border-radius: 26px 26px 80px 26px;
+  }
+  .pr-home-impact {
+    padding: 14px;
+  }
+  .pr-home-impact strong {
+    font-size: 1rem;
+  }
+}
