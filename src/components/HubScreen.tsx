@@ -70,20 +70,17 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [showRejectPicker, setShowRejectPicker] = useState(false);
   const [showPaperSheet, setShowPaperSheet] = useState(false);
 
-  // Optimistic local state for arrival checklist so rapid clicks never drop or lag
   const [localChecklist, setLocalChecklist] = useState<RelayDonation['hubChecklist']>({
     sealedIntact: donation?.hubChecklist.sealedIntact ?? false,
     looksSmellsNormal: donation?.hubChecklist.looksSmellsNormal ?? false,
     clockGreenOrAcceptable: donation?.hubChecklist.clockGreenOrAcceptable ?? false,
   });
 
-  // Reset transient UI state when switching to a different donation
   useEffect(() => {
     setHandoutFeedback(null);
     setShowRejectPicker(false);
   }, [donation?.id]);
 
-  // Sync local checklist when donation prop updates
   useEffect(() => {
     if (donation) {
       setLocalChecklist({
@@ -99,7 +96,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     donation?.hubChecklist.clockGreenOrAcceptable,
   ]);
 
-  // Sync numeric inputs when donation values update
   useEffect(() => {
     if (donation) {
       setReceivedInput(String(donation.portionsConfirmed));
@@ -146,6 +142,27 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       [key]: !prev[key],
     }));
     onToggleHubCheck(key);
+  };
+
+  const handleApproveAndReady = () => {
+    // Re-sync any checklist item if parent state lagged behind rapid clicks
+    const keys: Array<keyof RelayDonation['hubChecklist']> = [
+      'sealedIntact',
+      'looksSmellsNormal',
+      'clockGreenOrAcceptable',
+    ];
+    let hadDrift = false;
+    for (const k of keys) {
+      if (localChecklist[k] && !donation.hubChecklist[k]) {
+        hadDrift = true;
+        onToggleHubCheck(k);
+      }
+    }
+    if (hadDrift) {
+      setTimeout(() => onConfirmCheckIn(), 0);
+    } else {
+      onConfirmCheckIn();
+    }
   };
 
   const allChecked =
@@ -484,7 +501,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            {/* Both workflow cards appear only after food arrival is confirmed. */}
             {isPreArrival ? (
               <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
                 <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
@@ -668,11 +684,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <button
                             type="button"
-                            disabled={!allChecked || isExpired || !locationArrived}
-                            onClick={onConfirmCheckIn}
+                            disabled={!allChecked || isExpired}
+                            onClick={handleApproveAndReady}
                             className={`pr-btn h-12 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
-                              allChecked && !isExpired && locationArrived
-                                ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                              allChecked && !isExpired
+                                ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530] cursor-pointer'
                                 : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                             }`}
                           >
@@ -689,6 +705,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                             <span>{copy.hubExtra.rejectBtn}</span>
                           </button>
                         </div>
+
+                        {!allChecked && !isExpired && (
+                          <p className="text-xs text-[#5e554a]">
+                            Tick all 3 arrival checks above to enable Approve & Ready.
+                          </p>
+                        )}
 
                         {showRejectPicker && (
                           <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
