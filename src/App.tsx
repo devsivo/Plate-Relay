@@ -1226,6 +1226,12 @@ export function App() {
   ];
 
   // Donor Actions
+  const handleConfirmDonorHandover = () => {
+    if (!activeDonation || !activeDonation.volunteerAccepted || activeDonation.donorHandedOver) return;
+    updateActiveDonation((d) => ({ ...d, donorHandedOver: true, handoverLog: appendLog(d.handoverLog, 'Donor', d.donorName, 'Handed over', `Donor physically handed ${d.title} to the assigned volunteer.`) }));
+    announceStatus('Food handover confirmed. The volunteer can now confirm pickup.');
+  };
+
   const handleUpdateDraft = (patch: Partial<DonorDraft>) => {
     setDraft((prev) => ({ ...prev, ...patch }));
     setHasPostedCurrent(false);
@@ -1835,14 +1841,9 @@ export function App() {
   };
 
   const handleVolunteerStartDropoffDrive = () => {
-    if (!activeDonation) return;
-    if (
-      !activeDonation.pickupPhotoDataUrl ||
-      !activeDonation.pickupAiAnalysis ||
-      !activeDonation.pickupAiAnalysis.isFood ||
-      activeDonation.pickupAiAnalysis.qualityGrade === 'Unsafe / Blocked'
-    ) {
-      announceStatus('AI food photo check must pass before starting delivery drive.');
+    if (!activeDonation || !activeDonation.donorHandedOver) return;
+    if (!Object.values(activeDonation.pickupChecklist).every(Boolean)) {
+      announceStatus('Complete all pickup checks before confirming collection.');
       return;
     }
     const now = Date.now();
@@ -1851,6 +1852,8 @@ export function App() {
     const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
     updateActiveDonation((d) => ({
       ...d,
+      volunteerPickedUp: true,
+      stage: 'picked_up',
       deliveryPhase: 'to_dropoff',
       liveTracking: {
         active: true,
@@ -1872,8 +1875,8 @@ export function App() {
         d.handoverLog,
         'Volunteer',
         vol ? vol.name : 'Volunteer',
-        'Picked up food · Driving to Delivery Hub',
-        `AI check passed. Navigating to ${d.hubName} (${d.legEtaMinutes} min).`
+        'Picked up',
+        `Volunteer collected ${d.title} from ${d.donorName} and is travelling to ${d.hubName} (${d.legEtaMinutes} min).`
       ),
     }));
     announceStatus(`Food picked up! Google Maps route started to ${activeDonation.hubName}.`);
@@ -2184,7 +2187,7 @@ export function App() {
   };
 
   const handleCompleteDropoff = () => {
-    if (!activeDonation) return;
+    if (!activeDonation || !activeDonation.donorHandedOver || !activeDonation.volunteerPickedUp) return;
     const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
     const hubCoords = getHubCoordinates(activeDonation.hubName);
@@ -2193,6 +2196,7 @@ export function App() {
         ? {
             ...d,
             stage: 'arrived_at_hub' as const,
+            volunteerHandedOff: true,
             liveTracking: d.liveTracking
               ? {
                   ...d.liveTracking,
@@ -2212,8 +2216,8 @@ export function App() {
               d.handoverLog,
               'Volunteer',
               vol ? vol.name : 'Volunteer',
-              'Dropped off at Hub',
-              `Arrived at ${d.hubName}.`
+              'Handed off',
+              `Volunteer physically handed ${d.title} to ${d.hubName}. Waiting for Hub receipt confirmation.`
             ),
           }
         : d
@@ -2358,7 +2362,7 @@ export function App() {
   };
 
   const handleConfirmCheckIn = () => {
-    if (!activeDonation) return;
+    if (!activeDonation || !activeDonation.volunteerHandedOff) return;
     if (!hasLocationArrived(activeDonation)) {
       announceStatus(
         `Cannot approve arrival yet — delivery has not reached ${activeDonation.hubName}.`
@@ -2395,6 +2399,7 @@ export function App() {
             ? {
                 ...d,
                 stage: 'ready_for_neighbour',
+                hubReceived: true,
                 platePasses: passes,
                 platePassCode: firstPass ? firstPass.code : '0000',
                 neighbourCodeAlias: firstPass ? firstPass.neighbourAlias : 'Neighbour #N-11',
@@ -2412,8 +2417,8 @@ export function App() {
                   d.handoverLog,
                   'Hub Steward',
                   d.hubName,
-                  'Hub check-in confirmed',
-                  `${d.portionsConfirmed} portions confirmed. Issued ${passes.length} Plate Passes.`,
+                  'Received',
+                  `${d.hubName} physically received and checked ${d.portionsConfirmed} portions. Issued ${passes.length} Plate Passes.`,
                   formatClockTime(now)
                 ),
               }
@@ -2905,6 +2910,7 @@ export function App() {
                 onToggleDietaryTag={handleToggleDietaryTag}
                 onRepeatLastPost={handleRepeatLastPost}
                 onSubmitPost={handleSubmitPost}
+                onConfirmHandedOver={handleConfirmDonorHandover}
                 onStartNewPost={() => {
                   setDraft((prev) => ({
                     ...EMPTY_DRAFT,
