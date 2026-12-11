@@ -11,29 +11,6 @@ import {
   formatClockTime,
 } from './safetyAndMatching';
 
-export type CloudAiProvider = 'gemini';
-
-const KEY_STORAGE = 'plate_relay_ai_key_gemini';
-
-export function getSavedAiConfig(): { provider: CloudAiProvider; apiKey: string } {
-  try {
-    return { provider: 'gemini', apiKey: localStorage.getItem(KEY_STORAGE) || '' };
-  } catch {
-    return { provider: 'gemini', apiKey: '' };
-  }
-}
-
-export function saveAiConfig(_provider: CloudAiProvider, apiKey?: string): void {
-  try {
-    if (apiKey === undefined) return;
-    const cleaned = apiKey.trim();
-    if (cleaned) localStorage.setItem(KEY_STORAGE, cleaned);
-    else localStorage.removeItem(KEY_STORAGE);
-  } catch {
-    // ignore storage errors
-  }
-}
-
 function finalizeBoundedAnalysis(params: {
   provider: FoodQualityAnalysis['provider'];
   modelLabel: string;
@@ -217,59 +194,6 @@ const VISION_JSON_PROMPT = [
   '}',
 ].join('\n');
 
-async function analyzeWithCloudVlm(params: {
-  provider: 'gemini';
-  apiKey: string;
-  photoDataUrl: string;
-  donorSource: DonorSource;
-}): Promise<FoodQualityAnalysis> {
-  let rawText = '';
-  let modelLabel = '';
-  let providerId: FoodQualityAnalysis['provider'] = 'gemini-free';
-
-  if (params.provider === 'gemini') {
-    providerId = 'gemini-free';
-    modelLabel = 'Gemini 2.5 Flash Vision';
-    const match = params.photoDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-    if (!match) throw new Error('Invalid image format');
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        params.apiKey
-      )}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: VISION_JSON_PROMPT },
-                { inline_data: { mime_type: match[1], data: match[2] } },
-              ],
-            },
-          ],
-          generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
-        }),
-      }
-    );
-    if (!res.ok) throw new Error(`Gemini error ${res.status}`);
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  }
-
-  const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error('Model did not return structured JSON.');
-  const parsed = JSON.parse(jsonMatch[0]) as CloudVisionJson;
-
-  return buildAnalysisFromCloudJson({
-    parsed,
-    providerId,
-    modelLabel,
-    donorSource: params.donorSource,
-  });
-}
 
 function buildAnalysisFromCloudJson(params: {
   parsed: CloudVisionJson;
@@ -379,15 +303,32 @@ export async function analyzeFoodPhotoQuality(params: {
   containerSealedConfirmed: boolean;
   onStatus?: (msg: string) => void;
 }): Promise<FoodQualityAnalysis> {
-  const { apiKey } = getSavedAiConfig();
-  if (!apiKey) {
-    throw new Error('Add your Gemini API key to use food photo verification.');
-  }
   params.onStatus?.('Analyzing food quality with Gemini 2.5 Flash Vision…');
-  return analyzeWithCloudVlm({
-    provider: 'gemini',
-    apiKey,
-    photoDataUrl: params.photoDataUrl,
+  const response = await fetch('/api/analyze-food', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      photoDataUrl: params.photoDataUrl,
+      keptTempControlled: params.keptTempControlled,
+    }),
+  });
+
+  const payload = (await response.json()) as {
+    error?: string;
+    message?: string;
+    result?: CloudVisionJson;
+    provider?: string;
+    modelLabel?: string;
+  };
+  if (!response.ok) {
+    throw new Error(payload.message || payload.error || `Gemini request failed (${response.status})`);
+  }
+  if (!payload.result) throw new Error('Gemini returned an empty analysis.');
+
+  return buildAnalysisFromCloudJson({
+    parsed: payload.result,
+    providerId: 'gemini-free',
+    modelLabel: payload.modelLabel || 'Gemini 2.5 Flash Vision',
     donorSource: params.donorSource,
   });
 }
