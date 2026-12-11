@@ -128,15 +128,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
             {copy.hubExtra.emptyBody}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={onGoToDonor}
-              className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
-            >
-              {copy.hubExtra.shareFoodBtn}
-            </button>
-          </div>
+
         </div>
       </div>
     );
