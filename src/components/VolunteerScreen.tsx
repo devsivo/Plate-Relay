@@ -635,15 +635,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               You delivered {donation.title} safely to {donation.hubName}. New pickup alerts will appear here right away when more food is shared.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={onGoToHub}
-              className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
-            >
-              Open Hub view →
-            </button>
-          </div>
         </div>
       )}
 
