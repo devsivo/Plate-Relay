@@ -2733,7 +2733,7 @@ export function App() {
               }}
               aria-label={`Points: ${workingState.totalPoints}, Streak: ${workingState.streakDays} days. View rewards`}
               title="Points & Streak rewards"
-              className="hidden h-9 px-2.5 items-center gap-1.5 rounded-full border border-[#e5dfd0] bg-[#f4f0e5] text-xs font-mono font-medium text-[#1f1b16] hover:bg-[#eae4d5] sm:inline-flex"
+              className={`hidden h-9 px-2.5 items-center gap-1.5 rounded-full border border-[#e5dfd0] bg-[#f4f0e5] text-xs font-mono font-medium text-[#1f1b16] hover:bg-[#eae4d5] ${selectedUserRole ? "sm:inline-flex" : ""}`}
             >
               <Flame className="w-3.5 h-3.5 text-[#a14d0a]" weight="fill" aria-hidden="true" />
               <span>{workingState.streakDays}{ui.header.dayShort}</span>
@@ -2779,7 +2779,7 @@ export function App() {
               onClick={() => setSettingsModalOpen(true)}
               aria-label={ui.header.settings}
               title={ui.header.settings}
-              className="pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+              className={`pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] ${!selectedUserRole ? "hidden" : ""}`}
             >
               <SlidersHorizontal className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
               <span className="hidden sm:inline">{ui.header.settings}</span>
