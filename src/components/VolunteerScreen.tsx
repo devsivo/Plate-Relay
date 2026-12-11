@@ -48,7 +48,6 @@ interface VolunteerScreenProps {
   onAcceptOutsiderDelivery?: () => void;
   onDeclineOutsiderDelivery?: () => void;
   onCompleteOutsiderDelivery?: () => void;
-  onMarkOutsiderMessageRead?: (messageId: string) => void;
   onToggleRealGps: () => void;
   onTogglePledge: (forecastId: string) => void;
   onAddForecast: (forecast: Omit<SurplusForecast, 'id' | 'pledgedVolunteers'>) => void;
@@ -79,7 +78,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onAcceptOutsiderDelivery,
   onDeclineOutsiderDelivery,
   onCompleteOutsiderDelivery,
-  onMarkOutsiderMessageRead,
   onToggleRealGps,
   onAddVolunteer,
   onGoToHub,
@@ -173,8 +171,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.stage === 'ready_for_neighbour' ||
     donation.stage === 'collected';
 
-  const outsiderMessages = donation.outsiderDeliveryMessages || [];
-  const latestOutsiderMessage = outsiderMessages[outsiderMessages.length - 1] || null;
   const outsiderStatus = donation.outsiderDeliveryStatus;
   const acceptedOutsiderByOther = Boolean(
     currentUserId &&
@@ -334,46 +330,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               className="pr-btn h-10 px-4 rounded-xl border border-[#b45309]/30 bg-[#fdfbf7] text-xs font-medium text-[#78350f] hover:bg-[#fef3c7]"
             >
               {copy.volunteerExtra.switchLocationBtn}
-            </button>
-          )}
-        </div>
-      )}
-
-      {isPlaceAccessible && latestOutsiderMessage && outsiderStatus && outsiderStatus !== 'none' && (
-        <div
-          className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 ${
-            latestOutsiderMessage.read
-              ? 'border-[#b45309]/20 bg-[#fdfbf7]'
-              : 'border-[#b45309]/45 bg-[#fffbeb]'
-          }`}
-          role="status"
-        >
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <span className="w-10 h-10 rounded-full bg-[#b45309] text-[#fdfbf7] flex items-center justify-center shrink-0">
-              <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-[#a14d0a]">
-                  {latestOutsiderMessage.read
-                    ? 'Outsider home delivery alert'
-                    : 'New outsider delivery alert!'}
-                </span>
-                <span className="text-xs text-[#5c5347] font-mono">
-                  {latestOutsiderMessage.timestamp}
-                </span>
-              </div>
-              <p className="text-sm font-medium text-[#1f1b16]">{latestOutsiderMessage.title}</p>
-              <p className="text-xs text-[#5e554a] leading-relaxed">{latestOutsiderMessage.body}</p>
-            </div>
-          </div>
-          {!latestOutsiderMessage.read && onMarkOutsiderMessageRead && (
-            <button
-              type="button"
-              onClick={() => onMarkOutsiderMessageRead(latestOutsiderMessage.id)}
-              className="h-9 px-3 rounded-lg border border-[#b45309]/25 bg-[#fdfbf7] text-xs font-medium text-[#a14d0a] shrink-0"
-            >
-              Got it
             </button>
           )}
         </div>
