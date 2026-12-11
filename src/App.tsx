@@ -1135,9 +1135,10 @@ export function App() {
       ).length,
       neighbour: liveDonations.filter(
         (d) =>
-          d.stage === 'ready_for_neighbour' &&
-          d.hubAccepted !== false &&
+          d.hubAccepted === true &&
+          ['offered_to_volunteer', 'picked_up', 'arrived_at_hub', 'ready_for_neighbour'].includes(d.stage) &&
           d.clockState !== 'RED' &&
+          d.stage !== 'collected' &&
           getAvailableReceiverPortions(d) > 0
       ).length,
     };
