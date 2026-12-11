@@ -51,6 +51,7 @@ import {
 import { SettingsModal, type ThemeMode } from './components/SettingsModal';
 import { AuthModal } from './components/AuthModal';
 import { CelebrationToast } from './components/CelebrationToast';
+import { IslandToast } from './components/IslandToast';
 import {
   getInitialSessionUser,
   type UserAccount,
@@ -476,6 +477,13 @@ export function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     mainRef.current?.focus({ preventScroll: true });
   }, [selectedUserRole, activeRole]);
+
+  // Auto-dismiss shared status toast after 4.2s
+  useEffect(() => {
+    if (!announcement) return;
+    const timer = window.setTimeout(() => setAnnouncement(''), 4200);
+    return () => window.clearTimeout(timer);
+  }, [announcement]);
 
   // Auto-dismiss celebration toast after 4s
   useEffect(() => {
@@ -2752,10 +2760,7 @@ export function App() {
         {ui.header.skipToMain}
       </a>
 
-      {/* Screen reader polite status announcements */}
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {announcement}
-      </div>
+      <IslandToast message={announcement} onDismiss={() => setAnnouncement('')} />
 
       {/* Shared Plate Relay navigation — one header across landing and workspaces */}
       <header className="pr-site-header sticky top-0 z-40 mx-auto mt-3 w-[calc(100%-24px)] max-w-[1380px] rounded-[26px] border border-white/85 bg-[#fffdf6]/90 shadow-[0_10px_32px_-20px_rgba(52,65,42,.34)] backdrop-blur-xl no-print">
