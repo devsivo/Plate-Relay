@@ -1953,15 +1953,6 @@ export function App() {
     }));
   };
 
-  const handleMarkOutsiderMessageRead = (messageId: string) => {
-    updateActiveDonation((d) => ({
-      ...d,
-      outsiderDeliveryMessages: (d.outsiderDeliveryMessages || []).map((m) =>
-        m.id === messageId ? { ...m, read: true } : m
-      ),
-    }));
-  };
-
   const handleRequestOutsiderDelivery = (coords?: {
     lat?: number;
     lng?: number;
@@ -3010,7 +3001,6 @@ export function App() {
                 onAcceptOutsiderDelivery={handleAcceptOutsiderDelivery}
                 onDeclineOutsiderDelivery={handleDeclineOutsiderDelivery}
                 onCompleteOutsiderDelivery={handleCompleteOutsiderDelivery}
-                onMarkOutsiderMessageRead={handleMarkOutsiderMessageRead}
                 onToggleRealGps={handleToggleRealGps}
                 onTogglePledge={handleTogglePledge}
                 onAddForecast={handleAddForecast}
