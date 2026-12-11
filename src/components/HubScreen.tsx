@@ -67,15 +67,45 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [hubOwnInput, setHubOwnInput] = useState<string>(
     String(donation?.hubOwnPortions ?? 0)
   );
+  const [showRejectPicker, setShowRejectPicker] = useState(false);
+  const [showPaperSheet, setShowPaperSheet] = useState(false);
 
+  // Optimistic local state for arrival checklist so rapid clicks never drop or lag
+  const [localChecklist, setLocalChecklist] = useState<RelayDonation['hubChecklist']>({
+    sealedIntact: donation?.hubChecklist.sealedIntact ?? false,
+    looksSmellsNormal: donation?.hubChecklist.looksSmellsNormal ?? false,
+    clockGreenOrAcceptable: donation?.hubChecklist.clockGreenOrAcceptable ?? false,
+  });
+
+  // Reset transient UI state when switching to a different donation
+  useEffect(() => {
+    setHandoutFeedback(null);
+    setShowRejectPicker(false);
+  }, [donation?.id]);
+
+  // Sync local checklist when donation prop updates
+  useEffect(() => {
+    if (donation) {
+      setLocalChecklist({
+        sealedIntact: Boolean(donation.hubChecklist.sealedIntact),
+        looksSmellsNormal: Boolean(donation.hubChecklist.looksSmellsNormal),
+        clockGreenOrAcceptable: Boolean(donation.hubChecklist.clockGreenOrAcceptable),
+      });
+    }
+  }, [
+    donation?.id,
+    donation?.hubChecklist.sealedIntact,
+    donation?.hubChecklist.looksSmellsNormal,
+    donation?.hubChecklist.clockGreenOrAcceptable,
+  ]);
+
+  // Sync numeric inputs when donation values update
   useEffect(() => {
     if (donation) {
       setReceivedInput(String(donation.portionsConfirmed));
       setHubOwnInput(String(donation.hubOwnPortions ?? 0));
     }
   }, [donation?.id, donation?.portionsConfirmed, donation?.hubOwnPortions]);
-  const [showRejectPicker, setShowRejectPicker] = useState(false);
-  const [showPaperSheet, setShowPaperSheet] = useState(false);
 
   useScreenCardEffects(screenRef, [Boolean(donation), donation?.id, donation?.stage]);
 
@@ -110,10 +140,18 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     );
   }
 
+  const handleToggleCheckItem = (key: keyof RelayDonation['hubChecklist']) => {
+    setLocalChecklist((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+    onToggleHubCheck(key);
+  };
+
   const allChecked =
-    donation.hubChecklist.sealedIntact &&
-    donation.hubChecklist.looksSmellsNormal &&
-    donation.hubChecklist.clockGreenOrAcceptable;
+    localChecklist.sealedIntact &&
+    localChecklist.looksSmellsNormal &&
+    localChecklist.clockGreenOrAcceptable;
 
   const isExpired = donation.clockState === 'RED';
   const isHubAccepted = donation.hubAccepted !== false;
@@ -127,6 +165,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     donation.stage === 'awaiting_receiver' ||
     donation.stage === 'offered_to_volunteer' ||
     donation.stage === 'picked_up';
+
   const parsedHubOwn = Math.max(
     0,
     Math.min(donation.portionsPosted, Math.round(Number(hubOwnInput) || 0))
@@ -269,14 +308,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#1f1b16]">Food photo from donor</p>
                   {donation.photoDataUrl ? (
-                      <img
-                        src={donation.photoDataUrl}
-                        alt={`Donated food: ${donation.title}`}
-                        className="w-34 max-h-36 object-cover rounded-xl border border-[#1f1b16]/10"
-                        
-                      />
-
-                    
+                    <img
+                      src={donation.photoDataUrl}
+                      alt={`Donated food: ${donation.title}`}
+                      className="w-36 max-h-36 object-cover rounded-xl border border-[#1f1b16]/10"
+                    />
                   ) : (
                     <div className="min-h-28 rounded-xl border border-dashed border-[#1f1b16]/20 bg-[#f7f4ee] flex items-center justify-center text-xs text-[#5e554a]">
                       No food photo was attached
@@ -290,6 +326,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <p className="text-xs text-[#5e554a]">Safe until {donation.safeUntilLabel}</p>
                 </div>
               </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                   <p className="text-xs font-mono font-medium text-[#15693b]">
@@ -419,11 +456,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       onClick={() => setShowRejectPicker((v) => !v)}
                       className="pr-btn h-12 px-5 rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2]"
                     >
-                      Reject food
+                      {copy.hubExtra.rejectBtn}
                     </button>
                   </div>
+
                   {showRejectPicker && (
-                    <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
+                    <div className="w-full rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
                       <p className="text-xs font-medium text-[#7f1d1d]">{copy.hubExtra.pickRejectReason}</p>
                       {copy.hubExtra.rejectionReasons.map((reason) => (
                         <button
@@ -446,347 +484,365 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          {/* Both workflow cards appear only after food arrival is confirmed. */}
-          {isPreArrival ? (
-            <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
-              <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-mono text-[#4cc38a]">STEP 1 · WAITING FOR FOOD</p>
-                  <p className="text-base font-medium mt-1">{donation.title}</p>
-                  <p className="text-xs text-[#aaa398] mt-1">
-                    {donation.requestedPortions || donation.portionsPosted} meals · From {donation.donorName}
-                  </p>
-                </div>
-                <Package className="w-5 h-5 text-[#4cc38a] shrink-0 mt-1" weight="regular" aria-hidden="true" />
-              </div>
-              <div className="p-6 space-y-4">
-                {isEnRoute ? (
-                  <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 space-y-3">
-                    <p className="text-sm font-medium text-[#1f1b16]">Food is on its way to the hub</p>
-                    <p className="text-xs text-[#5e554a]">
-                      {locationArrived
-                        ? `Volunteer location arrived at ${donation.hubName}. Confirm the delivery when the food has physically arrived.`
-                        : `On the way · ${
-                            donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm
-                          } km away (~${
-                            donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes
-                          } min). Arrival confirmation will become available when the volunteer reaches the hub.`}
+            {/* Both workflow cards appear only after food arrival is confirmed. */}
+            {isPreArrival ? (
+              <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
+                <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-mono text-[#4cc38a]">STEP 1 · WAITING FOR FOOD</p>
+                    <p className="text-base font-medium mt-1">{donation.title}</p>
+                    <p className="text-xs text-[#aaa398] mt-1">
+                      {donation.requestedPortions || donation.portionsPosted} meals · From {donation.donorName}
                     </p>
-                    <button
-                      type="button"
-                      disabled={!locationArrived}
-                      onClick={onMarkArrivedAtHub}
-                      className={`h-10 px-4 rounded-lg text-xs font-medium ${
-                        locationArrived
-                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-                      }`}
-                    >
-                      {donation.hubReceived ? 'Received ✓' : locationArrived ? 'Confirm arrival' : 'Waiting for arrival…'}
-                    </button>
                   </div>
-                ) : (
-                  <p className="text-sm text-[#5e554a]">
-                    The meal verification and acceptance cards will appear here after the food reaches the hub and its arrival is confirmed.
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : (
-          <>
-          <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
-            <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-mono text-[#4cc38a]">
-                  STEP 1 · ARRIVED AT HUB
-                </p>
-                <p className="text-base font-medium mt-1">{donation.title}</p>
-                <p className="text-xs text-[#aaa398] mt-1">
-                  {donation.requestedPortions || donation.portionsPosted} meals · From {donation.donorName}
-                </p>
-              </div>
-              <Package className="w-5 h-5 text-[#4cc38a] shrink-0 mt-1" weight="regular" aria-hidden="true" />
-            </div>
-
-            <div className="p-6 space-y-5">
-              {!isRejected && (
-                <div className="space-y-3">
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-[#1f1b16]">
-                      {copy.hubExtra.arrivalCheckTitle}
-                    </p>
-                    {(
-                      [
-                        { key: 'sealedIntact', label: t.volunteer.checkSealed },
-                        { key: 'looksSmellsNormal', label: t.volunteer.checkLooksNormal },
-                        {
-                          key: 'clockGreenOrAcceptable',
-                          label: `${t.volunteer.checkWithinClock} (${donation.minutesRemaining}${copy.widgets.minutesLeft})`,
-                        },
-                      ] as const
-                    ).map((item) => {
-                      const checked = donation.hubChecklist[item.key];
-                      return (
-                        <button
-                          key={item.key}
-                          type="button"
-                          role="checkbox"
-                          aria-checked={checked}
-                          disabled={isConfirmedReady || isExpired}
-                          onClick={() => onToggleHubCheck(item.key)}
-                          className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors ${
-                            checked
-                              ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
-                              : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
-                          }`}
-                        >
-                          {checked ? (
-                            <CheckSquare className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-                          ) : (
-                            <Square className="w-5 h-5 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-                          )}
-                          <span>{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <Package className="w-5 h-5 text-[#4cc38a] shrink-0 mt-1" weight="regular" aria-hidden="true" />
                 </div>
-              )}
-
-              {!isRejected && !isConfirmedReady && (
-                <>
-                  <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="hub-portions-input" className="text-sm font-medium text-[#1f1b16]">
-                      {copy.hubExtra.mealsReceivedLabel}
-                    </label>
-                    <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11 overflow-hidden">
+                <div className="p-6 space-y-4">
+                  {isEnRoute ? (
+                    <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 space-y-3">
+                      <p className="text-sm font-medium text-[#1f1b16]">Food is on its way to the hub</p>
+                      <p className="text-xs text-[#5e554a]">
+                        {locationArrived
+                          ? `Volunteer location arrived at ${donation.hubName}. Confirm the delivery when the food has physically arrived.`
+                          : `On the way · ${
+                              donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm
+                            } km away (~${
+                              donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes
+                            } min). Arrival confirmation will become available when the volunteer reaches the hub.`}
+                      </p>
                       <button
                         type="button"
-                        aria-label="Decrease received meals"
-                        onClick={() =>
-                          onChangeReceivedPortions(Math.max(1, donation.portionsConfirmed - 1))
-                        }
-                        className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
+                        disabled={!locationArrived || Boolean(donation.hubReceived)}
+                        onClick={onMarkArrivedAtHub}
+                        className={`h-10 px-4 rounded-lg text-xs font-medium ${
+                          locationArrived && !donation.hubReceived
+                            ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                            : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
+                        }`}
                       >
-                        −
-                      </button>
-                      <input
-                        id="hub-portions-input"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        value={receivedInput}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, '');
-                          setReceivedInput(digits);
-                          if (digits !== '') {
-                            const clamped = Math.max(1, Math.min(500, Number(digits)));
-                            onChangeReceivedPortions(clamped);
-                          }
-                        }}
-                        onBlur={() => {
-                          if (receivedInput === '' || Number(receivedInput) < 1) {
-                            onChangeReceivedPortions(1);
-                            setReceivedInput('1');
-                          } else {
-                            const clamped = Math.max(1, Math.min(500, Number(receivedInput)));
-                            onChangeReceivedPortions(clamped);
-                            setReceivedInput(String(clamped));
-                          }
-                        }}
-                        className="w-16 h-8 mx-1 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16] focus:outline-none focus:ring-2 focus:ring-[#15693b]/40"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Increase received meals"
-                        onClick={() =>
-                          onChangeReceivedPortions(Math.min(500, donation.portionsConfirmed + 1))
-                        }
-                        className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
-                      >
-                        +
+                        {donation.hubReceived
+                          ? 'Received ✓'
+                          : locationArrived
+                            ? 'Confirm arrival'
+                            : 'Waiting for arrival…'}
                       </button>
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      disabled={!allChecked || isExpired || !locationArrived || Boolean(donation.hubReceived)}
-                      onClick={onConfirmCheckIn}
-                      className={`pr-btn h-12 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
-                        allChecked && !isExpired && locationArrived
-                          ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                          : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-                      }`}
-                    >
-                      <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
-                      <span>{donation.hubReceived ? 'Received ✓' : 'Received'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-expanded={showRejectPicker}
-                      onClick={() => setShowRejectPicker((v) => !v)}
-                      className="pr-btn h-12 px-4 rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2] flex items-center justify-center gap-2"
-                    >
-                      <XCircle className="w-5 h-5 text-[#dc2626]" weight="regular" aria-hidden="true" />
-                      <span>{copy.hubExtra.rejectBtn}</span>
-                    </button>
-                  </div>
-
-                  {showRejectPicker && (
-                    <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
-                      <p className="text-xs font-medium text-[#7f1d1d]">{copy.hubExtra.pickRejectReason}</p>
-                      {copy.hubExtra.rejectionReasons.map((reason) => (
-                        <button
-                          key={reason}
-                          type="button"
-                          onClick={() => {
-                            onRejectCheckIn(reason);
-                            setShowRejectPicker(false);
-                          }}
-                          className="h-11 w-full text-left px-3 rounded-lg bg-[#fdfbf7] border border-[#dc2626]/20 text-xs font-medium text-[#7f1d1d] hover:bg-[#fee2e2]"
-                        >
-                          {reason}
-                        </button>
-                      ))}
-                    </div>
+                  ) : (
+                    <p className="text-sm text-[#5e554a]">
+                      The meal verification and acceptance cards will appear here after the food reaches the hub and its arrival is confirmed.
+                    </p>
                   )}
-                </>
-              )}
-
-              {isConfirmedReady && (
-                <div className="rounded-xl bg-[#15693b]/10 border border-[#15693b]/20 p-3.5 text-xs text-[#15693b] font-medium">
-                  Approved {donation.portionsConfirmed} meals! Secret pickup codes are ready on the right.
                 </div>
-              )}
-
-              {isRejected && (
-                <div role="alert" className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-4 text-[#7f1d1d] space-y-1">
-                  <p className="text-sm font-medium flex items-center gap-2">
-                    <WarningOctagon className="w-4 h-4 text-[#dc2626]" weight="regular" />
-                    Stopped at Hub
-                  </p>
-                  <p className="text-xs">{donation.rejectionReason}</p>
-                </div>
-              )}
-            </div>
-          </div>
-          
-          {/* Step 2: Hand Out Using 4-Digit Code */}
-          {!isRejected && (
-            <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2">
-                  <Key className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                  <span>{copy.hubExtra.handOutHeading}</span>
-                </h2>
-                <span className="font-mono tabular-nums text-xs text-[#5e554a]">
-                  {donation.portionsHandedOut}/{donation.portionsConfirmed} {copy.hubExtra.handedOutOf}
-                </span>
               </div>
+            ) : (
+              <>
+                <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
+                  <div className="bg-[#1c1a18] text-[#efe9de] p-5 flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-mono text-[#4cc38a]">
+                        STEP 1 · ARRIVED AT HUB
+                      </p>
+                      <p className="text-base font-medium mt-1">{donation.title}</p>
+                      <p className="text-xs text-[#aaa398] mt-1">
+                        {donation.requestedPortions || donation.portionsPosted} meals · From {donation.donorName}
+                      </p>
+                    </div>
+                    <Package className="w-5 h-5 text-[#4cc38a] shrink-0 mt-1" weight="regular" aria-hidden="true" />
+                  </div>
 
-              <div className="h-2 w-full rounded-full bg-[#efe9df] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#15693b] transition-[width] duration-300"
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      Math.round(
-                        (donation.portionsHandedOut / Math.max(1, donation.portionsConfirmed)) *
-                          100
-                      )
-                    )}%`,
-                  }}
-                />
-              </div>
+                  <div className="p-6 space-y-5">
+                    {!isRejected && (
+                      <div className="space-y-3">
+                        <div className="space-y-2" role="group" aria-label={copy.hubExtra.arrivalCheckTitle}>
+                          <p className="text-sm font-medium text-[#1f1b16]">
+                            {copy.hubExtra.arrivalCheckTitle}
+                          </p>
+                          {(
+                            [
+                              { key: 'sealedIntact', label: t.volunteer.checkSealed },
+                              { key: 'looksSmellsNormal', label: t.volunteer.checkLooksNormal },
+                              {
+                                key: 'clockGreenOrAcceptable',
+                                label: `${t.volunteer.checkWithinClock} (${donation.minutesRemaining}${copy.widgets.minutesLeft})`,
+                              },
+                            ] as const
+                          ).map((item) => {
+                            const checked = localChecklist[item.key];
+                            const disabled = isConfirmedReady || isExpired;
+                            return (
+                              <button
+                                key={item.key}
+                                type="button"
+                                role="checkbox"
+                                aria-checked={checked}
+                                disabled={disabled}
+                                onClick={() => handleToggleCheckItem(item.key)}
+                                className={`min-h-12 py-2.5 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm select-none touch-manipulation transition-all duration-150 ${
+                                  disabled
+                                    ? 'opacity-60 cursor-not-allowed border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
+                                    : checked
+                                      ? 'border-[#15693b]/45 bg-[#15693b]/10 text-[#1f1b16] font-medium active:scale-[0.99]'
+                                      : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df] active:scale-[0.99]'
+                                }`}
+                              >
+                                {checked ? (
+                                  <CheckSquare
+                                    className="w-5 h-5 text-[#15693b] shrink-0"
+                                    weight="fill"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Square
+                                    className="w-5 h-5 text-[#5c5347] shrink-0"
+                                    weight="regular"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span className="leading-snug">{item.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
-              {!isConfirmedReady ? (
-                <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 text-xs text-[#5e554a]">
-                  {copy.hubExtra.approveFirstNote}
-                </div>
-              ) : (
-                <>
-                  <div className="flex flex-wrap gap-2.5">
-                    <button
-                      type="button"
-                      disabled={isExpired || donation.stage === 'collected' || remainingSupply <= 0}
-                      onClick={() => handleDirectHandOut(undefined, 1)}
-                      className="pr-btn flex-1 min-w-[140px] h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347]"
-                    >
-                      {copy.hubExtra.handOutBtn} (1 {copy.donorExtra.mealsWord})
-                    </button>
-                    {remainingSupply > 1 && (
-                      <button
-                        type="button"
-                        disabled={isExpired || donation.stage === 'collected'}
-                        onClick={() => handleDirectHandOut(undefined, remainingSupply)}
-                        className="pr-btn h-12 px-4 rounded-[10px] border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs font-medium hover:bg-[#15693b]/15 disabled:opacity-40"
-                      >
-                        {copy.hubExtra.handOutBtn} ({remainingSupply})
-                      </button>
+                    {!isRejected && !isConfirmedReady && (
+                      <>
+                        <div className="flex items-center justify-between gap-2">
+                          <label htmlFor="hub-portions-input" className="text-sm font-medium text-[#1f1b16]">
+                            {copy.hubExtra.mealsReceivedLabel}
+                          </label>
+                          <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-11 overflow-hidden">
+                            <button
+                              type="button"
+                              aria-label="Decrease received meals"
+                              disabled={isExpired || donation.portionsConfirmed <= 1}
+                              onClick={() =>
+                                onChangeReceivedPortions(Math.max(1, donation.portionsConfirmed - 1))
+                              }
+                              className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 disabled:opacity-40 shrink-0"
+                            >
+                              −
+                            </button>
+                            <input
+                              id="hub-portions-input"
+                              type="text"
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              disabled={isExpired}
+                              value={receivedInput}
+                              onChange={(e) => {
+                                const digits = e.target.value.replace(/\D/g, '');
+                                setReceivedInput(digits);
+                                if (digits !== '') {
+                                  const clamped = Math.max(1, Math.min(500, Number(digits)));
+                                  onChangeReceivedPortions(clamped);
+                                }
+                              }}
+                              onBlur={() => {
+                                if (receivedInput === '' || Number(receivedInput) < 1) {
+                                  onChangeReceivedPortions(1);
+                                  setReceivedInput('1');
+                                } else {
+                                  const clamped = Math.max(1, Math.min(500, Number(receivedInput)));
+                                  onChangeReceivedPortions(clamped);
+                                  setReceivedInput(String(clamped));
+                                }
+                              }}
+                              className="w-16 h-8 mx-1 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16] focus:outline-none focus:ring-2 focus:ring-[#15693b]/40"
+                            />
+                            <button
+                              type="button"
+                              aria-label="Increase received meals"
+                              disabled={isExpired || donation.portionsConfirmed >= 500}
+                              onClick={() =>
+                                onChangeReceivedPortions(Math.min(500, donation.portionsConfirmed + 1))
+                              }
+                              className="w-11 h-11 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 disabled:opacity-40 shrink-0"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            disabled={!allChecked || isExpired || !locationArrived}
+                            onClick={onConfirmCheckIn}
+                            className={`pr-btn h-12 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
+                              allChecked && !isExpired && locationArrived
+                                ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
+                                : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
+                            }`}
+                          >
+                            <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
+                            <span>Approve & Ready</span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-expanded={showRejectPicker}
+                            onClick={() => setShowRejectPicker((v) => !v)}
+                            className="pr-btn h-12 px-4 rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] text-[#7f1d1d] text-sm font-medium hover:bg-[#fee2e2] flex items-center justify-center gap-2"
+                          >
+                            <XCircle className="w-5 h-5 text-[#dc2626]" weight="regular" aria-hidden="true" />
+                            <span>{copy.hubExtra.rejectBtn}</span>
+                          </button>
+                        </div>
+
+                        {showRejectPicker && (
+                          <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 space-y-2">
+                            <p className="text-xs font-medium text-[#7f1d1d]">{copy.hubExtra.pickRejectReason}</p>
+                            {copy.hubExtra.rejectionReasons.map((reason) => (
+                              <button
+                                key={reason}
+                                type="button"
+                                onClick={() => {
+                                  onRejectCheckIn(reason);
+                                  setShowRejectPicker(false);
+                                }}
+                                className="h-11 w-full text-left px-3 rounded-lg bg-[#fdfbf7] border border-[#dc2626]/20 text-xs font-medium text-[#7f1d1d] hover:bg-[#fee2e2]"
+                              >
+                                {reason}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {isConfirmedReady && (
+                      <div className="rounded-xl bg-[#15693b]/10 border border-[#15693b]/20 p-3.5 text-xs text-[#15693b] font-medium">
+                        Approved {donation.portionsConfirmed} meals! Secret pickup codes are ready on the right.
+                      </div>
+                    )}
+
+                    {isRejected && (
+                      <div role="alert" className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-4 text-[#7f1d1d] space-y-1">
+                        <p className="text-sm font-medium flex items-center gap-2">
+                          <WarningOctagon className="w-4 h-4 text-[#dc2626]" weight="regular" />
+                          Stopped at Hub
+                        </p>
+                        <p className="text-xs">{donation.rejectionReason}</p>
+                      </div>
                     )}
                   </div>
-
-                  {uncollectedPasses.length > 0 && remainingSupply > 0 && (
-                    <div className="space-y-2">
-                      <span className="block text-xs text-[#5e554a]">
-                        {copy.hubExtra.enterCodeHint} ({uncollectedPasses.length})
-                      </span>
-                      <div className="flex flex-wrap gap-2">
-                        {uncollectedPasses.map((pass) => (
-                          <button
-                            key={pass.code}
-                            type="button"
-                            disabled={isExpired || donation.stage === 'collected'}
-                            onClick={() => handleDirectHandOut(pass.code, pass.portions)}
-                            className="pr-btn h-9 px-3 rounded-lg text-xs font-medium border bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16] hover:border-[#15693b]/40 hover:bg-[#15693b]/10 transition-colors disabled:opacity-40"
-                          >
-                            {pass.neighbourAlias} ({pass.portions} {copy.donorExtra.mealsWord})
-                            {pass.status === 'on_the_way' ? ' ✓' : ''}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {handoutFeedback && (
-                <div
-                  role={handoutFeedback.ok ? 'status' : 'alert'}
-                  aria-live="polite"
-                  className={`rounded-lg p-3 text-xs font-medium ${
-                    handoutFeedback.ok
-                      ? 'bg-[#15693b]/10 border border-[#15693b]/20 text-[#15693b]'
-                      : 'bg-[#fef2f2] border border-[#dc2626]/20 text-[#7f1d1d]'
-                  }`}
-                >
-                  {handoutFeedback.message}
                 </div>
-              )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#1f1b16]/10">
-                <button
-                  type="button"
-                  onClick={onGoToNeighbour}
-                  className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
-                >
-                  {copy.hubExtra.goToCollectorBtn} →
-                </button>
-                <button
-                  type="button"
-                  onClick={onGoToCommunity}
-                  className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
-                >
-                  {copy.hubExtra.viewBadgesBtn} →
-                </button>
-              </div>
-            </div>
-          )}
+                {/* Step 2: Hand Out Using 4-Digit Code */}
+                {!isRejected && (
+                  <div className="md:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2">
+                        <Key className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                        <span>{copy.hubExtra.handOutHeading}</span>
+                      </h2>
+                      <span className="font-mono tabular-nums text-xs text-[#5e554a]">
+                        {donation.portionsHandedOut}/{donation.portionsConfirmed} {copy.hubExtra.handedOutOf}
+                      </span>
+                    </div>
+
+                    <div className="h-2 w-full rounded-full bg-[#efe9df] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#15693b] transition-[width] duration-300"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.round(
+                              (donation.portionsHandedOut / Math.max(1, donation.portionsConfirmed)) *
+                                100
+                            )
+                          )}%`,
+                        }}
+                      />
+                    </div>
+
+                    {!isConfirmedReady ? (
+                      <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-4 text-xs text-[#5e554a]">
+                        {copy.hubExtra.approveFirstNote}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex flex-wrap gap-2.5">
+                          <button
+                            type="button"
+                            disabled={isExpired || donation.stage === 'collected' || remainingSupply <= 0}
+                            onClick={() => handleDirectHandOut(undefined, 1)}
+                            className="pr-btn flex-1 min-w-[140px] h-12 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:bg-[#efe9df] disabled:text-[#5c5347]"
+                          >
+                            {copy.hubExtra.handOutBtn} (1 {copy.donorExtra.mealsWord})
+                          </button>
+                          {remainingSupply > 1 && (
+                            <button
+                              type="button"
+                              disabled={isExpired || donation.stage === 'collected'}
+                              onClick={() => handleDirectHandOut(undefined, remainingSupply)}
+                              className="pr-btn h-12 px-4 rounded-[10px] border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs font-medium hover:bg-[#15693b]/15 disabled:opacity-40"
+                            >
+                              {copy.hubExtra.handOutBtn} ({remainingSupply})
+                            </button>
+                          )}
+                        </div>
+
+                        {uncollectedPasses.length > 0 && remainingSupply > 0 && (
+                          <div className="space-y-2">
+                            <span className="block text-xs text-[#5e554a]">
+                              {copy.hubExtra.enterCodeHint} ({uncollectedPasses.length})
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                              {uncollectedPasses.map((pass) => (
+                                <button
+                                  key={pass.code}
+                                  type="button"
+                                  disabled={isExpired || donation.stage === 'collected'}
+                                  onClick={() => handleDirectHandOut(pass.code, pass.portions)}
+                                  className="pr-btn h-9 px-3 rounded-lg text-xs font-medium border bg-[#efe9df] border-[#1f1b16]/10 text-[#1f1b16] hover:border-[#15693b]/40 hover:bg-[#15693b]/10 transition-colors disabled:opacity-40"
+                                >
+                                  {pass.neighbourAlias} ({pass.portions} {copy.donorExtra.mealsWord})
+                                  {pass.status === 'on_the_way' ? ' ✓' : ''}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {handoutFeedback && (
+                      <div
+                        role={handoutFeedback.ok ? 'status' : 'alert'}
+                        aria-live="polite"
+                        className={`rounded-lg p-3 text-xs font-medium ${
+                          handoutFeedback.ok
+                            ? 'bg-[#15693b]/10 border border-[#15693b]/20 text-[#15693b]'
+                            : 'bg-[#fef2f2] border border-[#dc2626]/20 text-[#7f1d1d]'
+                        }`}
+                      >
+                        {handoutFeedback.message}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#1f1b16]/10">
+                      <button
+                        type="button"
+                        onClick={onGoToNeighbour}
+                        className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
+                      >
+                        {copy.hubExtra.goToCollectorBtn} →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onGoToCommunity}
+                        className="pr-btn h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium hover:bg-[#efe9df]"
+                      >
+                        {copy.hubExtra.viewBadgesBtn} →
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
-          </>
-          )}
         </div>
       )}
     </div>
