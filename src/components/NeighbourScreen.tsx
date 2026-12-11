@@ -411,6 +411,20 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         </div>
       )}
 
+      {donation.photoDataUrl && (
+        <figure className="overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7]">
+          <img
+            src={donation.photoDataUrl}
+            alt={`Photo of ${donation.title}`}
+            className="block max-h-[320px] w-full object-cover sm:max-h-[380px]"
+            loading="lazy"
+          />
+          <figcaption className="px-4 py-2.5 text-xs font-medium text-[#5e554a]">
+            Food photo · {donation.title}
+          </figcaption>
+        </figure>
+      )}
+
       {pickupComplete ? (
         <div className="rounded-2xl border border-[#1f1b16]/15 bg-[#fdfbf7] p-5 space-y-3">
           <h2 className="flex items-center gap-2 text-xl font-semibold">
@@ -504,9 +518,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 {remainingOutsiderMeals} {copy.donorExtra.mealsWord} {copy.neighbourExtra.mealsLeft} · {donation.minutesRemaining} {copy.neighbourExtra.minLeft}
               </p>
             </div>
-            {donation.photoDataUrl && (
-              <img src={donation.photoDataUrl} alt="" className="size-16 shrink-0 rounded-lg object-cover" />
-            )}
           </div>
 
           {donation.dietaryTags.length > 0 && (
