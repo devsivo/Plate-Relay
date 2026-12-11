@@ -41,6 +41,8 @@ import {
 } from '../logic/foodQualityAi';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
+import { NearbyDispatchMap } from './NearbyDispatchMap';
+import { getHubCoordinates, getPickupCoordinates } from '../logic/location';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 
@@ -310,6 +312,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </div>
           </div>
 
+          <NearbyDispatchMap
+            mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
+            anchor={activeDonation.hubAccepted === true ? getHubCoordinates(activeDonation.hubName) : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)}
+            placeLabel={activeDonation.hubAccepted === true ? activeDonation.hubArea : activeDonation.donorArea}
+            donationTitle={activeDonation.title}
+          />
           <LiveTrackerCard
             donation={activeDonation}
             assignedVolunteer={assignedVolunteer}

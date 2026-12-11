@@ -23,6 +23,7 @@ import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { UberMapDriveCard } from './UberMapDriveCard';
+import { NearbyDispatchMap } from './NearbyDispatchMap';
 import { AiChecklistVerifier } from './AiChecklistVerifier';
 import {
   buildGoogleMapsDirectionsUrl,
@@ -637,6 +638,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               </p>
             </div>
           </div>
+          <NearbyDispatchMap
+            mode={donation.hubAccepted === true ? 'volunteers' : 'hubs'}
+            anchor={donation.hubAccepted === true ? getHubCoordinates(donation.hubName) : getPickupCoordinates(donation.donorName, donation.hubName)}
+            placeLabel={donation.hubAccepted === true ? donation.hubArea : donation.donorArea}
+            donationTitle={donation.title}
+          />
         </div>
       )}
 
