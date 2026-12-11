@@ -1,0 +1,73 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+
+export type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info' | 'loading' | 'celebration';
+type ToastItem = { id: number; type: ToastType; title: ReactNode; description?: ReactNode; duration: number };
+
+let nextId = 1;
+const emit = (type: ToastType, title: ReactNode, description?: ReactNode, duration = 4200) => {
+  const id = nextId++;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<ToastItem>('plate-relay:toast', { detail: { id, type, title, description, duration } }));
+  }
+  return id;
+};
+
+const typed = (type: ToastType) => (title: ReactNode, options?: { description?: ReactNode; duration?: number }) =>
+  emit(type, title, options?.description, options?.duration);
+export const toast = Object.assign(
+  typed('default'),
+  {
+    success: typed('success'),
+    error: typed('error'),
+    warning: typed('warning'),
+    info: typed('info'),
+    loading: (title: ReactNode, options?: { description?: ReactNode }) => typed('loading')(title, { ...options, duration: 0 }),
+    celebrate: (title: ReactNode, description?: ReactNode) => emit('celebration', title, description, 6500),
+    dismiss: (id?: number) => {
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('plate-relay:toast-dismiss', { detail: id }));
+    },
+  },
+);
+
+const iconFor: Record<ToastType, string> = {
+  default: '✦', success: '✓', error: '×', warning: '!', info: 'i', loading: '◌', celebration: '★',
+};
+
+export function Toaster({ position = 'top-center' }: { position?: 'top-center' | 'top-right' | 'bottom-right' }) {
+  const [items, setItems] = useState<ToastItem[]>([]);
+  useEffect(() => {
+    const add = (event: Event) => {
+      const item = (event as CustomEvent<ToastItem>).detail;
+      setItems((current) => [...current.filter((entry) => entry.id !== item.id), item].slice(-3));
+      if (item.duration > 0) window.setTimeout(() => setItems((current) => current.filter((entry) => entry.id !== item.id)), item.duration);
+    };
+    const dismiss = (event: Event) => {
+      const id = (event as CustomEvent<number | undefined>).detail;
+      setItems((current) => id == null ? [] : current.filter((entry) => entry.id !== id));
+    };
+    window.addEventListener('plate-relay:toast', add);
+    window.addEventListener('plate-relay:toast-dismiss', dismiss);
+    return () => {
+      window.removeEventListener('plate-relay:toast', add);
+      window.removeEventListener('plate-relay:toast-dismiss', dismiss);
+    };
+  }, []);
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div className={`pr-rare-toaster pr-rare-toaster--${position}`} aria-live="polite" aria-atomic="false">
+      {items.map((item) => (
+        <div key={item.id} className={`pr-rare-toast pr-rare-toast--${item.type}`} role={item.type === 'error' ? 'alert' : 'status'}>
+          {item.type === 'celebration' && <div className="pr-rare-burst" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--burst-angle': `${index * 20}deg`, '--burst-distance': `${42 + (index % 4) * 13}px` } as React.CSSProperties} />)}</div>}
+          <span className="pr-rare-toast-icon" aria-hidden="true">{iconFor[item.type]}</span>
+          <div className="pr-rare-toast-copy">
+            <p>{item.title}</p>
+            {item.description && <span>{item.description}</span>}
+          </div>
+          <button type="button" aria-label="Dismiss notification" onClick={() => toast.dismiss(item.id)}>×</button>
+        </div>
+      ))}
+    </div>,
+    document.body,
+  );
+}
