@@ -2493,7 +2493,7 @@ export function App() {
         nowLabel
       ),
     }));
-    triggerReward(5, "You're on the way!", `Show code #${code} at ${activeDonation.hubName}.`);
+    triggerReward(5, "You're on the way!", `Pick up your meal at ${activeDonation.hubName}.`);
   };
 
   const handlePassItOn = () => {
@@ -2819,7 +2819,7 @@ export function App() {
         ) : (
           <>
             {/* Active Batches Switcher when batches exist */}
-            {liveDonations.length > 0 && (
+            {activeRole !== 'neighbour' && liveDonations.length > 0 && (
               <div className="mb-6 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-medium text-[#5e554a] mr-1">
                   Active batches ({liveDonations.length}):
@@ -2973,9 +2973,9 @@ export function App() {
             {activeRole === 'neighbour' && (
               <NeighbourScreen
                 t={t}
-                language={language}
-                onChangeLanguage={setLanguage}
                 donation={activeDonation}
+                donations={liveDonations}
+                onSelectDonation={(id) => setWorkingState((prev) => ({ ...prev, activeDonationId: id }))}
                 currentUserId={currentUser.id}
                 accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
                 userAreaLabel={userLocation.areaLabel}
@@ -2994,8 +2994,6 @@ export function App() {
                 onAcceptPortion={handleReceiverAcceptPortion}
                 onRequestOutsiderDelivery={handleRequestOutsiderDelivery}
                 onPassItOn={handlePassItOn}
-                onGoToDonor={() => navigateToRole('donor')}
-                onGoToHub={() => navigateToRole('hub')}
                 onGoToCommunity={() => navigateToRole('community')}
               />
             )}

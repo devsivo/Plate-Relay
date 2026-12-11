@@ -2,25 +2,19 @@ import React, { useRef, useState } from 'react';
 import {
   MapPin,
   Clock,
-  LockKey,
   CheckCircle,
   ArrowsLeftRight,
-  ShieldCheck,
   CaretDown,
   CaretUp,
-  BellRinging,
   NavigationArrow,
-  ArrowSquareOut,
   Crosshair,
 } from '@phosphor-icons/react';
-import type { DietaryTag, Language, RelayDonation, VolunteerCandidate } from '../types';
+import type { DietaryTag, RelayDonation, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
-import { getActivePlatePass } from '../logic/safetyAndMatching';
 import {
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsEmbedUrl,
   getHubCoordinates,
-  getPickupCoordinates,
   hasLocationArrived,
 } from '../logic/location';
 import { LiveTrackerCard } from './LiveTrackerCard';
@@ -29,9 +23,9 @@ import { useLanguageCopy } from '../logic/languageContext';
 
 interface NeighbourScreenProps {
   t: TranslationPack;
-  language: Language;
-  onChangeLanguage: (lang: Language) => void;
   donation: RelayDonation | null;
+  donations: RelayDonation[];
+  onSelectDonation: (id: string) => void;
   currentUserId?: string;
   accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
   userAreaLabel?: string;
@@ -43,8 +37,6 @@ interface NeighbourScreenProps {
   onAcceptPortion?: (decision: 'accepted_full' | 'accepted_small', customSmallPortions?: number) => void;
   onRequestOutsiderDelivery?: (coords?: { lat?: number; lng?: number; areaNote?: string }) => void;
   onPassItOn: () => void;
-  onGoToDonor: () => void;
-  onGoToHub: () => void;
   onGoToCommunity: () => void;
 }
 
@@ -53,6 +45,8 @@ const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Por
 export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   t,
   donation,
+  donations,
+  onSelectDonation,
   currentUserId,
   accessibleInfo,
   userAreaLabel,
@@ -64,14 +58,13 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onAcceptPortion,
   onRequestOutsiderDelivery,
   onPassItOn,
-  onGoToDonor,
-  onGoToHub,
   onGoToCommunity,
 }) => {
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
+  const focusAfterReservation = useRef<string | null>(null);
   const [showDietFilter, setShowDietFilter] = useState(false);
-  const [smallPortions, setSmallPortions] = useState<number>(2);
+  const [mealQuantity, setMealQuantity] = useState({ donationId: '', count: 1 });
   const [outsiderCoords, setOutsiderCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [deliveryAreaNote, setDeliveryAreaNote] = useState('');
   const [showDeliveryForm, setShowDeliveryForm] = useState(false);
@@ -90,15 +83,15 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
             {copy.neighbourExtra.emptyBody}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          {onOpenLocationModal && (
             <button
               type="button"
-              onClick={onGoToDonor}
-              className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
+              onClick={onOpenLocationModal}
+              className="pr-btn min-h-11 rounded-xl border border-[#1f1b16]/15 px-4 text-sm font-medium hover:bg-[#efe9df]"
             >
-              {copy.neighbourExtra.shareFoodBtn}
+              {copy.neighbourExtra.changeArea}
             </button>
-          </div>
+          )}
         </div>
       </div>
     );
@@ -110,6 +103,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     donation.clockState === 'RED';
 
   const isAwaitingHub =
+    donation.stage === 'draft' ||
     donation.stage === 'searching_matches' ||
     donation.stage === 'awaiting_hub_allocation' ||
     donation.stage === 'awaiting_receiver' ||
@@ -153,17 +147,21 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         (donation.hubAccepted === true && donation.receiverDecision === 'pending')) &&
     donation.stage !== 'blocked_unsafe' &&
     donation.stage !== 'hub_rejected';
-  const defaultSmallCount = Math.max(1, Math.floor(remainingOutsiderMeals / 2));
-  const clampedSmallCount = Math.max(
-    1,
-    Math.min(Math.max(1, remainingOutsiderMeals - 1), smallPortions || defaultSmallCount)
+  const count = Math.min(
+    Math.max(1, remainingOutsiderMeals),
+    mealQuantity.donationId === donation.id ? mealQuantity.count : 1
   );
-
-  const userSpecificPass = currentUserId
-    ? donation.platePasses.find((p) => p.userId === currentUserId && p.status !== 'collected') ||
-      donation.platePasses.find((p) => p.userId === currentUserId)
-    : null;
-  const activePass = userSpecificPass || getActivePlatePass(donation);
+  const ownPasses = donation.platePasses.filter((pass) => currentUserId && pass.userId === currentUserId);
+  const myPass = ownPasses.find((pass) => pass.status !== 'collected') ?? ownPasses[0];
+  const legacyReservation =
+    claims.length === 0 &&
+    donation.neighbourStatus !== 'passed_on' &&
+    currentUserId &&
+    donation.acceptedReceiverUserId === currentUserId;
+  const hasReservation = Boolean(myClaim || myPass || legacyReservation);
+  const reservedPortions = myPass?.portions ?? myClaim?.portions;
+  const pickupComplete = donation.stage === 'collected' || myPass?.status === 'collected';
+  const onMyWay = myPass?.status === 'on_the_way' || (!myPass && donation.neighbourStatus === 'on_the_way');
 
   const locationArrived = hasLocationArrived(donation);
   const matchesDietaryPrefs = neighbourDietaryPrefs.every((pref) =>
@@ -171,21 +169,15 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   );
 
   const hubCoords = getHubCoordinates(donation.hubName);
-  const fallbackOrigin = getPickupCoordinates(
-    `outsider-${currentUserId || 'guest'}`,
-    donation.hubName
-  );
-  const myOriginLat = outsiderCoords?.lat ?? donation.outsiderDeliveryLat ?? fallbackOrigin.lat;
-  const myOriginLng = outsiderCoords?.lng ?? donation.outsiderDeliveryLng ?? fallbackOrigin.lng;
   const hubEmbedUrl = buildGoogleMapsEmbedUrl({
-    originLat: myOriginLat,
-    originLng: myOriginLng,
+    originLat: outsiderCoords?.lat,
+    originLng: outsiderCoords?.lng,
     destLat: hubCoords.lat,
     destLng: hubCoords.lng,
   });
   const hubDirectionsUrl = buildGoogleMapsDirectionsUrl({
-    originLat: myOriginLat,
-    originLng: myOriginLng,
+    originLat: outsiderCoords?.lat,
+    originLng: outsiderCoords?.lng,
     destLat: hubCoords.lat,
     destLng: hubCoords.lng,
   });
@@ -199,88 +191,63 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setOutsiderCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setOutsiderGpsStatus('Updated Google Maps with your live GPS location.');
+        setOutsiderGpsStatus('Location added.');
       },
       () => {
-        setOutsiderGpsStatus('Could not access GPS; using local neighborhood route.');
+        setOutsiderGpsStatus('Could not find your location. You can keep going without it.');
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
   };
 
-  const renderOutsiderNavigationAndFallback = () => (
-    <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
-      <div className="bg-[#1c1a18] text-[#efe9de] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <NavigationArrow className="w-4 h-4 text-[#4cc38a]" weight="fill" aria-hidden="true" />
-          <span className="text-sm font-medium">
-            {copy.neighbourExtra.mapRouteToHub} ({donation.hubName})
-          </span>
-        </div>
-        <span className="text-xs font-mono text-[#aaa398]">
-          {donation.hubDistanceMeters} m · Self pickup
-        </span>
-      </div>
+  const focusMealStatus = (heading: HTMLHeadingElement | null) => {
+    if (!heading || !hasReservation || focusAfterReservation.current !== donation.id) return;
+    focusAfterReservation.current = null;
+    heading.focus();
+  };
 
-      <div className="p-5 space-y-4">
-        <div className="rounded-xl overflow-hidden border border-[#1f1b16]/15 bg-[#efe9df]">
-          <iframe
-            title={`Google Maps directions to ${donation.hubName}`}
-            src={hubEmbedUrl}
-            className="w-full h-56 border-0"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+  const locationButton = (
+    <button
+      type="button"
+      onClick={handleUseMyGps}
+      className="pr-btn flex min-h-11 items-center gap-2 rounded-lg border border-[#1f1b16]/15 px-3 text-sm hover:bg-[#efe9df]"
+    >
+      <Crosshair className="size-4 text-[#15693b]" aria-hidden="true" />
+      {copy.neighbourExtra.useLocation}
+    </button>
+  );
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <a
-            href={hubDirectionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
-          >
-            <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
-            <span>{copy.neighbourExtra.openGoogleMaps} ({donation.hubName})</span>
-            <ArrowSquareOut className="w-4 h-4" weight="regular" aria-hidden="true" />
-          </a>
-
-          <button
-            type="button"
-            onClick={handleUseMyGps}
-            className="pr-btn h-11 px-3.5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#efe9df]"
-          >
-            <Crosshair className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
-            <span>Use My GPS</span>
-          </button>
-        </div>
-
-        {outsiderGpsStatus && (
-          <p className="text-xs text-[#5e554a]">{outsiderGpsStatus}</p>
-        )}
-
-        <div className="pt-3 border-t border-[#1f1b16]/10 space-y-3">
+  const renderPickupOptions = (showMap: boolean) => (
+    <div className="space-y-4">
+      {showMap && (
+        <details className="rounded-xl border border-[#1f1b16]/15 px-4">
+          <summary className="cursor-pointer py-3 text-sm font-medium">
+            {copy.neighbourExtra.previewMap}
+          </summary>
+          <div className="space-y-3 pb-4">
+            <iframe
+              title={copy.neighbourExtra.mapRouteToHub}
+              src={hubEmbedUrl}
+              className="h-52 w-full rounded-lg border-0"
+              loading="lazy"
+            />
+            {locationButton}
+          </div>
+        </details>
+      )}
+      {hasReservation && (
+        <div className="pt-3 border-t border-[#1f1b16]/15 space-y-3">
           {!donation.outsiderDeliveryStatus || donation.outsiderDeliveryStatus === 'none' ? (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-xs font-medium text-[#1f1b16]">
-                    Not able to travel to {donation.hubName}?
-                  </p>
-                  <p className="text-[11px] text-[#5e554a]">
-                    By default outsiders pick up at the Hub. Send a separate request to notify volunteers only if you cannot go.
-                  </p>
-                </div>
-                {onRequestOutsiderDelivery && !showDeliveryForm && (
-                  <button
-                    type="button"
-                    onClick={() => setShowDeliveryForm(true)}
-                    className="pr-btn h-10 px-3.5 rounded-xl border border-[#b45309]/35 bg-[#fffbeb] text-[#a14d0a] text-xs font-medium hover:bg-[#fef3c7]"
-                  >
-                    {copy.neighbourExtra.needDeliveryBtn}
-                  </button>
-                )}
-              </div>
+              {onRequestOutsiderDelivery && !showDeliveryForm && (
+                <button
+                  type="button"
+                  onClick={() => setShowDeliveryForm(true)}
+                  className="pr-btn min-h-11 rounded-lg border border-[#1f1b16]/15 px-3 text-sm font-medium hover:bg-[#efe9df]"
+                >
+                  {copy.neighbourExtra.needDeliveryBtn}
+                </button>
+              )}
 
               {showDeliveryForm && onRequestOutsiderDelivery && (
                 <div className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-4 space-y-3">
@@ -295,6 +262,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                     placeholder={copy.neighbourExtra.areaNotePlaceholder}
                     className="w-full h-10 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#1f1b16]"
                   />
+                  {locationButton}
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -359,27 +327,25 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             </div>
           )}
         </div>
-      </div>
+      )}
+      {outsiderGpsStatus && <p role="status" className="text-sm text-[#5e554a]">{outsiderGpsStatus}</p>}
     </div>
   );
 
   return (
-    <div ref={screenRef} className="space-y-6">
+    <div ref={screenRef} className="max-w-3xl mx-auto space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {copy.neighbourExtra.title}
           </h1>
-          <p className="text-sm text-[#5e554a] mt-1.5">
-            {copy.neighbourExtra.subtitle}
-          </p>
         </div>
 
         <button
           type="button"
           aria-expanded={showDietFilter}
           onClick={() => setShowDietFilter((v) => !v)}
-          className="h-10 px-3.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] inline-flex items-center gap-1.5"
+          className="min-h-11 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] inline-flex items-center gap-1.5"
         >
           <span>
             {copy.neighbourExtra.foodPrefsBtn}
@@ -392,6 +358,27 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           )}
         </button>
       </div>
+
+      {donations.length > 1 && (
+        <label className="block space-y-1 text-sm font-medium">
+          <span>{copy.neighbourExtra.chooseMeal}</span>
+          <select
+            value={donation.id}
+            onChange={(event) => {
+              onSelectDonation(event.target.value);
+              setShowDeliveryForm(false);
+              setDeliveryAreaNote('');
+            }}
+            className="block min-h-11 w-full rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] px-3 text-sm"
+          >
+            {donations.map((meal) => (
+              <option key={meal.id} value={meal.id}>
+                {meal.title}{donations.some((other) => other.id !== meal.id && other.title === meal.title) ? ` · ${meal.hubName}` : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {showDietFilter && (
         <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -422,15 +409,30 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         </div>
       )}
 
-      {accessibleInfo?.accessible === false && !myClaim ? (
+      {pickupComplete ? (
+        <div className="rounded-2xl border border-[#1f1b16]/15 bg-[#fdfbf7] p-5 space-y-3">
+          <h2 className="flex items-center gap-2 text-xl font-semibold">
+            <CheckCircle className="size-5 text-[#15693b]" aria-hidden="true" />
+            {hasReservation ? copy.neighbourExtra.collectedTitle : copy.neighbourExtra.allPickedUp}
+          </h2>
+          <p className="text-sm text-[#5e554a]">{donation.title}</p>
+          <button
+            type="button"
+            onClick={onGoToCommunity}
+            className="pr-btn min-h-11 rounded-lg border border-[#1f1b16]/15 px-3 text-sm font-medium hover:bg-[#efe9df]"
+          >
+            {copy.roles.badgesBtn}
+          </button>
+        </div>
+      ) : accessibleInfo?.accessible === false && !hasReservation ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#b45309]/25 bg-[#fffbeb] p-7 text-center space-y-3">
           <p className="text-base font-medium text-[#78350f]">
-            No meal notifications — location outside your accessible zone
+            This meal is too far away
           </p>
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
             <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> ({donation.hubArea})
             {accessibleInfo.distanceKm !== null ? ` is ${accessibleInfo.distanceKm} km from ` : ' is far from '}
-            {userAreaLabel || 'your area'}. You only receive notifications when pickup spots are accessible (≤ 4.5 km).
+            {userAreaLabel || 'your area'}. You can choose another meal or change your area.
           </p>
           {onOpenLocationModal && (
             <button
@@ -438,7 +440,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               onClick={onOpenLocationModal}
               className="pr-btn h-11 px-4 rounded-[10px] border border-[#b45309]/30 bg-[#fdfbf7] text-[#78350f] text-sm font-medium hover:bg-[#fef3c7]"
             >
-              Change my neighbourhood →
+              {copy.neighbourExtra.changeArea}
             </button>
           )}
         </div>
@@ -454,18 +456,11 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       ) : isWaitingForHubAllocation ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-3">
           <p className="text-base font-medium text-[#1f1b16]">
-            Waiting for Hub check-in before food notification
+            {copy.neighbourExtra.checkingAvailability}
           </p>
-          <p className="text-sm text-[#5e554a] max-w-md mx-auto">
-            <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> is checking how many meals are needed for its own community kitchen first. Remaining meals will appear here as soon as they finish.
+          <p className="text-sm text-[#5e554a]">
+            {copy.neighbourExtra.checkingAvailabilityBody}
           </p>
-          <button
-            type="button"
-            onClick={onGoToHub}
-            className="pr-btn h-11 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
-          >
-            Open Hub desk →
-          </button>
         </div>
       ) : isAllReservedForHub ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-2">
@@ -479,283 +474,176 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       ) : claimedByOther ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-2">
           <p className="text-base font-medium text-[#1f1b16]">
-            Claimed by another individual neighbour
+            All meals are reserved
           </p>
           <p className="text-sm text-[#5e554a]">
-            Another community member has already claimed these {donation.requestedPortions || outsiderAvailable} meals and holds the private pickup code. Wait for the next food share!
+            Check another meal or come back when more food is shared.
           </p>
         </div>
-      ) : !matchesDietaryPrefs && donation.stage !== 'collected' ? (
+      ) : !matchesDietaryPrefs && !hasReservation ? (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
           <p className="text-base font-medium text-[#1f1b16]">
             This meal does not match your food preferences
           </p>
           <p className="text-sm text-[#5e554a]">
-            This batch has ({donation.dietaryTags.join(', ')}), so it was quietly passed to another neighbour who can eat it.
+            Contains: {donation.dietaryTags.map((tag) => copy.donorExtra.dietary[tag]).join(', ')}.
           </p>
         </div>
-      ) : isReceiverPending && onAcceptPortion ? (
-        <div className="max-w-3xl mx-auto space-y-5">
-          {donation.receiverNotification && (
-            <div
-              role="status"
-              className="rounded-2xl border border-[#15693b]/35 bg-[#15693b]/8 p-4 flex items-start gap-3"
-            >
-              <span className="w-10 h-10 rounded-full bg-[#15693b] text-[#fdfbf7] flex items-center justify-center shrink-0">
-                <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
-              </span>
-              <div className="space-y-0.5 text-sm">
-                <p className="font-medium text-[#15693b]">
-                  {donation.receiverNotification.title}
-                </p>
-                <p className="text-xs text-[#5e554a]">{donation.receiverNotification.body}</p>
-              </div>
-            </div>
-          )}
-
-          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
-            {donation.photoDataUrl && (
-              <img
-                src={donation.photoDataUrl}
-                alt={donation.title}
-                className="w-full h-52 object-cover border-b border-[#1f1b16]/10"
-              />
-            )}
-            <div className="p-6 space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <span className="text-xs font-mono text-[#a14d0a] font-medium">
-                    {copy.neighbourExtra.reviewTitle}
-                  </span>
-                  <h2 className="text-2xl font-medium text-[#1f1b16] mt-1">{donation.title}</h2>
-                  <p className="text-sm text-[#5e554a] mt-0.5">
-                    {copy.neighbourExtra.fromLabel} <span className="font-medium text-[#1f1b16]">{donation.donorName}</span> · {copy.neighbourExtra.pickupAt}{' '}
-                    <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> (
-                    {donation.hubDistanceMeters} m)
-                  </p>
-                </div>
-                <div className="text-right">
-                  <span className="inline-block px-3 py-1 rounded-full bg-[#15693b]/10 text-[#15693b] font-mono text-xs font-medium">
-                    {remainingOutsiderMeals} {copy.neighbourExtra.mealsLeft} ·{' '}
-                    {donation.minutesRemaining} {copy.neighbourExtra.minLeft}
-                  </span>
-                </div>
-              </div>
-
-              {(donation.hubOwnPortions ?? 0) > 0 && (
-                <p className="rounded-xl bg-[#efe9df]/70 border border-[#1f1b16]/10 px-3.5 py-2 text-xs text-[#5e554a]">
-                  Hub check-in complete: {donation.hubName} reserved{' '}
-                  <span className="font-medium text-[#1f1b16]">{donation.hubOwnPortions}</span> of{' '}
-                  {donation.portionsPosted} meals —{' '}
-                  <span className="font-medium text-[#15693b]">{remainingOutsiderMeals} meals</span> available for you!
-                  {claimedByOthersCount > 0 ? ` (${claimedByOthersCount} reserved by other neighbours.)` : ''}
-                </p>
-              )}
-
-              <div className="flex flex-wrap gap-1.5">
-                {donation.dietaryTags.map((tag) => (
-                  <span
-                    key={tag}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium border ${
-                      tag === 'Non-Veg'
-                        ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
-                        : 'bg-[#efe9df] text-[#1f1b16] border-[#1f1b16]/10'
-                    }`}
-                  >
-                    {copy.donorExtra.dietary[tag]}
-                  </span>
-                ))}
-              </div>
-
-              {donation.aiSummary && (
-                <p className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-3 text-xs text-[#5e554a]">
-                  AI Quality Check: {donation.aiSummary}
-                </p>
-              )}
-
-              {remainingOutsiderMeals > 1 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] px-4 py-3 text-xs">
-                  <label htmlFor="small-portion-input" className="font-medium text-[#1f1b16]">
-                    {copy.neighbourExtra.howManyMeals} (1–{remainingOutsiderMeals - 1})
-                  </label>
-                  <input
-                    id="small-portion-input"
-                    type="number"
-                    min={1}
-                    max={remainingOutsiderMeals - 1}
-                    value={clampedSmallCount}
-                    onChange={(e) => setSmallPortions(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-20 h-9 px-2 rounded-md border border-[#1f1b16]/15 bg-[#fdfbf7] text-center font-mono text-sm text-[#1f1b16]"
-                  />
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => onAcceptPortion('accepted_full', remainingOutsiderMeals)}
-                  className="pr-btn h-14 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
-                >
-                  {copy.neighbourExtra.takeAllBtn} ({remainingOutsiderMeals})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onAcceptPortion('accepted_small', clampedSmallCount)}
-                  className="pr-btn h-14 px-5 rounded-xl border border-[#15693b]/35 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
-                >
-                  {copy.neighbourExtra.takeSmallBtn} ({remainingOutsiderMeals > 1 ? clampedSmallCount : 1})
-                </button>
-              </div>
-              <p className="text-xs text-[#5e554a] text-center">
-                Reserve full or small portions to unlock Google Maps directions to {donation.hubName} (or request volunteer delivery if unable to pick up).
+      ) : isReceiverPending && !hasReservation && onAcceptPortion ? (
+        <section aria-labelledby="reserve-meal-title" className="rounded-2xl border border-[#1f1b16]/15 bg-[#fdfbf7] p-5 sm:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 space-y-1">
+              <h2 id="reserve-meal-title" className="break-words text-2xl font-semibold leading-tight">{donation.title}</h2>
+              <p className="flex items-start gap-1.5 text-sm text-[#5e554a]">
+                <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>{donation.hubName} · {donation.hubDistanceMeters} m</span>
+              </p>
+              <p className="text-sm text-[#15693b]">
+                {remainingOutsiderMeals} {copy.donorExtra.mealsWord} {copy.neighbourExtra.mealsLeft} · {donation.minutesRemaining} {copy.neighbourExtra.minLeft}
               </p>
             </div>
+            {donation.photoDataUrl && (
+              <img src={donation.photoDataUrl} alt="" className="size-16 shrink-0 rounded-lg object-cover" />
+            )}
           </div>
-        </div>
-      ) : isAwaitingHub ? (
-        <div className="max-w-3xl mx-auto space-y-5">
-          {donation.stage === 'picked_up' && donation.hubAccepted !== false ? (
-            <LiveTrackerCard
-              donation={donation}
-              assignedVolunteer={assignedVolunteer}
-              viewerRole="neighbour"
-            />
-          ) : (
-            donation.stage !== 'arrived_at_hub' && (
-              <LiveTrackerCard
-                donation={donation}
-                assignedVolunteer={assignedVolunteer}
-                viewerRole="neighbour"
-              />
-            )
+
+          {donation.dietaryTags.length > 0 && (
+            <ul className="flex flex-wrap gap-2 text-sm text-[#5e554a]">
+              {donation.dietaryTags.map((tag) => (
+                <li key={tag} className="rounded-md bg-[#efe9df] px-2 py-1">{copy.donorExtra.dietary[tag]}</li>
+              ))}
+            </ul>
           )}
 
-          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-3">
-            <p className="text-base font-medium text-[#1f1b16]">
-              {donation.stage === 'picked_up' && donation.hubAccepted !== false
-                ? locationArrived
-                  ? 'Meal arrived near the Hub — waiting for Hub confirmation'
-                  : 'Your meal is on the way!'
-                : donation.stage === 'arrived_at_hub'
-                ? 'Food arrived at the Hub — checking it now'
-                : 'Portion accepted — waiting for Hub & Volunteer to start delivery'}
-            </p>
-            <p className="text-sm text-[#5e554a]">
-              {donation.title} ({myClaim?.portions || donation.requestedPortions || donation.portionsPosted} {copy.donorExtra.mealsWord}) ·{' '}
-              <span className="font-medium text-[#1f1b16]">{donation.hubName}</span>.
-            </p>
+          <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
+            {remainingOutsiderMeals > 1 && (
+              <label className="flex items-center justify-between gap-3 text-sm font-medium sm:block sm:space-y-1">
+                <span>{copy.neighbourExtra.howManyMeals}</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={remainingOutsiderMeals}
+                  value={count}
+                  onChange={(event) => setMealQuantity({
+                    donationId: donation.id,
+                    count: Math.max(1, Math.floor(Number(event.target.value)) || 1),
+                  })}
+                  className="block min-h-11 w-24 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] px-3 text-base"
+                />
+              </label>
+            )}
             <button
               type="button"
-              onClick={onGoToHub}
-              className="pr-btn h-11 px-4 rounded-[10px] border border-[#15693b]/25 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15"
+              onClick={() => {
+                focusAfterReservation.current = donation.id;
+                onAcceptPortion(count === remainingOutsiderMeals ? 'accepted_full' : 'accepted_small', count);
+              }}
+              className="pr-btn min-h-12 rounded-xl bg-[#15693b] px-4 text-base font-semibold text-[#fdfbf7] hover:bg-[#115530]"
             >
-              Open Hub desk →
+              {count === 1
+                ? copy.neighbourExtra.claimMealsBtn
+                : copy.neighbourExtra.reserveMultiple.replace('{count}', String(count))}
             </button>
           </div>
-
-          {renderOutsiderNavigationAndFallback()}
-        </div>
-      ) : (
-        <div className="max-w-3xl mx-auto">
-          {/* Private Plate Pass Card */}
-          <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#15693b]">
-                <LockKey className="w-4 h-4" weight="regular" aria-hidden="true" />
-                {t.neighbour.readyNearYou}
-                {activePass ? ` · ${activePass.portions} meals` : ''}
-              </span>
-              <p className="text-lg font-medium text-[#1f1b16] flex items-center gap-2 pt-1">
-                <MapPin className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-                <span>
-                  {donation.hubName} ({donation.hubDistanceMeters} m away)
-                </span>
+          {donation.aiSummary && <p className="text-sm text-[#5e554a]">{donation.aiSummary}</p>}
+        </section>
+      ) : isAwaitingHub ? (
+        <section aria-labelledby="waiting-meal-title" className="rounded-2xl border border-[#1f1b16]/15 bg-[#fdfbf7] p-5 sm:p-6 space-y-4">
+          <div role="status" className="space-y-2">
+            <h2
+              id="waiting-meal-title"
+              tabIndex={-1}
+              ref={focusMealStatus}
+              className="text-xl font-semibold"
+            >
+              {hasReservation ? copy.neighbourExtra.reservedTitle : copy.neighbourExtra.waitingForPickup}
+            </h2>
+            <p className="text-sm font-medium">
+              {donation.title}{reservedPortions ? ` · ${reservedPortions} ${copy.donorExtra.mealsWord}` : ''}
+            </p>
+            {(locationArrived || donation.stage === 'picked_up') && (
+              <p className="text-sm font-medium text-[#15693b]">
+                {locationArrived ? copy.neighbourExtra.atHubForChecks : copy.neighbourExtra.onTheWayToHub}
               </p>
-              <p className="text-sm text-[#5e554a] flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-                <span>
-                  Pick up between {donation.collectWindowLabel} ·{' '}
-                  <span className="text-[#15693b] font-medium">
-                    Safe until {donation.safeUntilLabel}
-                  </span>
-                </span>
-              </p>
-            </div>
+            )}
+            <p className="text-sm text-[#5e554a]">{copy.neighbourExtra.waitingForPickupBody}</p>
+          </div>
 
-            {/* Direct Meal Pickup Ticket (no 4-digit code needed) */}
-            <div className="rounded-xl bg-[#1c1a18] text-[#efe9de] py-5 px-5 text-center space-y-1.5">
-              <p className="font-display text-2xl sm:text-3xl font-semibold text-[#fdfbf7]">
-                {donation.title}
-              </p>
-              <p className="text-xs font-medium text-[#4cc38a]">
-                {copy.neighbourExtra.showCodeSub}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-[#5e554a]">Includes:</span>
-              {donation.dietaryTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="h-7 inline-flex items-center px-2.5 rounded-md bg-[#15693b]/10 text-[#15693b] border border-[#15693b]/20 text-xs font-medium"
-                >
-                  ✓ {copy.donorExtra.dietary[tag]}
-                </span>
-              ))}
-            </div>
-
-            {donation.stage === 'collected' ? (
-              <div className="rounded-lg bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-center space-y-3">
-                <p className="text-sm font-medium text-[#15693b] flex items-center justify-center gap-2">
-                  <CheckCircle className="w-4 h-4" weight="regular" aria-hidden="true" />
-                  All meals picked up! ({donation.portionsHandedOut}/{donation.portionsConfirmed})
-                </p>
-                <button
-                  type="button"
-                  onClick={onGoToCommunity}
-                  className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
-                >
-                  See neighbourhood impact →
-                </button>
+          {donation.stage !== 'draft' && donation.stage !== 'arrived_at_hub' && (
+            <details className="rounded-xl border border-[#1f1b16]/15 px-4">
+              <summary className="cursor-pointer py-3 text-sm font-medium">{copy.neighbourExtra.viewTracking}</summary>
+              <div className="pb-4">
+                <LiveTrackerCard donation={donation} assignedVolunteer={assignedVolunteer} viewerRole="neighbour" />
               </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            </details>
+          )}
+
+          {hasReservation && renderPickupOptions(false)}
+        </section>
+      ) : (
+        <section aria-labelledby="pickup-meal-title" className="rounded-2xl border border-[#1f1b16]/15 bg-[#fdfbf7] p-5 sm:p-6 space-y-4">
+          <div role="status" className="space-y-2">
+            <h2
+              id="pickup-meal-title"
+              tabIndex={-1}
+              ref={focusMealStatus}
+              className="text-xl font-semibold text-[#15693b]"
+            >
+              {copy.neighbourExtra.readyForPickup}
+            </h2>
+            <p className="text-2xl font-semibold leading-tight">{donation.title}</p>
+            {reservedPortions && <p className="text-sm">{reservedPortions} {copy.donorExtra.mealsWord}</p>}
+            <p className="flex items-start gap-2 text-sm text-[#5e554a]">
+              <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{donation.hubName} · {donation.hubDistanceMeters} m</span>
+            </p>
+            <p className="flex items-start gap-2 text-sm font-medium">
+              <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{copy.neighbourExtra.beforeTime} {donation.safeUntilLabel}</span>
+            </p>
+          </div>
+
+          <a
+            href={hubDirectionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pr-btn flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#15693b] px-4 text-base font-semibold text-[#fdfbf7] hover:bg-[#115530]"
+          >
+            <NavigationArrow className="size-5" aria-hidden="true" />
+            {copy.neighbourExtra.getDirections}
+          </a>
+          <p className="text-sm text-[#5e554a]">{copy.neighbourExtra.showCodeSub}</p>
+
+          {hasReservation && (
+            <div className="flex flex-wrap items-center gap-2">
+              {onMyWay ? (
+                <p role="status" className="flex items-center gap-2 px-3 py-2 text-sm text-[#15693b]">
+                  <CheckCircle className="size-4 shrink-0" aria-hidden="true" />
+                  {copy.neighbourExtra.pickupConnected}
+                </p>
+              ) : (
                 <button
                   type="button"
                   onClick={onMarkOnMyWay}
-                  className={`pr-btn h-14 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
-                    activePass?.status === 'on_the_way'
-                      ? 'bg-[#115530] text-[#fdfbf7]'
-                      : 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-                  }`}
+                  className="pr-btn min-h-11 rounded-lg border border-[#1f1b16]/15 px-3 text-sm font-medium hover:bg-[#efe9df]"
                 >
-                  <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
-                  <span>
-                    {activePass?.status === 'on_the_way'
-                      ? `${t.neighbour.onMyWayBtn} ✓`
-                      : t.neighbour.onMyWayBtn}
-                  </span>
+                  {t.neighbour.onMyWayBtn}
                 </button>
+              )}
+              <button
+                type="button"
+                onClick={onPassItOn}
+                className="pr-btn inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-[#efe9df]"
+              >
+                <ArrowsLeftRight className="size-4 shrink-0" aria-hidden="true" />
+                {copy.neighbourExtra.passItOnBtn}
+              </button>
+            </div>
+          )}
 
-                <button
-                  type="button"
-                  onClick={onPassItOn}
-                  className="pr-btn h-14 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
-                >
-                  <ArrowsLeftRight className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                  <span>{copy.neighbourExtra.passItOnBtn}</span>
-                </button>
-              </div>
-            )}
-
-            {donation.stage !== 'collected' && renderOutsiderNavigationAndFallback()}
-
-            <p className="text-xs text-[#5e554a] flex items-center justify-center gap-2 pt-3 border-t border-[#1f1b16]/10">
-              <ShieldCheck className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-              <span>{t.neighbour.privacyFooter}</span>
-            </p>
-          </div>
-        </div>
+          {renderPickupOptions(true)}
+        </section>
       )}
     </div>
   );

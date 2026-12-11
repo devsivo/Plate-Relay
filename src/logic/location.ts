@@ -47,14 +47,18 @@ export function buildGoogleMapsLocationUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
 }
 
-export function buildGoogleMapsDirectionsUrl(params: { originLat: number; originLng: number; destLat: number; destLng: number }): string {
+export function buildGoogleMapsDirectionsUrl(params: { originLat?: number; originLng?: number; destLat: number; destLng: number }): string {
   const { originLat, originLng, destLat, destLng } = params;
-  return `https://www.google.com/maps/dir/?api=1&origin=${originLat},${originLng}&destination=${destLat},${destLng}&travelmode=driving`;
+  const origin = originLat !== undefined && originLng !== undefined ? `&origin=${originLat},${originLng}` : '';
+  return `https://www.google.com/maps/dir/?api=1${origin}&destination=${destLat},${destLng}&travelmode=driving`;
 }
 
-export function buildGoogleMapsEmbedUrl(params: { originLat: number; originLng: number; destLat: number; destLng: number }): string {
+export function buildGoogleMapsEmbedUrl(params: { originLat?: number; originLng?: number; destLat: number; destLng: number }): string {
   const { originLat, originLng, destLat, destLng } = params;
-  return `https://maps.google.com/maps?saddr=${originLat},${originLng}&daddr=${destLat},${destLng}&output=embed`;
+  const location = originLat !== undefined && originLng !== undefined
+    ? `saddr=${originLat},${originLng}&daddr=${destLat},${destLng}`
+    : `q=${destLat},${destLng}`;
+  return `https://maps.google.com/maps?${location}&output=embed`;
 }
 
 export function hasLocationArrived(donation: {
