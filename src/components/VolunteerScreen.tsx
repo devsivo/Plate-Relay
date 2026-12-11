@@ -58,7 +58,6 @@ interface VolunteerScreenProps {
     etaMinutes: number;
     hasFoodHandlingBadge: boolean;
   }) => void;
-  onGoToDonor: () => void;
   onGoToHub: () => void;
 }
 
@@ -83,7 +82,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onMarkOutsiderMessageRead,
   onToggleRealGps,
   onAddVolunteer,
-  onGoToDonor,
   onGoToHub,
 }) => {
   const { copy } = useLanguageCopy();
@@ -124,15 +122,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
             {copy.volunteerExtra.emptyBody}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={onGoToDonor}
-              className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
-            >
-              {copy.volunteerExtra.shareInsteadBtn}
-            </button>
-          </div>
         </div>
       </div>
     );
@@ -598,13 +587,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               className="pr-btn h-11 px-5 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530]"
             >
               Open Hub view →
-            </button>
-            <button
-              type="button"
-              onClick={onGoToDonor}
-              className="pr-btn h-11 px-5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df]"
-            >
-              Share food instead
             </button>
           </div>
         </div>
