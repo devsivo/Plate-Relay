@@ -1863,3 +1863,46 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     max-width: 210px !important;
   }
 }
+
+
+/* Give the role cards the unused space below the hero on wide desktop.
+   The negative top margin pulls them into the gap while the taller cards
+   keep their bottom edge aligned with the impact panel. */
+@media (min-width: 1024px) and (min-height: 761px) {
+  .pr-app-root--home .pr-home-role-grid {
+    position: relative;
+    z-index: 2;
+    margin-top: clamp(-58px, -6vh, -38px) !important;
+    gap: 14px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-card {
+    min-height: clamp(180px, 21vh, 210px) !important;
+    padding: 14px 16px !important;
+    border-radius: 20px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-image {
+    height: clamp(94px, 13vh, 122px) !important;
+    padding-top: 2px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-image img {
+    max-width: 210px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy h2 {
+    font-size: clamp(15px, 1.25vw, 18px) !important;
+    line-height: 1.25 !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy p {
+    font-size: clamp(11px, .9vw, 13px) !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy > span {
+    width: 36px !important;
+    height: 36px !important;
+  }
+}
