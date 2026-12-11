@@ -2348,6 +2348,8 @@ export function App() {
     updateActiveDonation((d) => ({
       ...d,
       stage: 'arrived_at_hub',
+      // Hub's explicit arrival confirmation is also the volunteer handoff confirmation.
+      volunteerHandedOff: true,
       liveTracking: d.liveTracking
         ? {
             ...d.liveTracking,
@@ -2369,7 +2371,12 @@ export function App() {
   };
 
   const handleConfirmCheckIn = () => {
-    if (!activeDonation || !activeDonation.volunteerHandedOff) return;
+    // Support both the volunteer's Handed off action and the Hub's explicit
+    // Confirm arrival action; both establish that the batch reached the Hub.
+    if (
+      !activeDonation ||
+      (!activeDonation.volunteerHandedOff && activeDonation.stage !== 'arrived_at_hub')
+    ) return;
     if (!hasLocationArrived(activeDonation)) {
       announceStatus(
         `Cannot approve arrival yet — delivery has not reached ${activeDonation.hubName}.`
