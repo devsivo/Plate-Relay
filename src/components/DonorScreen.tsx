@@ -192,6 +192,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
   const isSamplePreset = draft.presetId !== 'custom_upload';
   const showSafetyClock = !analyzingAi && Boolean(draft.aiAnalysis || isSamplePreset);
+  const aiFoodDetailsBlocked = Boolean(
+    draft.aiAnalysis &&
+      (!draft.aiAnalysis.isFood || draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked')
+  );
   const donorPhotoAiPassed = Boolean(
     draft.photoDataUrl &&
       draft.aiAnalysis &&
@@ -511,6 +515,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             />
           </div>
 
+          {!aiFoodDetailsBlocked && (
           <div>
             <label htmlFor="food-title-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
               {copy.donorExtra.dishTitleLabel}
@@ -527,8 +532,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               className="w-full h-12 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
             />
           </div>
+          )}
         </div>
 
+        {!aiFoodDetailsBlocked && (
+        <>
         {/* Big Friendly Meal Counter + Seal Check */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <div>
@@ -756,6 +764,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </div>
           )}
         </div>
+        </>
+        )}
       </section>
 
       {/* STEP 3: Clock & Share Button */}
