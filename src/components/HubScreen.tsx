@@ -105,7 +105,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   useScreenCardEffects(screenRef, [Boolean(donation), donation?.id, donation?.stage]);
 
-  if (!donation) {
+  const allMealsHandedOut = Boolean(
+    donation &&
+      donation.stage === 'collected' &&
+      donation.portionsHandedOut >= donation.portionsConfirmed
+  );
+
+  if (!donation || allMealsHandedOut) {
     return (
       <div ref={screenRef} className="max-w-2xl mx-auto space-y-6">
         <div>
