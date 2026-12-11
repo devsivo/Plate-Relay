@@ -547,12 +547,12 @@ html:not(.dark):not(.a11y-high-contrast) body {
 }
 
 .pr-app-root--home {
-  width: min(1100px, calc(100% - 32px));
-  min-height: calc(100dvh - 32px);
-  margin: 16px auto;
+  width: min(1376px, calc(100% - 48px));
+  min-height: calc(100dvh - 6px);
+  margin: 3px auto;
   overflow: hidden;
   border: 1px solid #eee8d9;
-  border-radius: 26px;
+  border-radius: 32px;
   background:
     radial-gradient(ellipse at 85% 18%, rgba(239, 221, 164, .22), transparent 34%),
     linear-gradient(135deg, #fffdf7 0%, #fbf6e9 58%, #fffaf0 100%);
@@ -572,15 +572,15 @@ html:not(.dark):not(.a11y-high-contrast) body {
 }
 
 .pr-home-hero {
-  min-height: 290px;
+  min-height: 358px;
 }
 
 .pr-home-copy {
-  padding-left: 14px;
+  padding-left: 6px;
 }
 
 .pr-home-photo {
-  min-height: 286px;
+  min-height: 358px;
   box-shadow: 0 18px 38px -26px rgba(31, 54, 28, 0.48);
 }
 
@@ -606,7 +606,7 @@ html:not(.dark):not(.a11y-high-contrast) body {
 }
 
 .pr-home-impact {
-  min-height: 78px;
+  min-height: 100px;
 }
 
 .pr-home-impact strong {
@@ -682,13 +682,13 @@ html:not(.dark) .pr-workspace [class~="text-[#7b7266]"] {
     padding: 4px 2px 0;
   }
   .pr-home-photo {
-    min-height: 240px;
+    min-height: 280px;
   }
 }
 
 @media (max-width: 639px) {
   .pr-home-photo {
-    min-height: 205px;
+    min-height: 225px;
     border-radius: 26px 26px 80px 26px;
   }
   .pr-home-impact {
