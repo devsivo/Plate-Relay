@@ -2683,7 +2683,7 @@ export function App() {
 
       {/* Clean glossy white header with brand orange signature accent */}
       <header className="sticky top-0 z-30 bg-[#fdfbf7]/95 backdrop-blur-md border-b border-[#1f1b16]/10 shadow-[0_6px_20px_-14px_rgba(24,24,27,0.16)] no-print">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div className={`mx-auto flex items-center justify-between gap-2 px-3 sm:px-6 ${!selectedUserRole ? "max-w-[1380px] h-20" : "max-w-6xl h-16"} sm:gap-3`}>
           {/* Brand */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
             <button
@@ -2850,7 +2850,7 @@ export function App() {
         key={selectedUserRole ? `${selectedUserRole}-${activeRole}` : 'role-picker'}
         className={`flex-1 overflow-x-hidden w-full mx-auto px-3 sm:px-6 pr-enter focus:outline-none ${
           !selectedUserRole
-            ? 'max-w-6xl py-5 sm:py-9'
+            ? 'max-w-[1380px] py-5 sm:py-9'
             : 'max-w-6xl py-6 sm:py-8 pb-24 lg:pb-12'
         }`}
       >
