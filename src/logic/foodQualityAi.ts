@@ -257,6 +257,7 @@ async function analyzeWithCloudVlm(params: {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
     };
     rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  }
 
   const jsonMatch = rawText.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error('Model did not return structured JSON.');
