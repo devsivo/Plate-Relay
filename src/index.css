@@ -3746,3 +3746,9 @@ html.dark [class~="text-[#7f1d1d]"] {
 .pr-rare-burst i:nth-child(3n){background:#f4b942}.pr-rare-burst i:nth-child(3n + 1){background:#4b9b6a}.pr-rare-burst i:nth-child(3n + 2){background:#ed8750}
 @keyframes prRareBurst{0%{opacity:1;transform:rotate(var(--burst-angle)) translateY(0) scale(.5)}100%{opacity:0;transform:rotate(var(--burst-angle)) translateY(calc(-1 * var(--burst-distance))) scale(1)}}
 @media(prefers-reduced-motion:reduce){.pr-rare-toast,.pr-rare-burst i,.pr-rare-toast-icon{animation:none!important}}
+
+
+.pr-rare-celebration-screen{position:fixed;z-index:9998;inset:0;overflow:hidden;pointer-events:none}
+.pr-rare-celebration-screen i{position:absolute;left:50%;top:42%;width:8px;height:13px;border-radius:2px;background:#e9a92e;opacity:0;animation:prRareScreenBurst 1.25s cubic-bezier(.12,.72,.25,1) var(--burst-delay) both}
+.pr-rare-celebration-screen i:nth-child(3n){background:#4b9b6a}.pr-rare-celebration-screen i:nth-child(3n + 1){background:#ed8750}.pr-rare-celebration-screen i:nth-child(4n){width:6px;height:6px;border-radius:50%}
+@keyframes prRareScreenBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) scale(1) rotate(280deg)}}
