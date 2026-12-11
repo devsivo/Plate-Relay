@@ -2686,8 +2686,8 @@ export function App() {
       </div>
 
       {/* Clean glossy white header with brand orange signature accent */}
-      <header className={`pr-site-header sticky top-0 z-30 backdrop-blur-md no-print ${!selectedUserRole ? "mx-auto mt-0 w-[calc(100%-2rem)] max-w-[1080px] rounded-[22px] border border-white/80 bg-[#fffdf6]/85 shadow-[0_8px_28px_-18px_rgba(52,65,42,.28)]" : "w-full border-b border-[#e8dfce] bg-[#fffdf6]/95 shadow-[0_6px_20px_-14px_rgba(24,24,27,0.12)]"}`}>
-        <div className={`mx-auto flex items-center justify-between gap-2 px-3 sm:px-5 ${!selectedUserRole ? "max-w-[1040px] h-[60px]" : "max-w-[1080px] h-[68px]"} sm:gap-3`}>
+      <header className={`pr-site-header sticky top-0 z-30 backdrop-blur-md no-print ${!selectedUserRole ? "mx-auto mt-0 w-[calc(100%-40px)] max-w-[1336px] rounded-[28px] border border-white/80 bg-[#fffdf6]/85 shadow-[0_8px_28px_-18px_rgba(52,65,42,.28)]" : "w-full border-b border-[#e8dfce] bg-[#fffdf6]/95 shadow-[0_6px_20px_-14px_rgba(24,24,27,0.12)]"}`}>
+        <div className={`mx-auto flex items-center justify-between gap-2 px-3 sm:px-5 ${!selectedUserRole ? "max-w-[1280px] h-[76px]" : "max-w-[1080px] h-[68px]"} sm:gap-3`}>
           {/* Brand */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
             <button
@@ -2796,7 +2796,7 @@ export function App() {
         key={selectedUserRole ? `${selectedUserRole}-${activeRole}` : 'role-picker'}
         className={`flex-1 overflow-x-hidden w-full mx-auto px-3 sm:px-6 pr-enter focus:outline-none ${
           !selectedUserRole
-            ? 'pr-home-main max-w-[1080px] px-4 py-4 sm:px-5 sm:py-5'
+            ? 'pr-home-main max-w-[1336px] px-4 py-6 sm:px-6 sm:py-7'
             : 'pr-workspace max-w-[1080px] py-6 sm:py-8 pb-24 lg:pb-12'
         }`}
       >
