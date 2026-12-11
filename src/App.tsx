@@ -3064,7 +3064,6 @@ export function App() {
                 onAcceptPortion={handleReceiverAcceptPortion}
                 onRequestOutsiderDelivery={handleRequestOutsiderDelivery}
                 onPassItOn={handlePassItOn}
-                onGoToCommunity={() => navigateToRole('community')}
               />
             )}
 
