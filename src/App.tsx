@@ -1766,7 +1766,7 @@ export function App() {
       volunteerMessages: (d.volunteerMessages || []).map((m) => ({ ...m, read: true })),
       liveTracking: {
             active: true,
-            usingRealGps: false,
+            usingRealGps: true,
             lat: startLat,
             lng: startLng,
             pickupLat: pickupCoords.lat,
@@ -1793,12 +1793,12 @@ export function App() {
       ),
     }));
     announceStatus(
-      `Ride accepted! You can now share your live GPS location with ${activeDonation.donorName} and ${activeDonation.hubName}.`
+      `Ride accepted! Allow location access to share your live position and live arrival estimates with ${activeDonation.donorName} and ${activeDonation.hubName}.`
     );
     triggerReward(
       5,
       'Ride accepted!',
-      `Enable live GPS sharing so ${activeDonation.donorName} and ${activeDonation.hubName} can follow the delivery.`
+      `Live location tracking starts automatically when you allow browser location access.`
     );
   };
 
