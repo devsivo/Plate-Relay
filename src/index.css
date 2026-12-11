@@ -546,6 +546,19 @@ html:not(.dark):not(.a11y-high-contrast) body {
   color: #173c2b;
 }
 
+.pr-app-root--home {
+  width: min(1100px, calc(100% - 32px));
+  min-height: calc(100dvh - 32px);
+  margin: 16px auto;
+  overflow: hidden;
+  border: 1px solid #eee8d9;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 85% 18%, rgba(239, 221, 164, .22), transparent 34%),
+    linear-gradient(135deg, #fffdf7 0%, #fbf6e9 58%, #fffaf0 100%);
+  box-shadow: 0 18px 48px -36px rgba(46, 58, 39, .38);
+}
+
 .pr-site-header {
   isolation: isolate;
 }
@@ -642,21 +655,21 @@ html:not(.dark):not(.a11y-high-contrast) body {
   border-radius: 999px;
 }
 
-.pr-workspace .bg-\\[\\#1c1a18\\] {
+ .pr-workspace [class~="bg-[#1c1a18]"] {
   background: #17432f !important;
   border-color: rgba(255,255,255,.14) !important;
 }
 
-.pr-workspace .bg-\\[\\#262421\\] {
+.pr-workspace [class~="bg-[#262421]"] {
   background: #24543a !important;
 }
 
-.pr-workspace .text-\\[\\#1f1b16\\] {
+.pr-workspace [class~="text-[#1f1b16]"] {
   color: #173c2b !important;
 }
 
-.pr-workspace .text-\\[\\#5e554a\\],
-.pr-workspace .text-\\[\\#7b7266\\] {
+.pr-workspace [class~="text-[#5e554a]"],
+.pr-workspace [class~="text-[#7b7266]"] {
   color: #647064 !important;
 }
 
@@ -682,5 +695,14 @@ html:not(.dark):not(.a11y-high-contrast) body {
   }
   .pr-home-impact strong {
     font-size: 1rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .pr-app-root--home {
+    width: calc(100% - 16px);
+    min-height: calc(100dvh - 16px);
+    margin: 8px auto;
+    border-radius: 20px;
   }
 }
