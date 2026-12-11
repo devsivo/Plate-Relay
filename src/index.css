@@ -1745,3 +1745,60 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     padding-bottom: 7px !important;
   }
 }
+
+
+/* Keep the hero kindness message visible as a distinct, high-contrast card. */
+.pr-home-hero-photo .pr-home-kindness-badge {
+  z-index: 5 !important;
+  top: 18px !important;
+  right: 18px !important;
+  max-width: min(48%, 250px);
+  padding: 10px 14px 8px !important;
+  border: 1px solid rgba(255,255,255,.42);
+  border-radius: 14px 14px 5px 14px;
+  background: rgba(19, 48, 32, .72);
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  backdrop-filter: blur(5px);
+  transform: rotate(-2deg) !important;
+}
+.pr-home-hero-photo .pr-home-kindness-badge p {
+  color: #fff !important;
+  font-size: clamp(18px, 1.8vw, 25px) !important;
+  line-height: 1.04 !important;
+  font-weight: 700 !important;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 5px rgba(0,0,0,.75) !important;
+}
+.pr-home-hero-photo .pr-home-kindness-badge svg {
+  display: block !important;
+  width: 90px !important;
+  height: 10px !important;
+  margin-top: 4px !important;
+}
+@media (max-width: 767px) {
+  .pr-app-root--home .pr-home-hero-photo .pr-home-kindness-badge {
+    top: 7px !important;
+    right: 7px !important;
+    max-width: 94%;
+    padding: 6px 8px 5px !important;
+    border-radius: 10px 10px 4px 10px;
+    transform: rotate(-2deg) scale(.9) !important;
+    transform-origin: top right;
+  }
+  .pr-app-root--home .pr-home-hero-photo .pr-home-kindness-badge p {
+    font-size: clamp(12px, 3.7vw, 16px) !important;
+    line-height: 1.02 !important;
+  }
+  .pr-app-root--home .pr-home-hero-photo .pr-home-kindness-badge svg {
+    width: 66px !important;
+    height: 8px !important;
+    margin-top: 2px !important;
+  }
+}
+@media (min-width: 768px) {
+  .pr-app-root--home .pr-home-hero-photo .pr-home-kindness-badge {
+    top: 22px !important;
+    right: 22px !important;
+    max-width: min(48%, 250px);
+  }
+}
