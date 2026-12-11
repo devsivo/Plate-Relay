@@ -900,9 +900,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       <span>{donation.volunteerPickedUp ? 'Picked up ✓' : 'Picked up'}</span>
                       <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
                     </button>
-                    {!canAcceptLeg && (
+                    {(!canAcceptLeg || !donation.donorHandedOver) && (
                       <p className="text-xs text-[#5e554a] text-center">
-                        Confirm donor handover and tick all 3 pickup checks to start the drive to Hub.
+                        Wait for the donor to confirm handover, then tick all 3 pickup checks to enable Picked up.
                       </p>
                     )}
                   </div>
