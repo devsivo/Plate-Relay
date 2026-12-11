@@ -126,10 +126,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   }
 
   const assignedVolunteer = volunteers.find((v) => v.id === donation.assignedVolunteerId) || null;
+  const withinSafeTimeWindow =
+    donation.clockState !== 'RED' && Date.now() < donation.safeUntilMs;
   const allThreeChecked =
     donation.pickupChecklist.containerSealed &&
     donation.pickupChecklist.looksSmellsNormal &&
-    donation.pickupChecklist.withinClock;
+    withinSafeTimeWindow;
 
   const canAcceptLeg = allThreeChecked;
 
@@ -484,7 +486,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             />
 
             {donation.deliveryPhase === 'pickup_check' && (
-              <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
+              <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#15693b]">
                     Step 2 · Pickup & Safety Verification
@@ -518,17 +520,23 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <span className="text-sm text-[#1f1b16]">Food looks and smells fresh and safe</span>
                   </label>
 
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={donation.pickupChecklist.withinClock}
-                      onChange={() => onToggleChecklist('withinClock')}
-                      className="w-4 h-4 accent-[#15693b]"
-                    />
-                    <span className="text-sm text-[#1f1b16]">
-                      Within safe time window (Safe until {donation.safeUntilLabel})
+                  <div
+                    role="status"
+                    className="flex items-center gap-3 p-3 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5"
+                  >
+                    <span
+                      className={`w-4 h-4 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${withinSafeTimeWindow ? 'bg-[#15693b] text-white' : 'bg-[#dc2626] text-white'}`}
+                      aria-label={withinSafeTimeWindow ? 'Within safe time window' : 'Outside safe time window'}
+                    >
+                      {withinSafeTimeWindow ? '✓' : '!'}
                     </span>
-                  </label>
+                    <span className="text-sm text-[#1f1b16]">
+                      {withinSafeTimeWindow
+                        ? `Within safe time window · Safe until ${donation.safeUntilLabel}`
+                        : 'Safe time window has passed'}
+                      <span className="block text-[11px] text-[#5e554a]">Checked automatically from the food safety timer</span>
+                    </span>
+                  </div>
                 </div>
 
                 {onStartDropoffDrive && (
