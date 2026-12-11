@@ -355,6 +355,15 @@ export function App() {
     }
   });
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const [languageTransitioning, setLanguageTransitioning] = useState(false);
+  const previousLanguage = useRef(language);
+  useEffect(() => {
+    if (previousLanguage.current === language) return;
+    previousLanguage.current = language;
+    setLanguageTransitioning(true);
+    const transitionTimer = window.setTimeout(() => setLanguageTransitioning(false), 320);
+    return () => window.clearTimeout(transitionTimer);
+  }, [language]);
   const languageMenuRef = useRef<HTMLDivElement | null>(null);
   const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(
     () => getAppRouteFromPath(window.location.pathname).selectedUserRole
@@ -2784,7 +2793,7 @@ export function App() {
   return (
     <LanguageProvider language={language}>
     <div
-      className={`pr-app-root ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
+      className={`pr-app-root ${languageTransitioning ? 'pr-language-transition' : ''} ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
         lowDataMode ? 'low-data-mode' : ''
       }`}
     >
