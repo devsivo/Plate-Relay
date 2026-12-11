@@ -656,16 +656,16 @@ html:not(.dark) .pr-workspace button.pr-btn {
   border-radius: 999px;
 }
 
- html:not(.dark) .pr-workspace [class~="bg-[#1c1a18]"] {
+html:not(.dark) .pr-workspace [class~="bg-[#1c1a18]"] {
   background: #17432f !important;
   border-color: rgba(255,255,255,.14) !important;
 }
 
-.pr-workspace [class~="bg-[#262421]"] {
+html:not(.dark) .pr-workspace [class~="bg-[#262421]"] {
   background: #24543a !important;
 }
 
-.pr-workspace [class~="text-[#1f1b16]"] {
+html:not(.dark) .pr-workspace [class~="text-[#1f1b16]"] {
   color: #173c2b !important;
 }
 
