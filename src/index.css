@@ -1456,3 +1456,61 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     padding-bottom: 5px !important;
   }
 }
+
+
+/* Exact viewport fit for the landing screen: account for outer margins so
+   the page itself never becomes taller than the visible mobile viewport. */
+@media (max-width: 767px) {
+  html:has(.pr-app-root--home),
+  body:has(.pr-app-root--home) {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .pr-app-root--home {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+  }
+
+  .pr-app-root--home #main-content {
+    flex: 1 1 0 !important;
+    width: 100%;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 620px) {
+  .pr-app-root--home .pr-home-headline {
+    font-size: clamp(18px, 5.4vw, 23px) !important;
+  }
+
+  .pr-app-root--home .pr-home-copy > p {
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo > div {
+    height: 88px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-image {
+    height: 30px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-card {
+    padding: 5px 4px !important;
+  }
+
+  .pr-app-root--home .pr-home-impact {
+    padding: 4px 7px !important;
+  }
+}
