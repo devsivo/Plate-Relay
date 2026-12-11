@@ -73,7 +73,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
 
   if (!donation) {
     return (
-      <div ref={screenRef} className="max-w-2xl mx-auto space-y-6">
+      <div ref={screenRef} className="pr-role-screen pr-role-screen--receiver mx-auto space-y-6">
         <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
           {copy.neighbourExtra.title}
         </h1>
@@ -328,7 +328,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   );
 
   return (
-    <div ref={screenRef} className="max-w-3xl mx-auto space-y-5">
+    <div ref={screenRef} className="pr-role-screen pr-role-screen--receiver mx-auto space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
