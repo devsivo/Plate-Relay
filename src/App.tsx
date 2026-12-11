@@ -2884,6 +2884,7 @@ export function App() {
         {!selectedUserRole ? (
           <RoleSelectorScreen
             currentUser={currentUser}
+            taskCounts={homeTaskCounts}
             onSelectRole={handleSelectUserRole}
             onNavigate={(tab) => { if (tab === 'impact') openHomeSection('community'); }}
             stats={{
