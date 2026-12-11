@@ -194,7 +194,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const isOffered = donation.stage === 'offered_to_volunteer' && isHubAccepted;
   const isPendingHubAfterVolAccept =
     donation.stage === 'offered_to_volunteer' && donation.volunteerAccepted === true && !isHubAccepted;
-  const isPickedUp = donation.stage === 'picked_up' && isHubAccepted;
+  const isPickedUp =
+    (donation.stage === 'picked_up' ||
+      (donation.volunteerAccepted && donation.deliveryPhase === 'to_pickup')) &&
+    isHubAccepted;
   const acceptedByOtherVolunteer = Boolean(
     currentUserId &&
       donation.volunteerAccepted &&
