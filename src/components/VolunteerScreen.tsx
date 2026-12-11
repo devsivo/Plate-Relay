@@ -802,26 +802,16 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             {isPickedUp && !isExpired && (
               <div className="space-y-4">
                 {(donation.deliveryPhase || 'to_pickup') === 'to_pickup' && (
-                  <div className="space-y-3">
-                    <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
-                      <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-                      <span>
-                        Drive to pickup point at{' '}
-                        <span className="font-medium">{donation.donorName}</span>
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onArrivedAtPickup}
-                      className="pr-btn w-full h-14 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-base font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
-                    >
-                      <span>{copy.volunteerExtra.arrivedPickupBtn}</span>
-                      <ArrowRight className="w-5 h-5" weight="regular" aria-hidden="true" />
-                    </button>
+                  <div className="rounded-xl bg-[#efe9df] border border-[#1f1b16]/10 p-4 text-sm text-[#1f1b16] flex items-center gap-2.5">
+                    <MapPin className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+                    <span>
+                      Pickup from{' '}
+                      <span className="font-medium">{donation.donorName}</span>
+                    </span>
                   </div>
                 )}
 
-                {donation.deliveryPhase === 'pickup_check' && (
+                {(donation.deliveryPhase === 'to_pickup' || donation.deliveryPhase === 'pickup_check') && (
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <p className="text-sm font-medium text-[#1f1b16]">
