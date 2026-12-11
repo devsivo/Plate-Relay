@@ -493,22 +493,6 @@ export function App() {
 
   const resolvedDark = themeMode === 'dark' || (themeMode === 'system' && systemPrefersDark);
 
-  const notify = (message: string) => {
-    if (!message) return;
-    toast({
-      title: 'Plate Relay',
-      description: message,
-      variant: 'info',
-      visualStyle: 'glass',
-      animation: 'slide',
-      position: 'top-center',
-      theme: resolvedDark ? 'dark' : 'light',
-      duration: 4200,
-      dismissible: true,
-      pauseOnHover: true,
-    });
-  };
-
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
 
   const announceStatus = (message: string) => setStatusAnnouncement(message);
