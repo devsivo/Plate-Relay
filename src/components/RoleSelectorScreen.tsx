@@ -1,4 +1,3 @@
-
 import {
   Leaf,
   Heart,
@@ -98,7 +97,7 @@ export function RoleSelectorScreen({
 
   return (
     <div
-      className="w-full text-[#172B21] selection:bg-[#195E38] selection:text-white"
+      className="w-full overflow-x-hidden text-[#172B21] selection:bg-[#195E38] selection:text-white"
       style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
       {/* =====================================================================
@@ -106,11 +105,11 @@ export function RoleSelectorScreen({
          ===================================================================== */}
       <div id="home-about" className="w-full max-w-[1380px] mx-auto flex flex-col gap-6">
         {/* -------------------------------------------------------------------
-            HERO SECTION (2-Column Asymmetric Split)
+            HERO SECTION (2-Column Split — Full-Bleed Right)
            ------------------------------------------------------------------- */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
+        <section className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-4">
           {/* Left Copy Column (5 cols on lg) */}
-          <div className="lg:col-span-5 flex flex-col items-start">
+          <div className="lg:col-span-5 flex flex-col items-start z-10">
             {/* Pill Badge */}
             <div className="inline-flex items-center gap-2 bg-[#E6F2E2] text-[#195E38] px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold mb-5">
               <Leaf className="w-3.5 h-3.5 fill-[#4CAF50] text-[#195E38]" />
@@ -189,21 +188,32 @@ export function RoleSelectorScreen({
             </div>
           </div>
 
-          {/* Right Hero Image Container (7 cols on lg) */}
-          <div className="lg:col-span-7 relative">
-            <div className="relative w-full h-[270px] sm:h-[330px] lg:h-[345px] rounded-[28px] overflow-hidden shadow-[0_14px_34px_rgba(23,43,33,0.12)] bg-[#3D2B1F]">
+          {/* Right Hero Image Container — Bleeds to right edge with soft feathered fade */}
+          <div className="lg:col-span-7 relative lg:-mr-[max(1.5rem,calc((100vw-1380px)/2+1.5rem))] lg:-mt-6">
+            <div
+              className="relative w-full h-[290px] sm:h-[350px] lg:h-[390px] overflow-hidden"
+              style={{
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 12%, #000 28%), linear-gradient(to bottom, #000 86%, transparent 100%)',
+                WebkitMaskComposite: 'source-in',
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 12%, #000 28%), linear-gradient(to bottom, #000 86%, transparent 100%)',
+                maskComposite: 'intersect',
+              }}
+            >
               {/* Traditional Banana Leaf Meal Photo */}
               <img
                 src="img/gal.jpeg"
                 alt="Traditional meal served on a fresh green banana leaf"
-                className="w-full h-full object-cover object-center scale-[1.01]"
+                className="w-full h-full object-cover object-[35%_55%]"
               />
-              {/* Subtle vignette on top-right so handwritten overlay pops */}
-              <div className="absolute inset-0 bg-gradient-to-bl from-black/55 via-black/10 to-transparent pointer-events-none" />
+
+              {/* Subtle top-right vignette for handwritten overlay readability */}
+              <div className="absolute inset-0 bg-gradient-to-bl from-black/45 via-transparent to-transparent pointer-events-none" />
 
               {/* Handwritten Overlay Badge (Top Right) */}
               <div
-                className="absolute top-4 right-5 sm:top-6 sm:right-7 text-right select-none pointer-events-none transform -rotate-3"
+                className="absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
                 style={{ fontFamily: "'Caveat', cursive" }}
               >
                 <p className="text-white text-[22px] sm:text-[26px] leading-[1.05] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
