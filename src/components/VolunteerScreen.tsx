@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import {
-  MapPin,
   Clock,
   CheckCircle,
   HandHeart,
@@ -149,7 +148,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.stage === 'searching_matches' ||
     donation.stage === 'awaiting_hub_allocation' ||
     donation.stage === 'awaiting_receiver';
-  const isOffered = donation.stage === 'offered_to_volunteer' && isHubAccepted;
   const isPendingHubAfterVolAccept =
     donation.stage === 'offered_to_volunteer' && donation.volunteerAccepted === true && !isHubAccepted;
   const isPickedUp =
