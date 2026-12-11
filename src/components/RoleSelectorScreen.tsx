@@ -113,7 +113,7 @@ export function RoleSelectorScreen({
            ------------------------------------------------------------------- */}
         <section className="pr-home-hero-section grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
           {/* Left Copy Column (5 cols on lg) */}
-          <div className="lg:col-span-5 flex flex-col items-start">
+          <div className="pr-home-copy lg:col-span-5 flex flex-col items-start">
             {/* Pill Badge */}
             <div className="inline-flex items-center gap-2 bg-[#E6F2E2] text-[#195E38] px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold mb-5">
               <Leaf className="w-3.5 h-3.5 fill-[#4CAF50] text-[#195E38]" />
