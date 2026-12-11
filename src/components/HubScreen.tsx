@@ -483,7 +483,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                           : 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
                       }`}
                     >
-                      {locationArrived ? 'Confirm food has arrived' : 'Waiting for arrival…'}
+                      {donation.hubReceived ? 'Received ✓' : locationArrived ? 'Received' : 'Waiting for arrival…'}
                     </button>
                   </div>
                 ) : (
@@ -612,7 +612,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
                       type="button"
-                      disabled={!allChecked || isExpired || !locationArrived}
+                      disabled={!allChecked || isExpired || !locationArrived || Boolean(donation.hubReceived)}
                       onClick={onConfirmCheckIn}
                       className={`pr-btn h-12 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 ${
                         allChecked && !isExpired && locationArrived
@@ -621,7 +621,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       }`}
                     >
                       <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
-                      <span>{copy.hubExtra.confirmArrivalBtn}</span>
+                      <span>{donation.hubReceived ? 'Received ✓' : 'Received'}</span>
                     </button>
                     <button
                       type="button"
