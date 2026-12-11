@@ -89,6 +89,57 @@ const HOME_COPY: Record<Language, {
   },
 };
 
+
+const HERO_COPY: Record<Language, {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  description: string;
+  primary: string;
+  secondary: string;
+  actionsHeading: string;
+  impactHeading: string;
+  impactText: string;
+  impactAction: string;
+}> = {
+  en: {
+    eyebrow: 'A zero food waste community',
+    title: 'Good Food Deserves a Second',
+    accent: 'Chance',
+    description: 'Share surplus food, help those in need, and build a hunger-free community together.',
+    primary: 'Get Started',
+    secondary: 'See how it works',
+    actionsHeading: 'What would you like to do today?',
+    impactHeading: 'Small gestures. Big impact.',
+    impactText: 'Every safe handover helps good food reach someone nearby.',
+    impactAction: 'Explore community impact',
+  },
+  si: {
+    eyebrow: 'ආහාර නාස්තියෙන් තොර ප්‍රජාවක්',
+    title: 'හොඳ ආහාරයට තවත්',
+    accent: 'අවස්ථාවක්',
+    description: 'ඉතිරි ආහාර බෙදාගෙන, අවශ්‍ය අයට උදව් කර, කුසගින්නෙන් තොර ප්‍රජාවක් ගොඩනඟමු.',
+    primary: 'ආරම්භ කරන්න',
+    secondary: 'ක්‍රියා කරන ආකාරය',
+    actionsHeading: 'අද ඔබට කළ හැක්කේ කුමක්ද?',
+    impactHeading: 'කුඩා ක්‍රියාවක්. විශාල බලපෑමක්.',
+    impactText: 'සෑම ආරක්ෂිත භාරදීමකින්ම හොඳ ආහාරයක් අසල සිටින අයෙකු වෙත ළඟා වේ.',
+    impactAction: 'ප්‍රජා බලපෑම බලන්න',
+  },
+  ta: {
+    eyebrow: 'உணவு வீணாவதைத் தடுக்கும் சமூகம்',
+    title: 'நல்ல உணவுக்கு இன்னொரு',
+    accent: 'வாய்ப்பு',
+    description: 'மீதமுள்ள உணவைப் பகிர்ந்து, தேவைப்படுவோருக்கு உதவி, பசியில்லா சமூகத்தை உருவாக்குவோம்.',
+    primary: 'தொடங்குங்கள்',
+    secondary: 'எப்படிச் செயல்படுகிறது',
+    actionsHeading: 'இன்று நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?',
+    impactHeading: 'சிறிய செயல். பெரிய தாக்கம்.',
+    impactText: 'ஒவ்வொரு பாதுகாப்பான ஒப்படைப்பும் நல்ல உணவை அருகிலுள்ள ஒருவரிடம் சேர்க்கிறது.',
+    impactAction: 'சமூகத் தாக்கத்தைப் பாருங்கள்',
+  },
+};
+
 const utilityControl = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 
 export function RoleSelectorScreen({
@@ -111,19 +162,12 @@ export function RoleSelectorScreen({
     neighbour: unreadReceiverAlerts,
   };
 
-  return (
-    <section aria-labelledby="role-selector-heading" className="space-y-5 sm:space-y-6">
-      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-6">
-        <div className="max-w-xl space-y-2">
-          <h1 id="role-selector-heading" className="font-display text-2xl font-semibold leading-tight tracking-tight text-[#1f1b16] sm:text-[2rem]">
-            {home.heading}
-          </h1>
-          <p className="text-base leading-relaxed text-[#5e554a]">
-            {home.intro}{currentUser.isGuest && ` ${home.guestNote}`}
-          </p>
-        </div>
+  const hero = HERO_COPY[language];
 
-        <div role="group" aria-label={copy.modals.languageLabel} className="flex w-fit max-w-full flex-wrap gap-0.5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] p-1 sm:shrink-0">
+  return (
+    <section aria-labelledby="role-selector-heading" className="space-y-7 sm:space-y-9">
+      <div className="flex justify-end">
+        <div role="group" aria-label={copy.modals.languageLabel} className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-[#dfe5dc] bg-white/90 p-1 shadow-sm">
           {LANGUAGES.map(({ id, label }) => (
             <button
               key={id}
@@ -131,7 +175,7 @@ export function RoleSelectorScreen({
               lang={id}
               onClick={() => onChangeLanguage(id)}
               aria-pressed={language === id}
-              className={`min-h-11 rounded-lg px-2.5 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current sm:px-3 ${language === id ? 'bg-[#efe9df] underline underline-offset-4' : ''}`}
+              className={`min-h-10 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#17613d] ${language === id ? 'bg-[#eaf1e9] text-[#173f2c]' : 'text-[#59675e] hover:bg-[#f4f6f1]'}`}
             >
               {label}
             </button>
@@ -139,61 +183,145 @@ export function RoleSelectorScreen({
         </div>
       </div>
 
-      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,0.56fr)] lg:gap-7">
-        <ul className="overflow-hidden rounded-2xl border border-[#1f1b16]/15 bg-[#fdfbf7] [&>li+li]:border-t [&>li+li]:border-[#1f1b16]/15">
-          {ROLE_ORDER.map((role) => {
+      <div className="grid items-center gap-7 lg:grid-cols-[0.92fr_1.08fr] lg:gap-10">
+        <div className="space-y-5">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#e8f2df] px-3.5 py-2 text-xs font-semibold tracking-wide text-[#245c38]">
+            <span aria-hidden="true">✦</span>
+            <span>{hero.eyebrow}</span>
+          </div>
+          <div className="space-y-4">
+            <h1 id="role-selector-heading" className="max-w-2xl font-display text-4xl font-bold leading-[1.04] tracking-[-0.045em] text-[#123d2d] sm:text-5xl lg:text-[3.65rem]">
+              {hero.title}{' '}
+              <span className="relative inline-block text-[#ef7d22]">
+                {hero.accent}
+                <span aria-hidden="true" className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-[#ef7d22]" />
+              </span>
+            </h1>
+            <p className="max-w-xl text-base leading-relaxed text-[#58665d] sm:text-lg">
+              {hero.description}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => onSelectRole('donor')}
+              className="pr-btn inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#12613d] px-6 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(18,97,61,0.55)] hover:bg-[#0e5032] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12613d]"
+            >
+              {hero.primary}
+              <ArrowRight className="size-4" weight="bold" aria-hidden="true" />
+            </button>
+            <a
+              href="#relay-guide-heading"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#284b39] transition-colors hover:bg-[#eaf1e9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12613d]"
+            >
+              <span className="grid size-9 place-items-center rounded-full border border-[#cbd9cc] bg-white text-[#12613d]" aria-hidden="true">▶</span>
+              {hero.secondary}
+            </a>
+          </div>
+        </div>
+
+        <div className="relative min-h-[250px] overflow-hidden rounded-[2rem] bg-[#e9e6d8] shadow-[0_18px_42px_-28px_rgba(25,54,36,0.45)] sm:min-h-[330px]">
+          <img
+            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=88"
+            alt="A freshly prepared colourful meal made with vegetables and rice"
+            className="absolute inset-0 h-full w-full object-cover"
+            loading="eager"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#183b2b]/15 via-transparent to-[#183b2b]/10" />
+          <div className="absolute bottom-4 right-4 rounded-2xl border border-white/50 bg-white/90 px-4 py-3 shadow-lg backdrop-blur-sm sm:bottom-6 sm:right-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#66806d]">Plate Relay</p>
+            <p className="mt-0.5 text-sm font-bold text-[#173f2c]">Share · Care · Nourish</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4" id="choose-action">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d97722]">Choose your next step</p>
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#173f2c] sm:text-[1.8rem]">
+              {hero.actionsHeading}
+            </h2>
+          </div>
+          {currentUser.isGuest && (
+            <span className="rounded-full bg-[#f1f4eb] px-3 py-1.5 text-xs font-medium text-[#637263]">
+              {home.guestNote}
+            </span>
+          )}
+        </div>
+
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {ROLE_ORDER.map((role, index) => {
             const task = home.tasks[role];
             const isPreferred = !currentUser.isGuest && currentUser.preferredRole === role;
             const alertCount = alerts[role];
-            const hasStatus = isPreferred || alertCount > 0;
+            const palettes = [
+              'bg-[#eaf3df] border-[#d8e8c9]',
+              'bg-[#fff0dc] border-[#f8dfbd]',
+              'bg-[#eaf1ed] border-[#d7e5dc]',
+              'bg-[#fff5dc] border-[#f3e5bc]',
+            ];
+            const arrowPalettes = ['bg-[#17613d]', 'bg-[#ef7d22]', 'bg-[#17613d]', 'bg-[#7b8f20]'];
 
             return (
-              <li key={role}>
+              <li key={role} className="list-none">
                 <button
                   type="button"
                   aria-labelledby={`role-${role}-label`}
-                  aria-describedby={`role-${role}-description${hasStatus ? ` role-${role}-status` : ''}`}
+                  aria-describedby={`role-${role}-description${isPreferred || alertCount > 0 ? ` role-${role}-status` : ''}`}
                   onClick={() => onSelectRole(role)}
-                  className="group grid min-h-20 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3.5 py-3 text-left hover:bg-[#efe9df] active:opacity-90 focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-current sm:gap-4 sm:px-5"
+                  className={`pr-card-interactive group relative flex min-h-[205px] w-full flex-col items-start rounded-[1.5rem] border p-5 text-left shadow-[0_8px_22px_-18px_rgba(25,54,36,0.45)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17613d] sm:min-h-[220px] ${palettes[index]}`}
                 >
-                  <RoleEmblemLogo role={role} size={36} />
-                  <span className="space-y-0.5">
-                    <span id={`role-${role}-label`} className="block text-base font-semibold leading-snug text-[#1f1b16]">
-                      {task.label}
+                  <div className="mb-3 flex h-[92px] w-full items-center justify-center">
+                    <RoleEmblemLogo role={role} size={88} className="text-[#17613d] transition-transform duration-200 group-hover:scale-105" />
+                  </div>
+                  <span className="mt-auto block w-full">
+                    <span className="flex items-center justify-between gap-2">
+                      <span id={`role-${role}-label`} className="text-lg font-bold tracking-tight text-[#173f2c]">
+                        {task.label}
+                      </span>
+                      <span className={`grid size-10 shrink-0 place-items-center rounded-full text-white shadow-sm transition-transform duration-200 group-hover:translate-x-1 ${arrowPalettes[index]}`}>
+                        <ArrowRight className="size-5" weight="bold" aria-hidden="true" />
+                      </span>
                     </span>
-                    <span id={`role-${role}-description`} className="block text-sm leading-snug text-[#5e554a]">
+                    <span id={`role-${role}-description`} className="mt-1 block pr-2 text-sm leading-snug text-[#59675e]">
                       {task.description}
                     </span>
-                    {hasStatus && (
-                      <span id={`role-${role}-status`} className="flex flex-wrap gap-x-2 text-sm font-medium">
-                        {isPreferred && <span className="text-[#15693b]">{copy.roles.yourRoleTag}</span>}
-                        {alertCount > 0 && <span className="text-[#a14d0a]">{alertCount} {copy.roles.newAlertSuffix}</span>}
+                    {(isPreferred || alertCount > 0) && (
+                      <span id={`role-${role}-status`} className="mt-2 flex flex-wrap gap-x-2 text-xs font-semibold text-[#17613d]">
+                        {isPreferred && <span>{copy.roles.yourRoleTag}</span>}
+                        {alertCount > 0 && <span>{alertCount} {copy.roles.newAlertSuffix}</span>}
                       </span>
                     )}
                   </span>
-                  <ArrowRight className="size-4 text-[#15693b] motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
                 </button>
               </li>
             );
           })}
         </ul>
-
-        <aside aria-labelledby="relay-guide-heading" className="rounded-2xl border border-[#1f1b16]/15 bg-[#15693b]/5 p-5 sm:p-6">
-          <h2 id="relay-guide-heading" className="text-lg font-semibold leading-snug text-[#1f1b16]">
-            {home.guideHeading}
-          </h2>
-          <ol className="mt-4 space-y-3 border-l border-[#1f1b16]/15 pl-4 text-sm leading-relaxed text-[#5e554a]">
-            {ROLE_ORDER.map((role) => (
-              <li key={role} className="relative">
-                <span aria-hidden="true" className="absolute top-[0.46rem] -left-[1.29rem] size-2 rounded-full bg-current text-[#15693b]" />
-                {home.guide[role]}
-              </li>
-            ))}
-          </ol>
-        </aside>
       </div>
 
-      <div className="flex flex-wrap gap-x-2 gap-y-1 border-t border-[#1f1b16]/15 pt-2">
+      <div className="grid gap-4 rounded-[1.75rem] border border-[#e8eadf] bg-[#fffdf6] p-5 shadow-[0_8px_28px_-24px_rgba(25,54,36,0.35)] sm:grid-cols-[1fr_auto] sm:items-center sm:px-7 sm:py-6">
+        <div className="flex items-center gap-4">
+          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#e8f2df] text-[#17613d]">
+            <span className="text-3xl" aria-hidden="true">🌱</span>
+          </div>
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#173f2c] sm:text-2xl">{hero.impactHeading}</h2>
+            <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#657168]">{hero.impactText}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenCommunity}
+          className="pr-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#17613d] px-5 text-sm font-semibold text-white hover:bg-[#104d30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17613d]"
+        >
+          {hero.impactAction}
+          <ArrowRight className="size-4" weight="bold" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-x-2 gap-y-1 border-t border-[#dfe5dc] pt-3">
         <button type="button" onClick={onOpenAuth} className={utilityControl}>
           <UserCircle className="size-4" aria-hidden="true" />
           {currentUser.isGuest ? copy.roles.signUpInBtn : copy.roles.myProfileBtn}
@@ -209,4 +337,5 @@ export function RoleSelectorScreen({
       </div>
     </section>
   );
+}
 }
