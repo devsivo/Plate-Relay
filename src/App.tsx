@@ -14,6 +14,10 @@ import {
   UserCircle,
   Flame,
   Trophy,
+  House,
+  Info,
+  ChartBar,
+  GlobeHemisphereWest,
 } from '@phosphor-icons/react';
 import type {
   CelebrationEvent,
@@ -2664,7 +2668,7 @@ export function App() {
   return (
     <LanguageProvider language={language}>
     <div
-      className={`min-h-[100dvh] bg-[#f7f4ee] text-[#1f1b16] flex flex-col ${
+      className={`pr-app-root ${!selectedUserRole ? 'pr-app-root--home' : ''} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
         lowDataMode ? 'low-data-mode' : ''
       }`}
     >
@@ -2682,8 +2686,8 @@ export function App() {
       </div>
 
       {/* Clean glossy white header with brand orange signature accent */}
-      <header className="sticky top-0 z-30 bg-[#fdfbf7]/95 backdrop-blur-md border-b border-[#1f1b16]/10 shadow-[0_6px_20px_-14px_rgba(24,24,27,0.16)] no-print">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <header className={`pr-site-header sticky top-0 z-30 backdrop-blur-md no-print ${!selectedUserRole ? "mx-auto mt-0 w-[calc(100%-40px)] max-w-[1336px] rounded-[28px] border border-white/80 bg-[#fffdf6]/85 shadow-[0_8px_28px_-18px_rgba(52,65,42,.28)]" : "w-full border-b border-[#e8dfce] bg-[#fffdf6]/95 shadow-[0_6px_20px_-14px_rgba(24,24,27,0.12)]"}`}>
+        <div className={`mx-auto flex items-center justify-between gap-2 px-3 sm:px-5 ${!selectedUserRole ? "max-w-[1280px] h-[76px]" : "max-w-[1080px] h-[68px]"} sm:gap-3`}>
           {/* Brand */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
             <button
@@ -2693,93 +2697,30 @@ export function App() {
               title={ui.header.backToRoles}
               className="shrink-0 rounded-xl transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
             >
-              <PlateRelayLogo size={34} />
+              <PlateRelayLogo size={!selectedUserRole ? 60 : 34} />
             </button>
             <div className="min-w-0">
-              <button
-                type="button"
-                onClick={handleReturnToRoleSelector}
-                title={ui.header.backToRoles}
-                className="font-brand text-xl sm:text-[22px] text-[#1f1b16] hover:text-[#15693b] block leading-none truncate text-left transition-colors cursor-pointer"
-              >
-                {t.appName}
+              <button type="button" onClick={handleReturnToRoleSelector} title={ui.header.backToRoles} className="block truncate text-left font-brand text-[21px] leading-none text-[#12432e] transition-colors hover:text-[#17613d] sm:text-[23px]">
+                {!selectedUserRole ? <><span>Plate </span><span className="text-[#f47b16]">Relay</span></> : t.appName}
               </button>
-              <button
-                type="button"
-                onClick={() => setLocationModalOpen(true)}
-                className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-normal text-[#5e554a] hover:text-[#15693b] mt-1 max-w-[140px] sm:max-w-44 transition-colors"
-                title={ui.header.changeLocation}
-              >
-                {detectingLocation ? (
-                  <CircleNotch className="w-3.5 h-3.5 text-[#7b7266] animate-spin shrink-0" weight="regular" />
-                ) : (
-                  <MapPin className="w-3.5 h-3.5 text-[#7b7266] shrink-0" weight="regular" />
-                )}
-                <span className="truncate">
-                  {detectingLocation ? ui.header.locating : userLocation.areaLabel}
-                </span>
-                <CaretDown className="w-3 h-3 shrink-0 text-[#7b7266]" weight="regular" />
-              </button>
+              {!selectedUserRole ? (
+                <span className="mt-1 block text-[9px] font-medium tracking-wide text-[#586357] sm:text-[10px]">Share · Care · Nourish</span>
+              ) : (
+                <button type="button" onClick={() => setLocationModalOpen(true)} className="mt-1 inline-flex max-w-[140px] items-center gap-1 text-[11px] font-normal text-[#657168] transition-colors hover:text-[#17613d] sm:max-w-44 sm:text-xs" title={ui.header.changeLocation}>
+                  {detectingLocation ? <CircleNotch className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <MapPin className="h-3.5 w-3.5 shrink-0" />}
+                  <span className="truncate">{detectingLocation ? ui.header.locating : userLocation.areaLabel}</span>
+                  <CaretDown className="h-3 w-3 shrink-0" />
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Desktop Navigation (scoped to user's chosen role + Community, or all 5 in Demo) */}
-          {visibleNavItems.length > 0 && (
-            <nav
-              aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-1 h-full"
-            >
-              {visibleNavItems.map(({ id, label }) => {
-                const active = activeRole === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setActiveRole(id)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`relative h-16 px-3.5 inline-flex items-center text-sm font-medium transition-colors whitespace-nowrap ${
-                      active
-                        ? 'text-[#1f1b16]'
-                        : 'text-[#5e554a] hover:text-[#1f1b16]'
-                    }`}
-                  >
-                    <span>{label}</span>
-                    {id === 'volunteer' && unreadVolunteerMessagesCount > 0 && (
-                      <span
-                        className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold"
-                        aria-label={`${unreadVolunteerMessagesCount} unread volunteer alerts`}
-                      >
-                        {unreadVolunteerMessagesCount}
-                      </span>
-                    )}
-                    {id === 'neighbour' && unreadReceiverAlertsCount > 0 && (
-                      <span
-                        className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#a14d0a] text-[#fdfbf7] text-[10px] font-mono font-semibold"
-                        aria-label={`${unreadReceiverAlertsCount} food available alerts`}
-                      >
-                        {unreadReceiverAlertsCount}
-                      </span>
-                    )}
-                    {id === 'hub' && pendingHubAcceptCount > 0 && (
-                      <span
-                        className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#a14d0a] text-[#fdfbf7] text-[10px] font-mono font-semibold"
-                        aria-label={`${pendingHubAcceptCount} pending Hub acceptances`}
-                      >
-                        {pendingHubAcceptCount}
-                      </span>
-                    )}
-                    {active && (
-                      <span
-                        className="absolute bottom-0 inset-x-3 h-[2px] bg-[#15693b]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          )}
-
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+            <button type="button" onClick={handleReturnToRoleSelector} aria-current={!selectedUserRole ? "page" : undefined} className={!selectedUserRole ? "inline-flex h-10 items-center gap-1.5 rounded-full bg-[#075b37] px-3 text-[12px] font-semibold text-white shadow-sm" : "inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-[#48574c] hover:bg-[#edf2e7]"}><House size={15} weight="fill" aria-hidden="true" /> Home</button>
+            <button type="button" onClick={() => selectedUserRole ? handleReturnToRoleSelector() : document.getElementById("home-about")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-[#48574c] hover:bg-[#edf2e7]"><Info size={15} aria-hidden="true" /> About</button>
+            <button type="button" onClick={() => selectedUserRole ? setActiveRole("leaderboard") : openHomeSection("leaderboard")} aria-current={activeRole === "leaderboard" && selectedUserRole ? "page" : undefined} className={activeRole === "leaderboard" && selectedUserRole ? "inline-flex h-10 items-center gap-1.5 rounded-full bg-[#075b37] px-3 text-[12px] font-medium text-white" : "inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-[#48574c] hover:bg-[#edf2e7]"}><Trophy size={15} aria-hidden="true" /> Leaderboard</button>
+            <button type="button" onClick={() => selectedUserRole ? setActiveRole("community") : document.getElementById("home-impact")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-[#48574c] hover:bg-[#edf2e7]"><ChartBar size={15} aria-hidden="true" /> Impact</button>
+          </nav>
           {/* Role switch + Points/Streak + Account + Settings */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
@@ -2792,7 +2733,7 @@ export function App() {
               }}
               aria-label={`Points: ${workingState.totalPoints}, Streak: ${workingState.streakDays} days. View rewards`}
               title="Points & Streak rewards"
-              className="hidden sm:inline-flex h-9 px-2.5 items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#efe9df] text-xs font-mono font-medium text-[#1f1b16] hover:bg-[#e5ddd0]"
+              className={`hidden h-9 px-2.5 items-center gap-1.5 rounded-full border border-[#e5dfd0] bg-[#f4f0e5] text-xs font-mono font-medium text-[#1f1b16] hover:bg-[#eae4d5] ${selectedUserRole ? "sm:inline-flex" : ""}`}
             >
               <Flame className="w-3.5 h-3.5 text-[#a14d0a]" weight="fill" aria-hidden="true" />
               <span>{workingState.streakDays}{ui.header.dayShort}</span>
@@ -2811,6 +2752,11 @@ export function App() {
               </button>
             )}
 
+            <label className="sr-only" htmlFor="site-language">Language</label>
+            <span className="hidden text-[#59675e] sm:inline-flex"><GlobeHemisphereWest size={15} aria-hidden="true" /></span>
+            <select id="site-language" value={language} onChange={(event) => handleChangeLanguage(event.target.value as Language)} aria-label="Choose language" className="h-9 max-w-[70px] rounded-full border border-[#e5dfd0] bg-[#fffdf6] px-2 text-xs font-semibold text-[#35463a] outline-none focus:ring-2 focus:ring-[#17613d]/30 sm:max-w-[78px]">
+              <option value="en">EN</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option>
+            </select>
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
@@ -2833,7 +2779,7 @@ export function App() {
               onClick={() => setSettingsModalOpen(true)}
               aria-label={ui.header.settings}
               title={ui.header.settings}
-              className="pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+              className={`pr-btn h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] ${!selectedUserRole ? "hidden" : ""}`}
             >
               <SlidersHorizontal className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
               <span className="hidden sm:inline">{ui.header.settings}</span>
@@ -2850,8 +2796,8 @@ export function App() {
         key={selectedUserRole ? `${selectedUserRole}-${activeRole}` : 'role-picker'}
         className={`flex-1 overflow-x-hidden w-full mx-auto px-3 sm:px-6 pr-enter focus:outline-none ${
           !selectedUserRole
-            ? 'max-w-6xl py-5 sm:py-9'
-            : 'max-w-6xl py-6 sm:py-8 pb-24 lg:pb-12'
+            ? 'pr-home-main max-w-[1336px] px-4 py-6 sm:px-6 sm:py-7'
+            : 'pr-workspace max-w-[1080px] py-6 sm:py-8 pb-24 lg:pb-12'
         }`}
       >
         {!selectedUserRole ? (
@@ -2860,8 +2806,12 @@ export function App() {
             unreadVolunteerAlerts={unreadVolunteerMessagesCount}
             unreadReceiverAlerts={unreadReceiverAlertsCount}
             pendingHubAlerts={pendingHubAcceptCount}
+            impactStats={{
+              meals: gamification.neighbourhoodConfirmedPlates,
+              people: new Set(liveDonations.filter((d) => d.acceptedReceiverUserId && (d.stage === 'ready_for_neighbour' || d.stage === 'collected')).map((d) => d.acceptedReceiverUserId)).size,
+              hours: Math.round(gamification.verifiedHours),
+            }}
             onSelectRole={handleSelectUserRole}
-            onChangeLanguage={handleChangeLanguage}
             onOpenAuth={() => setAuthModalOpen(true)}
             onOpenCommunity={() => openHomeSection('community')}
             onOpenLeaderboard={() => openHomeSection('leaderboard')}
