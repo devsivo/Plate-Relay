@@ -70,7 +70,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1f1b16]/45 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="pr-settings-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
@@ -78,13 +78,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="pr-modal-enter w-full sm:max-w-md bg-[#fdfbf7] rounded-t-2xl sm:rounded-2xl border border-[#1f1b16]/15 p-6 space-y-5">
-        <div className="flex items-center justify-between">
+      <div className="pr-settings-panel pr-modal-enter w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-7 space-y-5">
+        <div className="pr-settings-header flex items-center justify-between">
           <div>
-            <h2 id="settings-modal-title" className="text-lg font-medium text-[#1f1b16]">
+            <h2 id="settings-modal-title" className="text-xl font-extrabold tracking-tight text-[#174b31]">
               {copy.modals.settingsTitle}
             </h2>
-            <p className="text-xs text-[#5e554a] mt-0.5">
+            <p className="text-sm text-[#718071] mt-1">
               {copy.modals.settingsSub}
             </p>
           </div>
@@ -93,14 +93,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={copy.modals.close}
-            className="h-11 w-11 inline-flex items-center justify-center rounded-[10px] text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
+            className="pr-settings-close h-11 w-11 inline-flex items-center justify-center rounded-full text-[#536657]"
           >
             <X className="w-4 h-4" weight="regular" />
           </button>
         </div>
 
         {/* Language */}
-        <div className="space-y-2">
+        <div className="pr-settings-section space-y-2.5">
           <span className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
             <Translate className="w-4 h-4" weight="regular" aria-hidden="true" />
             <span>{copy.modals.languageLabel}</span>
@@ -118,7 +118,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="button"
                 aria-pressed={language === l.id}
                 onClick={() => onChangeLanguage(l.id)}
-                className={`h-11 rounded-[10px] text-xs font-medium border transition-colors ${
+                className={`pr-settings-choice h-11 rounded-xl text-xs font-bold border transition-colors ${
                   language === l.id
                     ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
                     : 'bg-[#efe9df] text-[#1f1b16] border-transparent hover:border-[#1f1b16]/15'
@@ -170,7 +170,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               role="switch"
               aria-checked={largeText}
               onClick={onToggleLargeText}
-              className={`w-full h-12 px-4 rounded-[10px] border flex items-center justify-between text-sm transition-colors ${
+              className={`pr-settings-toggle w-full h-12 px-4 rounded-xl border flex items-center justify-between text-sm transition-colors ${
                 largeText
                   ? 'border-[#15693b]/40 bg-[#15693b]/10 text-[#1f1b16] font-medium'
                   : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16]'
