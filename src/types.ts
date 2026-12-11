@@ -272,6 +272,10 @@ export interface RelayDonation {
   hubOwnPortions?: number;
   outsiderPortionsAvailable?: number;
   volunteerAccepted?: boolean;
+  donorHandedOver?: boolean;
+  volunteerPickedUp?: boolean;
+  volunteerHandedOff?: boolean;
+  hubReceived?: boolean;
   donorUserId?: string;
   hubUserId?: string;
   acceptedReceiverUserId?: string;
