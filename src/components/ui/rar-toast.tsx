@@ -55,7 +55,15 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
   }, []);
   if (typeof document === 'undefined') return null;
   return createPortal(
-    <div className={`pr-rare-toaster pr-rare-toaster--${position}`} aria-live="polite" aria-atomic="false">
+    <>
+      {items.some((item) => item.type === 'celebration') && (
+        <div className="pr-rare-celebration-screen" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, index) => (
+            <i key={index} style={{ '--burst-x': `${Math.cos((index / 28) * Math.PI * 2) * (150 + (index % 5) * 45)}px`, '--burst-y': `${Math.sin((index / 28) * Math.PI * 2) * (120 + (index % 4) * 55)}px`, '--burst-delay': `${(index % 7) * 22}ms` } as CSSProperties} />
+          ))}
+        </div>
+      )}
+      <div className={`pr-rare-toaster pr-rare-toaster--${position}`} aria-live="polite" aria-atomic="false">
       {items.map((item) => (
         <div key={item.id} className={`pr-rare-toast pr-rare-toast--${item.type}`} role={item.type === 'error' ? 'alert' : 'status'}>
           {item.type === 'celebration' && <div className="pr-rare-burst" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--burst-angle': `${index * 20}deg`, '--burst-distance': `${42 + (index % 4) * 13}px` } as CSSProperties} />)}</div>}
@@ -67,7 +75,8 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
           <button type="button" aria-label="Dismiss notification" onClick={() => toast.dismiss(item.id)}>×</button>
         </div>
       ))}
-    </div>,
+      </div>
+    </>,
     document.body,
   );
 }
