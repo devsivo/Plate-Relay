@@ -1604,13 +1604,6 @@ export function App() {
       ),
     }));
 
-    triggerReward(
-      5,
-      decision === 'accepted_full' ? 'Meals reserved!' : 'Portion reserved!',
-      activeDonation.stage === 'ready_for_neighbour'
-        ? `Get directions to ${activeDonation.hubName} when you’re ready to leave.`
-        : 'Wait for the meal screen to say “Ready for pickup” before leaving.'
-    );
     announceStatus(`Reserved ${chosenPortions} meals for pickup at ${activeDonation.hubName}.`);
   };
 
@@ -2578,7 +2571,6 @@ export function App() {
         nowLabel
       ),
     }));
-    triggerReward(5, "You're on the way!", `Pick up your meal at ${activeDonation.hubName}.`);
   };
 
   const handlePassItOn = () => {
