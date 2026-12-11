@@ -91,7 +91,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-[#1f1b16]">{item.name}</p>
-              <p className="truncate text-xs text-[#746b60]">{isHubMode ? item.area : item.vehicle}</p>
+              <p className="truncate text-xs text-[#746b60]">{('area' in item ? item.area : item.vehicle)}</p>
             </div>
             <div className="shrink-0 text-right">
               <p className="text-xs font-semibold tabular-nums text-[#1f1b16]">{item.distance}</p>
