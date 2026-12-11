@@ -7,6 +7,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { useLanguageCopy } from '../logic/languageContext';
+import heroMealImage from '../../img/gal.jpeg';
 
 export type OperationalRole = 'donor' | 'volunteer' | 'hub' | 'neighbour';
 export type UserRole = OperationalRole;
@@ -192,7 +193,7 @@ export function RoleSelectorScreen({
             >
               {/* Traditional Banana Leaf Meal Photo */}
               <img
-                src="img/gal.jpeg"
+                src={heroMealImage}
                 alt="Traditional meal served on a fresh green banana leaf"
                 className="w-full h-full object-cover object-[35%_55%]"
               />
