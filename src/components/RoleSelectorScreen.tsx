@@ -88,7 +88,7 @@ const HOME_COPY: Record<Language, {
 
 function ActionArt({ role }: { role: OperationalRole }) {
   if (role === 'donor') return (
-    <svg viewBox="0 0 220 104" className="h-[92px] w-full" role="img" aria-label="Hands offering a food parcel">
+    <svg viewBox="0 0 220 104" className="h-[102px] w-full" role="img" aria-label="Hands offering a food parcel">
       <ellipse cx="111" cy="91" rx="65" ry="7" fill="#b7d4a0" opacity=".35"/>
       <path d="M43 68c-10-7-17-7-22 0l-7 9c-3 4 1 9 6 7l19-10 15 13h35L71 68Z" fill="#d89a68"/>
       <path d="M177 68c10-7 17-7 22 0l7 9c3 4-1 9-6 7l-19-10-15 13h-35l18-19Z" fill="#d89a68"/>
@@ -173,14 +173,14 @@ export function RoleSelectorScreen({
   const number = (n: number) => n.toLocaleString(language === 'si' ? 'si-LK' : language === 'ta' ? 'ta-LK' : 'en-US');
 
   return (
-    <section aria-labelledby="home-heading" className="pr-home space-y-5 sm:space-y-6">
-      <section id="home-about" className="pr-home-hero relative grid items-center gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+    <section aria-labelledby="home-heading" className="pr-home space-y-5 sm:space-y-[30px]">
+      <section id="home-about" className="pr-home-hero relative grid items-center gap-5 lg:grid-cols-[0.9fr_1.1fr] xl:gap-8">
         <div className="pr-home-copy relative z-10 order-2 space-y-3 lg:order-1">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#e5f1d7] px-3 py-1.5 text-[11px] font-semibold tracking-wide text-[#245b38]">
             <Leaf size={14} weight="fill" aria-hidden="true" />
             {home.eyebrow}
           </span>
-          <h1 id="home-heading" className="max-w-[570px] font-display text-[2.6rem] font-bold leading-[0.98] tracking-[-0.045em] text-[#073e2c] sm:text-5xl xl:text-[3.15rem]">
+          <h1 id="home-heading" className="max-w-[570px] font-display text-[2.6rem] font-bold leading-[0.98] tracking-[-0.045em] text-[#073e2c] sm:text-5xl xl:text-[3.55rem]">
             {home.title}{' '}
             <span className="relative inline-block text-[#f47b16]">
               {home.accent}
@@ -203,7 +203,7 @@ export function RoleSelectorScreen({
           </div>
         </div>
 
-        <div className="pr-home-photo relative order-1 min-h-[210px] overflow-hidden rounded-[34%_2rem_34%_2rem] bg-[#d8d0a6] lg:order-2 lg:min-h-[290px]">
+        <div className="pr-home-photo relative order-1 min-h-[210px] overflow-hidden rounded-[34%_2rem_34%_2rem] bg-[#d8d0a6] lg:order-2 lg:min-h-[358px]">
           <img
             src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1500&q=90"
             alt="A freshly prepared meal with rice and vegetables, ready to be shared"
@@ -230,10 +230,10 @@ export function RoleSelectorScreen({
                 key={id}
                 type="button"
                 onClick={() => onSelectRole(id)}
-                className={`pr-home-action pr-home-action--${tone} group relative flex min-h-[126px] flex-col items-stretch overflow-hidden rounded-[19px] border border-white/65 px-4 pb-3 pt-1 text-left shadow-[0_7px_18px_-12px_rgba(46,68,38,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_22px_-12px_rgba(46,68,38,.42)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17613d]`}
+                className={`pr-home-action pr-home-action--${tone} group relative flex min-h-[166px] flex-col items-stretch overflow-hidden rounded-[19px] border border-white/65 px-4 pb-3 pt-1 text-left shadow-[0_7px_18px_-12px_rgba(46,68,38,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_22px_-12px_rgba(46,68,38,.42)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17613d]`}
                 aria-label={`${task.label}. ${task.description}`}
               >
-                <div className="flex h-[83px] items-center justify-center">
+                <div className="flex h-[105px] items-center justify-center">
                   <ActionArt role={id} />
                 </div>
                 <span className="flex items-center justify-between gap-2">
