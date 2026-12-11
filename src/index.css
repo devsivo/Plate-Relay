@@ -3932,3 +3932,19 @@ body:has(.pr-app-root) {
     max-width: none !important;
   }
 }
+
+
+@media (min-width: 1024px) {
+  /* Let simple layout wrappers expose their task cards to the shared grid. */
+  .pr-role-screen > :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6) {
+    display: contents;
+  }
+
+  .pr-role-screen > :is(section, figure, div[class*="rounded-2xl"][class*="border"]) {
+    grid-column: span 6;
+  }
+
+  .pr-role-screen > :is(section, figure, div[class*="rounded-2xl"][class*="border"]):first-child {
+    grid-column: 1 / -1;
+  }
+}
