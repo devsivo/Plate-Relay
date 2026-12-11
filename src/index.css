@@ -3453,3 +3453,168 @@ html.dark textarea::placeholder {
   color: #aaa296;
   opacity: 1;
 }
+
+
+/* Full dark-surface treatment: all app sections, cards and navigation surfaces
+   use the dark palette instead of retaining light-mode cream/white panels. */
+html.dark .pr-app-root--home,
+html.dark .pr-app-root--workspace {
+  background: #11110f !important;
+  border-color: #302d27 !important;
+  box-shadow: 0 18px 48px -30px rgba(0,0,0,.72);
+}
+
+html.dark .pr-app-root--home {
+  background-image:
+    radial-gradient(ellipse at 85% 18%, rgba(65, 105, 67, .13), transparent 36%),
+    linear-gradient(135deg, #171915 0%, #121410 58%, #191710 100%) !important;
+}
+
+html.dark .pr-app-root--workspace {
+  background-image:
+    radial-gradient(ellipse at 80% 10%, rgba(65, 105, 67, .12), transparent 40%),
+    linear-gradient(135deg, #151713 0%, #10120f 55%, #171610 100%) !important;
+  background-color: #11110f !important;
+}
+
+html.dark .pr-workspace {
+  background: rgba(27, 29, 25, .94) !important;
+  border-color: #34382f !important;
+  color: #eee9df;
+  box-shadow: 0 18px 42px -28px rgba(0,0,0,.72);
+}
+
+html.dark .pr-site-header {
+  background: #1b1d19 !important;
+  border-color: #34382f !important;
+  color: #f2ede4 !important;
+  box-shadow: 0 10px 28px -18px rgba(0,0,0,.72) !important;
+}
+
+/* Common light-mode card and panel backgrounds used throughout all roles. */
+html.dark [class~="bg-[#fdfbf7]"],
+html.dark [class~="bg-[#fffdf7]"],
+html.dark [class~="bg-[#fffefa]"],
+html.dark [class~="bg-white"],
+html.dark [class~="bg-white/80"],
+html.dark [class~="bg-white/85"],
+html.dark [class~="bg-white/90"],
+html.dark [class~="bg-[#fdfbf7]/80"],
+html.dark [class~="bg-[#fdfbf7]/95"] {
+  background-color: #20221d !important;
+  color: #eee9df !important;
+}
+
+html.dark [class~="bg-[#f7f4ee]"],
+html.dark [class~="bg-[#efe9df]"],
+html.dark [class~="bg-[#efe9df]/60"],
+html.dark [class~="bg-[#efe9df]/70"],
+html.dark [class~="bg-[#e5e0d5]"],
+html.dark [class~="bg-[#f6f4eb]"] {
+  background-color: #292b25 !important;
+  color: #e9e3d8 !important;
+}
+
+html.dark [class~="bg-[#fffbeb]"],
+html.dark [class~="bg-[#fff4d4]"],
+html.dark [class~="bg-[#fef3c7]"],
+html.dark [class~="bg-[#fde68a]"],
+html.dark [class~="bg-[#fed7aa]"],
+html.dark [class~="bg-[#fee2e2]"] {
+  background-color: #332918 !important;
+}
+
+html.dark [class~="bg-[#fef2f2]"] {
+  background-color: #321d1d !important;
+}
+
+html.dark [class~="bg-[#f0f7f2]"],
+html.dark [class~="bg-[#e7f2e4]"],
+html.dark [class~="bg-[#e6f2e2]"],
+html.dark [class~="bg-[#ebf5e8]"],
+html.dark [class~="bg-[#d7e5c8]"],
+html.dark [class~="bg-[#eef6e6]"] {
+  background-color: #202e24 !important;
+}
+
+/* Pastel role tiles become muted dark-toned panels, retaining their identity. */
+html.dark [class~="bg-[#E3F3DF]"],
+html.dark [class~="bg-[#d8eed2]"],
+html.dark [class~="bg-[#E6F2E2]"],
+html.dark [class~="bg-[#EBF5E8]"] {
+  background-color: #203126 !important;
+}
+html.dark [class~="bg-[#FBEAD8]"],
+html.dark [class~="bg-[#f7e0c7]"] {
+  background-color: #35271c !important;
+}
+html.dark [class~="bg-[#E6ECFB]"],
+html.dark [class~="bg-[#d8e2f8]"] {
+  background-color: #24283a !important;
+}
+html.dark [class~="bg-[#EEF6D8]"],
+html.dark [class~="bg-[#e4f0c5]"] {
+  background-color: #2b301d !important;
+}
+
+/* Generic bordered cards and nested panels should never remain bright white. */
+html.dark #main-content :is(section, div, form).rounded-2xl.border,
+html.dark #main-content .pr-card,
+html.dark #main-content .pr-card-reveal {
+  border-color: #383b33 !important;
+  background-color: #20221d;
+  color: #eee9df;
+  box-shadow: 0 8px 24px -16px rgba(0,0,0,.68);
+}
+
+html.dark #main-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background-color: #191b17 !important;
+  border-color: #45493f !important;
+  color: #f2ede4 !important;
+}
+
+html.dark #main-content input::placeholder,
+html.dark #main-content textarea::placeholder {
+  color: #aaa296 !important;
+}
+
+html.dark .pr-home {
+  color: #eee9df !important;
+}
+html.dark .pr-home :is(h1,h2,h3,p,span) {
+  text-shadow: none;
+}
+
+html.dark .pr-home-role-card {
+  background-color: #20251e !important;
+  border-color: #3a4435 !important;
+  color: #f2ede4 !important;
+  box-shadow: 0 10px 24px -16px rgba(0,0,0,.7) !important;
+}
+
+html.dark .pr-home-impact {
+  background: #20221d !important;
+  border-color: #383b33 !important;
+  color: #eee9df !important;
+}
+
+html.dark .pr-site-header :is(button, a) {
+  color: #e8e2d7;
+}
+html.dark .pr-site-header button[class*="bg-white"],
+html.dark .pr-site-header button[class*="bg-[#"] {
+  background-color: #252821 !important;
+  border-color: #41463b !important;
+  color: #eee9df !important;
+}
+
+/* Maintain clear contrast for warm accent labels on the newly dark panels. */
+html.dark [class~="text-[#78350f]"],
+html.dark [class~="text-[#7c2d12]"],
+html.dark [class~="text-[#a14d0a]"],
+html.dark [class~="text-[#c46a17]"] {
+  color: #f4c477 !important;
+}
+html.dark [class~="text-[#7f1d1d]"] {
+  color: #ffaaaa !important;
+}
