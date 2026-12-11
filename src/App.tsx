@@ -7,6 +7,7 @@ import {
   UsersThree,
   MapPin,
   CaretDown,
+  Check,
   CircleNotch,
   Trash,
   SlidersHorizontal,
@@ -281,6 +282,8 @@ export function App() {
       return 'en';
     }
   });
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const languageMenuRef = useRef<HTMLDivElement | null>(null);
   const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(null);
   const [activeRole, setActiveRole] = useState<RoleTab>('donor');
   const mainRef = useRef<HTMLElement | null>(null);
@@ -2596,8 +2599,29 @@ export function App() {
     setActiveRole(target);
   };
 
+  useEffect(() => {
+    if (!languageMenuOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!languageMenuRef.current?.contains(event.target as Node)) {
+        setLanguageMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLanguageMenuOpen(false);
+    };
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [languageMenuOpen]);
+
   const handleChangeLanguage = (lang: Language) => {
     setLanguage(lang);
+    setLanguageMenuOpen(false);
     setAnnouncement(`Language changed to ${lang}`);
   };
 
@@ -2704,17 +2728,62 @@ export function App() {
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             {selectedUserRole && <button type="button" onClick={handleReturnToRoleSelector} title="Switch role" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-white/80 px-2.5 text-[11px] font-semibold text-[#315540] transition-colors hover:bg-[#edf4e8] sm:px-3 sm:text-xs"><ArrowsLeftRight size={15} aria-hidden="true" /><span className="hidden sm:inline">Roles</span></button>}
             <button type="button" onClick={() => { if (!selectedUserRole) setSelectedUserRole("donor"); setActiveRole("community"); }} title="Points and streak rewards" className="hidden h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-[#f7f3e8] px-3 text-xs font-semibold text-[#315540] xl:inline-flex"><Flame size={15} weight="fill" className="text-[#b85b16]" aria-hidden="true" /><span>{workingState.streakDays}{ui.header.dayShort}</span><span className="text-[#a6a092]">·</span><span className="text-[#17613d]">{workingState.totalPoints} {ui.header.pts}</span></button>
-            <div className="group inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-[#e8dfcf] bg-[linear-gradient(135deg,rgba(255,255,255,.96),rgba(248,244,232,.92))] px-3 text-[#53675a] shadow-[inset_0_1px_0_rgba(255,255,255,.95),0_3px_10px_-7px_rgba(43,65,45,.35)] transition-all duration-200 hover:border-[#b9cdb8] hover:bg-white hover:shadow-[0_6px_16px_-10px_rgba(25,83,49,.38)] focus-within:border-[#6b9b77] focus-within:ring-4 focus-within:ring-[#17613d]/10">
-              <GlobeHemisphereWest size={18} weight="regular" className="shrink-0 text-[#55745e] transition-transform duration-300 group-hover:rotate-12" aria-hidden="true" />
-              <label className="sr-only" htmlFor="site-language">Language</label>
-              <div className="relative flex items-center">
-                <select id="site-language" value={language} onChange={(event) => handleChangeLanguage(event.target.value as Language)} aria-label="Choose language" className="h-9 min-w-[48px] cursor-pointer appearance-none bg-transparent py-0 pl-0.5 pr-5 text-xs font-bold tracking-wide text-[#284b36] outline-none [color-scheme:light]">
-                  <option value="en">EN</option>
-                  <option value="si">සිංහල</option>
-                  <option value="ta">தமிழ்</option>
-                </select>
-                <CaretDown size={13} weight="bold" className="pointer-events-none absolute right-0 text-[#64806a] transition-transform duration-200 group-focus-within:rotate-180" aria-hidden="true" />
-              </div>
+            <div ref={languageMenuRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setLanguageMenuOpen((open) => !open)}
+                aria-label="Choose language"
+                aria-haspopup="menu"
+                aria-expanded={languageMenuOpen}
+                className={`group inline-flex h-11 items-center gap-2.5 rounded-full border px-3.5 text-[#365a43] shadow-[inset_0_1px_0_rgba(255,255,255,.95),0_4px_12px_-8px_rgba(32,72,43,.38)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#17613d]/15 ${languageMenuOpen ? 'border-[#8fb398] bg-white ring-4 ring-[#17613d]/10' : 'border-[#e8dfcf] bg-[linear-gradient(135deg,#fffefa,#f5f2e8)] hover:-translate-y-0.5 hover:border-[#b9cdb8] hover:bg-white hover:shadow-[0_8px_18px_-10px_rgba(25,83,49,.4)]'}`}
+              >
+                <GlobeHemisphereWest size={19} weight="regular" className="shrink-0 text-[#557b60] transition-transform duration-300 group-hover:rotate-12" aria-hidden="true" />
+                <span className="min-w-[30px] text-left text-xs font-extrabold tracking-wide text-[#244b34]">
+                  {language === 'en' ? 'EN' : language === 'si' ? 'සිංහල' : 'தமிழ்'}
+                </span>
+                <CaretDown size={14} weight="bold" className={`text-[#64806a] transition-transform duration-200 ${languageMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+
+              {languageMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Select language"
+                  className="absolute right-0 top-[calc(100%+10px)] z-[120] w-[190px] origin-top-right overflow-hidden rounded-[18px] border border-[#e8e1d2] bg-[#fffefa] p-1.5 shadow-[0_18px_45px_-16px_rgba(30,57,37,.32),0_4px_12px_-7px_rgba(30,57,37,.18)] ring-1 ring-white/80 animate-in fade-in slide-in-from-top-1 duration-150"
+                >
+                  <div className="px-3 pb-2 pt-2">
+                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8b927f]">Choose language</p>
+                  </div>
+                  {([
+                    { code: 'en', label: 'English', native: 'English' },
+                    { code: 'si', label: 'Sinhala', native: 'සිංහල' },
+                    { code: 'ta', label: 'Tamil', native: 'தமிழ்' },
+                  ] as const).map((item) => {
+                    const active = language === item.code;
+                    return (
+                      <button
+                        key={item.code}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => handleChangeLanguage(item.code)}
+                        className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17613d]/35 ${active ? 'bg-[#eaf3e5] text-[#175c37]' : 'text-[#4d5b4d] hover:bg-[#f5f3eb] hover:text-[#174b30]'}`}
+                      >
+                        <span className="flex min-w-0 flex-col">
+                          <span className="text-[13px] font-bold leading-5">{item.native}</span>
+                          <span className={`text-[10px] leading-4 ${active ? 'text-[#5e8066]' : 'text-[#92988d]'}`}>{item.label}</span>
+                        </span>
+                        {active ? (
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#17613d] text-white shadow-sm">
+                            <Check size={13} weight="bold" aria-hidden="true" />
+                          </span>
+                        ) : (
+                          <span className="h-6 w-6 shrink-0 rounded-full border border-[#e7e5dc] bg-white/80" aria-hidden="true" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
             <button type="button" onClick={() => setAuthModalOpen(true)} aria-label={`${currentUser.displayName} · ${currentUser.isGuest ? ui.roles.signUpInBtn : ui.roles.myProfileBtn}`} title={currentUser.isGuest ? ui.roles.signUpInBtn : currentUser.displayName} className={`inline-flex h-10 max-w-[118px] items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors sm:max-w-[150px] sm:px-3 ${currentUser.isGuest ? "border-[#e8dfcf] bg-white/85 text-[#314739] hover:bg-[#edf4e8]" : "border-[#15693b]/30 bg-[#e9f3e5] text-[#15693b]"}`}><UserCircle size={16} className="shrink-0" aria-hidden="true" /><span className="hidden truncate sm:inline">{currentUser.isGuest ? currentUser.displayName : currentUser.displayName.split(" ")[0]}</span></button>
             <button type="button" onClick={() => setSettingsModalOpen(true)} aria-label={ui.header.settings} title={ui.header.settings} className="inline-flex h-10 items-center gap-1.5 rounded-[14px] border border-[#e8dfcf] bg-white/85 px-2.5 text-xs font-semibold text-[#314739] transition-colors hover:bg-[#edf4e8] sm:px-3"><SlidersHorizontal size={16} aria-hidden="true" /><span className="hidden sm:inline">{ui.header.settings}</span></button>
