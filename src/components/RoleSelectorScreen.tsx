@@ -1,8 +1,8 @@
 import {
   Leaf,
-  Heart,
+
   ArrowRight,
-  Play,
+
   Users,
   Globe,
 } from 'lucide-react';
@@ -37,7 +37,7 @@ export interface RoleSelectorScreenProps {
 export function RoleSelectorScreen({
   onSelectRole,
   onNavigate,
-  onOpenHowItWorks,
+
   language = 'en',
   stats = {
     mealsShared: 0,
