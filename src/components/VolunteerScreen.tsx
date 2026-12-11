@@ -958,7 +958,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         !isEscalated &&
         !isSearching &&
         !isAtOrPastHub && (
-        {(donation.deliveryPhase === 'pickup_check' || donation.deliveryPhase === 'to_dropoff') && (
+          (donation.deliveryPhase === 'pickup_check' || donation.deliveryPhase === 'to_dropoff') && (
           <section aria-label="Delivery location" className="grid grid-cols-1 gap-3">
             {donation.deliveryPhase === 'pickup_check' && (
               <article className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-5 space-y-3">
@@ -1005,8 +1005,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               </article>
             )}
           </section>
+          )
         )}
-      )}
 
       {/* Collapsible Secondary Info: Other Helpers & Upcoming Schedule */}
       <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5">
