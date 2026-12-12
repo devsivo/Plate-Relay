@@ -597,7 +597,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     </span>
                   </div>
                   <p className="leading-relaxed text-[#4b5563]">{aiSummary}</p>
-                  <p className="text-[11px] leading-relaxed font-medium text-[#78350f]">A photo cannot establish food safety. This is only a visual screening aid; verify preparation time, storage temperature and handling, and have the Hub Steward inspect the food.</p>
+                  <p className="text-[11px] leading-relaxed font-medium text-[#78350f]">{copy.donorExtra.aiSafetyDisclaimer}</p>
                   {draft.aiAnalysis.isFood && suggestedDietaryTags.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                       {suggestedDietaryTags.map((tag) => (
