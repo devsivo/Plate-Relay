@@ -31,7 +31,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
   onArrivedAtPickup,
   gpsError,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const tracking = donation.liveTracking;
   const hubCoords = getHubCoordinates(donation.hubName);
   const pickupCoords =
@@ -178,7 +178,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
                   }`}
                 >
                   <Crosshair className="w-3.5 h-3.5" weight="regular" aria-hidden="true" />
-                  <span>{tracking?.usingRealGps ? 'Live Phone GPS On' : 'Use Phone GPS'}</span>
+                  <span>{tracking?.usingRealGps ? translate('Live GPS On') : translate('Use Phone GPS')}</span>
                 </button>
               )}
 
@@ -189,7 +189,7 @@ export const UberMapDriveCard: React.FC<UberMapDriveCardProps> = ({
                   className="h-9 px-3.5 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-semibold hover:bg-[#115530] inline-flex items-center gap-1.5 transition-colors"
                 >
                   <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
-                  <span>Arrived at Donor Location</span>
+                  <span>{translate('Arrived at Donor Location')}</span>
                 </button>
               )}
             </div>
