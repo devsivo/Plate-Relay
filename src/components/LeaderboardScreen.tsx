@@ -36,17 +36,17 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   useScreenCardEffects(screenRef, []);
 
   return (
-    <div ref={screenRef} className="pr-leaderboard-screen max-w-5xl mx-auto space-y-6">
+    <div ref={screenRef} className="pr-leaderboard-screen max-w-5xl mx-auto space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#15693b]">
             <Trophy className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
             {copy.leaderboardExtra.liveStandings} · {areaLabel.toUpperCase()}
           </span>
-          <h1 className="text-3xl font-semibold tracking-[-0.025em] leading-[1.12] text-[#1f1b16] mt-1">
+          <h1 className="text-2xl sm:text-[1.65rem] font-semibold tracking-[-0.025em] leading-[1.1] text-[#1f1b16] mt-1">
             {copy.leaderboardExtra.heading}
           </h1>
-          <p className="text-sm text-[#5e554a] mt-1">
+          <p className="text-xs sm:text-sm text-[#5e554a] mt-1">
             {copy.leaderboardExtra.subtitle}
           </p>
         </div>
@@ -54,7 +54,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         <button
           type="button"
           onClick={onGoToCommunity}
-          className="pr-btn h-10 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
+          className="pr-btn h-9 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] inline-flex items-center gap-1.5"
         >
           <span>{copy.leaderboardExtra.badgesBtn}</span>
           <ArrowUpRight className="w-4 h-4 text-[#15693b]" weight="bold" aria-hidden="true" />
@@ -105,7 +105,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
       </section>
 
       {/* Full Filterable Leaderboard List */}
-      <section className="rounded-3xl border border-[#e9e1d2] bg-[#fffdf7] p-5 sm:p-6 space-y-4 shadow-[0_8px_24px_rgba(36,55,35,0.05)]">
+      <section className="pr-leaderboard-list-card rounded-2xl border border-[#e9e1d2] bg-[#fffdf7] p-3 sm:p-4 space-y-2 shadow-[0_6px_18px_rgba(36,55,35,0.05)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-[#1f1b16] flex items-center gap-2">
             <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
@@ -128,7 +128,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
               return (
                 <div
                   key={entry.userId}
-                  className={`pr-card pr-card-interactive pr-card-anim rounded-xl border px-4 py-3 space-y-2 ${
+                  className={`pr-card pr-card-interactive pr-card-anim rounded-lg border px-3 py-2 space-y-1.5 ${
                     isMe
                       ? 'border-[#15693b]/45 bg-[#15693b]/8'
                       : 'border-[#1f1b16]/10 bg-[#f7f4ee]'
@@ -169,7 +169,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                       </div>
                     </div>
 
-                    <span className="font-mono tabular-nums text-base font-bold text-[#15693b] shrink-0">
+                    <span className="font-mono tabular-nums text-sm font-bold text-[#15693b] shrink-0">
                       {entry.totalPoints} {copy.leaderboardExtra.ptsWord}
                     </span>
                   </div>
