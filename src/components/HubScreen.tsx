@@ -498,7 +498,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     <div className="inline-flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-10 overflow-hidden">
                       <button
                         type="button"
-                        aria-label="Decrease Hub own meals"
+                        aria-label={translate('Decrease Hub own meals')}
                         onClick={() => setHubOwnInput(String(Math.max(0, parsedHubOwn - 1)))}
                         className="w-10 h-10 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5"
                       >
@@ -525,7 +525,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       />
                       <button
                         type="button"
-                        aria-label="Increase Hub own meals"
+                        aria-label={translate('Increase Hub own meals')}
                         onClick={() =>
                           setHubOwnInput(
                             String(Math.min(donation.portionsPosted, parsedHubOwn + 1))
@@ -677,7 +677,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-10 overflow-hidden">
                       <button
                         type="button"
-                        aria-label="Decrease received meals"
+                        aria-label={translate('Decrease received meals')}
                         disabled={isExpired || donation.portionsConfirmed <= 1}
                         onClick={() =>
                           onChangeReceivedPortions(Math.max(1, donation.portionsConfirmed - 1))
@@ -715,7 +715,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       />
                       <button
                         type="button"
-                        aria-label="Increase received meals"
+                        aria-label={translate('Increase received meals')}
                         disabled={isExpired}
                         onClick={() => onChangeReceivedPortions(donation.portionsConfirmed + 1)}
                         className="w-10 h-10 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 disabled:opacity-40 shrink-0"
@@ -872,7 +872,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                           <div className="min-w-0">
                             <span className="font-semibold text-[#1f1b16]">{pass.neighbourAlias}</span>
                             <span className="ml-2 font-mono text-[#5e554a]">{pass.code}</span>
-                            <span className="ml-2 text-[#5e554a]">· {pass.portions} meals</span>
+                            <span className="ml-2 text-[#5e554a]">· {pass.portions} {translate('Meals').toLowerCase()}</span>
                           </div>
                           <button
                             type="button"
@@ -884,7 +884,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                                 : 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530] disabled:opacity-40'
                             }`}
                           >
-                            {done ? 'Collected ✓' : 'Give meal'}
+                            {done ? `${translate('Collected')} ✓` : translate('Give meal')}
                           </button>
                         </div>
                       );
@@ -897,7 +897,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             {isConfirmedReady && !isExpired && remainingSupply > 0 && (
               <div className="pt-2 border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs text-[#5e554a]">
-                  Walk-in or unreserved meals left: <strong>{remainingSupply}</strong>
+                  {translate('Walk-in or unreserved meals left:')} <strong>{remainingSupply}</strong>
                 </span>
                 <button
                   type="button"
