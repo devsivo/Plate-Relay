@@ -133,7 +133,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     aiSafeMinutesCap: draft.aiAnalysis?.aiSafeMinutes,
   });
 
-  const safetyReasons = Array.isArray(safety?.reasons) ? safety.reasons : [];
+  const safetyReasons = [
+    ...(safety.blockReason ? [safety.blockReason] : []),
+    ...safety.detectedFlags.map((flag) => flag.message),
+  ].filter((reason, index, all) => all.indexOf(reason) === index);
   const suggestedDietaryTags = Array.isArray(draft.aiAnalysis?.suggestedDietaryTags)
     ? draft.aiAnalysis.suggestedDietaryTags
     : [];
@@ -825,7 +828,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                           <label className="h-11 sm:mt-5 flex items-center justify-between gap-3 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
                             <span className="text-xs font-medium text-[#1f1b16] inline-flex items-center gap-2">
                               <ThermometerHot className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
-                              <span>{copy.donorExtra.tempControlledLabel}</span>
+                              <span>{t.donor.keptHotOrChilled}</span>
                             </span>
                             <input
                               type="checkbox"
@@ -849,14 +852,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <div
               role="alert"
               className={`rounded-2xl border p-4 space-y-2 ${
-                safety.status === 'blocked_unsafe'
+                safety.isBlocked
                   ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
                   : 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
               }`}
             >
               {safetyReasons.map((r, i) => (
                 <div key={i} className="flex items-start gap-2.5 text-sm">
-                  {safety.status === 'blocked_unsafe' ? (
+                  {safety.isBlocked ? (
                     <WarningOctagon className="w-4 h-4 shrink-0 mt-0.5 text-[#dc2626]" weight="fill" aria-hidden="true" />
                   ) : (
                     <Warning className="w-4 h-4 shrink-0 mt-0.5 text-[#b45309]" weight="fill" aria-hidden="true" />
@@ -884,7 +887,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
             <p className="text-xs text-[#5e554a]">
-              {copy.donorExtra.bestBeforePrefix} <span className="font-mono font-medium">{safeUntilLabel}</span>
+              {t.donor.okToShareUntil} <span className="font-mono font-medium">{safeUntilLabel}</span>
             </p>
             <button
               type="button"
