@@ -50,6 +50,7 @@ export const LanguageProvider: React.FC<{
     'Remove photo': { si: 'ඡායාරූපය ඉවත් කරන්න', ta: 'புகைப்படத்தை அகற்று' },
     'Not food': { si: 'ආහාර නොවේ', ta: 'உணவு அல்ல' },
     'Visual Check: No Obvious Issue': { si: 'ඡායාරූපයේ පැහැදිලි දෘශ්‍ය ගැටලුවක් නොපෙනේ', ta: 'படத்தில் வெளிப்படையான காட்சி குறைபாடு தெரியவில்லை' },
+    'No obvious visual or smell concerns on inspection': { si: 'පරීක්ෂා කිරීමේදී පැහැදිලි දෘශ්‍ය හෝ සුවඳ ගැටලුවක් නොපෙනේ', ta: 'நேரில் பரிசோதித்தபோது வெளிப்படையான தோற்ற அல்லது மணப் பிரச்சினை தெரியவில்லை' },
     'Needs Check': { si: 'තවදුරටත් පරීක්ෂා කළ යුතුයි', ta: 'மேலும் சரிபார்க்க வேண்டும்' },
     'Unsafe / Blocked': { si: 'අනාරක්ෂිතයි / අවහිර කර ඇත', ta: 'பாதுகாப்பற்றது / தடுக்கப்பட்டது' },
     'No food detected in this image (appears to be a screenshot, document, or non-food object). Upload a real photo of the food batch.': { si: 'මෙම ඡායාරූපයේ ආහාර හඳුනාගත නොහැකි විය. ආහාරයේ සැබෑ ඡායාරූපයක් උඩුගත කරන්න.', ta: 'இந்தப் படத்தில் உணவு கண்டறியப்படவில்லை. உணவின் உண்மையான புகைப்படத்தைப் பதிவேற்றவும்.' },
