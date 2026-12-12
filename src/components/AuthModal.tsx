@@ -378,7 +378,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           }`}
                         >
                           {active ? '✓ ' : ''}
-                          {tag}
+                          {copy.donorExtra.dietary[tag]}
                         </button>
                       );
                     })}
@@ -635,7 +635,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       }`}
                     >
                       {active ? '✓ ' : ''}
-                      {tag}
+                      {copy.donorExtra.dietary[tag]}
                     </button>
                   );
                 })}
