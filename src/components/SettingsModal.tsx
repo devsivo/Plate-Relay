@@ -180,7 +180,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <TextAa className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
                 <span>{copy.modals.biggerText}</span>
               </span>
-              <span className="text-xs font-mono">{largeText ? 'ON' : 'OFF'}</span>
+              <span className="text-xs font-mono">{largeText ? translate('ON') : translate('OFF')}</span>
             </button>
 
             <button
@@ -198,7 +198,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <CircleHalf className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
                 <span>{copy.modals.highContrast}</span>
               </span>
-              <span className="text-xs font-mono">{highContrast ? 'ON' : 'OFF'}</span>
+              <span className="text-xs font-mono">{highContrast ? translate('ON') : translate('OFF')}</span>
             </button>
 
             <button
@@ -216,7 +216,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <WifiSlash className="w-4 h-4 text-[#a14d0a]" weight="regular" aria-hidden="true" />
                 <span>{copy.modals.lowDataMode}</span>
               </span>
-              <span className="text-xs font-mono">{lowDataMode ? 'ON' : 'OFF'}</span>
+              <span className="text-xs font-mono">{lowDataMode ? translate('ON') : translate('OFF')}</span>
             </button>
           </div>
         </div>
