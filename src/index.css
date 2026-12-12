@@ -4496,3 +4496,31 @@ body:has(.pr-app-root) {
     height: clamp(260px, 48vh, 420px);
   }
 }
+
+/* Keep desktop navigation labels and utility controls from shrinking into each other. */
+@media (min-width: 768px) {
+  .pr-site-header-inner {
+    column-gap: 16px;
+  }
+
+  .pr-site-header-brand {
+    flex: 0 0 auto;
+  }
+
+  .pr-site-header-nav {
+    flex: 0 0 auto;
+    min-width: max-content;
+    gap: 8px !important;
+  }
+
+  .pr-site-header-nav > button {
+    flex: 0 0 auto;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+
+  .pr-site-header-utilities {
+    flex: 0 0 auto;
+    gap: 8px !important;
+  }
+}
