@@ -240,7 +240,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
             </div>
           </div>
           <p className="text-[11px] opacity-75">
-            AI updated checklist items from visual scan — confirm smell in person.
+            {translate('AI updated checklist items from visual scan — confirm smell in person.')}
           </p>
         </div>
       )}
@@ -248,7 +248,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
       {!analyzing && !analysis && (
         <p className="text-[11px] text-[#5c5347]">
           {required
-            ? 'Required: upload or take a photo of the food so AI verifies food quality and containers before proceeding.'
+            ? '{translate('Required: upload or take a photo of the food so AI verifies food quality and containers before proceeding.')}'
             : translate('On-site check: scan the collected containers with AI to auto-verify seal, food quality, and Safe-Until Clock.')}
         </p>
       )}
