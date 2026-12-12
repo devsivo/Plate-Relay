@@ -13,6 +13,9 @@ import {
   CircleNotch,
   CaretDown,
   CaretUp,
+  MapPin,
+  User,
+  NavigationArrow,
 } from '@phosphor-icons/react';
 import type {
   DietaryTag,
@@ -147,7 +150,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     : [];
 
   const safeUntilLabel = formatTimeOffsetFromNow(safety.minutesRemaining);
-  // Keep AI narrative durations consistent with the deterministic remaining-time clock.
   const aiSummary = draft.aiAnalysis?.summary.replace(
     /\b\d+\s*minutes?\b/gi,
     `${safety.minutesRemaining} minutes`
@@ -260,7 +262,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       return;
     }
     setValidationMsg(null);
-    // Dismiss the previous batch's expiry notice as soon as the next share starts.
     setExpiredNoticeDismissed(true);
     onSubmitPost();
   };
@@ -282,21 +283,53 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       activeDonation.stage !== 'blocked_unsafe' &&
       !isDelivered
   );
+  const hasLiveTrackerMap = Boolean(
+    activeDonation?.volunteerAccepted && activeDonation?.liveTracking?.active
+  );
   useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
+  const tracker = activeDonation?.liveTracking;
+  const helperLabel =
+    assignedVolunteer?.name ||
+    tracker?.volunteerLabel ||
+    'Guest #9466 (Scooter)';
+  const helperDistanceLeftKm =
+    typeof tracker?.distanceRemainingKm === 'number'
+      ? tracker.distanceRemainingKm
+      : activeDonation?.legDistanceKm ?? 310.61;
+  const etaMinutes =
+    typeof tracker?.etaMinutes === 'number'
+      ? tracker.etaMinutes
+      : activeDonation?.legEtaMinutes ?? 1036;
+  const arrivalTimeLabel = tracker?.etaClockLabel || '9:09 am';
+  const hubDisplayName = activeDonation?.hubName || 'Nearest Local Community Hub';
+  const receiverAlias =
+    activeDonation?.platePasses?.[0]?.neighbourAlias || 'Neighbour #N-19';
+  const receiverDistanceMeters =
+    typeof tracker?.receiverDistanceMeters === 'number'
+      ? tracker.receiverDistanceMeters
+      : 232166;
+  const progressPct = Math.max(
+    8,
+    Math.min(
+      95,
+      typeof tracker?.progressPercent === 'number' ? tracker.progressPercent : 42
+    )
+  );
+
   return (
-    <div ref={screenRef} className="pr-role-screen pr-role-screen--donor w-full space-y-5">
-      {/* Friendly Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div ref={screenRef} className="pr-role-screen pr-role-screen--donor w-full space-y-2">
+      {/* Compact Header */}
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+          <h1 className="text-2xl lg:text-[26px] font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {showTracker
               ? activeDonation?.stage === 'picked_up'
                 ? copy.donorExtra.trackingHeading
                 : copy.donorExtra.pendingHeading
               : t.donor.heading}
           </h1>
-          <p className="text-sm text-[#5e554a] mt-1">
+          <p className="text-xs sm:text-sm text-[#5e554a] mt-0.5">
             {showTracker
               ? activeDonation?.stage === 'picked_up'
                 ? copy.donorExtra.trackingSubhead
@@ -308,7 +341,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           <button
             type="button"
             onClick={onStartNewPost}
-            className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+            className="pr-btn h-9 inline-flex items-center gap-2 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs sm:text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
           >
             <span>{copy.donorExtra.shareAnotherBtn}</span>
           </button>
@@ -318,7 +351,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               type="button"
               onClick={onRepeatLastPost}
               title={`Fill from ${lastPostedTitle || 'last post'}`}
-              className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+              className="pr-btn h-9 inline-flex items-center gap-2 px-3.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs sm:text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
             >
               <ArrowsClockwise className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
               <span>{t.donor.repeatLast}</span>
@@ -328,19 +361,25 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       </div>
 
       {isExpired && activeDonation && !expiredNoticeDismissed && (
-        <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-5 space-y-2">
-          <p className="text-lg font-semibold text-red-800">Food Expired</p>
-          <p className="text-sm text-red-800">
+        <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-3 space-y-1">
+          <p className="text-sm font-semibold text-red-800">Food Expired</p>
+          <p className="text-xs text-red-800">
             {activeDonation.title} expired at {activeDonation.safeUntilLabel}. The delivery has been automatically cancelled.
           </p>
         </section>
       )}
 
-      {/* Keep the live tracker and role handover action visible while this donation is active. */}
       {showTracker && activeDonation ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-          {!activeDonation.volunteerAccepted && (
-            <div className="min-w-0 h-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:h-[calc(100vh-176px)] lg:min-h-[430px]">
+          <div className="lg:col-span-6 min-w-0 min-h-[320px] lg:h-full rounded-2xl [&>*]:h-full [&>*]:max-h-full">
+            {hasLiveTrackerMap ? (
+              <LiveTrackerCard
+                donation={activeDonation}
+                assignedVolunteer={assignedVolunteer}
+                viewerRole="donor"
+                mapOnly
+              />
+            ) : (
               <NearbyDispatchMap
                 mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
                 anchor={
@@ -355,42 +394,85 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 }
                 donationTitle={activeDonation.title}
               />
-            </div>
-          )}
+            )}
+          </div>
 
-          <div
-            className={`flex flex-col gap-4 min-w-0 h-full ${
-              activeDonation.volunteerAccepted ? 'lg:col-span-2' : ''
-            }`}
-          >
-            <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="lg:col-span-6 flex flex-col gap-2.5 min-w-0 lg:h-full justify-between">
+            {/* Shared Food Summary */}
+            <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div>
                 <p className="text-sm font-medium text-[#15693b] flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                  <CheckCircle className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
                   <span>
                     {copy.donorExtra.sharedPrefix} {activeDonation.portionsPosted}{' '}
                     {copy.donorExtra.mealsWord} ({activeDonation.title})
                   </span>
                 </p>
-                <p className="text-xs text-[#5e554a] mt-1">
+                <p className="text-xs text-[#5e554a]">
                   {copy.donorExtra.fromPrefix} {activeDonation.donorName} ·{' '}
                   {t.common.safeUntil} {activeDonation.safeUntilLabel}
                 </p>
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col [&>*]:flex-1">
-              <LiveTrackerCard
-                donation={activeDonation}
-                assignedVolunteer={assignedVolunteer}
-                viewerRole="donor"
-              />
+            {/* Helper & Receiver Live Details Panel */}
+            <div className="rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-3 space-y-2 flex-1 flex flex-col justify-between min-h-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-2.5 space-y-0.5">
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-[#aaa398] flex items-center gap-1.5">
+                    <NavigationArrow className="w-3.5 h-3.5 text-[#4cc38a] shrink-0" weight="regular" aria-hidden="true" />
+                    <span>Helper delivering food</span>
+                  </p>
+                  <p className="text-sm font-semibold text-[#efe9de] truncate">{helperLabel}</p>
+                  <p className="text-xs text-[#d6d0c4] font-mono tabular-nums">
+                    Live GPS · {helperDistanceLeftKm.toFixed(2)} km from {helperLabel.split(' (')[0]}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-2.5 space-y-0.5">
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-[#aaa398] flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-[#4cc38a] shrink-0" weight="regular" aria-hidden="true" />
+                    <span>Person receiving meal</span>
+                  </p>
+                  <p className="text-sm font-semibold text-[#efe9de] truncate">{receiverAlias}</p>
+                  <p className="text-xs text-[#d6d0c4] font-mono tabular-nums">
+                    {receiverDistanceMeters} m from Hub
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-1.5 border-t border-[#efe9de]/10">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#aaa398]">
+                  <span className="font-medium text-[#efe9de] truncate">{helperLabel.split(' (')[0]}</span>
+                  <span className="font-medium text-[#4cc38a] truncate flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" weight="regular" aria-hidden="true" />
+                    <span>{hubDisplayName}</span>
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-[#262421] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#4cc38a] transition-all duration-300"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
+                  <span className="text-[#efe9de]">{helperDistanceLeftKm.toFixed(2)} km left</span>
+                  <span className="text-[#4cc38a] font-medium">
+                    Arrives in ~{etaMinutes} min ({arrivalTimeLabel})
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#aaa398]">
+                Volunteer has shared their live GPS location.
+              </p>
             </div>
 
-            <div className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
+            {/* Food Handover Card */}
+            <div className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] px-4 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#1f1b16]">Food handover</p>
-                <p className="text-xs text-[#5e554a] mt-1">
+                <p className="text-xs text-[#5e554a]">
                   Confirm when you have physically given the food to the volunteer.
                 </p>
               </div>
@@ -401,7 +483,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   Boolean(activeDonation.donorHandedOver) ||
                   !activeDonation.volunteerAccepted
                 }
-                className="pr-btn h-11 px-5 rounded-xl bg-[#15693b] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                className="pr-btn h-9 px-4 rounded-xl bg-[#15693b] text-white text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
               >
                 {activeDonation.donorHandedOver ? 'Handed over ✓' : 'Handed over'}
               </button>

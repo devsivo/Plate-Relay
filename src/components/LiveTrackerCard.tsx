@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Broadcast,
   Clock,
@@ -18,6 +18,8 @@ interface LiveTrackerCardProps {
   viewerRole: 'donor' | 'volunteer' | 'neighbour' | 'hub';
   onToggleRealGps?: () => void;
   gpsError?: string | null;
+  mapOnly?: boolean;
+  hideMap?: boolean;
 }
 
 export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
@@ -26,6 +28,8 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   viewerRole,
   onToggleRealGps,
   gpsError,
+  mapOnly = false,
+  hideMap = false,
 }) => {
   const { copy } = useLanguageCopy();
   const tracking = donation.liveTracking;
@@ -42,6 +46,28 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
     donation.stage === 'arrived_at_hub' ||
     donation.stage === 'ready_for_neighbour' ||
     donation.stage === 'collected';
+
+  const hubCoords = getHubCoordinates(donation.hubName);
+  const mapDestination = {
+    lat: tracking?.dropoffLat ?? hubCoords.lat,
+    lng: tracking?.dropoffLng ?? hubCoords.lng,
+  };
+
+  // Stabilize iframe src/key across tiny GPS ticks so the embed doesn't reload or shift.
+  const stableOriginLat = tracking ? Number(tracking.lat.toFixed(2)) : 0;
+  const stableOriginLng = tracking ? Number(tracking.lng.toFixed(2)) : 0;
+  const stableDestLat = Number(mapDestination.lat.toFixed(2));
+  const stableDestLng = Number(mapDestination.lng.toFixed(2));
+
+  const liveRouteMapUrl = useMemo(() => {
+    if (!tracking) return '';
+    return buildGoogleMapsEmbedUrl({
+      originLat: stableOriginLat,
+      originLng: stableOriginLng,
+      destLat: stableDestLat,
+      destLng: stableDestLng,
+    });
+  }, [tracking, stableOriginLat, stableOriginLng, stableDestLat, stableDestLng]);
 
   if (donation.stage === 'blocked_unsafe' || donation.stage === 'hub_rejected') {
     return null;
@@ -61,7 +87,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         : `Reviewing ${outsiderAvailable} remaining meals`;
 
     return (
-      <div className="pr-card-reveal rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-5 space-y-3.5">
+      <div className="rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-medium text-[#78350f]">
             <Clock className="w-4 h-4 text-[#a14d0a] shrink-0" weight="fill" aria-hidden="true" />
@@ -130,26 +156,98 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   const liveLocationMapsUrl = tracking?.usingRealGps
     ? `https://www.google.com/maps/search/?api=1&query=${tracking.lat},${tracking.lng}`
     : null;
-  const hubDirectionsMapsUrl = tracking?.usingRealGps &&
-    typeof tracking.dropoffLat === 'number' && typeof tracking.dropoffLng === 'number'
+  const hubDirectionsMapsUrl =
+    tracking?.usingRealGps &&
+    typeof tracking.dropoffLat === 'number' &&
+    typeof tracking.dropoffLng === 'number'
       ? `https://www.google.com/maps/dir/?api=1&origin=${tracking.lat},${tracking.lng}&destination=${tracking.dropoffLat},${tracking.dropoffLng}&travelmode=driving`
       : null;
-  const hubCoords = getHubCoordinates(donation.hubName);
-  const mapDestination = {
-    lat: tracking?.dropoffLat ?? hubCoords.lat,
-    lng: tracking?.dropoffLng ?? hubCoords.lng,
-  };
-  const liveRouteMapUrl = tracking
-    ? buildGoogleMapsEmbedUrl({
-        originLat: tracking.lat,
-        originLng: tracking.lng,
-        destLat: mapDestination.lat,
-        destLng: mapDestination.lng,
-      })
-    : '';
+
+  if (mapOnly && isVolunteerEnRoute && !isArrivedOrReady && tracking) {
+    return (
+      <div className="h-full min-h-[420px] w-full max-w-full min-w-0 flex flex-col rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] overflow-hidden">
+        <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[#efe9de]/10 shrink-0 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <Broadcast
+              className={`w-4 h-4 shrink-0 ${isPickedUp ? 'text-[#4cc38a] animate-pulse' : 'text-[#4cc38a]'}`}
+              weight="regular"
+            />
+            <span className="text-xs font-medium text-[#4cc38a] truncate">
+              {isPickedUp
+                ? donation.deliveryPhase === 'to_pickup'
+                  ? copy.widgets.liveToPickup
+                  : donation.deliveryPhase === 'pickup_check'
+                  ? copy.widgets.atPickupAi
+                  : copy.widgets.liveToHub
+                : 'Volunteer accepted · awaiting pickup'}
+            </span>
+          </div>
+          {tracking?.lastUpdatedLabel && (
+            <span className="text-xs font-mono text-[#aaa398] shrink-0">
+              Updated {tracking.lastUpdatedLabel}
+            </span>
+          )}
+        </div>
+
+        <div className="relative flex-1 min-h-[320px] w-full max-w-full min-w-0 overflow-hidden bg-[#e8ece8]">
+          <iframe
+            key={`${stableOriginLat},${stableOriginLng}-${stableDestLat},${stableDestLng}`}
+            title={`Volunteer route to ${donation.hubName}`}
+            src={liveRouteMapUrl}
+            className="absolute inset-0 w-full h-full border-0"
+            loading="eager"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+          <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-[#1c1a18]/95 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                tracking.usingRealGps ? 'bg-[#4cc38a] animate-pulse' : 'bg-[#f0b35b]'
+              }`}
+            />
+            {tracking.usingRealGps ? 'Volunteer live location' : 'Estimated route · GPS not shared'}
+          </div>
+          <a
+            href={
+              tracking.usingRealGps && liveLocationMapsUrl
+                ? liveLocationMapsUrl
+                : hubDirectionsMapsUrl || '#'
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute bottom-3 right-3 z-10 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#1f1b16] shadow-lg"
+          >
+            Open in Google Maps
+          </a>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 p-3 text-center bg-[#262421] shrink-0">
+          <div>
+            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Distance left</p>
+            <p className="mt-0.5 text-sm font-semibold text-[#efe9de] tabular-nums">
+              {tracking.usingRealGps
+                ? `${tracking.distanceRemainingKm.toFixed(1)} km`
+                : `~${tracking.distanceRemainingKm.toFixed(1)} km`}
+            </p>
+          </div>
+          <div className="border-x border-[#efe9de]/10">
+            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Estimated arrival</p>
+            <p className="mt-0.5 text-sm font-semibold text-[#4cc38a] tabular-nums">
+              {tracking.etaMinutes <= 0 ? 'Arriving' : `${tracking.etaMinutes} min`}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Last update</p>
+            <p className="mt-0.5 text-sm font-semibold text-[#efe9de]">
+              {tracking.lastUpdatedLabel || 'Just now'}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-5 space-y-4">
+    <div className="rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-5 space-y-4 w-full max-w-full min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Broadcast
@@ -180,25 +278,34 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         )}
       </div>
 
-      {isVolunteerEnRoute && !isArrivedOrReady && tracking && (
-        <div className="overflow-hidden rounded-xl border border-[#efe9de]/15 bg-[#262421]">
-          <div className="relative h-[220px] sm:h-[280px] bg-[#e8ece8]">
+      {!hideMap && isVolunteerEnRoute && !isArrivedOrReady && tracking && (
+        <div className="overflow-hidden rounded-xl border border-[#efe9de]/15 bg-[#262421] w-full max-w-full min-w-0">
+          <div className="relative h-[280px] sm:h-[320px] w-full max-w-full min-w-0 overflow-hidden bg-[#e8ece8]">
             <iframe
+              key={`${stableOriginLat},${stableOriginLng}-${stableDestLat},${stableDestLng}`}
               title={`Volunteer route to ${donation.hubName}`}
               src={liveRouteMapUrl}
-              className="absolute inset-0 h-full w-full border-0"
-              loading="lazy"
+              className="absolute inset-0 w-full h-full border-0"
+              loading="eager"
               referrerPolicy="no-referrer-when-downgrade"
             />
-            <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-[#1c1a18]/95 px-3 py-2 text-xs font-semibold text-white shadow-lg">
-              <span className={`h-2 w-2 rounded-full ${tracking.usingRealGps ? 'bg-[#4cc38a] animate-pulse' : 'bg-[#f0b35b]'}`} />
+            <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-[#1c1a18]/95 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  tracking.usingRealGps ? 'bg-[#4cc38a] animate-pulse' : 'bg-[#f0b35b]'
+                }`}
+              />
               {tracking.usingRealGps ? 'Volunteer live location' : 'Estimated route · GPS not shared'}
             </div>
             <a
-              href={tracking.usingRealGps && liveLocationMapsUrl ? liveLocationMapsUrl : hubDirectionsMapsUrl || '#'}
+              href={
+                tracking.usingRealGps && liveLocationMapsUrl
+                  ? liveLocationMapsUrl
+                  : hubDirectionsMapsUrl || '#'
+              }
               target="_blank"
               rel="noopener noreferrer"
-              className="absolute bottom-3 right-3 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#1f1b16] shadow-lg"
+              className="absolute bottom-3 right-3 z-10 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#1f1b16] shadow-lg"
             >
               Open in Google Maps
             </a>
@@ -207,7 +314,9 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             <div>
               <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Distance left</p>
               <p className="mt-1 text-sm font-semibold text-[#efe9de] tabular-nums">
-                {tracking.usingRealGps ? `${tracking.distanceRemainingKm.toFixed(1)} km` : `~${tracking.distanceRemainingKm.toFixed(1)} km`}
+                {tracking.usingRealGps
+                  ? `${tracking.distanceRemainingKm.toFixed(1)} km`
+                  : `~${tracking.distanceRemainingKm.toFixed(1)} km`}
               </p>
             </div>
             <div className="border-x border-[#efe9de]/10">
@@ -218,7 +327,9 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Last update</p>
-              <p className="mt-1 text-sm font-semibold text-[#efe9de]">{tracking.lastUpdatedLabel || 'Just now'}</p>
+              <p className="mt-1 text-sm font-semibold text-[#efe9de]">
+                {tracking.lastUpdatedLabel || 'Just now'}
+              </p>
             </div>
           </div>
         </div>
