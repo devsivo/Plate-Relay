@@ -144,7 +144,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const safeUntilLabel = formatTimeOffsetFromNow(safety.minutesRemaining);
   // Keep AI narrative durations consistent with the deterministic remaining-time clock.
   const aiSummary = draft.aiAnalysis?.summary.replace(
-    /\\b\\d+\\s*minutes?\\b/gi,
+    /\b\d+\s*minutes?\b/gi,
     `${safety.minutesRemaining} minutes`
   );
 
