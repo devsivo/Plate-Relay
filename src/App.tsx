@@ -2858,8 +2858,8 @@ export function App() {
             <a
               href="/"
               onClick={(event) => { event.preventDefault(); handleReturnToRoleSelector(); }}
-              aria-label="Plate Relay home — return to role selection"
-              title="Go to Plate Relay home"
+              aria-label={ui.header.homeLinkLabel}
+              title={ui.header.homeLinkLabel}
               className="pr-site-header-home-link group inline-flex min-w-0 items-center gap-3 rounded-2xl text-left outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-[#17613d]/40 focus-visible:ring-offset-4"
             >
               <span className="shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
@@ -2873,13 +2873,13 @@ export function App() {
               </span>
             </a>
           </div>
-          <nav aria-label="Primary navigation" className="pr-site-header-nav order-3 flex w-full items-center justify-center gap-0.5 overflow-x-auto pb-1 lg:order-none lg:w-auto lg:gap-1 lg:pb-0">
+          <nav aria-label={ui.header.primaryNavigation} className="pr-site-header-nav order-3 flex w-full items-center justify-center gap-0.5 overflow-x-auto pb-1 lg:order-none lg:w-auto lg:gap-1 lg:pb-0">
             <button type="button" onClick={handleReturnToRoleSelector} aria-current={!selectedUserRole ? "page" : undefined} className={!selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-md" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><House size={16} weight="fill" aria-hidden="true" /> {ui.header.home}</button>
             <button type="button" onClick={() => selectedUserRole ? setActiveRole("leaderboard") : openHomeSection("leaderboard")} aria-current={activeRole === "leaderboard" && selectedUserRole ? "page" : undefined} className={activeRole === "leaderboard" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><Trophy size={16} aria-hidden="true" /> {ui.header.leaderboard}</button>
             <button type="button" onClick={() => selectedUserRole ? setActiveRole("community") : openHomeSection("community")} aria-current={activeRole === "community" && selectedUserRole ? "page" : undefined} className={activeRole === "community" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><ChartBar size={16} aria-hidden="true" /> {ui.header.impact}</button>
           </nav>
           <div className="pr-site-header-utilities ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button type="button" onClick={() => { if (!selectedUserRole) setSelectedUserRole("donor"); setActiveRole("community"); }} title="Points and streak rewards" className="hidden h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-[#f7f3e8] px-3 text-xs font-semibold text-[#315540] xl:inline-flex"><Flame size={15} weight="fill" className="text-[#b85b16]" aria-hidden="true" /><span>{workingState.streakDays}{ui.header.dayShort}</span><span className="text-[#a6a092]">·</span><span className="text-[#17613d]">{workingState.totalPoints} {ui.header.pts}</span></button>
+            <button type="button" onClick={() => { if (!selectedUserRole) setSelectedUserRole("donor"); setActiveRole("community"); }} title={ui.header.pointsAndStreakRewards} className="hidden h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-[#f7f3e8] px-3 text-xs font-semibold text-[#315540] xl:inline-flex"><Flame size={15} weight="fill" className="text-[#b85b16]" aria-hidden="true" /><span>{workingState.streakDays}{ui.header.dayShort}</span><span className="text-[#a6a092]">·</span><span className="text-[#17613d]">{workingState.totalPoints} {ui.header.pts}</span></button>
             <div ref={languageMenuRef} className="pr-site-header-language relative shrink-0">
               <button
                 type="button"
