@@ -94,6 +94,18 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       donation.portionsHandedOut >= donation.portionsConfirmed
   );
 
+  if (donation?.stage === 'cancelled_expired') {
+    return (
+      <div ref={screenRef} className="pr-role-screen pr-role-screen--hub mx-auto space-y-6">
+        <h1 className="text-3xl font-medium tracking-[-0.02em] text-[#1f1b16]">{copy.hubExtra.title}</h1>
+        <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-6 space-y-2">
+          <p className="text-lg font-semibold text-red-800">Food Expired</p>
+          <p className="text-sm text-red-800">{donation.title} expired at {donation.safeUntilLabel}. The delivery was automatically cancelled. No collection or handover should continue.</p>
+        </section>
+      </div>
+    );
+  }
+
   if (!donation || allMealsHandedOut) {
     return (
       <div ref={screenRef} className="pr-role-screen pr-role-screen--hub mx-auto space-y-6">
