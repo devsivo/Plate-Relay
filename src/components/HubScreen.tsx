@@ -734,7 +734,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       onClick={() => onConfirmCheckIn(checklist)}
                       className="pr-btn h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs sm:text-sm font-medium hover:bg-[#115530] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      {copy.hubExtra.confirmReadyBtn}
+                      {copy.hubExtra.confirmArrivalBtn}
                     </button>
                     <button
                       type="button"
