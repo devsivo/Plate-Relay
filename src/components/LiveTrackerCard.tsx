@@ -461,7 +461,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             <Crosshair className="w-3.5 h-3.5" weight="regular" />
             <span>{tracking?.usingRealGps ? 'Live GPS On' : 'Share Phone GPS'}</span>
           </button>
-          {gpsError && <p className="w-full text-[11px] text-[#f87171]">{gpsError}</p>}
+          {gpsError && <p className="w-full text-[11px] text-[#f87171]">{translate(gpsError)}</p>}
         </div>
       )}
     </div>
