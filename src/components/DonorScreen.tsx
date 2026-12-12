@@ -865,10 +865,24 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   </div>
                 </>
               )}
+
+              <div className="pt-3 mt-auto border-t border-[#1f1b16]/10 space-y-3">
+                <p className="text-xs text-[#5e554a]">
+                  {t.donor.okToShareUntil} <span className="font-mono font-medium">{safeUntilLabel}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={handleFormSubmit}
+                  disabled={analyzingAi}
+                  className="pr-btn w-full h-12 px-7 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
+                >
+                  {analyzingAi ? 'Checking photo…' : t.donor.postBtn}
+                </button>
+              </div>
             </section>
           </div>
 
-          {/* Safety Rules, Clock & Submit Bar (Full width below the 2-column steps) */}
+          {/* Safety Rules and Clock (full width below the two cards) */}
           {safetyReasons.length > 0 && (
             <div
               role="alert"
@@ -906,19 +920,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-            <p className="text-xs text-[#5e554a]">
-              {t.donor.okToShareUntil} <span className="font-mono font-medium">{safeUntilLabel}</span>
-            </p>
-            <button
-              type="button"
-              onClick={handleFormSubmit}
-              disabled={analyzingAi}
-              className="pr-btn h-12 px-7 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
-            >
-              {analyzingAi ? 'Checking photo…' : t.donor.postBtn}
-            </button>
-          </div>
+
         </>
       )}
     </div>
