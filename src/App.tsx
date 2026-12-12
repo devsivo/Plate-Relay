@@ -1083,8 +1083,8 @@ export function App() {
       return;
     }
 
-    const hubCoords = getHubCoordinates(activeDonation.hubName);
-    const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
+    const hubCoords = getDonationHubCoordinates(activeDonation);
+    const pickupCoords = getDonationPickupCoordinates(activeDonation);
     const isToPickup = activeDonation.deliveryPhase === 'to_pickup';
     const targetCoords = isToPickup ? pickupCoords : hubCoords;
     const targetName = isToPickup ? activeDonation.donorName : activeDonation.hubName;
@@ -1809,8 +1809,8 @@ export function App() {
     const canStartTrackerNow = Boolean(
       activeDonation.volunteerAccepted && activeDonation.stage === 'offered_to_volunteer'
     );
-    const hubCoords = getHubCoordinates(activeDonation.hubName);
-    const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
+    const hubCoords = getDonationHubCoordinates(activeDonation);
+    const pickupCoords = getDonationPickupCoordinates(activeDonation);
     const startLat = userLocation.lat ?? (pickupCoords.lat - 0.006);
     const startLng = userLocation.lng ?? (pickupCoords.lng - 0.005);
 
@@ -1894,8 +1894,8 @@ export function App() {
       workingState.volunteers.find((v) => v.userId === currentUser.id) ||
       workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
     const vol = myVol;
-    const hubCoords = getHubCoordinates(activeDonation.hubName);
-    const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
+    const hubCoords = getDonationHubCoordinates(activeDonation);
+    const pickupCoords = getDonationPickupCoordinates(activeDonation);
     const startLat = pickupCoords.lat - 0.006;
     const startLng = pickupCoords.lng - 0.005;
     const hubReady = activeDonation.hubAccepted === true;
@@ -1950,7 +1950,7 @@ export function App() {
     if (!activeDonation) return;
     const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
-    const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
+    const pickupCoords = getDonationPickupCoordinates(activeDonation);
     updateActiveDonation((d) => ({
       ...d,
       deliveryPhase: 'pickup_check',
@@ -1994,8 +1994,8 @@ export function App() {
     }
     const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
-    const hubCoords = getHubCoordinates(activeDonation.hubName);
-    const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
+    const hubCoords = getDonationHubCoordinates(activeDonation);
+    const pickupCoords = getDonationPickupCoordinates(activeDonation);
     updateActiveDonation((d) => ({
       ...d,
       // Pressing Start Drive confirms the volunteer has physically collected the food.
@@ -2134,7 +2134,7 @@ export function App() {
       workingState.volunteers.find((v) => v.userId === currentUser.id) ||
       workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId) ||
       workingState.volunteers[0];
-    const hubCoords = getHubCoordinates(activeDonation.hubName);
+    const hubCoords = getDonationHubCoordinates(activeDonation);
     const destCoords = {
       lat:
         activeDonation.outsiderDeliveryLat ??
@@ -2339,7 +2339,7 @@ export function App() {
     if (!activeDonation || !activeDonation.donorHandedOver || !activeDonation.volunteerPickedUp) return;
     const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
-    const hubCoords = getHubCoordinates(activeDonation.hubName);
+    const hubCoords = getDonationHubCoordinates(activeDonation);
     const updatedDonations = workingState.donations.map((d) =>
       d.id === activeDonation.id
         ? {
