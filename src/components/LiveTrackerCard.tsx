@@ -236,7 +236,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           <div>
             <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Last update')}</p>
             <p className="mt-0.5 text-sm font-semibold text-[#efe9de]">
-              {tracking.lastUpdatedLabel || translate('Just now')}
+              {translate(tracking.lastUpdatedLabel || 'Just now')}
             </p>
           </div>
         </div>
@@ -281,7 +281,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           <div className="pr-live-tracker-map__viewport relative h-[220px] sm:h-[280px] bg-[#e8ece8]">
             <iframe
               key={`${stableOriginLat},${stableOriginLng}-${stableDestLat},${stableDestLng}`}
-              title={`Volunteer route to ${donation.hubName}`}
+              title={translate(`Volunteer route to ${donation.hubName}`)}
               src={liveRouteMapUrl}
               className="absolute inset-0 w-full h-full border-0"
               loading="eager"
