@@ -5537,3 +5537,24 @@ body:has(.pr-app-root) {
     overflow: visible !important;
   }
 }
+
+
+/* Final row placement correction for the explicit Streaks dashboard. */
+@media (min-width: 768px) {
+  .pr-app-root--workspace > #main-content:has(.pr-community-screen--streaks) {
+    flex-direction: column !important;
+  }
+  .pr-community-screen--streaks {
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+  }
+  .pr-community-screen--streaks > .pr-community-summary {
+    grid-row: 2 / 4 !important;
+  }
+  .pr-community-screen--streaks > .pr-community-tabs {
+    grid-row: 2 !important;
+  }
+  .pr-community-screen--streaks > .pr-community-streak-content {
+    grid-row: 3 !important;
+    margin: 0 !important;
+  }
+}
