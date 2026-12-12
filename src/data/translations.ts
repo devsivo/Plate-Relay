@@ -187,6 +187,7 @@ export interface UiCopyPack {
     orPickSample: string;
     checkingPhoto: string;
     aiResultOk: string;
+    aiResultNeedsCheck: string;
     aiResultBlocked: string;
     aiSafetyDisclaimer: string;
     step2Title: string;
@@ -846,6 +847,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       orPickSample: 'Or tap a quick example photo:',
       checkingPhoto: 'Checking food photo with AI…',
       aiResultOk: 'No obvious visual issue detected — not a safety clearance',
+      aiResultNeedsCheck: 'Needs an in-person food-safety review before sharing',
       aiResultBlocked: 'Visual warning: do not share without an in-person review',
       aiSafetyDisclaimer: 'A photo cannot establish food safety. Verify preparation time, storage temperature and handling, and have the Hub Steward inspect the food.',
       step2Title: 'Check food details',
@@ -1319,6 +1321,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       orPickSample: 'නැතිනම් උදාහරණ ඡායාරූපයක් තෝරන්න:',
       checkingPhoto: 'AI මගින් ආහාර ඡායාරූපය පරීක්ෂා කරමින්…',
       aiResultOk: 'ඡායාරූපයේ පැහැදිලි දෘශ්‍ය ගැටලුවක් නොපෙනේ — මෙය ආරක්ෂිත බව තහවුරු කිරීමක් නොවේ',
+      aiResultNeedsCheck: 'බෙදාගැනීමට පෙර ආහාරය සජීවීව පරීක්ෂා කළ යුතුය',
       aiResultBlocked: 'දෘශ්‍ය අනතුරු ඇඟවීමක්: සජීවී පරීක්ෂාවකින් තොරව බෙදා නොගන්න',
       aiSafetyDisclaimer: 'ඡායාරූපයකින් ආහාරයේ ආරක්ෂාව තහවුරු කළ නොහැක. සකස් කළ වේලාව, ගබඩා උෂ්ණත්වය සහ හැසිරවීම පරීක්ෂා කර මධ්‍යස්ථාන භාරකරු ලවා ආහාරය පරීක්ෂා කරවන්න.',
       step2Title: 'ආහාර විස්තර පරීක්ෂා කරන්න',
@@ -1792,6 +1795,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       orPickSample: 'அல்லது ஒரு மாதிரிப் படத்தைத் தட்டவும்:',
       checkingPhoto: 'AI மூலம் உணவுப் படம் சோதிக்கப்படுகிறது…',
       aiResultOk: 'படத்தில் வெளிப்படையான காட்சி குறைபாடு தெரியவில்லை — இது பாதுகாப்புச் சான்று அல்ல',
+      aiResultNeedsCheck: 'பகிர்வதற்கு முன் உணவை நேரில் பரிசோதிக்க வேண்டும்',
       aiResultBlocked: 'காட்சி எச்சரிக்கை: நேரடி ஆய்வின்றி பகிர வேண்டாம்',
       aiSafetyDisclaimer: 'ஒரு புகைப்படம் உணவின் பாதுகாப்பை உறுதிப்படுத்த முடியாது. தயாரிப்பு நேரம், சேமிப்பு வெப்பநிலை மற்றும் கையாளுதலைச் சரிபார்த்து, மையப் பொறுப்பாளர் நேரில் பரிசோதிக்க வேண்டும்.',
       step2Title: 'உணவு விவரங்களைச் சரிபார்க்கவும்',
