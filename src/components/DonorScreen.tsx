@@ -100,6 +100,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [aiError, setAiError] = useState<string | null>(null);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [expiredNoticeDismissed, setExpiredNoticeDismissed] = useState(false);
+  const [isNewPostMode, setIsNewPostMode] = useState(false);
   const [portionsInput, setPortionsInput] = useState<string>(String(draft.portions ?? 1));
 
   useEffect(() => {
@@ -108,6 +109,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
   useEffect(() => {
     setExpiredNoticeDismissed(false);
+    setIsNewPostMode(false);
   }, [activeDonation?.id]);
 
   const safeDietaryTags: DietaryTag[] = Array.isArray(draft.dietaryTags)
@@ -266,6 +268,18 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     onSubmitPost();
   };
 
+  const handleStartAnotherFood = () => {
+    aiRequestIdRef.current += 1;
+    setIsNewPostMode(true);
+    setExpiredNoticeDismissed(true);
+    setValidationMsg(null);
+    setPhotoError(null);
+    setAiError(null);
+    setAnalyzingAi(false);
+    setShowMoreDetails(false);
+    onStartNewPost();
+  };
+
   const isDelivered = Boolean(
     activeDonation &&
       (activeDonation.stage === 'arrived_at_hub' ||
@@ -278,7 +292,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         (Number.isFinite(activeDonation.safeUntilMs) && Date.now() >= activeDonation.safeUntilMs))
   );
   const showTracker = Boolean(
-    activeDonation &&
+    !isNewPostMode &&
+      activeDonation &&
       !isExpired &&
       activeDonation.stage !== 'blocked_unsafe' &&
       !isDelivered
@@ -316,7 +331,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         {showTracker ? (
           <button
             type="button"
-            onClick={onStartNewPost}
+            onClick={handleStartAnotherFood}
             className="pr-btn h-9 inline-flex items-center gap-2 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs sm:text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
           >
             <span>{copy.donorExtra.shareAnotherBtn}</span>
@@ -336,7 +351,33 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
       </div>
 
-      {isExpired && activeDonation && !expiredNoticeDismissed && (
+      {(isExpired || isDelivered) && activeDonation && !isNewPostMode ? (
+        <section
+          role={isExpired ? 'alert' : 'status'}
+          className={`rounded-2xl border px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isExpired ? 'border-red-300 bg-red-50 text-red-800' : 'border-[#15693b]/25 bg-[#15693b]/8 text-[#15693b]'}`}
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" weight="fill" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">{isExpired ? translate('Food Expired') : translate('Delivery successful')}</p>
+              <p className="text-xs mt-1">
+                {isExpired
+                  ? `${activeDonation.title} expired at ${activeDonation.safeUntilLabel}. ${translate('The delivery has been automatically cancelled.')}`
+                  : `${activeDonation.title} ${copy.donorExtra.deliveredPrefix} ${activeDonation.hubName}${copy.donorExtra.deliveredSuffix}`}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleStartAnotherFood}
+            className="pr-btn h-10 px-4 rounded-xl bg-[#15693b] text-white text-sm font-semibold hover:bg-[#115430] shrink-0"
+          >
+            {copy.donorExtra.shareAnotherBtn}
+          </button>
+        </section>
+      ) : (
+        <>
+      {isExpired && activeDonation && !expiredNoticeDismissed && !isNewPostMode && (
         <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-3 space-y-1">
           <p className="text-sm font-semibold text-red-800">{translate('Food Expired')}</p>
           <p className="text-xs text-red-800">
@@ -445,7 +486,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         </div>
       ) : (
         <>
-          {isDelivered && activeDonation && (
+          {!isNewPostMode && isDelivered && activeDonation && (
             <div
               role="status"
               className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#15693b]/8 px-5 py-3.5 flex items-center gap-3 text-sm text-[#15693b]"
@@ -935,6 +976,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               )}
             </section>
           </div>
+        </>
+      )}
         </>
       )}
     </div>
