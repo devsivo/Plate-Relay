@@ -5654,3 +5654,48 @@ body:has(.pr-app-root) {
 .pr-leaderboard-screen .pr-leaderboard-list-scroll > .pr-card span {
   white-space: nowrap !important;
 }
+
+/* Keep the shared navbar controls the same size on the home and role screens.
+   Route changes must not make navigation buttons grow or wrap. */
+.pr-site-header-nav {
+  flex-wrap: nowrap !important;
+  min-width: 0 !important;
+}
+
+.pr-site-header-nav > button {
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+@media (min-width: 768px) {
+  .pr-site-header-nav > button {
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .pr-site-header-nav {
+    display: flex !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+  }
+
+  .pr-site-header-nav > button {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    min-height: 35px !important;
+    height: 35px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+  }
+}
