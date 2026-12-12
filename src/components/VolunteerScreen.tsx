@@ -426,7 +426,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   ? 'Outsider Home Delivery Completed'
                   : outsiderStatus === 'picked_up'
                   ? 'Driving Hub → Outsider Drop-off'
-                  : 'Optional Home Delivery · Hub → Outsider'}
+                  : translate('Optional Home Delivery · Hub → Outsider')}
               </span>
             </div>
             <span className="text-xs font-mono text-[#aaa398]">
@@ -495,7 +495,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
                 <div className="rounded-xl overflow-hidden border border-[#1f1b16]/15 bg-[#efe9df]">
                   <iframe
-                    title="Google Maps route from Hub to Outsider"
+                    title={translate('Google Maps route from Hub to Outsider')}
                     src={outsiderMapEmbedUrl}
                     className="w-full h-56 border-0"
                     loading="lazy"
@@ -511,7 +511,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
                   >
                     <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
-                    <span>Open Google Maps ({donation.hubName} → Outsider)</span>
+                    <span>{translate('Open Google Maps')} ({donation.hubName} → {translate('Outsider')})</span>
                     <ArrowSquareOut className="w-4 h-4" weight="regular" aria-hidden="true" />
                   </a>
 
@@ -582,7 +582,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     ? 'Live · Going to pickup point'
                     : activePhase === 'pickup_check'
                     ? 'Step 2 · Pickup & Safety Verification'
-                    : 'Step 3 · Driving to Hub Drop-off'}
+                    : translate('Step 3 · Driving to Hub Drop-off')}
                 </p>
                 <p className="text-xs text-white/75 truncate mt-0.5">
                   {donation.portionsPosted} meals · {donation.title}
@@ -735,7 +735,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                     <div>
                       <span className="text-[#5e554a] block">{translate('Meals')}</span>
-                      <strong className="text-sm text-[#1f1b16]">{donation.portionsPosted} portions</strong>
+                      <strong className="text-sm text-[#1f1b16]">{donation.portionsPosted} {translate('portions')}</strong>
                     </div>
                     <div>
                       <span className="text-[#5e554a] block">{translate('Estimated route')}</span>
