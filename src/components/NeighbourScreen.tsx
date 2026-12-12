@@ -59,7 +59,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onRequestOutsiderDelivery,
   onPassItOn,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const focusAfterReservation = useRef<string | null>(null);
   const [showDietFilter, setShowDietFilter] = useState(false);
@@ -106,7 +106,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       <div ref={screenRef} className="pr-role-screen pr-role-screen--receiver mx-auto space-y-6">
         <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">{copy.neighbourExtra.title}</h1>
         <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-6 space-y-2">
-          <p className="text-lg font-semibold text-red-800">Food Expired</p>
+          <p className="text-lg font-semibold text-red-800">{translate('Food Expired')}</p>
           <p className="text-sm text-red-800">{donation.title} expired at {donation.safeUntilLabel}. This delivery has been automatically cancelled and is no longer available for collection.</p>
         </section>
       </div>
@@ -341,7 +341,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           ) : (
             <div role="status" className="rounded-xl border border-[#15693b]/25 bg-[#15693b]/10 p-3 text-xs font-medium text-[#15693b] flex items-center gap-2">
               <CheckCircle className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
-              <span>Your meals have been delivered to your doorstep!</span>
+              <span>{translate('Your meals have been delivered to your doorstep!')}</span>
             </div>
           )}
         </div>
@@ -479,7 +479,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         </div>
       ) : isUnavailable ? (
         <div className="rounded-2xl border border-[#b45309]/20 bg-[#fffbeb] p-6 text-sm text-[#78350f] space-y-1">
-          <p className="font-medium">No meal available right now</p>
+          <p className="font-medium">{translate('No meal available right now')}</p>
           <p className="text-xs">
             {donation.clockState === 'RED'
               ? 'The Safe-Until Clock finished, so pickup codes are closed.'
