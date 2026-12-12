@@ -38,7 +38,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onAuthSuccess,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const [tab, setTab] = useState<'guest' | 'signup' | 'signin'>('signup');
   const [guestNameInput, setGuestNameInput] = useState(currentUser.displayName);
   const [displayName, setDisplayName] = useState('');
@@ -304,7 +304,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     type="text"
                     value={guestNameInput}
                     onChange={(e) => setGuestNameInput(e.target.value)}
-                    placeholder="e.g. Guest #4821 or Kavi"
+                    placeholder={translate("e.g. Guest #4821 or Kavi")}
                     className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
                   />
                 </div>
@@ -338,10 +338,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onChange={(e) => setVehicle(e.target.value as VolunteerCandidate['vehicle'])}
                       className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
                     >
-                      <option value="Scooter">Scooter</option>
-                      <option value="Bicycle">Bicycle</option>
-                      <option value="Car">Car</option>
-                      <option value="Walking">Walking</option>
+                      <option value="Scooter">{translate('Scooter')}</option>
+                      <option value="Bicycle">{translate('Bicycle')}</option>
+                      <option value="Car">{translate('Car')}</option>
+                      <option value="Walking">{translate('Walking')}</option>
                     </select>
                   </div>
                 </div>
@@ -355,7 +355,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     type="text"
                     value={kitchenName}
                     onChange={(e) => setKitchenName(e.target.value)}
-                    placeholder="e.g. Green Spoon Kitchen"
+                    placeholder={translate("e.g. Green Spoon Kitchen")}
                     className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
                   />
                 </div>
@@ -406,7 +406,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="e.g. Amara Silva"
+                    placeholder={translate("e.g. Amara Silva")}
                     className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
                   />
                 </div>
@@ -421,7 +421,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="e.g. amara@example.com or 0771234567"
+                    placeholder={translate("e.g. amara@example.com or 0771234567")}
                     className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
                   />
                 </div>
@@ -470,7 +470,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       type="text"
                       value={kitchenName}
                       onChange={(e) => setKitchenName(e.target.value)}
-                      placeholder="e.g. Cinnamon Café"
+                      placeholder={translate("e.g. Cinnamon Café")}
                       className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
                     />
                   </div>
@@ -523,7 +523,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="amara@example.com / 0771234567"
+                    placeholder={translate("amara@example.com / 0771234567")}
                     className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
                   />
                 </div>
@@ -603,10 +603,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onChange={(e) => setVehicle(e.target.value as VolunteerCandidate['vehicle'])}
                   className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs"
                 >
-                  <option value="Scooter">Scooter</option>
-                  <option value="Bicycle">Bicycle</option>
-                  <option value="Car">Car</option>
-                  <option value="Walking">Walking</option>
+                  <option value="Scooter">{translate('Scooter')}</option>
+                  <option value="Bicycle">{translate('Bicycle')}</option>
+                  <option value="Car">{translate('Car')}</option>
+                  <option value="Walking">{translate('Walking')}</option>
                 </select>
               </div>
             </div>
@@ -699,7 +699,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <span className="inline-flex items-center gap-1">
                     {prof.displayName}
                     <span className="text-[9px] font-mono uppercase px-1 py-0.5 rounded bg-[#efe9df] text-[#5e554a]">
-                      {prof.isGuest ? 'Guest' : 'Member'}
+                      {prof.isGuest ? translate('Guest') : translate('Member')}
                     </span>
                   </span>
                 </button>
