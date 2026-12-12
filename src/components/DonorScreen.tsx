@@ -587,6 +587,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                       <span>
                         {draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
                           ? copy.donorExtra.aiResultBlocked
+                          : draft.aiAnalysis.qualityGrade === 'Needs Check'
+                          ? copy.donorExtra.aiResultNeedsCheck
                           : copy.donorExtra.aiResultOk}
                       </span>
                     </span>
