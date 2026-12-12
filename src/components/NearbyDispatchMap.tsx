@@ -16,13 +16,20 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   donationTitle,
 }) => {
   const isHubMode = mode === 'hubs';
-  const nearbyHubs = COLOMBO_HUB_AREAS
-    .map((hub) => ({
-      ...hub,
-      distanceMeters: haversineMeters(anchor.lat, anchor.lng, hub.lat, hub.lng),
-    }))
-    .sort((a, b) => a.distanceMeters - b.distanceMeters)
-    .slice(0, 5);
+  const mockMarkers = isHubMode
+    ? [
+        { label: 'Hub 1', left: '22%', top: '28%' },
+        { label: 'Hub 2', left: '69%', top: '22%' },
+        { label: 'Hub 3', left: '54%', top: '61%' },
+        { label: 'Hub 4', left: '82%', top: '72%' },
+        { label: 'Hub 5', left: '31%', top: '78%' },
+      ]
+    : [
+        { label: 'Volunteer 1', left: '24%', top: '30%' },
+        { label: 'Volunteer 2', left: '70%', top: '24%' },
+        { label: 'Volunteer 3', left: '53%', top: '64%' },
+        { label: 'Volunteer 4', left: '81%', top: '73%' },
+      ];
   const mapUrl = `https://maps.google.com/maps?q=${anchor.lat},${anchor.lng}&z=14&output=embed`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${anchor.lat},${anchor.lng}`;
 
@@ -38,7 +45,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-[#e7f2e4] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#15693b]">
-          Live map
+          Mock locations
         </span>
       </div>
 
@@ -59,52 +66,25 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
         </a>
       </div>
 
-      {isHubMode ? (
-        <div className="pr-nearby-dispatch-map__list space-y-1 p-3">
-          {nearbyHubs.map((hub) => {
-            const distanceKm = (hub.distanceMeters / 1000).toFixed(1);
-            const hubMapUrl = `https://www.google.com/maps/search/?api=1&query=${hub.lat},${hub.lng}`;
-            return (
-              <a
-                key={hub.hubName}
-                href={hubMapUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[#f3f0e9]"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e7f2e4] text-[#15693b]">
-                  <MapPin size={17} weight="fill" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-[#1f1b16]">{hub.hubName}</span>
-                  <span className="block truncate text-xs text-[#746b60]">{hub.area}</span>
-                </span>
-                <span className="shrink-0 text-right">
-                  <span className="block text-xs font-semibold tabular-nums text-[#1f1b16]">{distanceKm} km</span>
-                  <span className="mt-0.5 block text-[11px] text-[#15693b]">View location ↗</span>
-                </span>
-              </a>
-            );
-          })}
+        <div className="pointer-events-none absolute inset-0" aria-label={isHubMode ? 'Mock nearby hub markers' : 'Mock nearby volunteer markers'}>
+          {mockMarkers.map((marker, index) => (
+            <div
+              key={marker.label}
+              className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+              style={{ left: marker.left, top: marker.top }}
+            >
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-white shadow-lg ${isHubMode ? 'bg-[#16834a]' : 'bg-[#315b9a]'}`}>
+                {isHubMode ? <MapPin size={16} weight="fill" className="text-white" /> : <Users size={16} weight="fill" className="text-white" />}
+              </span>
+              <span className="rounded-md bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold text-[#1f1b16] shadow">{marker.label}</span>
+            </div>
+          ))}
         </div>
-      ) : (
-        <div className="flex items-start gap-3 p-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9edf4] text-[#26374d]">
-            <Users size={17} weight="fill" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#1f1b16]">Waiting for volunteer location</p>
-            <p className="mt-1 text-xs leading-relaxed text-[#746b60]">
-              Volunteer pins will appear here when volunteers share their live GPS location. No sample or guessed positions are shown.
-            </p>
-          </div>
-        </div>
-      )}
 
       <p className="border-t border-[#1f1b16]/10 bg-[#f6f3ec] px-4 py-2.5 text-[10px] leading-relaxed text-[#746b60]">
         {isHubMode
-          ? 'Hub pins and distances use the saved coordinates for each listed hub. Select a hub to open its exact map location.'
-          : 'The map is centred on the delivery area. Volunteer positions are shown only when real GPS coordinates are available.'}
+          ? 'Illustrative hub markers only. These sample positions are for layout preview and do not represent live hub locations.'
+          : 'Illustrative volunteer markers only. These sample positions are for layout preview and do not represent real volunteer locations.'}
       </p>
     </section>
   );
