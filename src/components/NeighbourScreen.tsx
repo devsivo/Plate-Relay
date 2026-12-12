@@ -107,7 +107,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">{copy.neighbourExtra.title}</h1>
         <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-6 space-y-2">
           <p className="text-lg font-semibold text-red-800">{translate('Food Expired')}</p>
-          <p className="text-sm text-red-800">{donation.title} expired at {donation.safeUntilLabel}. This delivery has been automatically cancelled and is no longer available for collection.</p>
+          <p className="text-sm text-red-800">{donation.title} {translate('Food expired at')} {donation.safeUntilLabel}. {translate('This delivery has been automatically cancelled and is no longer available for collection.')}</p>
         </section>
       </div>
     );
