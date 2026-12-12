@@ -426,6 +426,12 @@ export function App() {
   });
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
+  // Network state is separate from GPS state: offline actions remain on-device
+  // and are synchronized when connectivity returns.
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
+
   // Location state
   const [userLocation, setUserLocation] = useState<ResolvedLocation>(
     () => loadSavedLocation() || DEFAULT_LOCATION
@@ -516,6 +522,22 @@ export function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     mainRef.current?.focus({ preventScroll: true });
   }, [selectedUserRole, activeRole]);
+
+  // React to real connectivity changes. Force a fresh sync attempt on reconnect.
+  useEffect(() => {
+    const handleOnline = () => {
+      lastRemoteSigRef.current = '';
+      setIsOnline(true);
+    };
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    setIsOnline(navigator.onLine);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // Live clock ticker every 15s
   useEffect(() => {
@@ -717,6 +739,7 @@ export function App() {
     };
 
     const syncWithServer = async () => {
+      if (!navigator.onLine) return;
       const snapshot = await fetchServerRelayState();
       networkHydratedRef.current = true;
       if (!snapshot) return;
@@ -739,13 +762,13 @@ export function App() {
 
     const unsub = subscribeSharedNetwork(applyIncomingNetwork);
     void syncWithServer();
-    const poll = window.setInterval(() => void syncWithServer(), 2000);
+    const poll = window.setInterval(() => void syncWithServer(), 15000);
 
     return () => {
       unsub();
       window.clearInterval(poll);
     };
-  }, [currentUser, userLocation.areaLabel]);
+  }, [currentUser, userLocation.areaLabel, isOnline]);
 
   const handleAuthSuccess = (nextUser: UserAccount, message: string) => {
     const areaShort =
@@ -2900,6 +2923,15 @@ export function App() {
       } ${languageTransitioning ? 'pr-language-transition' : ''}`}
     >
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{statusAnnouncement}</div>
+      {!isOnline && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mx-auto mt-2 w-[calc(100%-24px)] max-w-[1380px] rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs sm:text-sm text-amber-900"
+        >
+          <strong>You're offline.</strong> Changes are saved on this device. Live updates, cloud sync and AI photo checks will resume when the connection returns.
+        </div>
+      )}
 
       {/* Shared Plate Relay navigation — one header across landing and workspaces */}
       <header className="pr-site-header sticky top-0 z-40 mx-auto mt-3 w-[calc(100%-24px)] max-w-[1380px] rounded-[26px] border border-white/85 bg-[#fffdf6]/90 shadow-[0_10px_32px_-20px_rgba(52,65,42,.34)] backdrop-blur-xl no-print">
