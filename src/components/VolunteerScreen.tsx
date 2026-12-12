@@ -344,9 +344,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="add-vol-eta" className="block text-xs font-medium text-[#5e554a] mb-1">
-              Minutes away
-            </label>
+            <label htmlFor="add-vol-eta" className="block text-xs font-medium text-[#5e554a] mb-1">{translate('Minutes away')}</label>
             <input
               id="add-vol-eta"
               type="number"
@@ -722,9 +720,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     </div>
 
                     <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#123f2d]">
-                        Destination hub
-                      </p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#123f2d]">{translate('Destination hub')}</p>
                       <p className="mt-1 text-sm font-semibold text-[#1f1b16] truncate">
                         {donation.hubName}
                       </p>
@@ -906,9 +902,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       {isBlocked && (
         <div className="w-full rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-[#7f1d1d] space-y-1">
           <p className="text-sm font-medium flex items-center gap-2">
-            <ShieldWarning className="w-4 h-4 text-[#dc2626]" weight="regular" />
-            Food stopped by safety check
-          </p>
+            <ShieldWarning className="w-4 h-4 text-[#dc2626]" weight="regular" />{translate('Food stopped by safety check')}</p>
           <p className="text-sm">{translate('This food was not safe to share, so no trip is needed.')}</p>
         </div>
       )}
@@ -916,9 +910,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       {isEscalated && (
         <div className="w-full rounded-2xl border border-[#b45309]/20 bg-[#fffbeb] p-6 text-[#78350f] space-y-3">
           <p className="text-sm font-medium flex items-center gap-2">
-            <ShieldWarning className="w-4 h-4 text-[#b45309]" weight="regular" />
-            Sent directly to Hub Helper
-          </p>
+            <ShieldWarning className="w-4 h-4 text-[#b45309]" weight="regular" />{translate('Sent directly to Hub Helper')}</p>
           <p className="text-sm leading-relaxed">
             Everyone was busy right now — no worries!{' '}
             <span className="font-medium">{donation.hubName}</span> {translate('will pick it up directly.')}
@@ -950,9 +942,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               rel="noopener noreferrer"
               className="absolute bottom-3.5 right-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#174a34] shadow-md hover:bg-[#f7f8f9]"
             >
-              <NavigationArrow className="h-4 w-4" weight="fill" />
-              Open directions
-              <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
+              <NavigationArrow className="h-4 w-4" weight="fill" />{translate('Open directions')}<ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
             </a>
           </div>
 
@@ -1017,9 +1007,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
                 <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full flex flex-col justify-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e554a]">
-                    Portion allocation
-                  </p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e554a]">{translate('Portion allocation')}</p>
                   <div className="mt-2.5 flex items-center justify-between gap-2 text-sm">
                     <span className="text-[#5e554a]">{translate('For hub')}</span>
                     <strong className="text-[#1f1b16]">{donation.hubOwnPortions ?? 0} meals</strong>
@@ -1031,9 +1019,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 </div>
 
                 <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full flex flex-col justify-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e554a]">
-                    Food requirements
-                  </p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e554a]">{translate('Food requirements')}</p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {donation.dietaryTags.length > 0 ? (
                       donation.dietaryTags.map((tag) => (
