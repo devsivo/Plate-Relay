@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Clock,
   CheckCircle,
@@ -10,12 +10,13 @@ import {
   BellRinging,
   NavigationArrow,
   ArrowSquareOut,
+  MapPin,
+  Crosshair,
 } from '@phosphor-icons/react';
 import type { RelayDonation, SurplusForecast, VolunteerCandidate } from '../types';
 import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
-import { UberMapDriveCard } from './UberMapDriveCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
 import {
   buildGoogleMapsDirectionsUrl,
@@ -88,6 +89,18 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const [volVehicle, setVolVehicle] = useState<VolunteerCandidate['vehicle']>('Scooter');
   const [volEta, setVolEta] = useState(10);
   const [volBadge, setVolBadge] = useState(true);
+  const [sealedChecked, setSealedChecked] = useState<boolean>(
+    Boolean(donation?.pickupChecklist.containerSealed)
+  );
+  const [freshChecked, setFreshChecked] = useState<boolean>(
+    Boolean(donation?.pickupChecklist.looksSmellsNormal)
+  );
+
+  useEffect(() => {
+    if (!donation) return;
+    setSealedChecked(Boolean(donation.pickupChecklist.containerSealed));
+    setFreshChecked(Boolean(donation.pickupChecklist.looksSmellsNormal));
+  }, [donation?.id]);
 
   const handleCreateVolunteer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,15 +119,15 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
   if (!donation) {
     return (
-      <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer mx-auto space-y-6">
+      <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-4">
         <div>
           <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {copy.volunteerExtra.title}
           </h1>
-          <p className="text-sm text-[#5e554a] mt-1.5">{copy.volunteerExtra.subtitle}</p>
+          <p className="text-sm text-[#5e554a] mt-1">{copy.volunteerExtra.subtitle}</p>
         </div>
 
-        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-4">
+        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-3">
           <p className="text-base font-medium text-[#1f1b16]">{copy.volunteerExtra.emptyTitle}</p>
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
             {copy.volunteerExtra.emptyBody}
@@ -125,12 +138,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   }
 
   const assignedVolunteer = volunteers.find((v) => v.id === donation.assignedVolunteerId) || null;
-  const withinSafeTimeWindow =
-    donation.clockState !== 'RED' && Date.now() < donation.safeUntilMs;
-  const allThreeChecked =
-    donation.pickupChecklist.containerSealed &&
-    donation.pickupChecklist.looksSmellsNormal &&
-    withinSafeTimeWindow;
+  const withinSafeTimeWindow = donation.clockState !== 'RED';
+  const allThreeChecked = sealedChecked && freshChecked && withinSafeTimeWindow;
 
   const canAcceptLeg = allThreeChecked;
 
@@ -192,6 +201,28 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     destLat: hubPointCoords.lat,
     destLng: hubPointCoords.lng,
   });
+
+  const activePhase = donation.deliveryPhase || 'to_pickup';
+  const isGoingToHub = activePhase === 'to_dropoff';
+  const activeOriginCoords = isGoingToHub
+    ? pickupPointCoords
+    : donation.volunteerTracking?.lat && donation.volunteerTracking?.lng
+    ? { lat: donation.volunteerTracking.lat, lng: donation.volunteerTracking.lng }
+    : hubPointCoords;
+  const activeDestCoords = isGoingToHub ? hubPointCoords : pickupPointCoords;
+  const activeDriveMapEmbedUrl = buildGoogleMapsEmbedUrl({
+    originLat: activeOriginCoords.lat,
+    originLng: activeOriginCoords.lng,
+    destLat: activeDestCoords.lat,
+    destLng: activeDestCoords.lng,
+  });
+  const activeDriveDirectionsUrl = buildGoogleMapsDirectionsUrl({
+    originLat: activeOriginCoords.lat,
+    originLng: activeOriginCoords.lng,
+    destLat: activeDestCoords.lat,
+    destLng: activeDestCoords.lng,
+  });
+
   const outsiderHubCoords = getHubCoordinates(donation.hubName);
   const outsiderDestFallback = getPickupCoordinates('outsider-home', donation.hubName);
   const outsiderDestLat = donation.outsiderDeliveryLat ?? outsiderDestFallback.lat;
@@ -209,14 +240,33 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     destLng: outsiderDestLng,
   });
 
+  const showOfferSplitCard =
+    isPlaceAccessible &&
+    !donation.volunteerAccepted &&
+    !isBlocked &&
+    !isEscalated &&
+    !isSearching &&
+    !isAtOrPastHub &&
+    !isAwaitingReceiver &&
+    !acceptedByOtherVolunteer;
+
+  const showActiveDriveSplitCard =
+    isPickedUp &&
+    !isExpired &&
+    !acceptedByOtherVolunteer &&
+    !isAtOrPastHub;
+
   return (
-    <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer mx-auto space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div
+      ref={screenRef}
+      className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-2"
+    >
+      <div className="pr-volunteer-top-row w-full flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+          <h1 className="text-2xl lg:text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {copy.volunteerExtra.title}
           </h1>
-          <p className="text-sm text-[#5e554a] mt-1.5">{copy.volunteerExtra.subtitle}</p>
+          <p className="text-xs lg:text-sm text-[#5e554a] mt-0.5">{copy.volunteerExtra.subtitle}</p>
         </div>
 
         <button
@@ -233,7 +283,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       {showAddVol && (
         <form
           onSubmit={handleCreateVolunteer}
-          className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+          className="pr-card-reveal w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
         >
           <div className="sm:col-span-2 lg:col-span-2">
             <label htmlFor="add-vol-name" className="block text-xs font-medium text-[#5e554a] mb-1">
@@ -245,7 +295,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               value={volName}
               onChange={(e) => setVolName(e.target.value)}
               placeholder={copy.volunteerExtra.yourNamePlaceholder}
-              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
             />
           </div>
           <div>
@@ -256,7 +306,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               id="add-vol-vehicle"
               value={volVehicle}
               onChange={(e) => setVolVehicle(e.target.value as VolunteerCandidate['vehicle'])}
-              className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+              className="w-full h-10 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
             >
               <option value="Scooter">Scooter</option>
               <option value="Bicycle">Bicycle</option>
@@ -275,11 +325,11 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               max={45}
               value={volEta}
               onChange={(e) => setVolEta(Number(e.target.value))}
-              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm font-mono"
+              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm font-mono"
             />
           </div>
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs text-[#1f1b16] min-h-[44px]">
+            <label className="flex items-center gap-1.5 text-xs text-[#1f1b16] min-h-[40px]">
               <input
                 type="checkbox"
                 checked={volBadge}
@@ -290,7 +340,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </label>
             <button
               type="submit"
-              className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium ml-auto"
+              className="pr-btn h-10 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium ml-auto"
             >
               {copy.volunteerExtra.saveHelperBtn}
             </button>
@@ -298,20 +348,22 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </form>
       )}
 
-      {!isAtOrPastHub && (
-        <ClockBanner
-          clockState={donation.clockState}
-          minutesRemaining={donation.minutesRemaining}
-          safeUntilLabel={donation.safeUntilLabel}
-          okLabel={t.common.safeUntil}
-          compact
-        />
+      {!isAtOrPastHub && !showOfferSplitCard && !showActiveDriveSplitCard && (
+        <div className="pr-volunteer-clock-wrap w-full">
+          <ClockBanner
+            clockState={donation.clockState}
+            minutesRemaining={donation.minutesRemaining}
+            safeUntilLabel={donation.safeUntilLabel}
+            okLabel={t.common.safeUntil}
+            compact
+          />
+        </div>
       )}
 
       {!isPlaceAccessible && (
         <div
           role="status"
-          className="rounded-2xl border border-[#b45309]/30 bg-[#fffbeb] p-6 space-y-3"
+          className="w-full rounded-2xl border border-[#b45309]/30 bg-[#fffbeb] p-6 space-y-3"
         >
           <p className="text-sm font-semibold text-[#78350f]">
             {copy.volunteerExtra.outsideAreaTitle}
@@ -336,7 +388,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       )}
 
       {isPlaceAccessible && outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
-        <div className="pr-card-reveal rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
+        <div className="pr-card-reveal w-full rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
           <div className="bg-[#1c1a18] text-[#efe9de] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <NavigationArrow className="w-4 h-4 text-[#fbbf24]" weight="fill" aria-hidden="true" />
@@ -459,7 +511,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {(isPendingHubAfterVolAccept && !acceptedByOtherVolunteer) && (
+      {isPendingHubAfterVolAccept && !acceptedByOtherVolunteer && (
         <LiveTrackerCard
           donation={donation}
           assignedVolunteer={assignedVolunteer}
@@ -469,80 +521,257 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         />
       )}
 
-      {/* Active Drive & Pickup Flow */}
-      {isPickedUp &&
-        !isExpired &&
-        !acceptedByOtherVolunteer &&
-        !isAtOrPastHub && (
-          <div className="space-y-4">
-            <UberMapDriveCard
-              donation={donation}
-              phase={donation.deliveryPhase || 'to_pickup'}
-              onToggleRealGps={onToggleRealGps}
-              onArrivedAtPickup={onArrivedAtPickup}
-              gpsError={gpsError}
+      {/* Active Drive & Pickup Flow: Left card holds ONLY the map; Right card holds clock, steps, details & actions */}
+      {showActiveDriveSplitCard && (
+        <div className="pr-volunteer-drive-split w-full grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          {/* Left card: Map only */}
+          <div className="pr-volunteer-drive-left lg:col-span-5 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#e7ece8] overflow-hidden relative h-full">
+            <iframe
+              title={`Active route for ${donation.title}`}
+              src={activeDriveMapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-full border-0 block"
             />
+            <a
+              href={activeDriveDirectionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-3.5 right-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#174a34] shadow-md hover:bg-[#f7f8f9]"
+            >
+              <NavigationArrow className="h-4 w-4" weight="fill" />
+              Open Google Maps
+              <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
+            </a>
+          </div>
 
-            {donation.deliveryPhase === 'pickup_check' && (
-              <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#15693b]">
-                    Step 2 · Pickup & Safety Verification
-                  </p>
-                  <h2 className="text-lg font-medium text-[#1f1b16]">
-                    Confirm food condition at {donation.donorName}
-                  </h2>
-                  <p className="text-xs text-[#5e554a]">
-                    Verify all three items before driving to {donation.hubName}.
-                  </p>
-                </div>
+          {/* Right card: Clock + step bar + details + actions */}
+          <div className="pr-volunteer-drive-right lg:col-span-7 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden flex flex-col justify-between h-full">
+            <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#68d5a0] truncate">
+                  {activePhase === 'to_pickup'
+                    ? 'Live · Going to pickup point'
+                    : activePhase === 'pickup_check'
+                    ? 'Step 2 · Pickup & Safety Verification'
+                    : 'Step 3 · Driving to Hub Drop-off'}
+                </p>
+                <p className="text-xs text-white/75 truncate mt-0.5">
+                  {donation.portionsPosted} meals · {donation.title}
+                </p>
+              </div>
 
-                <div className="space-y-2.5">
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={donation.pickupChecklist.containerSealed}
-                      onChange={() => onToggleChecklist('containerSealed')}
-                      className="w-4 h-4 accent-[#15693b]"
-                    />
-                    <span className="text-sm text-[#1f1b16]">Containers are properly sealed and leak-free</span>
-                  </label>
+              <div className="flex items-center gap-1.5 text-[11px] font-medium shrink-0">
+                <span
+                  className={`rounded-full px-2.5 py-1 ${
+                    activePhase === 'to_pickup'
+                      ? 'bg-[#68d5a0] text-[#0c281c] font-semibold'
+                      : 'bg-white/15 text-white/85'
+                  }`}
+                >
+                  1. Go to Pickup
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-1 ${
+                    activePhase === 'pickup_check'
+                      ? 'bg-[#68d5a0] text-[#0c281c] font-semibold'
+                      : 'bg-white/15 text-white/85'
+                  }`}
+                >
+                  2. Safety Check
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-1 ${
+                    activePhase === 'to_dropoff'
+                      ? 'bg-[#68d5a0] text-[#0c281c] font-semibold'
+                      : 'bg-white/15 text-white/85'
+                  }`}
+                >
+                  3. Go to Hub
+                </span>
+              </div>
+            </div>
 
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={donation.pickupChecklist.looksSmellsNormal}
-                      onChange={() => onToggleChecklist('looksSmellsNormal')}
-                      className="w-4 h-4 accent-[#15693b]"
-                    />
-                    <span className="text-sm text-[#1f1b16]">Food looks and smells fresh and safe</span>
-                  </label>
+            <div className="p-5 flex-1 flex flex-col justify-between gap-3.5">
+              <div className="pr-volunteer-clock-wrap w-full">
+                <ClockBanner
+                  clockState={donation.clockState}
+                  minutesRemaining={donation.minutesRemaining}
+                  safeUntilLabel={donation.safeUntilLabel}
+                  okLabel={t.common.safeUntil}
+                  compact
+                />
+              </div>
 
-                  <div
-                    role="status"
-                    className="flex items-center gap-3 p-3 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5"
-                  >
-                    <span
-                      className={`w-4 h-4 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${withinSafeTimeWindow ? 'bg-[#15693b] text-white' : 'bg-[#dc2626] text-white'}`}
-                      aria-label={withinSafeTimeWindow ? 'Within safe time window' : 'Outside safe time window'}
+              {activePhase === 'pickup_check' ? (
+                <div className="space-y-3 flex-1 flex flex-col justify-center">
+                  <div className="space-y-0.5">
+                    <h2 className="text-base font-semibold text-[#1f1b16]">
+                      Confirm food condition at {donation.donorName}
+                    </h2>
+                    <p className="text-xs text-[#5e554a]">
+                      Verify all three safety checks before driving to {donation.hubName}.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={sealedChecked}
+                      onClick={() => {
+                        setSealedChecked((prev) => !prev);
+                        onToggleChecklist('containerSealed');
+                      }}
+                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
                     >
-                      {withinSafeTimeWindow ? '✓' : '!'}
-                    </span>
-                    <span className="text-sm text-[#1f1b16]">
-                      {withinSafeTimeWindow
-                        ? `Within safe time window · Safe until ${donation.safeUntilLabel}`
-                        : 'Safe time window has passed'}
-                      <span className="block text-[11px] text-[#5e554a]">Checked automatically from the food safety timer</span>
-                    </span>
+                      <span
+                        className={`w-4 h-4 shrink-0 rounded flex items-center justify-center text-[11px] font-bold border ${
+                          sealedChecked
+                            ? 'bg-[#15693b] border-[#15693b] text-white'
+                            : 'bg-white border-[#1f1b16]/30 text-transparent'
+                        }`}
+                      >
+                        ✓
+                      </span>
+                      <span className="text-sm text-[#1f1b16]">Containers are properly sealed and leak-free</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={freshChecked}
+                      onClick={() => {
+                        setFreshChecked((prev) => !prev);
+                        onToggleChecklist('looksSmellsNormal');
+                      }}
+                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
+                    >
+                      <span
+                        className={`w-4 h-4 shrink-0 rounded flex items-center justify-center text-[11px] font-bold border ${
+                          freshChecked
+                            ? 'bg-[#15693b] border-[#15693b] text-white'
+                            : 'bg-white border-[#1f1b16]/30 text-transparent'
+                        }`}
+                      >
+                        ✓
+                      </span>
+                      <span className="text-sm text-[#1f1b16]">Food looks and smells fresh and safe</span>
+                    </button>
+
+                    <div
+                      role="status"
+                      className="flex items-center gap-3 p-3 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5"
+                    >
+                      <span
+                        className={`w-4 h-4 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                          withinSafeTimeWindow ? 'bg-[#15693b] text-white' : 'bg-[#dc2626] text-white'
+                        }`}
+                        aria-label={withinSafeTimeWindow ? 'Within safe time window' : 'Outside safe time window'}
+                      >
+                        {withinSafeTimeWindow ? '✓' : '!'}
+                      </span>
+                      <span className="text-sm text-[#1f1b16]">
+                        {withinSafeTimeWindow
+                          ? `Within safe time window · Safe until ${donation.safeUntilLabel}`
+                          : 'Safe time window has passed'}
+                      </span>
+                    </div>
                   </div>
                 </div>
+              ) : (
+                <div className="space-y-3 flex-1 flex flex-col justify-center">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b] flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>Pickup point</span>
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-[#1f1b16] truncate">
+                        {donation.donorName}
+                      </p>
+                      <p className="text-xs text-[#5e554a] truncate">{donation.donorArea}</p>
+                    </div>
 
-                {onStartDropoffDrive && (
+                    <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#123f2d]">
+                        Destination hub
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-[#1f1b16] truncate">
+                        {donation.hubName}
+                      </p>
+                      <p className="text-xs text-[#5e554a] truncate">{donation.hubArea}</p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                    <div>
+                      <span className="text-[#5e554a] block">Meals</span>
+                      <strong className="text-sm text-[#1f1b16]">{donation.portionsPosted} portions</strong>
+                    </div>
+                    <div>
+                      <span className="text-[#5e554a] block">Estimated route</span>
+                      <strong className="text-sm text-[#1f1b16]">
+                        {donation.volunteerTracking?.etaMinutes ?? donation.legEtaMinutes} min ·{' '}
+                        {donation.volunteerTracking?.distanceRemainingKm ?? donation.legDistanceKm} km
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#5e554a] block">GPS status</span>
+                      <strong className="text-sm text-[#15693b]">
+                        {donation.volunteerTracking?.source === 'gps' ? 'Live phone GPS on' : 'Route tracker active'}
+                      </strong>
+                    </div>
+                  </div>
+
+                  {gpsError && (
+                    <p className="text-xs text-[#b45309] bg-[#fffbeb] border border-[#b45309]/20 rounded-xl px-3 py-2">
+                      {gpsError}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5 shrink-0 relative z-10">
+                {activePhase === 'to_pickup' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={onToggleRealGps}
+                      className="pr-btn h-11 px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs sm:text-sm font-medium hover:bg-[#15693b]/15 inline-flex items-center justify-center gap-2"
+                    >
+                      <Crosshair className="w-4 h-4" weight="bold" />
+                      <span>
+                        {donation.volunteerTracking?.source === 'gps'
+                          ? 'Live Phone GPS On'
+                          : 'Use Live Phone GPS'}
+                      </span>
+                    </button>
+
+                    {onArrivedAtPickup && (
+                      <button
+                        type="button"
+                        onClick={onArrivedAtPickup}
+                        className="pr-btn flex-1 h-11 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs sm:text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
+                      >
+                        <CheckCircle className="w-4 h-4" weight="fill" />
+                        <span>Arrived at Donor Location</span>
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {activePhase === 'pickup_check' && (
                   <button
                     type="button"
                     disabled={!allThreeChecked}
-                    onClick={onStartDropoffDrive}
-                    className={`pr-btn w-full h-12 px-5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors ${
+                    onClick={() => {
+                      if (!allThreeChecked) return;
+                      if (onStartDropoffDrive) {
+                        onStartDropoffDrive();
+                      }
+                    }}
+                    className={`pr-btn w-full h-11 px-5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                       allThreeChecked
                         ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                         : 'bg-[#1f1b16]/10 text-[#5e554a] cursor-not-allowed'
@@ -552,34 +781,25 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <ArrowRight className="w-4 h-4" weight="bold" aria-hidden="true" />
                   </button>
                 )}
-              </div>
-            )}
 
-            {donation.deliveryPhase === 'to_dropoff' && (
-              <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-[#1f1b16]">
-                    Heading to {donation.hubName}
-                  </p>
-                  <p className="text-xs text-[#5e554a]">
-                    Tap below once you hand over the meals at the Hub.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onCompleteDropoff}
-                  className="pr-btn h-11 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center gap-2"
-                >
-                  <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
-                  <span>Complete Hub Drop-off</span>
-                </button>
+                {activePhase === 'to_dropoff' && (
+                  <button
+                    type="button"
+                    onClick={onCompleteDropoff}
+                    className="pr-btn w-full h-11 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                    <span>Complete Hub Drop-off</span>
+                  </button>
+                )}
               </div>
-            )}
+            </div>
           </div>
-        )}
+        </div>
+      )}
 
       {acceptedByOtherVolunteer && !isAtOrPastHub && (
-        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
+        <div className="w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
           <p className="text-base font-medium text-[#1f1b16]">
             Delivery accepted by {assignedVolunteer?.name || 'another volunteer'}
           </p>
@@ -590,10 +810,14 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       )}
 
       {isPlaceAccessible && isAwaitingReceiver && !isAtOrPastHub && (
-        <div className="pr-volunteer-map-layout">
+        <div className="pr-volunteer-map-layout w-full">
           <NearbyDispatchMap
             mode={donation.hubAccepted === true ? 'volunteers' : 'hubs'}
-            anchor={donation.hubAccepted === true ? getHubCoordinates(donation.hubName) : getPickupCoordinates(donation.donorName, donation.hubName)}
+            anchor={
+              donation.hubAccepted === true
+                ? getHubCoordinates(donation.hubName)
+                : getPickupCoordinates(donation.donorName, donation.hubName)
+            }
             placeLabel={donation.hubAccepted === true ? donation.hubArea : donation.donorArea}
             donationTitle={donation.title}
           />
@@ -636,7 +860,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       )}
 
       {isAtOrPastHub && (
-        <div className="rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-8 text-center space-y-4">
+        <div className="w-full rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-8 text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-[#15693b]/10 text-[#15693b] flex items-center justify-center mx-auto">
             <CheckCircle className="w-7 h-7" weight="fill" aria-hidden="true" />
           </div>
@@ -652,7 +876,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       )}
 
       {isBlocked && (
-        <div className="rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-[#7f1d1d] space-y-1">
+        <div className="w-full rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-[#7f1d1d] space-y-1">
           <p className="text-sm font-medium flex items-center gap-2">
             <ShieldWarning className="w-4 h-4 text-[#dc2626]" weight="regular" />
             Food stopped by safety check
@@ -662,7 +886,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       )}
 
       {isEscalated && (
-        <div className="rounded-2xl border border-[#b45309]/20 bg-[#fffbeb] p-6 text-[#78350f] space-y-3">
+        <div className="w-full rounded-2xl border border-[#b45309]/20 bg-[#fffbeb] p-6 text-[#78350f] space-y-3">
           <p className="text-sm font-medium flex items-center gap-2">
             <ShieldWarning className="w-4 h-4 text-[#b45309]" weight="regular" />
             Sent directly to Hub Helper
@@ -681,127 +905,148 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isPlaceAccessible &&
-        !donation.volunteerAccepted &&
-        !isBlocked &&
-        !isEscalated &&
-        !isSearching &&
-        !isAtOrPastHub &&
-        !isAwaitingReceiver &&
-        !acceptedByOtherVolunteer && (
-        <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden">
-          {/* Detailed pickup-to-hub delivery card */}
-          <div className="overflow-hidden bg-[#123f2d] text-[#f5f2e9]">
-            <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 sm:px-6">
+      {showOfferSplitCard && (
+        <div className="pr-volunteer-offer-split w-full max-w-none grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          {/* Left column: Map only */}
+          <div className="pr-volunteer-offer-map-col lg:col-span-5 rounded-2xl border border-[#1f1b16]/10 bg-[#e7ece8] overflow-hidden relative h-full">
+            <iframe
+              title={`Route from ${donation.donorName} to ${donation.hubName}`}
+              src={pickupToHubMapUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-full border-0 block"
+            />
+            <a
+              href={pickupToHubDirectionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-3.5 right-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#174a34] shadow-md hover:bg-[#f7f8f9]"
+            >
+              <NavigationArrow className="h-4 w-4" weight="fill" />
+              Open directions
+              <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
+            </a>
+          </div>
+
+          {/* Right column: All other details in a full-height matching card */}
+          <div className="pr-volunteer-offer-details-card lg:col-span-7 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden flex flex-col justify-between h-full">
+            <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-4 flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#68d5a0]">
+                <p className="text-base font-semibold text-[#68d5a0] truncate">
                   {donation.portionsPosted} meals · {donation.title}
                 </p>
-                <p className="mt-1 text-[11px] text-white/65">
+                <p className="text-xs text-white/75 mt-0.5">
                   Pickup and hub drop-off details
                 </p>
               </div>
-              <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white/85">
+              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white shrink-0">
                 {donation.foodCategory}
               </span>
             </div>
 
-            <div className="relative h-48 w-full border-y border-white/10 bg-[#e7ece8] sm:h-56">
-              <iframe
-                title={`Route from ${donation.donorName} to ${donation.hubName}`}
-                src={pickupToHubMapUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="absolute inset-0 h-full w-full border-0"
-              />
-              <a
-                href={pickupToHubDirectionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute bottom-3 right-3 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#174a34] shadow-lg"
-              >
-                <NavigationArrow className="h-4 w-4" weight="fill" />
-                Open directions
-                <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
-              </a>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 px-5 py-4 sm:grid-cols-2 sm:px-6">
-              <div className="flex min-w-0 gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1b7048] text-xs font-bold">1</span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#79d7a8]">Pickup point</p>
-                  <p className="mt-1 truncate text-sm font-semibold">{donation.donorName}</p>
-                  <p className="mt-0.5 truncate text-xs text-white/65">{donation.donorArea}</p>
-                </div>
-              </div>
-              <div className="flex min-w-0 gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#174a34]">2</span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#79d7a8]">Hub drop-off</p>
-                  <p className="mt-1 truncate text-sm font-semibold">{donation.hubName}</p>
-                  <p className="mt-0.5 truncate text-xs text-white/65">{donation.hubArea}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3 text-xs sm:px-6">
-              <span className="inline-flex items-center gap-2 font-medium text-white/85">
-                <Clock className="h-4 w-4 text-[#68d5a0]" />
-                {donation.legEtaMinutes} min · {donation.legDistanceKm} km estimated route
-              </span>
-              <span className="font-semibold text-[#68d5a0]">Safe until {donation.deliverByLabel}</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:p-6">
-            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#756b5e]">Portion allocation</p>
-              <div className="mt-2 flex items-center justify-between gap-3 text-sm">
-                <span className="text-[#5e554a]">For hub</span>
-                <strong className="text-[#1f1b16]">{donation.hubOwnPortions ?? 0} meals</strong>
-              </div>
-              <div className="mt-1 flex items-center justify-between gap-3 text-sm">
-                <span className="text-[#5e554a]">For neighbours</span>
-                <strong className="text-[#1f1b16]">{donation.outsiderPortionsAvailable ?? 0} meals</strong>
-              </div>
-            </div>
-            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#756b5e]">Food requirements</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {donation.dietaryTags.length > 0 ? donation.dietaryTags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#355b46] ring-1 ring-[#1f1b16]/10">
-                    {tag.replace(/_/g, ' ')}
+            <div className="p-5 flex-1 flex flex-col justify-between gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
+                <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#15693b] text-xs font-bold text-white">
+                    1
                   </span>
-                )) : (
-                  <span className="text-xs text-[#5e554a]">No special dietary tags listed</span>
-                )}
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b]">
+                      Pickup point
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-semibold text-[#1f1b16]">
+                      {donation.donorName}
+                    </p>
+                    <p className="truncate text-xs text-[#5e554a]">{donation.donorArea}</p>
+                  </div>
+                </div>
+
+                <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#123f2d] text-xs font-bold text-white">
+                    2
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b]">
+                      Hub drop-off
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-semibold text-[#1f1b16]">
+                      {donation.hubName}
+                    </p>
+                    <p className="truncate text-xs text-[#5e554a]">{donation.hubArea}</p>
+                  </div>
+                </div>
               </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 px-4 py-3 text-xs sm:text-sm shrink-0">
+                <span className="inline-flex items-center gap-2 font-medium text-[#1f1b16]">
+                  <Clock className="h-4 w-4 text-[#15693b]" />
+                  {donation.legEtaMinutes} min · {donation.legDistanceKm} km estimated route
+                </span>
+                <span className="font-semibold text-[#15693b]">
+                  {t.common.safeUntil} {donation.deliverByLabel}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
+                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full flex flex-col justify-center">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e554a]">
+                    Portion allocation
+                  </p>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 text-sm">
+                    <span className="text-[#5e554a]">For hub</span>
+                    <strong className="text-[#1f1b16]">{donation.hubOwnPortions ?? 0} meals</strong>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 text-sm">
+                    <span className="text-[#5e554a]">For neighbours</span>
+                    <strong className="text-[#1f1b16]">{donation.outsiderPortionsAvailable ?? 0} meals</strong>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full flex flex-col justify-center">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e554a]">
+                    Food requirements
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {donation.dietaryTags.length > 0 ? (
+                      donation.dietaryTags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#15693b] ring-1 ring-[#1f1b16]/10"
+                        >
+                          {tag.replace(/_/g, ' ')}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-[#5e554a]">No special dietary tags listed</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {!isExpired && (
+                <div className="flex flex-col sm:flex-row gap-3 pt-0.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={onAcceptLeg}
+                    disabled={declinedByMe && !canAcceptLeg && false}
+                    className="pr-btn flex-1 h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
+                  >
+                    <HandHeart className="w-4 h-4" weight="regular" aria-hidden="true" />
+                    <span>Accept Pickup & Delivery</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onDeclineLeg}
+                    className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] inline-flex items-center justify-center gap-2"
+                  >
+                    <XCircle className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                    <span>Decline</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-
-          {!isExpired && (
-            <div className="px-5 pb-5 sm:px-6 sm:pb-6 flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                onClick={onAcceptLeg}
-                disabled={declinedByMe && !canAcceptLeg && false}
-                className="pr-btn flex-1 h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
-              >
-                <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
-                <span>Accept Pickup & Delivery</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onDeclineLeg}
-                className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] inline-flex items-center justify-center gap-2"
-              >
-                <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                <span>Decline</span>
-              </button>
-            </div>
-          )}
         </div>
       )}
     </div>

@@ -4107,3 +4107,72 @@ body:has(.pr-app-root) {
     justify-content: center;
   }
 }
+/* Volunteer screen: narrower map left, wider details right, small gap between cards, no scrollbar */
+@media (min-width: 1024px) {
+  .pr-app-root--workspace:has(.pr-role-screen--volunteer) {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .pr-app-root--workspace:has(.pr-role-screen--volunteer) > #main-content {
+    width: 100% !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    scrollbar-gutter: auto !important;
+    padding: 8px 14px 10px 14px !important;
+  }
+
+  .pr-role-screen--volunteer {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    grid-template-columns: none !important;
+    gap: 8px !important;
+  }
+
+  .pr-role-screen--volunteer > * {
+    width: 100% !important;
+    max-width: none !important;
+    grid-column: 1 / -1 !important;
+  }
+
+  .pr-role-screen--volunteer .pr-volunteer-clock-wrap,
+  .pr-role-screen--volunteer .pr-volunteer-clock-wrap > * {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 100% !important;
+    writing-mode: horizontal-tb !important;
+    white-space: normal !important;
+  }
+
+  .pr-role-screen--volunteer .pr-volunteer-drive-split,
+  .pr-role-screen--volunteer .pr-volunteer-offer-split {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .pr-role-screen--volunteer .pr-volunteer-drive-left,
+  .pr-role-screen--volunteer .pr-volunteer-offer-map-col {
+    grid-column: span 5 / span 5 !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    border-radius: 16px !important;
+  }
+
+  .pr-role-screen--volunteer .pr-volunteer-drive-right,
+  .pr-role-screen--volunteer .pr-volunteer-offer-details-card {
+    grid-column: span 7 / span 7 !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    border-radius: 16px !important;
+  }
+}
