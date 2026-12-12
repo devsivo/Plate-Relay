@@ -890,7 +890,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   onClick={() => handleDirectHandOut(undefined, 1)}
                   className="pr-btn h-9 px-3.5 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-xs font-medium text-[#15693b] hover:bg-[#15693b]/15"
                 >
-                  Hand out 1 meal
+                  {translate('Hand out 1 meal')}
                 </button>
               </div>
             )}
