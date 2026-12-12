@@ -113,7 +113,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   return (
     <div
       ref={screenRef}
-      className="pr-community-screen w-full max-w-7xl mx-auto flex flex-col gap-3 lg:h-[calc(100dvh-148px)] lg:overflow-hidden"
+      className="pr-community-screen w-full max-w-7xl mx-auto flex flex-col gap-3 h-[calc(100dvh-148px)] overflow-hidden"
     >
       {activeDonation?.stage === 'cancelled_expired' && (
         <section role="status" className="shrink-0 rounded-2xl border border-red-300 bg-red-50 px-4 py-2 space-y-0.5">
@@ -141,11 +141,11 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       </div>
 
       {/* Main Body */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch overflow-hidden">
         {/* Left Column: Profile Summary & 7-Day Streak Journey */}
         <section
           aria-label={t.community.heading}
-          className="lg:col-span-4 pr-community-summary rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-4 flex flex-col justify-between gap-2.5 shadow-[0_8px_24px_rgba(36,55,35,0.06)] min-w-0"
+          className="lg:col-span-4 pr-community-summary rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-4 flex flex-col justify-between gap-2.5 shadow-[0_8px_24px_rgba(36,55,35,0.06)] min-h-0 min-w-0 overflow-y-auto"
         >
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -280,7 +280,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         <div
           className={`${
             activeTab === 'activity' ? 'lg:col-span-4' : 'lg:col-span-8'
-          } min-h-0 min-w-0 flex flex-col gap-2.5`}
+          } min-h-0 min-w-0 flex flex-col gap-2.5 overflow-hidden`}
         >
           {/* Tab Switcher */}
           <div className="pr-community-tabs shrink-0 flex flex-wrap items-center justify-between gap-2">
@@ -344,7 +344,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           </div>
 
           {/* Active Panel Content */}
-          <div className="flex-1 min-h-0 lg:overflow-y-auto pr-0.5">
+          <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
             {/* TAB 1: Badges */}
             {activeTab === 'badges' && (
               <section
@@ -589,10 +589,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           </div>
         </div>
 
-        {/* Third Card / Handover Log: Starts at the same top level as the first card */}
+        {/* Third Card / Handover Log: Dedicated internal scroll bar */}
         {activeTab === 'activity' && (
-          <div className="lg:col-span-4 min-h-0 min-w-0 lg:overflow-y-auto">
-            <HandoverExplorer donations={donations} activeDonation={activeDonation} />
+          <div className="lg:col-span-4 min-h-0 min-w-0 flex flex-col overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-y-auto pr-1">
+              <HandoverExplorer donations={donations} activeDonation={activeDonation} />
+            </div>
           </div>
         )}
       </div>
