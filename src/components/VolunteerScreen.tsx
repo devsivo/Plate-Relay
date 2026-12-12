@@ -466,9 +466,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             )}
 
             {outsiderStatus === 'picked_up' && acceptedOutsiderByOther && (
-              <p className="text-xs text-[#5e554a]">
-                Another volunteer already accepted this outsider home delivery.
-              </p>
+              <p className="text-xs text-[#5e554a]">{translate('Another volunteer already accepted this outsider home delivery.')}</p>
             )}
 
             {outsiderStatus === 'picked_up' && !acceptedOutsiderByOther && (
@@ -583,7 +581,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     : translate('Step 3 · Driving to Hub Drop-off')}
                 </p>
                 <p className="text-xs text-white/75 truncate mt-0.5">
-                  {donation.portionsPosted} meals · {donation.title}
+                  {donation.portionsPosted} {translate('meals')} · {donation.title}
                 </p>
               </div>
 
@@ -827,9 +825,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           <p className="text-base font-medium text-[#1f1b16]">
             {translate('Delivery accepted by ')}{assignedVolunteer?.name || translate('another volunteer')}
           </p>
-          <p className="text-sm text-[#5e554a]">
-            Another volunteer in the network already accepted this delivery ride and is handling pickup and drop-off.
-          </p>
+          <p className="text-sm text-[#5e554a]">{translate('Another volunteer in the network already accepted this delivery ride and is handling pickup and drop-off.')}</p>
         </div>
       )}
 
@@ -919,9 +915,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             type="button"
             onClick={onGoToHub}
             className="pr-btn h-11 px-4 rounded-[10px] bg-[#a14d0a] text-[#fdfbf7] text-sm font-medium hover:bg-[#853e08]"
-          >
-            Go to Hub view →
-          </button>
+          >{translate('Go to Hub view →')}</button>
         </div>
       )}
 
@@ -953,9 +947,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 <p className="text-base font-semibold text-[#68d5a0] truncate">
                   {donation.portionsPosted} meals · {donation.title}
                 </p>
-                <p className="text-xs text-white/75 mt-0.5">
-                  Pickup and hub drop-off details
-                </p>
+                <p className="text-xs text-white/75 mt-0.5">{translate('Pickup and hub drop-off details')}</p>
               </div>
               <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white shrink-0">
                 {donation.foodCategory}
@@ -969,9 +961,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     1
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b]">
-                      Pickup point
-                    </p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b]">{translate('Pickup point')}</p>
                     <p className="mt-0.5 truncate text-sm font-semibold text-[#1f1b16]">
                       {donation.donorName}
                     </p>
@@ -984,9 +974,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     2
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b]">
-                      Hub drop-off
-                    </p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b]">{translate('Hub drop-off')}</p>
                     <p className="mt-0.5 truncate text-sm font-semibold text-[#1f1b16]">
                       {donation.hubName}
                     </p>
