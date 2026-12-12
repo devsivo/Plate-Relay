@@ -688,11 +688,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                       <div
                         className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-11"
                         role="group"
-                        aria-label="Number of meals"
+                        aria-label={translate('Meals')}
                       >
                         <button
                           type="button"
-                          aria-label="Decrease meals"
+                          aria-label={translate('Decrease meals')}
                           onClick={() =>
                             onUpdateDraft({ portions: Math.max(1, (draft.portions ?? 1) - 1) })
                           }
@@ -733,7 +733,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                         </div>
                         <button
                           type="button"
-                          aria-label="Increase meals"
+                          aria-label={translate('Increase meals')}
                           onClick={() =>
                             onUpdateDraft({ portions: Math.min(500, (draft.portions ?? 1) + 1) })
                           }
