@@ -421,9 +421,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               <NavigationArrow className="w-4 h-4 text-[#fbbf24]" weight="fill" aria-hidden="true" />
               <span className="text-sm font-medium">
                 {outsiderStatus === 'delivered'
-                  ? 'Outsider Home Delivery Completed'
+                  ? translate('Outsider Home Delivery Completed')
                   : outsiderStatus === 'picked_up'
-                  ? 'Driving Hub → Outsider Drop-off'
+                  ? translate('Driving Hub → Outsider Drop-off')
                   : translate('Optional Home Delivery · Hub → Outsider')}
               </span>
             </div>
@@ -437,7 +437,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               Food Receiver cannot travel to collect their reserved meals. Pick up from{' '}
               <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> {translate('and deliver to')}{' '}
               <span className="font-medium text-[#1f1b16]">
-                {donation.outsiderDeliveryArea || 'Outsider drop-off point'}
+                {donation.outsiderDeliveryArea || translate('Outsider drop-off point')}
               </span>
               .
             </p>
@@ -553,7 +553,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           {/* Left card: Map only */}
           <div className="pr-volunteer-drive-left lg:col-span-5 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#e7ece8] overflow-hidden relative h-full">
             <iframe
-              title={`Active route for ${donation.title}`}
+              title={translate(`Active route for ${donation.title}`)}
               src={activeDriveMapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -693,14 +693,14 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                         className={`w-4 h-4 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${
                           withinSafeTimeWindow ? 'bg-[#15693b] text-white' : 'bg-[#dc2626] text-white'
                         }`}
-                        aria-label={withinSafeTimeWindow ? 'Within safe time window' : 'Outside safe time window'}
+                        aria-label={withinSafeTimeWindow ? translate('Within safe time window') : translate('Outside safe time window')}
                       >
                         {withinSafeTimeWindow ? '✓' : '!'}
                       </span>
                       <span className="text-sm text-[#1f1b16]">
                         {withinSafeTimeWindow
                           ? `Within safe time window · Safe until ${donation.safeUntilLabel}`
-                          : 'Safe time window has passed'}
+                          : translate('Safe time window has passed')}
                       </span>
                     </div>
                   </div>
@@ -711,7 +711,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b] flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5" />
-                        <span>{translate('Pickup point')}</span>
+                        <span>{translate(translate('Pickup point'))}</span>
                       </p>
                       <p className="mt-1 text-sm font-semibold text-[#1f1b16] truncate">
                         {donation.donorName}
@@ -743,7 +743,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <div>
                       <span className="text-[#5e554a] block">{translate('GPS status')}</span>
                       <strong className="text-sm text-[#15693b]">
-                        {donation.liveTracking?.usingRealGps ? 'Live phone GPS on' : 'Route tracker active'}
+                        {donation.liveTracking?.usingRealGps ? translate('Live phone GPS on') : translate('Route tracker active')}
                       </strong>
                     </div>
                   </div>
@@ -767,8 +767,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       <Crosshair className="w-4 h-4" weight="bold" />
                       <span>
                         {donation.liveTracking?.usingRealGps
-                          ? 'Live Phone GPS On'
-                          : 'Use Live Phone GPS'}
+                          ? translate('Live Phone GPS On')
+                          : translate('Use Live Phone GPS')}
                       </span>
                     </button>
 
@@ -930,7 +930,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           {/* Left column: Map only */}
           <div className="pr-volunteer-offer-map-col lg:col-span-5 rounded-2xl border border-[#1f1b16]/10 bg-[#e7ece8] overflow-hidden relative h-full">
             <iframe
-              title={`Route from ${donation.donorName} to ${donation.hubName}`}
+              title={translate(`Route from ${donation.donorName} to ${donation.hubName}`)}
               src={pickupToHubMapUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
