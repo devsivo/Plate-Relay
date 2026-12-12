@@ -157,7 +157,15 @@ export const LanguageProvider: React.FC<{
     'Food accepted': { si: 'ආහාර පිළිගන්නා ලදී', ta: 'உணவு ஏற்றுக்கொள்ளப்பட்டது' },
     'Food rejected': { si: 'ආහාර ප්‍රතික්ෂේප කරන ලදී', ta: 'உணவு நிராகரிக்கப்பட்டது' },
     'GPS is not supported on this browser.': { si: 'මෙම බ්‍රවුසරයේ GPS සහාය නොදක්වයි.', ta: 'இந்த உலாவியில் GPS ஆதரிக்கப்படவில்லை.' },
-    'Could not read live GPS — continuing with route estimate.': { si: 'සජීවී GPS කියවිය නොහැක — මාර්ග ඇස්තමේන්තුව දිගටම භාවිතා කරයි.', ta: 'நேரடி GPS-ஐப் படிக்க முடியவில்லை — பாதை மதிப்பீடு தொடர்கிறது.' }
+    'Could not read live GPS — continuing with route estimate.': { si: 'සජීවී GPS කියවිය නොහැක — මාර්ග ඇස්තමේන්තුව දිගටම භාවිතා කරයි.', ta: 'நேரடி GPS-ஐப் படிக்க முடியவில்லை — பாதை மதிப்பீடு தொடர்கிறது.' },
+    'Getting precise GPS location…': { si: 'නිවැරදි GPS ස්ථානය ලබාගනිමින්…', ta: 'துல்லியமான GPS இடத்தைப் பெறுகிறது…' },
+    'Detected GPS location': { si: 'හඳුනාගත් GPS ස්ථානය', ta: 'கண்டறியப்பட்ட GPS இடம்' },
+    'GPS location detected': { si: 'GPS ස්ථානය හඳුනා ගන්නා ලදී', ta: 'GPS இடம் கண்டறியப்பட்டது' },
+    'Your detected place': { si: 'ඔබගේ හඳුනාගත් ස්ථානය', ta: 'கண்டறியப்பட்ட உங்கள் இடம்' },
+    'Not provided by device': { si: 'උපාංගයෙන් ලබා දී නැත', ta: 'சாதனத்தால் வழங்கப்படவில்லை' },
+    'GPS accuracy varies by device and signal. The accuracy value is the browser-reported radius, not a guarantee of exact street-level positioning.': { si: 'GPS නිරවද්‍යතාව උපාංගය සහ සංඥාව අනුව වෙනස් වේ. මෙම අගය බ්‍රවුසරය වාර්තා කරන අරය වන අතර නිශ්චිත වීදි ස්ථානයක් සහතික නොකරයි.', ta: 'GPS துல்லியம் சாதனம் மற்றும் சமிக்ஞையைப் பொறுத்து மாறும். இது உலாவி தெரிவிக்கும் சுற்றளவு மட்டுமே; துல்லியமான தெரு இடத்திற்கான உத்தரவாதமல்ல.' },
+    'Use Phone GPS': { si: 'දුරකථන GPS භාවිතා කරන්න', ta: 'தொலைபேசி GPS-ஐப் பயன்படுத்தவும்' },
+    'Arrived at Donor Location': { si: 'ආහාර දායකයාගේ ස්ථානයට පැමිණ ඇත', ta: 'உணவு வழங்குநரின் இடத்தை அடைந்துவிட்டேன்' }
   };
   const translate = (text: string) => language === 'en' ? text : inline[text]?.[language] ?? text;
   const value: LanguageContextValue = {
