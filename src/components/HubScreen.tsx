@@ -4,7 +4,6 @@ import {
   Square,
   CheckCircle,
   XCircle,
-  Key,
   Printer,
   WarningOctagon,
   Package,
@@ -33,7 +32,7 @@ interface HubScreenProps {
   onHubAcceptDonation?: (hubOwnNeeded: number) => void;
   onConfirmCheckIn: (checklist: RelayDonation['hubChecklist']) => void;
   onRejectCheckIn: (reason: string) => void;
-  onHandOutByCode: (code?: string, directPortionsCount?: number) => { ok: boolean; message: string };
+  onHandOutMeal: (reservationId?: string, directPortionsCount?: number) => { ok: boolean; message: string };
   onGoToNeighbour: () => void;
   onGoToCommunity: () => void;
 }
@@ -52,7 +51,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onHubAcceptDonation,
   onConfirmCheckIn,
   onRejectCheckIn,
-  onHandOutByCode,
+  onHandOutMeal,
   onGoToNeighbour,
   onGoToCommunity,
 }) => {
@@ -61,7 +60,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
     null
   );
-  const [pickupCode, setPickupCode] = useState('');
   const [receivedInput, setReceivedInput] = useState<string>(
     String(donation?.portionsConfirmed ?? 1)
   );
@@ -74,7 +72,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   useEffect(() => {
     setHandoutFeedback(null);
-    setPickupCode('');
     setShowRejectPicker(false);
     setChecklistEdits({});
   }, [donation?.id]);
@@ -200,10 +197,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const reservedPortions = getReservedHubPortions(donation);
   const hasReservationShortage = reservedPortions > remainingSupply;
 
-  const handleDirectHandOut = (passCode?: string, count = 1) => {
-    const res = onHandOutByCode(passCode, count);
+  const handleDirectHandOut = (reservationId?: string, count = 1) => {
+    const res = onHandOutMeal(reservationId, count);
     setHandoutFeedback(res);
-    if (res.ok && passCode) setPickupCode('');
   };
 
   return (
@@ -256,9 +252,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <tr className="bg-[#efe9df] text-[#1f1b16]">
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{translate('Collector')}</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
-                      {t.hub.enterCodePlaceholder}
-                    </th>
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
                       {translate('Meals')}
                     </th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{translate('Food tags')}</th>
@@ -272,7 +265,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       <td className="border border-[#1f1b16]/15 p-2 font-medium">
                         {pass.neighbourAlias}
                       </td>
-                      <td className="border border-[#1f1b16]/15 p-2">{pass.code}</td>
                       <td className="border border-[#1f1b16]/15 p-2">{pass.portions}</td>
                       <td className="border border-[#1f1b16]/15 p-2">
                         {donation.dietaryTags.join(', ')}
@@ -780,7 +772,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <div className="lg:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 space-y-3.5 min-w-0 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono text-[#15693b]">{translate('STEP 2 · HAND OUT BY CODE')}</span>
+                <span className="text-xs font-mono text-[#15693b]">{translate('STEP 2 · SUPPLY MEALS')}</span>
                 <span className="text-xs font-mono tabular-nums text-[#5e554a]">
                   {donation.portionsHandedOut}/{donation.portionsConfirmed} handed out ·{' '}
                   {unreservedSupply} open ({reservedPortions} reserved)
@@ -804,32 +796,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </div>
               )}
 
-              <div className="flex items-stretch gap-2">
-                <div className="relative flex-1 min-w-0">
-                  <Key
-                    className="w-4 h-4 text-[#5c5347] absolute left-3 top-1/2 -translate-y-1/2"
-                    weight="regular"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="text"
-                    value={pickupCode}
-                    onChange={(e) => setPickupCode(e.target.value.toUpperCase())}
-                    placeholder={t.hub.enterCodePlaceholder}
-                    aria-label={t.hub.enterCodePlaceholder}
-                    disabled={!isConfirmedReady || isExpired}
-                    className="w-full h-10 pl-9 pr-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs sm:text-sm font-mono uppercase text-[#1f1b16] placeholder:text-[#5c5347] disabled:opacity-50"
-                  />
-                </div>
-                <button
-                  type="button"
-                  disabled={!isConfirmedReady || isExpired || !pickupCode.trim()}
-                  onClick={() => handleDirectHandOut(pickupCode.trim(), 1)}
-                  className="pr-btn h-10 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs sm:text-sm font-medium hover:bg-[#115530] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                >
-                  {copy.hubExtra.handOutBtn}
-                </button>
-              </div>
+
 
               {handoutFeedback && (
                 <p
@@ -855,7 +822,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         >
                           <div className="min-w-0">
                             <span className="font-semibold text-[#1f1b16]">{pass.neighbourAlias}</span>
-                            <span className="ml-2 font-mono text-[#5e554a]">{pass.code}</span>
+                            
                             <span className="ml-2 text-[#5e554a]">· {pass.portions} {translate('Meals').toLowerCase()}</span>
                           </div>
                           <button
