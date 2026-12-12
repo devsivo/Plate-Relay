@@ -58,7 +58,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
 
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium text-[#fdfbf7] truncate">{event.title}</p>
+              <p className="text-sm font-medium text-[#fdfbf7] truncate">{translate(event.title)}</p>
               <button
                 type="button"
                 onClick={onDismiss}
@@ -69,7 +69,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
               </button>
             </div>
 
-            <p className="text-xs text-[#aaa398]">{event.subtitle}</p>
+            <p className="text-xs text-[#aaa398]">{translate(event.subtitle)}</p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {event.pointsEarned > 0 && (
@@ -88,18 +88,18 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
                 {event.unlockedBadge && (
                   <p className="text-xs font-medium text-[#fde68a] flex items-center gap-1.5">
                     <Medal className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
-                    <span>{copy.widgets.badgeUnlockedLabel} {event.unlockedBadge}</span>
+                    <span>{copy.widgets.badgeUnlockedLabel} {translate(event.unlockedBadge)}</span>
                   </p>
                 )}
                 {event.unlockedGift && (
                   <p className="text-xs font-medium text-[#4cc38a] flex items-center gap-1.5">
                     <Gift className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
-                    <span>{copy.widgets.streakGiftLabel} {event.unlockedGift}</span>
+                    <span>{copy.widgets.streakGiftLabel} {translate(event.unlockedGift)}</span>
                   </p>
                 )}
                 {event.unlockedReward && (
                   <p className="text-[11px] text-[#aaa398]">
-                    {event.unlockedReward}
+                    {translate(event.unlockedReward)}
                   </p>
                 )}
               </div>
