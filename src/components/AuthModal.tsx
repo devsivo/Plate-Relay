@@ -292,7 +292,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {tab === 'guest' ? (
               <form onSubmit={handleSaveProfile} className="space-y-3.5">
                 <p className="text-xs text-[#5e554a] leading-relaxed">
-                  You are signed in as an independent individual (<span className="font-mono text-[#1f1b16]">{currentUser.id}</span>). Customize your guest name, vehicle, or kitchen below without a password:
+                  {translate('You are signed in as an independent individual')} (<span className="font-mono text-[#1f1b16]">{currentUser.id}</span>). {translate('Customize your guest name, vehicle, or kitchen below without a password:')}
                 </p>
 
                 <div>
