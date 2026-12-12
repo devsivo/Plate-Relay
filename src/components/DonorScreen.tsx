@@ -552,13 +552,13 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 )
               )}
 
-              {photoError && <p role="alert" className="text-xs text-[#dc2626]">{photoError}</p>}
+              {photoError && <p role="alert" className="text-xs text-[#dc2626]">{translate(photoError)}</p>}
               {aiError && (
                 <div
                   role="alert"
                   className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-2"
                 >
-                  <span>{aiError}</span>
+                  <span>{translate(aiError)}</span>
                 </div>
               )}
 
@@ -569,7 +569,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   className="pr-donor-ai-status rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-sm text-[#15693b]"
                 >
                   <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" aria-hidden="true" />
-                  <span>{aiStatusMsg}</span>
+                  <span>{translate(aiStatusMsg)}</span>
                 </div>
               )}
 
