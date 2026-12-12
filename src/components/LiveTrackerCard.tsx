@@ -29,7 +29,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   gpsError,
   mapOnly = false,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const tracking = donation.liveTracking;
   const receiver = donation.matchedReceiver;
   const isSearching = donation.stage === 'searching_matches';
@@ -220,7 +220,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
 
         <div className="grid grid-cols-3 gap-2 p-3 text-center bg-[#262421] shrink-0">
           <div>
-            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Distance left</p>
+            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Distance left')}</p>
             <p className="mt-0.5 text-sm font-semibold text-[#efe9de] tabular-nums">
               {tracking.usingRealGps
                 ? `${tracking.distanceRemainingKm.toFixed(1)} km`
@@ -228,13 +228,13 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             </p>
           </div>
           <div className="border-x border-[#efe9de]/10">
-            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Estimated arrival</p>
+            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Estimated arrival')}</p>
             <p className="mt-0.5 text-sm font-semibold text-[#4cc38a] tabular-nums">
               {tracking.etaMinutes <= 0 ? 'Arriving' : `${tracking.etaMinutes} min`}
             </p>
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Last update</p>
+            <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Last update')}</p>
             <p className="mt-0.5 text-sm font-semibold text-[#efe9de]">
               {tracking.lastUpdatedLabel || 'Just now'}
             </p>
@@ -310,7 +310,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           </div>
           <div className="grid grid-cols-3 gap-2 p-3 text-center">
             <div>
-              <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Distance left</p>
+              <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Distance left')}</p>
               <p className="mt-1 text-sm font-semibold text-[#efe9de] tabular-nums">
                 {tracking.usingRealGps
                   ? `${tracking.distanceRemainingKm.toFixed(1)} km`
@@ -318,13 +318,13 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
               </p>
             </div>
             <div className="border-x border-[#efe9de]/10">
-              <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Estimated arrival</p>
+              <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Estimated arrival')}</p>
               <p className="mt-1 text-sm font-semibold text-[#4cc38a] tabular-nums">
                 {tracking.etaMinutes <= 0 ? 'Arriving' : `${tracking.etaMinutes} min`}
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">Last update</p>
+              <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Last update')}</p>
               <p className="mt-1 text-sm font-semibold text-[#efe9de]">
                 {tracking.lastUpdatedLabel || 'Just now'}
               </p>
@@ -377,7 +377,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         <div
           className="relative h-2.5 rounded-full bg-[#262421] overflow-hidden"
           role="progressbar"
-          aria-label="Food delivery progress"
+          aria-label={translate('Food delivery progress')}
           aria-valuenow={progressPct}
           aria-valuemin={0}
           aria-valuemax={100}
