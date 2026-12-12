@@ -137,7 +137,11 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     );
   }
 
-  if (donation.stage === 'cancelled_expired') {
+  const foodIsExpired =
+    donation.stage === 'cancelled_expired' ||
+    (Number.isFinite(donation.safeUntilMs) && Date.now() >= donation.safeUntilMs);
+
+  if (foodIsExpired) {
     return (
       <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer mx-auto space-y-6">
         <div>
