@@ -280,7 +280,7 @@ export async function analyzeFoodPhotoQuality(params: {
   containerSealedConfirmed: boolean;
   onStatus?: (msg: string) => void;
 }): Promise<FoodQualityAnalysis> {
-  params.onStatus?.('Analyzing food quality with Gemini 2.5 Flash Vision…');
+  params.onStatus?.('Analyzing food quality with Gemini 3.5 Flash Lite Vision…');
   const response = await fetch('/api/analyze-food', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -305,7 +305,7 @@ export async function analyzeFoodPhotoQuality(params: {
   return buildAnalysisFromCloudJson({
     parsed: payload.result,
     providerId: 'gemini-free',
-    modelLabel: payload.modelLabel || 'Gemini 2.5 Flash Vision',
+    modelLabel: payload.modelLabel || 'Gemini 3.5 Flash Lite Vision',
     donorSource: params.donorSource,
   });
 }
