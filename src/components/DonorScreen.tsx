@@ -869,11 +869,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
           {showSafetyClock && (
             <ClockBanner
-              status={safety.status}
+              clockState={safety.clockState}
               minutesRemaining={safety.minutesRemaining}
               safeUntilLabel={safeUntilLabel}
-              recommendedWindowLabel={safety.recommendedWindowLabel}
-              t={t}
+              okLabel={t.common.safeUntil}
             />
           )}
 
