@@ -9,9 +9,17 @@ import type {
 } from '../types';
 
 /**
- * Fixed food-safety rule table (deterministic, transparent, human-editable).
- * Limits based on USDA Danger Zone consumer guidance, pending Sri Lankan
- * Ministry of Health / SLSI validation.
+ * Prototype-only screening windows. These are NOT validated shelf-life limits
+ * and must not be presented as proof that food is safe.
+ *
+ * Sri Lanka Food (Hygiene) Regulations 2011, regulation 15(a), require readily
+ * perishable cooked food to be held at <=4°C or >=60°C, with a limited exception
+ * for periods not exceeding 2 hours when not exposed/displayed for sale and for
+ * necessary preparation/service. This does not establish the prototype's
+ * generic 3-hour controlled window or the bakery/packaged/produce windows below.
+ * The 2-hour cooked-food cap is retained as a conservative prototype cap only.
+ * Obtain review from the relevant Sri Lankan food authority / Public Health
+ * Inspector before using any of these rules operationally.
  */
 export const FIXED_MAX_WINDOW_MINUTES: Record<
   FoodCategory,
@@ -19,23 +27,23 @@ export const FIXED_MAX_WINDOW_MINUTES: Record<
 > = {
   cooked: {
     ambient: 120,
-    tempControlled: 180,
-    label: 'Cooked meal (2h ambient / 3h hot or chilled)',
+    tempControlled: 120,
+    label: 'Cooked meal (2h prototype cap; temperature control must be verified)',
   },
   bakery: {
     ambient: 240,
     tempControlled: 300,
-    label: 'Dry bakery goods (4h ambient / 5h sealed)',
+    label: 'Prototype-only bakery window; not a validated shelf-life',
   },
   packaged: {
     ambient: 360,
     tempControlled: 480,
-    label: 'Factory-sealed packaged food (6h window)',
+    label: 'Prototype-only packaged-food window; follow product label/storage instructions',
   },
   produce: {
     ambient: 360,
     tempControlled: 480,
-    label: 'Whole uncut produce (6h window)',
+    label: 'Prototype-only produce window; not a validated shelf-life',
   },
 };
 
@@ -117,7 +125,6 @@ export function evaluateSafetyRules(params: {
   minutesSinceCooked: number;
   keptTempControlled: boolean;
   aiFlags: SafetyFlag[];
-  aiSafeMinutesCap?: number;
 }): SafetyEvaluation {
   const {
     foodCategory,
@@ -125,15 +132,12 @@ export function evaluateSafetyRules(params: {
     minutesSinceCooked,
     keptTempControlled,
     aiFlags,
-    aiSafeMinutesCap,
   } = params;
 
   const windowSpec = FIXED_MAX_WINDOW_MINUTES[foodCategory];
   const ruleMaxMinutes = keptTempControlled ? windowSpec.tempControlled : windowSpec.ambient;
-  const maxMinutes =
-    typeof aiSafeMinutesCap === 'number'
-      ? Math.min(ruleMaxMinutes, Math.max(0, aiSafeMinutesCap))
-      : ruleMaxMinutes;
+  // Photo-model estimates must never shorten, extend, or certify a food-safety clock.
+  const maxMinutes = ruleMaxMinutes;
   const minutesRemaining = Math.max(0, maxMinutes - minutesSinceCooked);
 
   const blockingFlag = aiFlags.find((f) => f.severity === 'block');
