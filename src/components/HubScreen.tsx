@@ -56,7 +56,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onGoToNeighbour,
   onGoToCommunity,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
     null
@@ -110,7 +110,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           {copy.hubExtra.title}
         </h1>
         <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-5 space-y-1.5">
-          <p className="text-lg font-semibold text-red-800">Food Expired</p>
+          <p className="text-lg font-semibold text-red-800">{translate('Food Expired')}</p>
           <p className="text-sm text-red-800">
             {donation.title} expired at {donation.safeUntilLabel}. The delivery was automatically
             cancelled. No collection or handover should continue.
@@ -597,7 +597,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <div className="lg:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden min-w-0 flex flex-col">
             <div className="bg-[#1c1a18] text-[#efe9de] px-4 py-3 flex items-start justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <p className="text-xs font-mono text-[#4cc38a]">STEP 1 · ARRIVED AT HUB</p>
+                <p className="text-xs font-mono text-[#4cc38a]">{translate('STEP 1 · ARRIVED AT HUB')}</p>
                 <p className="text-base font-medium mt-0.5 break-words">{donation.title}</p>
                 <p className="text-xs text-[#aaa398] mt-0.5">
                   {donation.requestedPortions || donation.portionsPosted} meals · From{' '}
@@ -796,7 +796,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <div className="lg:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 space-y-3.5 min-w-0 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono text-[#15693b]">STEP 2 · HAND OUT BY CODE</span>
+                <span className="text-xs font-mono text-[#15693b]">{translate('STEP 2 · HAND OUT BY CODE')}</span>
                 <span className="text-xs font-mono tabular-nums text-[#5e554a]">
                   {donation.portionsHandedOut}/{donation.portionsConfirmed} handed out ·{' '}
                   {unreservedSupply} open ({reservedPortions} reserved)
@@ -860,7 +860,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
               {donation.platePasses.length > 0 && (
                 <div className="space-y-1.5 pt-1">
-                  <p className="text-xs font-medium text-[#5e554a]">Plate passes</p>
+                  <p className="text-xs font-medium text-[#5e554a]">{translate('Plate passes')}</p>
                   <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
                     {donation.platePasses.map((pass) => {
                       const done = pass.status === 'collected';
