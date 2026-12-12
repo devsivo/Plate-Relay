@@ -2683,7 +2683,7 @@ export function App() {
     const screenName = !selectedUserRole
       ? ui.header.home
       : activeRole === 'community'
-        ? ui.nav.community
+        ? ui.home.community
         : activeRole === 'leaderboard'
           ? ui.header.leaderboard
           : ui.roles.names[activeRole];
