@@ -52,30 +52,70 @@ export async function forwardVisionRequest({ photoDataUrl, env }) {
     };
   }
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: CLOUD_VISION_PROMPT },
-            { inline_data: { mime_type: match[1], data: match[2] } },
-          ],
-        }],
-        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
-      }),
-    }
-  );
+  const requestUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`;
+  const requestOptions = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{
+        parts: [
+          { text: CLOUD_VISION_PROMPT },
+          { inline_data: { mime_type: match[1], data: match[2] } },
+        ],
+      }],
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
+    }),
+  };
 
-  if (!response.ok) {
-    const details = await response.text().catch(() => '');
+  // Gemini can briefly return 429/5xx responses during traffic spikes. Retry
+  // those transient failures before surfacing an error to the donor.
+  const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+  let response;
+  let networkError = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      response = await fetch(requestUrl, requestOptions);
+      networkError = null;
+    } catch (error) {
+      networkError = error;
+    }
+
+    if (response?.ok) break;
+    const shouldRetry = networkError || (response && retryableStatuses.has(response.status));
+    if (!shouldRetry || attempt === 2) break;
+
+    const retryAfterHeader = response?.headers?.get('retry-after');
+    const retryAfterSeconds = retryAfterHeader ? Number(retryAfterHeader) : NaN;
+    const delayMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+      ? Math.min(3000, retryAfterSeconds * 1000)
+      : 700 * (attempt + 1);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    response = null;
+  }
+
+  if (networkError && !response) {
     return {
-      status: response.status,
+      status: 503,
       body: {
-        error: 'GEMINI_UPSTREAM_ERROR',
-        message: `Gemini API error ${response.status}: ${details.slice(0, 180)}`,
+        error: 'GEMINI_TEMPORARILY_UNAVAILABLE',
+        retryable: true,
+        message: 'The AI food checker is temporarily unavailable. Please try again in a moment.',
+      },
+    };
+  }
+
+  if (!response?.ok) {
+    const status = response?.status || 503;
+    const details = await response?.text().catch(() => '') || '';
+    const temporarilyUnavailable = retryableStatuses.has(status);
+    return {
+      status,
+      body: {
+        error: temporarilyUnavailable ? 'GEMINI_TEMPORARILY_UNAVAILABLE' : 'GEMINI_UPSTREAM_ERROR',
+        retryable: temporarilyUnavailable,
+        message: temporarilyUnavailable
+          ? 'Gemini is busy right now. The AI check was retried but is still unavailable; please try again shortly.'
+          : `Gemini API error ${status}: ${details.slice(0, 180)}`,
       },
     };
   }
