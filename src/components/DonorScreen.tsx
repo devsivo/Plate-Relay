@@ -89,6 +89,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const { copy } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const aiRequestIdRef = useRef(0);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
   const [analyzingAi, setAnalyzingAi] = useState(false);
@@ -140,6 +141,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const safeUntilLabel = formatTimeOffsetFromNow(safety.minutesRemaining);
 
   const runPhotoAiAnalysis = async (photoDataUrl: string) => {
+    const requestId = ++aiRequestIdRef.current;
     setAnalyzingAi(true);
     setAiStatusMsg('Looking at your food photo…');
     setAiError(null);
@@ -153,6 +155,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         onStatus: (msg) => setAiStatusMsg(msg),
       });
 
+      if (requestId !== aiRequestIdRef.current) return;
       onUpdateDraft({
         photoDataUrl,
         presetId: 'custom_upload',
@@ -172,20 +175,25 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           : {}),
       });
     } catch (err) {
+      if (requestId !== aiRequestIdRef.current) return;
       console.error('Vision AI analysis failed:', err);
       const detail = err instanceof Error ? err.message : 'Unknown error';
       setAiError(`AI check could not run (${detail})`);
     } finally {
-      setAnalyzingAi(false);
+      if (requestId === aiRequestIdRef.current) setAnalyzingAi(false);
     }
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const uploadRequestId = ++aiRequestIdRef.current;
+    setAnalyzingAi(false);
     setPhotoError(null);
+    setAiError(null);
     try {
       const dataUrl = await compressImageToDataUrl(file);
+      if (uploadRequestId !== aiRequestIdRef.current) return;
       onUpdateDraft({
         photoDataUrl: dataUrl,
         presetId: 'custom_upload',
@@ -193,7 +201,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       });
       await runPhotoAiAnalysis(dataUrl);
     } catch {
-      setPhotoError('Could not open that photo. Please pick a JPG or PNG.');
+      if (uploadRequestId === aiRequestIdRef.current) {
+        setPhotoError('Could not open that photo. Please pick a JPG or PNG.');
+      }
     } finally {
       e.target.value = '';
     }
@@ -357,9 +367,174 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           )}
 
           {/* Explicit 2-column grid for Step 1 & Step 2 so banner visibility never shifts columns */}
-          <div className="pr-donor-steps-grid grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div className="pr-donor-steps-grid grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            {/* STEP 1: Photo + AI Auto-Fill (Right column on desktop) */}
+            <section className="pr-donor-step1 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 space-y-4 min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <span>{copy.donorExtra.step1Title}</span>
+                  {!isSamplePreset && !donorPhotoAiPassed && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-[10px] font-medium">
+                      {copy.donorExtra.aiRequiredBadge}
+                    </span>
+                  )}
+                </h2>
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                aria-label="Upload or take a food photo"
+                onChange={(e) => void handlePhotoUpload(e)}
+                className="hidden"
+              />
+
+              {draft.photoDataUrl ? (
+                <div className="rounded-xl overflow-hidden border border-[#1f1b16]/10 bg-[#efe9df]">
+                  <img
+                    src={draft.photoDataUrl}
+                    alt="Your food photo"
+                    className="w-full h-40 sm:h-44 object-cover"
+                  />
+                  <div className="p-3 bg-[#fdfbf7] border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#15693b]">
+                      {analyzingAi ? 'AI is checking your photo…' : 'Photo ready'}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={analyzingAi}
+                        onClick={() => draft.photoDataUrl && void runPhotoAiAnalysis(draft.photoDataUrl)}
+                        className="h-9 px-3 rounded-lg border border-[#15693b]/25 bg-[#15693b]/10 text-xs font-medium text-[#15693b] hover:bg-[#15693b]/15 disabled:opacity-50"
+                      >
+                        Check again
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="h-9 px-3 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                      >
+                        Change photo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          aiRequestIdRef.current += 1;
+                          setAnalyzingAi(false);
+                          setAiError(null);
+                          setPhotoError(null);
+                          onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined });
+                        }}
+                        aria-label="Remove photo"
+                        className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5c5347] hover:text-[#dc2626]"
+                      >
+                        <Trash className="w-4 h-4" weight="regular" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full min-h-[112px] rounded-xl border-2 border-dashed border-[#15693b]/35 bg-[#f7f4ee] hover:bg-[#efe9df]/70 transition-colors flex flex-col items-center justify-center gap-2.5 p-5 text-center"
+                >
+                  <span className="w-12 h-12 rounded-full bg-[#fdfbf7] border border-[#1f1b16]/10 flex items-center justify-center">
+                    <UploadSimple className="w-6 h-6 text-[#15693b]" weight="regular" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-base font-medium text-[#1f1b16]">
+                      {copy.donorExtra.takePhotoBtn}
+                    </p>
+                    <p className="text-xs text-[#5e554a] mt-0.5">
+                      {copy.donorExtra.checkingPhoto}
+                    </p>
+                  </div>
+                </button>
+              )}
+
+              {photoError && <p role="alert" className="text-xs text-[#dc2626]">{photoError}</p>}
+              {aiError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-2"
+                >
+                  <span>{aiError}</span>
+                </div>
+              )}
+
+              {analyzingAi && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-sm text-[#15693b]"
+                >
+                  <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" aria-hidden="true" />
+                  <span>{aiStatusMsg}</span>
+                </div>
+              )}
+
+              {!analyzingAi && draft.aiAnalysis && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`rounded-xl border p-4 space-y-1.5 text-xs ${
+                    draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
+                      ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
+                      : draft.aiAnalysis.qualityGrade === 'Needs Check'
+                      ? 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
+                      : 'bg-[#f7f4ee] border-[#15693b]/25 text-[#1f1b16]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-sm inline-flex items-center gap-1.5">
+                      <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
+                      <span>
+                        {draft.aiAnalysis.qualityGrade === 'Fresh / Safe'
+                          ? copy.donorExtra.aiResultOk
+                          : draft.aiAnalysis.qualityGrade === 'Needs Check'
+                          ? copy.donorExtra.aiResultOk
+                          : copy.donorExtra.aiResultBlocked}
+                      </span>
+                    </span>
+                    <span className="font-mono tabular-nums font-medium">
+                      {draft.aiAnalysis.isFood
+                        ? `Safe ${safety.minutesRemaining}m`
+                        : 'Not food'}
+                    </span>
+                  </div>
+                  <p className="leading-relaxed opacity-90">{draft.aiAnalysis.summary}</p>
+                  {draft.aiAnalysis.isFood && suggestedDietaryTags.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      {suggestedDietaryTags.map((tag) => (
+                        <span
+                          key={tag}
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                            tag === 'Non-Veg'
+                              ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
+                              : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/25'
+                          }`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {draft.aiAnalysis.isFood && (
+                    <p className="text-[11px] font-medium text-[#15693b]">
+                      Filled in food name, Veg/Non-Veg labels, meal count &amp; safe time below — just add your name!
+                    </p>
+                  )}
+                </div>
+              )}
+            </section>
             {/* STEP 2: Essential Details (Left column on desktop) */}
-            <section className="pr-donor-step2 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5 min-w-0">
+            <section className="pr-donor-step2 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 space-y-4 min-w-0">
               <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5">
                 <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
                   2
@@ -663,165 +838,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               )}
             </section>
 
-            {/* STEP 1: Photo + AI Auto-Fill (Right column on desktop) */}
-            <section className="pr-donor-step1 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4 min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
-                    1
-                  </span>
-                  <span>{copy.donorExtra.step1Title}</span>
-                  {!isSamplePreset && !donorPhotoAiPassed && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-[10px] font-medium">
-                      {copy.donorExtra.aiRequiredBadge}
-                    </span>
-                  )}
-                </h2>
-              </div>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                aria-label="Upload or take a food photo"
-                onChange={(e) => void handlePhotoUpload(e)}
-                className="hidden"
-              />
-
-              {draft.photoDataUrl ? (
-                <div className="rounded-xl overflow-hidden border border-[#1f1b16]/10 bg-[#efe9df]">
-                  <img
-                    src={draft.photoDataUrl}
-                    alt="Your food photo"
-                    className="w-full h-48 object-cover"
-                  />
-                  <div className="p-3 bg-[#fdfbf7] border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#15693b]">
-                      {analyzingAi ? 'AI is checking your photo…' : 'Photo ready'}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={analyzingAi}
-                        onClick={() => draft.photoDataUrl && void runPhotoAiAnalysis(draft.photoDataUrl)}
-                        className="h-9 px-3 rounded-lg border border-[#15693b]/25 bg-[#15693b]/10 text-xs font-medium text-[#15693b] hover:bg-[#15693b]/15 disabled:opacity-50"
-                      >
-                        Check again
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="h-9 px-3 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
-                      >
-                        Change photo
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined })}
-                        aria-label="Remove photo"
-                        className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5c5347] hover:text-[#dc2626]"
-                      >
-                        <Trash className="w-4 h-4" weight="regular" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full min-h-[132px] rounded-xl border-2 border-dashed border-[#15693b]/35 bg-[#f7f4ee] hover:bg-[#efe9df]/70 transition-colors flex flex-col items-center justify-center gap-2.5 p-5 text-center"
-                >
-                  <span className="w-12 h-12 rounded-full bg-[#fdfbf7] border border-[#1f1b16]/10 flex items-center justify-center">
-                    <UploadSimple className="w-6 h-6 text-[#15693b]" weight="regular" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-base font-medium text-[#1f1b16]">
-                      {copy.donorExtra.takePhotoBtn}
-                    </p>
-                    <p className="text-xs text-[#5e554a] mt-0.5">
-                      {copy.donorExtra.checkingPhoto}
-                    </p>
-                  </div>
-                </button>
-              )}
-
-              {photoError && <p role="alert" className="text-xs text-[#dc2626]">{photoError}</p>}
-              {aiError && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-2"
-                >
-                  <span>{aiError}</span>
-                </div>
-              )}
-
-              {analyzingAi && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-sm text-[#15693b]"
-                >
-                  <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" aria-hidden="true" />
-                  <span>{aiStatusMsg}</span>
-                </div>
-              )}
-
-              {!analyzingAi && draft.aiAnalysis && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className={`rounded-xl border p-4 space-y-1.5 text-xs ${
-                    draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
-                      ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
-                      : draft.aiAnalysis.qualityGrade === 'Needs Check'
-                      ? 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
-                      : 'bg-[#f7f4ee] border-[#15693b]/25 text-[#1f1b16]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-sm inline-flex items-center gap-1.5">
-                      <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
-                      <span>
-                        {draft.aiAnalysis.qualityGrade === 'Fresh / Safe'
-                          ? copy.donorExtra.aiResultOk
-                          : draft.aiAnalysis.qualityGrade === 'Needs Check'
-                          ? copy.donorExtra.aiResultOk
-                          : copy.donorExtra.aiResultBlocked}
-                      </span>
-                    </span>
-                    <span className="font-mono tabular-nums font-medium">
-                      {draft.aiAnalysis.isFood
-                        ? `Safe ${safety.minutesRemaining}m`
-                        : 'Not food'}
-                    </span>
-                  </div>
-                  <p className="leading-relaxed opacity-90">{draft.aiAnalysis.summary}</p>
-                  {draft.aiAnalysis.isFood && suggestedDietaryTags.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      {suggestedDietaryTags.map((tag) => (
-                        <span
-                          key={tag}
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                            tag === 'Non-Veg'
-                              ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
-                              : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/25'
-                          }`}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {draft.aiAnalysis.isFood && (
-                    <p className="text-[11px] font-medium text-[#15693b]">
-                      Filled in food name, Veg/Non-Veg labels, meal count &amp; safe time below — just add your name!
-                    </p>
-                  )}
-                </div>
-              )}
-            </section>
           </div>
 
           {/* Safety Rules, Clock & Submit Bar (Full width below the 2-column steps) */}
