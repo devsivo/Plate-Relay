@@ -94,7 +94,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       donation.portionsHandedOut >= donation.portionsConfirmed
   );
 
-  if (donation?.stage === 'cancelled_expired') {
+  const foodIsExpired = Boolean(
+    donation && (
+      donation.stage === 'cancelled_expired' ||
+      (Number.isFinite(donation.safeUntilMs) && Date.now() >= donation.safeUntilMs)
+    )
+  );
+
+  if (foodIsExpired && donation) {
     return (
       <div ref={screenRef} className="pr-role-screen pr-role-screen--hub mx-auto space-y-6">
         <h1 className="text-3xl font-medium tracking-[-0.02em] text-[#1f1b16]">{copy.hubExtra.title}</h1>
