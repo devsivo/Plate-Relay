@@ -271,8 +271,8 @@ export function RoleSelectorScreen({
               {(id !== 'donor' || taskCounts[id] > 0) && (
                 <span
                   className="absolute right-4 top-4 z-10 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/80 bg-white px-2 text-[12px] font-extrabold tabular-nums text-[#172B21] shadow-sm"
-                  title={`${taskCounts[id]} available tasks`}
-                  aria-label={`${taskCounts[id]} available tasks`}
+                  title={`${taskCounts[id]} ${translate("available tasks")}`}
+                  aria-label={`${taskCounts[id]} ${translate("available tasks")}`}
                 >
                   {taskCounts[id]}
                 </span>
