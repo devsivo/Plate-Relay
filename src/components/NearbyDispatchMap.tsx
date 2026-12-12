@@ -45,9 +45,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
             {translate(isHubMode ? 'Nearby mapped hubs for' : 'Volunteer search around')} {donationTitle}
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-[#e7f2e4] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#15693b]">
-          Mock locations
-        </span>
+        <span className="shrink-0 rounded-full bg-[#e7f2e4] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#15693b]">{translate('Mock locations')}</span>
       </div>
 
       <div className="pr-nearby-dispatch-map__viewport relative h-[250px] overflow-hidden bg-[#e8ece8] sm:h-[310px]">
