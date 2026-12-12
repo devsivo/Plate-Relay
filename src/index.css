@@ -4349,3 +4349,52 @@ body:has(.pr-app-root) {
     height: clamp(220px, 32vh, 360px);
   }
 }
+
+/* Donor live tracking: retain two columns and use the complete map card height. */
+@media (min-width: 1100px) {
+  .pr-role-screen--donor > .grid.grid-cols-1.lg\\:grid-cols-2 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+  .pr-role-screen--donor > .grid.grid-cols-1.lg\\:grid-cols-2 > * {
+    min-width: 0;
+    height: 100%;
+  }
+  .pr-role-screen--donor .pr-live-tracker-card--donor {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    gap: 14px !important;
+    padding: 18px !important;
+  }
+  .pr-role-screen--donor .pr-live-tracker-map--donor {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pr-role-screen--donor .pr-live-tracker-map--donor .pr-live-tracker-map__viewport {
+    flex: 1 1 auto;
+    height: clamp(360px, 58vh, 620px) !important;
+    min-height: 360px;
+  }
+  .pr-role-screen--donor .pr-live-tracker-card--donor > .grid.grid-cols-1.sm\\:grid-cols-2 {
+    gap: 10px !important;
+  }
+  .pr-role-screen--donor .pr-live-tracker-card--donor > .grid.grid-cols-1.sm\\:grid-cols-2 > div {
+    min-width: 0;
+    padding: 12px !important;
+    overflow-wrap: anywhere;
+  }
+  .pr-role-screen--donor .pr-live-tracker-card--donor > .space-y-2 {
+    padding-top: 0 !important;
+  }
+}
+@media (max-width: 1099px) {
+  .pr-role-screen--donor .pr-live-tracker-map--donor .pr-live-tracker-map__viewport {
+    height: clamp(240px, 48vh, 420px);
+  }
+}
