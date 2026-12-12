@@ -16,7 +16,7 @@ interface LocationModalProps {
 export const LocationModal: React.FC<LocationModalProps> = ({
   isOpen, currentLocation, detecting, errorMessage, onClose, onAutoDetect, onSelectManual,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const [customArea, setCustomArea] = useState('');
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -79,28 +79,28 @@ export const LocationModal: React.FC<LocationModalProps> = ({
         </div>
 
         <button type="button" onClick={onAutoDetect} disabled={detecting} className="pr-btn w-full h-12 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-70 flex items-center justify-center gap-2">
-          {detecting ? <><CircleNotch className="w-4 h-4 animate-spin" weight="regular" aria-hidden="true" /><span>Getting precise GPS location…</span></> : <><Crosshair className="w-4 h-4" weight="regular" aria-hidden="true" /><span>{copy.modals.useCurrentLoc}</span></>}
+          {detecting ? <><CircleNotch className="w-4 h-4 animate-spin" weight="regular" aria-hidden="true" /><span>{translate('Getting precise GPS location…')}</span></> : <><Crosshair className="w-4 h-4" weight="regular" aria-hidden="true" /><span>{copy.modals.useCurrentLoc}</span></>}
         </button>
 
         {hasGpsCoordinates && googleMapsUrl && (
-          <section className="rounded-xl border border-[#15693b]/25 bg-[#15693b]/5 p-4 space-y-3" aria-label="Detected GPS location">
+          <section className="rounded-xl border border-[#15693b]/25 bg-[#15693b]/5 p-4 space-y-3" aria-label={translate("Detected GPS location")}>
             <div className="flex items-center gap-2 text-sm font-medium text-[#15693b]">
               <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
-              <span>GPS location detected</span>
+              <span>{translate('GPS location detected')}</span>
             </div>
             <div className="rounded-lg bg-white/70 border border-[#15693b]/15 px-3 py-3">
-              <span className="block text-[11px] text-[#5e554a]">Your detected place</span>
+              <span className="block text-[11px] text-[#5e554a]">{translate('Your detected place')}</span>
               <span className="mt-0.5 block text-base font-semibold text-[#1f1b16]">{currentLocation.areaLabel || 'Location detected'}</span>
               {currentLocation.hubName && <span className="mt-1 block text-xs text-[#5e554a]">Nearest hub: {currentLocation.hubName}</span>}
             </div>
             <p className="text-xs text-[#5e554a]">
-              Reported GPS accuracy: <strong className="text-[#1f1b16]">{typeof currentLocation.accuracyMeters === 'number' ? `±${Math.round(currentLocation.accuracyMeters)} m` : 'Not provided by device'}</strong>
+              Reported GPS accuracy: <strong className="text-[#1f1b16]">{typeof currentLocation.accuracyMeters === 'number' ? `±${Math.round(currentLocation.accuracyMeters)} m` : translate('Not provided by device')}</strong>
             </p>
             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="pr-btn min-h-10 w-full px-3 rounded-lg bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-[#342e27]">
               <MapPin className="w-4 h-4" weight="regular" aria-hidden="true" />
               Open exact pin in Google Maps
             </a>
-            <p className="text-[11px] leading-relaxed text-[#5e554a]">GPS accuracy varies by device and signal. The accuracy value is the browser-reported radius, not a guarantee of exact street-level positioning.</p>
+            <p className="text-[11px] leading-relaxed text-[#5e554a]">{translate('GPS accuracy varies by device and signal. The accuracy value is the browser-reported radius, not a guarantee of exact street-level positioning.')}</p>
           </section>
         )}
 
