@@ -259,7 +259,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       {t.hub.enterCodePlaceholder}
                     </th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
-                      Meals
+                      {translate('Meals')}
                     </th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{translate('Food tags')}</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{translate('OK Until')}</th>
