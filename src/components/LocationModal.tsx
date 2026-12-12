@@ -98,7 +98,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             </p>
             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="pr-btn min-h-10 w-full px-3 rounded-lg bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-[#342e27]">
               <MapPin className="w-4 h-4" weight="regular" aria-hidden="true" />
-              Open exact pin in Google Maps
+              {translate('Open exact pin in Google Maps')}
             </a>
             <p className="text-[11px] leading-relaxed text-[#5e554a]">{translate('GPS accuracy varies by device and signal. The accuracy value is the browser-reported radius, not a guarantee of exact street-level positioning.')}</p>
           </section>
