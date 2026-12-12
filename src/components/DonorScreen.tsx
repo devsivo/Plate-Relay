@@ -13,7 +13,6 @@ import {
   CircleNotch,
   CaretDown,
   CaretUp,
-  Clock,
 } from '@phosphor-icons/react';
 import type {
   DietaryTag,
@@ -96,12 +95,15 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [aiStatusMsg, setAiStatusMsg] = useState<string>('Checking your photo with AI…');
   const [aiError, setAiError] = useState<string | null>(null);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
-  const [portionsInput, setPortionsInput] = useState<string>(String(draft.portions));
+  const [portionsInput, setPortionsInput] = useState<string>(String(draft.portions ?? 1));
 
   useEffect(() => {
-    setPortionsInput(String(draft.portions));
+    setPortionsInput(String(draft.portions ?? 1));
   }, [draft.portions]);
 
+  const safeDietaryTags: DietaryTag[] = Array.isArray(draft.dietaryTags)
+    ? draft.dietaryTags
+    : [];
 
   const activePreset =
     draft.presetId !== 'custom_upload'
@@ -111,23 +113,29 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       : undefined;
 
   const baseFlags = deriveSafetyFlags({
-    title: draft.title,
-    containerSealedConfirmed: draft.containerSealedConfirmed,
+    title: draft.title ?? '',
+    containerSealedConfirmed: Boolean(draft.containerSealedConfirmed),
     presetFlags: activePreset?.aiFlags,
   });
 
+  const aiFlags = Array.isArray(draft.aiAnalysis?.flags) ? draft.aiAnalysis.flags : [];
   const mergedFlags = draft.aiAnalysis
-    ? [...draft.aiAnalysis.flags.filter((f) => f.code !== 'open_lid'), ...baseFlags]
+    ? [...aiFlags.filter((f) => f.code !== 'open_lid'), ...baseFlags]
     : baseFlags;
 
   const safety = evaluateSafetyRules({
     foodCategory: draft.foodCategory,
     donorSource: draft.donorSource,
-    minutesSinceCooked: draft.minutesSinceCooked,
-    keptTempControlled: draft.keptTempControlled,
+    minutesSinceCooked: draft.minutesSinceCooked ?? 0,
+    keptTempControlled: Boolean(draft.keptTempControlled),
     aiFlags: mergedFlags,
     aiSafeMinutesCap: draft.aiAnalysis?.aiSafeMinutes,
   });
+
+  const safetyReasons = Array.isArray(safety?.reasons) ? safety.reasons : [];
+  const suggestedDietaryTags = Array.isArray(draft.aiAnalysis?.suggestedDietaryTags)
+    ? draft.aiAnalysis.suggestedDietaryTags
+    : [];
 
   const safeUntilLabel = formatTimeOffsetFromNow(safety.minutesRemaining);
 
@@ -139,9 +147,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       const analysis = await analyzeFoodPhotoQuality({
         photoDataUrl,
         donorSource: draft.donorSource,
-        minutesSinceCooked: draft.minutesSinceCooked,
-        keptTempControlled: draft.keptTempControlled,
-        containerSealedConfirmed: draft.containerSealedConfirmed,
+        minutesSinceCooked: draft.minutesSinceCooked ?? 0,
+        keptTempControlled: Boolean(draft.keptTempControlled),
+        containerSealedConfirmed: Boolean(draft.containerSealedConfirmed),
         onStatus: (msg) => setAiStatusMsg(msg),
       });
 
@@ -149,7 +157,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         photoDataUrl,
         presetId: 'custom_upload',
         aiAnalysis: analysis,
-        // Auto-fill all food/batch details except provider details (donorName, donorSource)
         ...(analysis.isFood
           ? {
               title: analysis.detectedFoodTitle,
@@ -157,7 +164,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               portions: analysis.estimatedPortions,
               minutesSinceCooked: analysis.estimatedMinutesSinceCooked,
               keptTempControlled: analysis.estimatedTempControlled,
-              dietaryTags: analysis.suggestedDietaryTags,
+              dietaryTags: Array.isArray(analysis.suggestedDietaryTags)
+                ? analysis.suggestedDietaryTags
+                : [],
               containerSealedConfirmed: analysis.containerSealedLikely,
             }
           : {}),
@@ -218,7 +227,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       setValidationMsg('Food image check with AI must pass first — tap "Check again" on your photo.');
       return;
     }
-    if (!draft.donorName.trim() || !draft.title.trim()) {
+    if (!(draft.donorName ?? '').trim() || !(draft.title ?? '').trim()) {
       setValidationMsg('Please type your name and what food you are sharing.');
       return;
     }
@@ -238,7 +247,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
   return (
-    <div ref={screenRef} className="pr-role-screen pr-role-screen--donor mx-auto space-y-6">
+    <div ref={screenRef} className="pr-role-screen pr-role-screen--donor w-full space-y-6">
       {/* Friendly Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -300,7 +309,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           {!activeDonation.volunteerAccepted && (
             <NearbyDispatchMap
               mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
-              anchor={activeDonation.hubAccepted === true ? getHubCoordinates(activeDonation.hubName) : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)}
+              anchor={
+                activeDonation.hubAccepted === true
+                  ? getHubCoordinates(activeDonation.hubName)
+                  : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)
+              }
               placeLabel={activeDonation.hubAccepted === true ? activeDonation.hubArea : activeDonation.donorArea}
               donationTitle={activeDonation.title}
             />
@@ -310,7 +323,22 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             assignedVolunteer={assignedVolunteer}
             viewerRole="donor"
           />
-          <div className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold text-[#1f1b16]">Food handover</p><p className="text-xs text-[#5e554a] mt-1">Confirm when you have physically given the food to the volunteer.</p></div><button type="button" onClick={onConfirmHandedOver} disabled={Boolean(activeDonation.donorHandedOver) || !activeDonation.volunteerAccepted} className="pr-btn h-11 px-5 rounded-xl bg-[#15693b] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">{activeDonation.donorHandedOver ? 'Handed over ✓' : 'Handed over'}</button></div>
+          <div className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-[#1f1b16]">Food handover</p>
+              <p className="text-xs text-[#5e554a] mt-1">
+                Confirm when you have physically given the food to the volunteer.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onConfirmHandedOver}
+              disabled={Boolean(activeDonation.donorHandedOver) || !activeDonation.volunteerAccepted}
+              className="pr-btn h-11 px-5 rounded-xl bg-[#15693b] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {activeDonation.donorHandedOver ? 'Handed over ✓' : 'Handed over'}
+            </button>
+          </div>
         </div>
       ) : (
         <>
@@ -322,523 +350,532 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <CheckCircle className="w-5 h-5 shrink-0" weight="fill" aria-hidden="true" />
               <span>
                 <span className="font-medium">{activeDonation.title}</span> {copy.donorExtra.deliveredPrefix}{' '}
-                {activeDonation.hubName}{copy.donorExtra.deliveredSuffix}
+                {activeDonation.hubName}
+                {copy.donorExtra.deliveredSuffix}
               </span>
             </div>
           )}
 
-      {/* STEP 1: Photo + AI Auto-Fill */}
-      <section className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
-              1
-            </span>
-            <span>{copy.donorExtra.step1Title}</span>
-            {!isSamplePreset && !donorPhotoAiPassed && (
-              <span className="px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-[10px] font-medium">
-                {copy.donorExtra.aiRequiredBadge}
-              </span>
-            )}
-          </h2>
-        </div>
+          {/* Explicit 2-column grid for Step 1 & Step 2 so banner visibility never shifts columns */}
+          <div className="pr-donor-steps-grid grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            {/* STEP 2: Essential Details (Left column on desktop) */}
+            <section className="pr-donor-step2 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5 min-w-0">
+              <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <span>{copy.donorExtra.step2Title}</span>
+              </h2>
 
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          aria-label="Upload or take a food photo"
-          onChange={(e) => void handlePhotoUpload(e)}
-          className="hidden"
-        />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="donor-name-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
+                    {copy.donorExtra.kitchenLabel}
+                  </label>
+                  <input
+                    id="donor-name-input"
+                    type="text"
+                    value={draft.donorName ?? ''}
+                    onChange={(e) => {
+                      setValidationMsg(null);
+                      onUpdateDraft({ donorName: e.target.value });
+                    }}
+                    placeholder="Cinnamon Café"
+                    className="w-full h-12 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
+                  />
+                </div>
 
-        {draft.photoDataUrl ? (
-          <div className="rounded-xl overflow-hidden border border-[#1f1b16]/10 bg-[#efe9df]">
-            <img
-              src={draft.photoDataUrl}
-              alt="Your food photo"
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-3 bg-[#fdfbf7] border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#15693b]">
-                {analyzingAi ? 'AI is checking your photo…' : 'Photo ready'}
-              </span>
+                {!aiFoodDetailsBlocked && (
+                  <div>
+                    <label htmlFor="food-title-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
+                      {copy.donorExtra.dishTitleLabel}
+                    </label>
+                    <input
+                      id="food-title-input"
+                      type="text"
+                      value={draft.title ?? ''}
+                      onChange={(e) => {
+                        setValidationMsg(null);
+                        onUpdateDraft({ title: e.target.value, presetId: 'custom_upload' });
+                      }}
+                      placeholder={copy.donorExtra.dishPlaceholder}
+                      className="w-full h-12 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {!aiFoodDetailsBlocked && (
+                <>
+                  {/* Big Friendly Meal Counter + Seal Check */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                    <div>
+                      <label htmlFor="donor-portions-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
+                        {copy.donorExtra.howManyMeals}
+                      </label>
+                      <div
+                        className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-12"
+                        role="group"
+                        aria-label="Number of meals"
+                      >
+                        <button
+                          type="button"
+                          aria-label="Decrease meals"
+                          onClick={() =>
+                            onUpdateDraft({ portions: Math.max(1, (draft.portions ?? 1) - 1) })
+                          }
+                          className="w-12 h-12 text-lg font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
+                        >
+                          −
+                        </button>
+                        <div className="flex-1 flex items-center justify-center gap-1.5 px-2 min-w-0">
+                          <input
+                            id="donor-portions-input"
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            value={portionsInput}
+                            onChange={(e) => {
+                              const digits = e.target.value.replace(/\D/g, '');
+                              setPortionsInput(digits);
+                              if (digits !== '') {
+                                const clamped = Math.max(1, Math.min(500, Number(digits)));
+                                onUpdateDraft({ portions: clamped });
+                              }
+                            }}
+                            onBlur={() => {
+                              if (portionsInput === '' || Number(portionsInput) < 1) {
+                                onUpdateDraft({ portions: 1 });
+                                setPortionsInput('1');
+                              } else {
+                                const clamped = Math.max(1, Math.min(500, Number(portionsInput)));
+                                onUpdateDraft({ portions: clamped });
+                                setPortionsInput(String(clamped));
+                              }
+                            }}
+                            className="w-16 h-9 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16] focus:outline-none focus:ring-2 focus:ring-[#15693b]/40"
+                          />
+                          <span className="text-sm font-medium text-[#5e554a] select-none">
+                            {copy.donorExtra.mealsWord}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Increase meals"
+                          onClick={() =>
+                            onUpdateDraft({ portions: Math.min(500, (draft.portions ?? 1) + 1) })
+                          }
+                          className="w-12 h-12 text-lg font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={Boolean(draft.containerSealedConfirmed)}
+                      onClick={() =>
+                        onUpdateDraft({
+                          containerSealedConfirmed: !draft.containerSealedConfirmed,
+                          presetId: 'custom_upload',
+                        })
+                      }
+                      className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors ${
+                        draft.containerSealedConfirmed
+                          ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
+                          : 'border-[#b45309]/30 bg-[#fffbeb] text-[#78350f]'
+                      }`}
+                    >
+                      {draft.containerSealedConfirmed ? (
+                        <CheckSquare className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+                      ) : (
+                        <Square className="w-5 h-5 text-[#b45309] shrink-0" weight="regular" aria-hidden="true" />
+                      )}
+                      <span>{t.volunteer.checkSealed}</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">
+                      {copy.donorExtra.foodLabels}
+                    </span>
+                    <div className="flex flex-wrap gap-2" role="group" aria-labelledby="donor-dietary-label">
+                      {ALL_DIETARY.map((tag) => {
+                        const active = safeDietaryTags.includes(tag);
+                        return (
+                          <button
+                            key={tag}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => onToggleDietaryTag(tag)}
+                            className={`min-h-[38px] px-3 rounded-md text-xs font-medium border transition-colors ${
+                              active
+                                ? tag === 'Non-Veg'
+                                  ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/30'
+                                  : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/30'
+                                : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10'
+                            }`}
+                          >
+                            {active ? '✓ ' : ''}
+                            {copy.donorExtra.dietary[tag]}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Collapsible Extra Details so screen stays clean */}
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      aria-expanded={showMoreDetails}
+                      onClick={() => setShowMoreDetails((v) => !v)}
+                      className="text-xs font-medium text-[#5e554a] hover:text-[#1f1b16] inline-flex items-center gap-1.5 min-h-[36px]"
+                    >
+                      <span>{showMoreDetails ? copy.donorExtra.lessDetailsBtn : copy.donorExtra.moreDetailsBtn}</span>
+                      {showMoreDetails ? (
+                        <CaretUp className="w-4 h-4" weight="regular" aria-hidden="true" />
+                      ) : (
+                        <CaretDown className="w-4 h-4" weight="regular" aria-hidden="true" />
+                      )}
+                    </button>
+
+                    {showMoreDetails && (
+                      <div className="mt-4 pt-4 border-t border-[#1f1b16]/10 space-y-4">
+                        <div>
+                          <span id="donor-category-label" className="block text-xs font-medium text-[#5e554a] mb-2">
+                            {t.donor.foodType}
+                          </span>
+                          <div
+                            className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                            role="radiogroup"
+                            aria-labelledby="donor-category-label"
+                          >
+                            {ALL_CATEGORIES.map((cat) => (
+                              <button
+                                key={cat.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={draft.foodCategory === cat.id}
+                                onClick={() => onUpdateDraft({ foodCategory: cat.id })}
+                                className={`pr-btn h-11 px-3 rounded-[10px] text-xs font-medium border ${
+                                  draft.foodCategory === cat.id
+                                    ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
+                                    : 'bg-[#efe9df] text-[#1f1b16] border-transparent'
+                                }`}
+                              >
+                                {copy.donorExtra.categories[cat.id]}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <span id="donor-source-label" className="block text-xs font-medium text-[#5e554a] mb-2">
+                            {t.donor.sourceType}
+                          </span>
+                          <div
+                            className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                            role="radiogroup"
+                            aria-labelledby="donor-source-label"
+                          >
+                            {ALL_SOURCES.map((src) => (
+                              <button
+                                key={src.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={draft.donorSource === src.id}
+                                onClick={() => onUpdateDraft({ donorSource: src.id })}
+                                className={`pr-btn h-11 px-3 rounded-[10px] text-xs font-medium border ${
+                                  draft.donorSource === src.id
+                                    ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
+                                    : 'bg-[#efe9df] text-[#1f1b16] border-transparent'
+                                }`}
+                              >
+                                {src.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                          <div>
+                            <span id="donor-cooked-label" className="block text-xs font-medium text-[#5e554a] mb-1.5">
+                              {copy.donorExtra.cookedWhenLabel}
+                            </span>
+                            <div
+                              className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-11"
+                              role="group"
+                              aria-labelledby="donor-cooked-label"
+                            >
+                              <button
+                                type="button"
+                                aria-label="Decrease minutes since cooked"
+                                onClick={() =>
+                                  onUpdateDraft({
+                                    minutesSinceCooked: Math.max(0, (draft.minutesSinceCooked ?? 0) - 15),
+                                  })
+                                }
+                                className="w-11 h-11 text-base font-medium text-[#1f1b16]"
+                              >
+                                −
+                              </button>
+                              <span
+                                className="flex-1 text-center font-mono tabular-nums text-sm font-medium text-[#1f1b16]"
+                                aria-live="polite"
+                              >
+                                {draft.minutesSinceCooked ?? 0} min ago
+                              </span>
+                              <button
+                                type="button"
+                                aria-label="Increase minutes since cooked"
+                                onClick={() =>
+                                  onUpdateDraft({
+                                    minutesSinceCooked: Math.min(360, (draft.minutesSinceCooked ?? 0) + 15),
+                                  })
+                                }
+                                className="w-11 h-11 text-base font-medium text-[#1f1b16]"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+
+                          <label className="h-11 sm:mt-5 flex items-center justify-between gap-3 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
+                            <span className="text-xs font-medium text-[#1f1b16] inline-flex items-center gap-2">
+                              <ThermometerHot className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
+                              <span>{copy.donorExtra.tempControlledLabel}</span>
+                            </span>
+                            <input
+                              type="checkbox"
+                              checked={Boolean(draft.keptTempControlled)}
+                              onChange={(e) => onUpdateDraft({ keptTempControlled: e.target.checked })}
+                              className="w-4 h-4 accent-[#15693b]"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </section>
+
+            {/* STEP 1: Photo + AI Auto-Fill (Right column on desktop) */}
+            <section className="pr-donor-step1 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4 min-w-0">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={analyzingAi}
-                  onClick={() => draft.photoDataUrl && void runPhotoAiAnalysis(draft.photoDataUrl)}
-                  className="h-9 px-3 rounded-lg border border-[#15693b]/25 bg-[#15693b]/10 text-xs font-medium text-[#15693b] hover:bg-[#15693b]/15 disabled:opacity-50"
-                >
-                  Check again
-                </button>
+                <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <span>{copy.donorExtra.step1Title}</span>
+                  {!isSamplePreset && !donorPhotoAiPassed && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-[10px] font-medium">
+                      {copy.donorExtra.aiRequiredBadge}
+                    </span>
+                  )}
+                </h2>
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                aria-label="Upload or take a food photo"
+                onChange={(e) => void handlePhotoUpload(e)}
+                className="hidden"
+              />
+
+              {draft.photoDataUrl ? (
+                <div className="rounded-xl overflow-hidden border border-[#1f1b16]/10 bg-[#efe9df]">
+                  <img
+                    src={draft.photoDataUrl}
+                    alt="Your food photo"
+                    className="w-full h-48 object-cover"
+                  />
+                  <div className="p-3 bg-[#fdfbf7] border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#15693b]">
+                      {analyzingAi ? 'AI is checking your photo…' : 'Photo ready'}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={analyzingAi}
+                        onClick={() => draft.photoDataUrl && void runPhotoAiAnalysis(draft.photoDataUrl)}
+                        className="h-9 px-3 rounded-lg border border-[#15693b]/25 bg-[#15693b]/10 text-xs font-medium text-[#15693b] hover:bg-[#15693b]/15 disabled:opacity-50"
+                      >
+                        Check again
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="h-9 px-3 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                      >
+                        Change photo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined })}
+                        aria-label="Remove photo"
+                        className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5c5347] hover:text-[#dc2626]"
+                      >
+                        <Trash className="w-4 h-4" weight="regular" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="h-9 px-3 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                  className="w-full min-h-[132px] rounded-xl border-2 border-dashed border-[#15693b]/35 bg-[#f7f4ee] hover:bg-[#efe9df]/70 transition-colors flex flex-col items-center justify-center gap-2.5 p-5 text-center"
                 >
-                  Change photo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined })}
-                  aria-label="Remove photo"
-                  className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5c5347] hover:text-[#dc2626]"
-                >
-                  <Trash className="w-4 h-4" weight="regular" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full min-h-[132px] rounded-xl border-2 border-dashed border-[#15693b]/35 bg-[#f7f4ee] hover:bg-[#efe9df]/70 transition-colors flex flex-col items-center justify-center gap-2.5 p-5 text-center"
-          >
-            <span className="w-12 h-12 rounded-full bg-[#fdfbf7] border border-[#1f1b16]/10 flex items-center justify-center">
-              <UploadSimple className="w-6 h-6 text-[#15693b]" weight="regular" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-base font-medium text-[#1f1b16]">
-                {copy.donorExtra.takePhotoBtn}
-              </p>
-              <p className="text-xs text-[#5e554a] mt-0.5">
-                {copy.donorExtra.checkingPhoto}
-              </p>
-            </div>
-          </button>
-        )}
-
-        {photoError && <p role="alert" className="text-xs text-[#dc2626]">{photoError}</p>}
-        {aiError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-2"
-          >
-            <span>{aiError}</span>
-          </div>
-        )}
-
-        {analyzingAi && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-sm text-[#15693b]"
-          >
-            <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" aria-hidden="true" />
-            <span>{aiStatusMsg}</span>
-          </div>
-        )}
-
-        {!analyzingAi && draft.aiAnalysis && (
-          <div
-            role="status"
-            aria-live="polite"
-            className={`rounded-xl border p-4 space-y-1.5 text-xs ${
-              draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
-                ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
-                : draft.aiAnalysis.qualityGrade === 'Needs Check'
-                ? 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
-                : 'bg-[#f7f4ee] border-[#15693b]/25 text-[#1f1b16]'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-sm inline-flex items-center gap-1.5">
-                <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
-                <span>
-                  {draft.aiAnalysis.qualityGrade === 'Fresh / Safe'
-                    ? copy.donorExtra.aiResultOk
-                    : draft.aiAnalysis.qualityGrade === 'Needs Check'
-                    ? copy.donorExtra.aiResultOk
-                    : copy.donorExtra.aiResultBlocked}
-                </span>
-              </span>
-              <span className="font-mono tabular-nums font-medium">
-                {draft.aiAnalysis.isFood
-                  ? `Safe ${safety.minutesRemaining}m`
-                  : 'Not food'}
-              </span>
-            </div>
-            <p className="leading-relaxed opacity-90">{draft.aiAnalysis.summary}</p>
-            {draft.aiAnalysis.isFood && draft.aiAnalysis.suggestedDietaryTags.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                {draft.aiAnalysis.suggestedDietaryTags.map((tag) => (
-                  <span
-                    key={tag}
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                      tag === 'Non-Veg'
-                        ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
-                        : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/25'
-                    }`}
-                  >
-                    {tag}
+                  <span className="w-12 h-12 rounded-full bg-[#fdfbf7] border border-[#1f1b16]/10 flex items-center justify-center">
+                    <UploadSimple className="w-6 h-6 text-[#15693b]" weight="regular" aria-hidden="true" />
                   </span>
-                ))}
-              </div>
-            )}
-            {draft.aiAnalysis.isFood && (
-              <p className="text-[11px] font-medium text-[#15693b]">
-                Filled in food name, Veg/Non-Veg labels, meal count &amp; safe time below — just add your name!
-              </p>
-            )}
-          </div>
-        )}
+                  <div>
+                    <p className="text-base font-medium text-[#1f1b16]">
+                      {copy.donorExtra.takePhotoBtn}
+                    </p>
+                    <p className="text-xs text-[#5e554a] mt-0.5">
+                      {copy.donorExtra.checkingPhoto}
+                    </p>
+                  </div>
+                </button>
+              )}
 
-      </section>
+              {photoError && <p role="alert" className="text-xs text-[#dc2626]">{photoError}</p>}
+              {aiError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-2"
+                >
+                  <span>{aiError}</span>
+                </div>
+              )}
 
-      {/* STEP 2: Essential Details */}
-      <section className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
-        <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
-            2
-          </span>
-          <span>{copy.donorExtra.step2Title}</span>
-        </h2>
+              {analyzingAi && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-sm text-[#15693b]"
+                >
+                  <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" aria-hidden="true" />
+                  <span>{aiStatusMsg}</span>
+                </div>
+              )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="donor-name-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-              {copy.donorExtra.kitchenLabel}
-            </label>
-            <input
-              id="donor-name-input"
-              type="text"
-              value={draft.donorName}
-              onChange={(e) => {
-                setValidationMsg(null);
-                onUpdateDraft({ donorName: e.target.value });
-              }}
-              placeholder="Cinnamon Café"
-              className="w-full h-12 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
-            />
-          </div>
-
-          {!aiFoodDetailsBlocked && (
-          <div>
-            <label htmlFor="food-title-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-              {copy.donorExtra.dishTitleLabel}
-            </label>
-            <input
-              id="food-title-input"
-              type="text"
-              value={draft.title}
-              onChange={(e) => {
-                setValidationMsg(null);
-                onUpdateDraft({ title: e.target.value, presetId: 'custom_upload' });
-              }}
-              placeholder={copy.donorExtra.dishPlaceholder}
-              className="w-full h-12 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
-            />
-          </div>
-          )}
-        </div>
-
-        {!aiFoodDetailsBlocked && (
-        <>
-        {/* Big Friendly Meal Counter + Seal Check */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-          <div>
-            <label htmlFor="donor-portions-input" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-              {copy.donorExtra.howManyMeals}
-            </label>
-            <div
-              className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-12"
-              role="group"
-              aria-label="Number of meals"
-            >
-              <button
-                type="button"
-                aria-label="Decrease meals"
-                onClick={() => onUpdateDraft({ portions: Math.max(1, draft.portions - 1) })}
-                className="w-12 h-12 text-lg font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
-              >
-                −
-              </button>
-              <div className="flex-1 flex items-center justify-center gap-1.5 px-2 min-w-0">
-                <input
-                  id="donor-portions-input"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  value={portionsInput}
-                  onChange={(e) => {
-                    const digits = e.target.value.replace(/\D/g, '');
-                    setPortionsInput(digits);
-                    if (digits !== '') {
-                      const clamped = Math.max(1, Math.min(500, Number(digits)));
-                      onUpdateDraft({ portions: clamped });
-                    }
-                  }}
-                  onBlur={() => {
-                    if (portionsInput === '' || Number(portionsInput) < 1) {
-                      onUpdateDraft({ portions: 1 });
-                      setPortionsInput('1');
-                    } else {
-                      const clamped = Math.max(1, Math.min(500, Number(portionsInput)));
-                      onUpdateDraft({ portions: clamped });
-                      setPortionsInput(String(clamped));
-                    }
-                  }}
-                  className="w-16 h-9 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-base font-medium text-[#1f1b16] focus:outline-none focus:ring-2 focus:ring-[#15693b]/40"
-                />
-                <span className="text-sm font-medium text-[#5e554a] select-none">{copy.donorExtra.mealsWord}</span>
-              </div>
-              <button
-                type="button"
-                aria-label="Increase meals"
-                onClick={() => onUpdateDraft({ portions: Math.min(500, draft.portions + 1) })}
-                className="w-12 h-12 text-lg font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 shrink-0"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={draft.containerSealedConfirmed}
-            onClick={() =>
-              onUpdateDraft({
-                containerSealedConfirmed: !draft.containerSealedConfirmed,
-                presetId: 'custom_upload',
-              })
-            }
-            className={`h-12 w-full flex items-center gap-3 px-4 rounded-[10px] border text-left text-sm transition-colors ${
-              draft.containerSealedConfirmed
-                ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#1f1b16]'
-                : 'border-[#b45309]/30 bg-[#fffbeb] text-[#78350f]'
-            }`}
-          >
-            {draft.containerSealedConfirmed ? (
-              <CheckSquare className="w-5 h-5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
-            ) : (
-              <Square className="w-5 h-5 text-[#b45309] shrink-0" weight="regular" aria-hidden="true" />
-            )}
-            <span>{t.volunteer.checkSealed}</span>
-          </button>
-        </div>
-
-        <div>
-          <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-            {copy.donorExtra.foodLabels}
-          </span>
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="donor-dietary-label">
-            {ALL_DIETARY.map((tag) => {
-              const active = draft.dietaryTags.includes(tag);
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onToggleDietaryTag(tag)}
-                  className={`min-h-[38px] px-3 rounded-md text-xs font-medium border transition-colors ${
-                    active
-                      ? tag === 'Non-Veg'
-                        ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/30'
-                        : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/30'
-                      : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10'
+              {!analyzingAi && draft.aiAnalysis && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`rounded-xl border p-4 space-y-1.5 text-xs ${
+                    draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
+                      ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
+                      : draft.aiAnalysis.qualityGrade === 'Needs Check'
+                      ? 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
+                      : 'bg-[#f7f4ee] border-[#15693b]/25 text-[#1f1b16]'
                   }`}
                 >
-                  {active ? '✓ ' : ''}
-                  {copy.donorExtra.dietary[tag]}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Collapsible Extra Details so screen stays clean */}
-        <div className="pt-1">
-          <button
-            type="button"
-            aria-expanded={showMoreDetails}
-            onClick={() => setShowMoreDetails((v) => !v)}
-            className="text-xs font-medium text-[#5e554a] hover:text-[#1f1b16] inline-flex items-center gap-1.5 min-h-[36px]"
-          >
-            <span>{showMoreDetails ? copy.donorExtra.lessDetailsBtn : copy.donorExtra.moreDetailsBtn}</span>
-            {showMoreDetails ? (
-              <CaretUp className="w-4 h-4" weight="regular" aria-hidden="true" />
-            ) : (
-              <CaretDown className="w-4 h-4" weight="regular" aria-hidden="true" />
-            )}
-          </button>
-
-          {showMoreDetails && (
-            <div className="mt-4 pt-4 border-t border-[#1f1b16]/10 space-y-4">
-              <div>
-                <span id="donor-category-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                  {t.donor.foodType}
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-labelledby="donor-category-label">
-                  {ALL_CATEGORIES.map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={draft.foodCategory === cat.id}
-                      onClick={() => onUpdateDraft({ foodCategory: cat.id })}
-                      className={`pr-btn h-11 px-3 rounded-[10px] text-xs font-medium border ${
-                        draft.foodCategory === cat.id
-                          ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
-                          : 'bg-[#efe9df] text-[#1f1b16] border-transparent'
-                      }`}
-                    >
-                      {copy.donorExtra.categories[cat.id]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span id="donor-source-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                  {t.donor.sourceType}
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-labelledby="donor-source-label">
-                  {ALL_SOURCES.map((src) => (
-                    <button
-                      key={src.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={draft.donorSource === src.id}
-                      onClick={() => onUpdateDraft({ donorSource: src.id })}
-                      className={`pr-btn h-11 px-3 rounded-[10px] text-xs font-medium border ${
-                        draft.donorSource === src.id
-                          ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
-                          : 'bg-[#efe9df] text-[#1f1b16] border-transparent'
-                      }`}
-                    >
-                      {src.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                <div>
-                  <span id="donor-cooked-label" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-                    {copy.donorExtra.cookedWhenLabel}
-                  </span>
-                  <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-11" role="group" aria-labelledby="donor-cooked-label">
-                    <button
-                      type="button"
-                      aria-label="Decrease minutes since cooked"
-                      onClick={() =>
-                        onUpdateDraft({ minutesSinceCooked: Math.max(0, draft.minutesSinceCooked - 15) })
-                      }
-                      className="w-11 h-11 text-base font-medium text-[#1f1b16]"
-                    >
-                      −
-                    </button>
-                    <span className="flex-1 text-center font-mono tabular-nums text-sm font-medium text-[#1f1b16]" aria-live="polite">
-                      {draft.minutesSinceCooked} min ago
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-sm inline-flex items-center gap-1.5">
+                      <Sparkle className="w-4 h-4 text-[#15693b]" weight="fill" aria-hidden="true" />
+                      <span>
+                        {draft.aiAnalysis.qualityGrade === 'Fresh / Safe'
+                          ? copy.donorExtra.aiResultOk
+                          : draft.aiAnalysis.qualityGrade === 'Needs Check'
+                          ? copy.donorExtra.aiResultOk
+                          : copy.donorExtra.aiResultBlocked}
+                      </span>
                     </span>
-                    <button
-                      type="button"
-                      aria-label="Increase minutes since cooked"
-                      onClick={() =>
-                        onUpdateDraft({ minutesSinceCooked: Math.min(360, draft.minutesSinceCooked + 15) })
-                      }
-                      className="w-11 h-11 text-base font-medium text-[#1f1b16]"
-                    >
-                      +
-                    </button>
+                    <span className="font-mono tabular-nums font-medium">
+                      {draft.aiAnalysis.isFood
+                        ? `Safe ${safety.minutesRemaining}m`
+                        : 'Not food'}
+                    </span>
                   </div>
+                  <p className="leading-relaxed opacity-90">{draft.aiAnalysis.summary}</p>
+                  {draft.aiAnalysis.isFood && suggestedDietaryTags.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      {suggestedDietaryTags.map((tag) => (
+                        <span
+                          key={tag}
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                            tag === 'Non-Veg'
+                              ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
+                              : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/25'
+                          }`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {draft.aiAnalysis.isFood && (
+                    <p className="text-[11px] font-medium text-[#15693b]">
+                      Filled in food name, Veg/Non-Veg labels, meal count &amp; safe time below — just add your name!
+                    </p>
+                  )}
                 </div>
+              )}
+            </section>
+          </div>
 
-                <label className="h-11 mt-5 flex items-center justify-between gap-3 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
-                  <span className="flex items-center gap-2 text-xs font-normal text-[#1f1b16]">
-                    <ThermometerHot className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                    {t.donor.keptHotOrChilled}
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={draft.keptTempControlled}
-                    onChange={() => onUpdateDraft({ keptTempControlled: !draft.keptTempControlled })}
-                    className="w-4 h-4 accent-[#15693b]"
-                  />
-                </label>
-              </div>
+          {/* Safety Rules, Clock & Submit Bar (Full width below the 2-column steps) */}
+          {safetyReasons.length > 0 && (
+            <div
+              role="alert"
+              className={`rounded-2xl border p-4 space-y-2 ${
+                safety.status === 'blocked_unsafe'
+                  ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
+                  : 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
+              }`}
+            >
+              {safetyReasons.map((r, i) => (
+                <div key={i} className="flex items-start gap-2.5 text-sm">
+                  {safety.status === 'blocked_unsafe' ? (
+                    <WarningOctagon className="w-4 h-4 shrink-0 mt-0.5 text-[#dc2626]" weight="fill" aria-hidden="true" />
+                  ) : (
+                    <Warning className="w-4 h-4 shrink-0 mt-0.5 text-[#b45309]" weight="fill" aria-hidden="true" />
+                  )}
+                  <span>{r}</span>
+                </div>
+              ))}
             </div>
           )}
-        </div>
-        </>
-        )}
-      </section>
 
-      {/* STEP 3: Clock & Share Button */}
-      <section className="space-y-3">
-        {showSafetyClock ? (
-          <ClockBanner
-            clockState={safety.clockState}
-            minutesRemaining={safety.minutesRemaining}
-            safeUntilLabel={safeUntilLabel}
-            okLabel={draft.aiAnalysis ? 'AI safe until' : t.donor.okToShareUntil}
-          />
-        ) : (
-          <div className="rounded-2xl border border-dashed border-[#1f1b16]/15 bg-[#f7f4ee] px-5 py-3.5 text-xs text-[#5e554a] flex items-center gap-2.5">
-            <Clock className="w-4 h-4 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
-            <span>
-              {analyzingAi ? copy.donorExtra.checkingPhoto : copy.donorExtra.blockedReasonNote}
-            </span>
-          </div>
-        )}
+          {showSafetyClock && (
+            <ClockBanner
+              status={safety.status}
+              minutesRemaining={safety.minutesRemaining}
+              safeUntilLabel={safeUntilLabel}
+              recommendedWindowLabel={safety.recommendedWindowLabel}
+              t={t}
+            />
+          )}
 
-        {validationMsg && (
-          <div role="alert" className="rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs font-medium text-[#78350f]">
-            {validationMsg}
-          </div>
-        )}
-
-        {showSafetyClock && safety.isBlocked && safety.blockReason && (
-          <div role="alert" className="rounded-xl border border-[#dc2626]/20 bg-[#fef2f2] p-4 flex items-start gap-2.5 text-[#7f1d1d]">
-            <WarningOctagon className="w-4 h-4 shrink-0 text-[#dc2626] mt-0.5" weight="regular" aria-hidden="true" />
-            <div className="text-xs">
-              <p className="font-medium">Not safe to share</p>
-              <p className="mt-0.5">{safety.blockReason}</p>
-            </div>
-          </div>
-        )}
-
-        {showSafetyClock && !safety.isBlocked && safety.requiresStewardReview && (
-          <div role="status" className="rounded-xl border border-[#b45309]/20 bg-[#fffbeb] p-3.5 flex items-start gap-2.5 text-[#78350f]">
-            <Warning className="w-4 h-4 shrink-0 text-[#b45309] mt-0.5" weight="regular" aria-hidden="true" />
-            <p className="text-xs font-medium">
-              {mergedFlags.find((f) => f.severity === 'review')?.message}
+          {validationMsg && (
+            <p role="alert" className="text-xs font-medium text-[#b45309] px-1">
+              {validationMsg}
             </p>
-          </div>
-        )}
-
-        <button
-          type="button"
-          disabled={safety.isBlocked || analyzingAi}
-          onClick={handleFormSubmit}
-          className={`pr-btn w-full h-14 px-6 rounded-2xl font-medium text-base flex items-center justify-center gap-2 ${
-            safety.isBlocked || analyzingAi
-              ? 'bg-[#efe9df] text-[#5c5347] cursor-not-allowed'
-              : 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
-          }`}
-        >
-          {analyzingAi ? (
-            <>
-              <CircleNotch className="w-5 h-5 animate-spin" weight="regular" aria-hidden="true" />
-              <span>Checking food photo with AI…</span>
-            </>
-          ) : safety.isBlocked ? (
-            <>
-              <WarningOctagon className="w-5 h-5" weight="regular" aria-hidden="true" />
-              <span>{t.donor.blockedBtn}</span>
-            </>
-          ) : (
-            <>
-              <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
-              <span>{copy.donorExtra.submitShareBtn}</span>
-            </>
           )}
-        </button>
-      </section>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <p className="text-xs text-[#5e554a]">
+              {copy.donorExtra.bestBeforePrefix} <span className="font-mono font-medium">{safeUntilLabel}</span>
+            </p>
+            <button
+              type="button"
+              onClick={handleFormSubmit}
+              disabled={analyzingAi}
+              className="pr-btn h-12 px-7 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
+            >
+              {analyzingAi ? 'Checking photo…' : t.donor.submitPost}
+            </button>
+          </div>
         </>
       )}
     </div>

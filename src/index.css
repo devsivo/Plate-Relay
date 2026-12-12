@@ -539,7 +539,6 @@ html.a11y-high-contrast *:focus-visible {
   }
 }
 
-
 /* Plate Relay — warm editorial visual system from the approved reference */
 html:not(.dark):not(.a11y-high-contrast) body {
   background: #fbf7ee;
@@ -708,7 +707,6 @@ html:not(.dark) .pr-workspace [class~="text-[#7b7266]"] {
   }
 }
 
-
 /* Shared warm editorial workspace system — follows the approved Plate Relay landing redesign */
 .pr-app-root--workspace {
   width: min(1440px, calc(100% - 24px));
@@ -772,7 +770,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     padding-right: 14px;
   }
 }
-
 
 /* Mobile app polish — keep the approved desktop composition intact. */
 @media (max-width: 767px) {
@@ -1187,7 +1184,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
 /* Fit the complete landing page into one mobile viewport. */
 @media (max-width: 767px) {
   .pr-app-root--home {
@@ -1457,7 +1453,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
 /* Exact viewport fit for the landing screen: account for outer margins so
    the page itself never becomes taller than the visible mobile viewport. */
 @media (max-width: 767px) {
@@ -1514,7 +1509,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     padding: 4px 7px !important;
   }
 }
-
 
 /* Desktop landing: keep the complete home experience inside one viewport. */
 @media (min-width: 768px) {
@@ -1746,7 +1740,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
 /* Keep the hero kindness message visible as a distinct, high-contrast card. */
 .pr-home-hero-photo .pr-home-kindness-badge {
   z-index: 5 !important;
@@ -1802,7 +1795,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     max-width: min(48%, 250px);
   }
 }
-
 
 /* Desktop hero correction: the JSX uses a 12-column span utility, so reset
    both children to the two-column layout used by the compact landing view. */
@@ -1864,7 +1856,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
 /* Give the role cards the unused space below the hero on wide desktop.
    The negative top margin pulls them into the gap while the taller cards
    keep their bottom edge aligned with the impact panel. */
@@ -1906,7 +1897,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     height: 36px !important;
   }
 }
-
 
 /* Use the remaining desktop viewport to give the hero and role choices
    more visual weight, while keeping the impact strip inside the same screen. */
@@ -2010,7 +2000,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
 /* Final desktop sizing pass: apply at every desktop viewport height.
    Earlier height-gated rules were not matching some browser viewport sizes. */
 @media (min-width: 1024px) {
@@ -2083,7 +2072,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     height: 106px !important;
   }
 }
-
 
 /* Clean, balanced shared header and an unmistakable clickable brand/home link. */
 .pr-site-header-inner {
@@ -2215,7 +2203,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     font-size: 11px !important;
   }
 }
-
 
 /* Shared Plate Relay visual language for leaderboard and points/streaks.
    Warm ivory surfaces, forest-green headings, soft borders and restrained orange accents. */
@@ -2361,7 +2348,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
 /* Keep the personal leaderboard stats inside the card on narrow phones. */
 .pr-leaderboard-personal {
   min-width: 0;
@@ -2438,9 +2424,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-/* Lock the shared navigation to one geometry on every route.
-   Home previously used a shorter header while workspace screens inherited
-   the larger default; the mobile home-only rules also changed row sizing. */
+/* Lock the shared navigation to one geometry on every route. */
 .pr-site-header {
   box-sizing: border-box !important;
   flex: 0 0 auto !important;
@@ -2584,7 +2568,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   color: #657267 !important;
 }
 
-
 /* Playful, game-like seven-day streak journey. */
 .pr-community-screen .pr-streak-game {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 18px rgba(57,83,48,.07);
@@ -2687,8 +2670,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   .pr-streak-track-fill, .pr-streak-stop { transition: none; }
 }
 
-/* Sinhala and Tamil need native-script font metrics and room to wrap.
-   Avoid Latin display-font tracking and fixed headline sizing for these scripts. */
+/* Sinhala and Tamil need native-script font metrics and room to wrap. */
 .pr-app-root[lang="si"] .pr-home-content,
 .pr-app-root[lang="si"] .pr-home-content *,
 .pr-app-root[lang="ta"] .pr-home-content,
@@ -2739,8 +2721,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   line-height: 1.85;
 }
 
-/* Keep primary navigation anchored to the true center of the header.
-   Workspace-only utility buttons must not push the nav group sideways. */
+/* Keep primary navigation anchored to the true center of the header. */
 @media (min-width: 768px) {
   .pr-site-header-inner {
     display: grid !important;
@@ -2770,8 +2751,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-/* Tablet / compact desktop: give navigation its own row instead of squeezing
-   translated labels between the brand and utility controls. */
+/* Tablet / compact desktop header navigation row */
 @media (min-width: 768px) and (max-width: 1199px) {
   .pr-site-header-inner {
     display: grid !important;
@@ -2833,8 +2813,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-/* Translated home layouts must grow with the script instead of forcing the
-   English one-viewport composition. This keeps role cards below all copy. */
+/* Translated home layouts grow naturally */
 .pr-app-root[lang="ta"].pr-app-root--home #main-content,
 .pr-app-root[lang="si"].pr-app-root--home #main-content {
   flex: 1 0 auto !important;
@@ -2956,8 +2935,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-/* Settings modal shares Plate Relay's warm cream, forest-green and citrus
-   visual language, with card-like groups matching the home screen. */
+/* Settings modal styling */
 .pr-settings-overlay {
   background: rgba(22, 43, 30, .42) !important;
   backdrop-filter: blur(7px);
@@ -3038,8 +3016,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   .pr-settings-close { transition: none; }
 }
 
-/* Home screen entrance choreography: each major element arrives in a
-   gentle stagger, while keeping the existing layout and hover interactions. */
+/* Home screen entrance choreography */
 @keyframes pr-home-element-enter {
   from {
     opacity: 0;
@@ -3098,18 +3075,12 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-/* Landing-page entry polish: the main landmark is programmatically focused
-   for navigation, so suppress its decorative focus ring without affecting
-   keyboard focus indicators on interactive controls. */
 #main-content:focus,
 #main-content:focus-visible {
   outline: none !important;
   box-shadow: none !important;
 }
 
-/* Keep the English desktop landing page within its designed viewport and
-   avoid a transient page scrollbar on first entry. Translated and mobile
-   homepages retain natural scrolling for their longer content. */
 @media (min-width: 1200px) {
   html:has(.pr-app-root--home[lang="en"]),
   body:has(.pr-app-root--home[lang="en"]) {
@@ -3131,9 +3102,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
-/* Mobile home: give the four role choices two roomy rows and let the
-   bottom navigation span the full device width. */
 @media (max-width: 767px) {
   .pr-app-root--home {
     height: auto !important;
@@ -3230,9 +3198,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
-/* Mobile header navigation: distribute every destination evenly across
-   the entire header row instead of leaving the links clustered together. */
 @media (max-width: 767px) {
   .pr-site-header {
     width: calc(100% - 12px) !important;
@@ -3298,9 +3263,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
-/* Keep the mobile header's navigation row at a fixed vertical position on
-   every workspace screen, including when Leaderboard becomes active. */
 @media (max-width: 767px) {
   .pr-site-header-inner {
     display: grid !important;
@@ -3348,9 +3310,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
-/* Screen entry motion: every keyed screen (home, donor, volunteer, hub,
-   neighbour, community and leaderboard) gets the same calm transition. */
 @keyframes prScreenEnter {
   from {
     opacity: 0;
@@ -3374,7 +3333,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-/* Bottom navigation has been removed; reclaim the space it reserved. */
 @media (max-width: 767px) {
   .pr-mobile-bottom-nav {
     display: none !important;
@@ -3389,8 +3347,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 }
 
-
-/* Dark-mode readability pass: keep headings and editorial text readable across every screen. */
+/* Dark-mode readability pass */
 html.dark body,
 html.dark #main-content,
 html.dark .pr-home,
@@ -3410,7 +3367,6 @@ html.dark .pr-workspace :is(p, li, label, dt, dd) {
   color: inherit;
 }
 
-/* Replace hard-coded dark olive/brown copy colors that otherwise disappear on dark surfaces. */
 html.dark [class~="text-[#173c2b]"],
 html.dark [class~="text-[#123d2d]"],
 html.dark [class~="text-[#12432e]"],
@@ -3433,7 +3389,6 @@ html.dark [class~="text-[#5c5347]"] {
   color: #c9c1b4 !important;
 }
 
-/* Ensure small helper text remains legible without overpowering primary content. */
 html.dark #main-content .text-xs,
 html.dark #main-content .text-sm,
 html.dark #main-content [class*="text-[10px]"],
@@ -3454,9 +3409,6 @@ html.dark textarea::placeholder {
   opacity: 1;
 }
 
-
-/* Full dark-surface treatment: all app sections, cards and navigation surfaces
-   use the dark palette instead of retaining light-mode cream/white panels. */
 html.dark .pr-app-root--home,
 html.dark .pr-app-root--workspace {
   background: #11110f !important;
@@ -3491,7 +3443,6 @@ html.dark .pr-site-header {
   box-shadow: 0 10px 28px -18px rgba(0,0,0,.72) !important;
 }
 
-/* Common light-mode card and panel backgrounds used throughout all roles. */
 html.dark [class~="bg-[#fdfbf7]"],
 html.dark [class~="bg-[#fffdf7]"],
 html.dark [class~="bg-[#fffefa]"],
@@ -3537,7 +3488,6 @@ html.dark [class~="bg-[#eef6e6]"] {
   background-color: #202e24 !important;
 }
 
-/* Pastel role tiles become muted dark-toned panels, retaining their identity. */
 html.dark [class~="bg-[#E3F3DF]"],
 html.dark [class~="bg-[#d8eed2]"],
 html.dark [class~="bg-[#E6F2E2]"],
@@ -3557,7 +3507,6 @@ html.dark [class~="bg-[#e4f0c5]"] {
   background-color: #2b301d !important;
 }
 
-/* Generic bordered cards and nested panels should never remain bright white. */
 html.dark #main-content :is(section, div, form).rounded-2xl.border,
 html.dark #main-content .pr-card,
 html.dark #main-content .pr-card-reveal {
@@ -3608,7 +3557,6 @@ html.dark .pr-site-header button[class*="bg-[#"] {
   color: #eee9df !important;
 }
 
-/* Maintain clear contrast for warm accent labels on the newly dark panels. */
 html.dark [class~="text-[#78350f]"],
 html.dark [class~="text-[#7c2d12]"],
 html.dark [class~="text-[#a14d0a]"],
@@ -3618,7 +3566,6 @@ html.dark [class~="text-[#c46a17]"] {
 html.dark [class~="text-[#7f1d1d]"] {
   color: #ffaaaa !important;
 }
-
 
 /* Shared Dynamic-Island style notification entrance */
 .pr-island-toast {
@@ -3643,8 +3590,6 @@ html.dark [class~="text-[#7f1d1d]"] {
   .pr-island-toast, .pr-island-toast-card { animation: none !important; }
 }
 
-
-/* Definitively remove the legacy mobile bottom bar on every screen. */
 @media (max-width: 767px) {
   nav.pr-mobile-bottom-nav,
   .pr-mobile-bottom-nav,
@@ -3660,9 +3605,6 @@ html.dark [class~="text-[#7f1d1d]"] {
   }
 }
 
-
-/* Keep all three community-impact icons visible on mobile, including compact
-   viewport layouts that previously hid them to save height. */
 @media (max-width: 767px) {
   .pr-app-root--home .pr-home-impact {
     width: 100%;
@@ -3727,7 +3669,6 @@ html.dark [class~="text-[#7f1d1d]"] {
   }
 }
 
-
 /* RareUI-inspired toast stack */
 .pr-rare-toaster{position:fixed;z-index:9999;display:flex;flex-direction:column;gap:10px;width:min(420px,calc(100vw - 28px));pointer-events:none}
 .pr-rare-toaster--top-center{top:calc(env(safe-area-inset-top) + 88px);left:50%;transform:translateX(-50%)}
@@ -3747,14 +3688,12 @@ html.dark [class~="text-[#7f1d1d]"] {
 @keyframes prRareBurst{0%{opacity:1;transform:rotate(var(--burst-angle)) translateY(0) scale(.5)}100%{opacity:0;transform:rotate(var(--burst-angle)) translateY(calc(-1 * var(--burst-distance))) scale(1)}}
 @media(prefers-reduced-motion:reduce){.pr-rare-toast,.pr-rare-burst i,.pr-rare-toast-icon{animation:none!important}}
 
-
 .pr-rare-celebration-screen{position:fixed;z-index:9998;inset:0;overflow:hidden;pointer-events:none}
 .pr-rare-celebration-screen i{position:absolute;left:50%;top:42%;width:8px;height:13px;border-radius:2px;background:#e9a92e;opacity:0;animation:prRareScreenBurst 1.25s cubic-bezier(.12,.72,.25,1) var(--burst-delay) both}
 .pr-rare-celebration-screen i:nth-child(3n){background:#4b9b6a}.pr-rare-celebration-screen i:nth-child(3n + 1){background:#ed8750}.pr-rare-celebration-screen i:nth-child(4n){width:6px;height:6px;border-radius:50%}
 @keyframes prRareScreenBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) scale(1) rotate(280deg)}}
 
-/* App-wide viewport shell: keep every screen inside the device viewport.
-   Long content scrolls within the main workspace instead of extending the page. */
+/* App-wide viewport shell */
 html:has(.pr-app-root),
 body:has(.pr-app-root) {
   height: 100%;
@@ -3839,8 +3778,6 @@ body:has(.pr-app-root) {
   }
 }
 
-
-/* Mobile home translation scrolling fix: allow the document to grow with localized content. */
 @media (max-width: 767px) {
   html:has(.pr-app-root--home),
   body:has(.pr-app-root--home) {
@@ -3873,8 +3810,6 @@ body:has(.pr-app-root) {
   }
 }
 
-
-/* Stable wider role workspace: preserve each screen's original card hierarchy. */
 @media (min-width: 1024px) {
   .pr-app-root--workspace { width: min(100%, 1680px); max-width: 1680px; }
   .pr-app-root--workspace > #main-content { width: calc(100% - 40px); max-width: 1600px; }
@@ -3885,11 +3820,15 @@ body:has(.pr-app-root) {
   .pr-role-screen { display: block; width: 100%; max-width: none !important; min-width: 0; }
 }
 
-
-/* Compact role workspaces: pair independent cards without flattening nested
-   markup. Mobile keeps the original single-column reading order. */
+/* Donor steps grid uses explicit .pr-donor-steps-grid instead of fragile nth-of-type selectors */
 @media (min-width: 1100px) {
-  .pr-role-screen--donor,
+  .pr-donor-steps-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+
   .pr-role-screen--volunteer,
   .pr-role-screen--receiver {
     display: grid !important;
@@ -3899,7 +3838,6 @@ body:has(.pr-app-root) {
     row-gap: 14px;
   }
 
-  .pr-role-screen--donor > *,
   .pr-role-screen--volunteer > *,
   .pr-role-screen--receiver > * {
     min-width: 0;
@@ -3907,8 +3845,6 @@ body:has(.pr-app-root) {
     margin-bottom: 0 !important;
   }
 
-  .pr-role-screen--donor > :first-child,
-  .pr-role-screen--donor > section:nth-of-type(3),
   .pr-role-screen--volunteer > :first-child,
   .pr-role-screen--volunteer > form,
   .pr-role-screen--volunteer > .space-y-4,
@@ -3928,12 +3864,6 @@ body:has(.pr-app-root) {
 
   .pr-role-screen--receiver:not(:has(> figure)) > section {
     grid-column: 1 / -1;
-  }
-
-  .pr-role-screen--donor > section:nth-of-type(1),
-  .pr-role-screen--donor > section:nth-of-type(2) {
-    padding: 16px !important;
-    gap: 12px !important;
   }
 
   .pr-role-screen--volunteer > .rounded-2xl.border,
@@ -3956,15 +3886,15 @@ body:has(.pr-app-root) {
   }
 }
 
-@media (min-width: 768px) and (max-width: 1099px) {
-  .pr-role-screen--donor > section:nth-of-type(1),
-  .pr-role-screen--donor > section:nth-of-type(2) {
-    padding: 18px !important;
-  }
-}
-
 @media (max-width: 1099px) {
-  .pr-role-screen--donor,
+  .pr-donor-steps-grid {
+    display: block !important;
+  }
+
+  .pr-donor-steps-grid > * + * {
+    margin-top: 20px;
+  }
+
   .pr-role-screen--volunteer,
   .pr-role-screen--receiver {
     display: block !important;
