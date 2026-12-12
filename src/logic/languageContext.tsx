@@ -121,6 +121,18 @@ export const LanguageProvider: React.FC<{
     'Language': { si: 'භාෂාව', ta: 'மொழி' },
     'Guest': { si: 'අමුත්තා', ta: 'விருந்தினர்' },
     'Member': { si: 'සාමාජිකයා', ta: 'உறுப்பினர்' },
+    'Scooter': { si: 'ස්කූටරය', ta: 'ஸ்கூட்டர்' },
+    'Bicycle': { si: 'බයිසිකලය', ta: 'மிதிவண்டி' },
+    'Car': { si: 'මෝටර් රථය', ta: 'கார்' },
+    'Walking': { si: 'පයින්', ta: 'நடந்து' },
+    'Food delivery progress': { si: 'ආහාර බෙදාහැරීමේ ප්‍රගතිය', ta: 'உணவு விநியோக முன்னேற்றம்' },
+    'AI check failed': { si: 'AI පරීක්ෂාව අසාර්ථක විය', ta: 'AI சரிபார்ப்பு தோல்வியடைந்தது' },
+    'On-site check: scan the collected containers with AI to auto-verify seal, food quality, and Safe-Until Clock.': { si: 'ස්ථානයේදී එකතු කළ බහාලුම් AI මගින් පරීක්ෂා කර මුද්‍රාව, දෘශ්‍ය තත්ත්වය සහ කාල සීමාව පරීක්ෂා කරන්න.', ta: 'சேகரிக்கப்பட்ட கொள்கலன்களின் மூடல், தோற்றத் தரம் மற்றும் பாதுகாப்பு நேரத்தை AI மூலம் சரிபார்க்கவும்.' },
+    '1. Normal flow': { si: '1. සාමාන්‍ය ක්‍රියාවලිය', ta: '1. இயல்பான செயல்முறை' },
+    '2. Unsafe blocked': { si: '2. අනාරක්ෂිත ආහාර අවහිර කිරීම', ta: '2. பாதுகாப்பற்ற உணவு தடுக்கப்பட்டது' },
+    '3. No helper': { si: '3. සහායකයෙකු නැත', ta: '3. உதவியாளர் இல்லை' },
+    '4. Hub rejects': { si: '4. මධ්‍යස්ථානය ප්‍රතික්ෂේප කරයි', ta: '4. மையம் நிராகரிக்கிறது' },
+    '5. Offline / SMS': { si: '5. නොබැඳි / SMS', ta: '5. ஆஃப்லைன் / SMS' },
   };
   const translate = (text: string) => language === 'en' ? text : inline[text]?.[language] ?? text;
   const value: LanguageContextValue = {
