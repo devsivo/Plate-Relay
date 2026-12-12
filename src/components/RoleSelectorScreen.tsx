@@ -48,7 +48,7 @@ export function RoleSelectorScreen({
     volunteerHours: 0,
   },
 }: RoleSelectorScreenProps) {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const home = copy.home;
   const roleCards: Array<{
     id: UserRole;
