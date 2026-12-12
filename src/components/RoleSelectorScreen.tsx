@@ -196,7 +196,7 @@ export function RoleSelectorScreen({
               {/* Traditional Banana Leaf Meal Photo */}
               <img
                 src={heroMealImage}
-                alt="Traditional meal served on a fresh green banana leaf"
+                alt={translate("Traditional meal served on a fresh green banana leaf")}
                 className="w-full h-full object-cover object-[35%_55%]"
               />
 
