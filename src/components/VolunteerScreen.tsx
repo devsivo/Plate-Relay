@@ -590,33 +590,48 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       )}
 
       {isPlaceAccessible && isAwaitingReceiver && !isAtOrPastHub && (
-        <div
-          role="status"
-          className="rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-6 space-y-3"
-        >
-          <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-full bg-[#b45309]/15 text-[#a14d0a] flex items-center justify-center shrink-0">
-              <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
-            </span>
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-[#78350f]">
-                {copy.volunteerExtra.waitingForHubNote}
-              </p>
-              <p className="text-sm text-[#1f1b16]">
-                <span className="font-medium">{donation.title}</span> ({donation.portionsPosted} meals from{' '}
-                {donation.donorName})
-              </p>
-              <p className="text-xs text-[#5e554a] leading-relaxed">
-                {donation.hubName} is checking how many meals it needs for its own first. As soon as the Hub accepts, your Hub delivery ride request will appear right here!
-              </p>
-            </div>
-          </div>
+        <div className="pr-volunteer-map-layout">
           <NearbyDispatchMap
             mode={donation.hubAccepted === true ? 'volunteers' : 'hubs'}
             anchor={donation.hubAccepted === true ? getHubCoordinates(donation.hubName) : getPickupCoordinates(donation.donorName, donation.hubName)}
             placeLabel={donation.hubAccepted === true ? donation.hubArea : donation.donorArea}
             donationTitle={donation.title}
           />
+          <div role="status" className="pr-volunteer-map-details rounded-2xl border border-[#b45309]/25 bg-[#fdfbf7] p-5">
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full bg-[#b45309]/15 text-[#a14d0a] flex items-center justify-center shrink-0">
+                <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <p className="text-sm font-semibold text-[#78350f]">
+                  {copy.volunteerExtra.waitingForHubNote}
+                </p>
+                <p className="text-base font-semibold text-[#1f1b16]">
+                  {donation.title}
+                </p>
+                <p className="text-xs text-[#5e554a]">
+                  {donation.portionsPosted} meals · From {donation.donorName}
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 border-t border-[#1f1b16]/10 pt-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8a6a3a]">Delivery details</p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] text-[#746b60]">Pickup area</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-[#1f1b16]">{donation.donorArea}</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] text-[#746b60]">Destination hub</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-[#1f1b16]">{donation.hubName}</p>
+                  <p className="truncate text-[11px] text-[#746b60]">{donation.hubArea}</p>
+                </div>
+              </div>
+              <p className="mt-4 text-xs leading-relaxed text-[#5e554a]">
+                {donation.hubName} is checking its meal requirements. The delivery request will appear here once the Hub accepts.
+              </p>
+            </div>
+          </div>
         </div>
       )}
 
