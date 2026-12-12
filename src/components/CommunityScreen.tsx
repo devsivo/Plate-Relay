@@ -98,6 +98,15 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
   return (
     <div ref={screenRef} className="pr-community-screen max-w-5xl mx-auto space-y-5">
+      {activeDonation?.stage === 'cancelled_expired' && (
+        <section role="status" className="rounded-2xl border border-red-300 bg-red-50 p-4 space-y-1">
+          <p className="text-base font-semibold text-red-800">Food Expired</p>
+          <p className="text-sm text-red-800">
+            {activeDonation.title} expired at {activeDonation.safeUntilLabel}. Its delivery was automatically cancelled.
+          </p>
+        </section>
+      )}
+
       {/* Minimalist Page Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
