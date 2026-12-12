@@ -2692,6 +2692,21 @@ export function App() {
     return ui.roles.names[role];
   };
 
+  // Keep the browser tab title aligned with the visible screen and language.
+  useEffect(() => {
+    const screenName = !selectedUserRole
+      ? ui.header.home
+      : activeRole === 'community'
+        ? ui.community.heading
+        : activeRole === 'leaderboard'
+          ? ui.header.leaderboard
+          : ui.roles.names[activeRole];
+
+    document.title = screenName
+      ? `${screenName} | Plate Relay`
+      : 'Plate Relay';
+  }, [selectedUserRole, activeRole, language, ui]);
+
   const handleSelectUserRole = (role: OperationalRole) => {
     focusMainAfterNavigation.current = true;
     setSelectedUserRole(role);
