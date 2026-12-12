@@ -98,10 +98,18 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   );
 
   useEffect(() => {
-    if (!donation) return;
+    if (!donation) {
+      setSealedChecked(false);
+      setFreshChecked(false);
+      return;
+    }
     setSealedChecked(Boolean(donation.pickupChecklist.containerSealed));
     setFreshChecked(Boolean(donation.pickupChecklist.looksSmellsNormal));
-  }, [donation?.id]);
+  }, [
+    donation?.id,
+    donation?.pickupChecklist.containerSealed,
+    donation?.pickupChecklist.looksSmellsNormal,
+  ]);
 
   const handleCreateVolunteer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -785,13 +793,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   <button
                     type="button"
                     disabled={!allThreeChecked}
-                    onClick={() => {
+                    onClick={(event) => {
+                      event.stopPropagation();
                       if (!allThreeChecked) return;
-                      if (onStartDropoffDrive) {
-                        onStartDropoffDrive();
-                      }
+                      onStartDropoffDrive?.();
                     }}
-                    className={`pr-btn w-full h-11 px-5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    className={`pr-btn pointer-events-auto w-full h-11 px-5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                       allThreeChecked
                         ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                         : 'bg-[#1f1b16]/10 text-[#5e554a] cursor-not-allowed'
