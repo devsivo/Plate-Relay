@@ -4889,3 +4889,43 @@ body:has(.pr-app-root) {
     font-size: 11px !important;
   }
 }
+
+
+/* Hub live map: make the embedded map occupy the complete tracking card. */
+@media (min-width: 1024px) {
+  .pr-role-screen--hub .pr-hub-live-map-shell {
+    height: 100% !important;
+    min-height: 430px !important;
+    align-self: stretch !important;
+  }
+
+  .pr-role-screen--hub .pr-hub-live-map-shell > .pr-donor-live-map {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 430px !important;
+    max-height: none !important;
+  }
+
+  .pr-role-screen--hub .pr-hub-live-map-shell .pr-donor-live-map__viewport {
+    position: relative !important;
+    display: block !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  .pr-role-screen--hub .pr-hub-live-map-shell .pr-donor-live-map__viewport iframe {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    border: 0 !important;
+  }
+}
