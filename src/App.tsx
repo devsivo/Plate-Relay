@@ -363,6 +363,8 @@ export function App() {
     }
   });
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const [languageTransitioning, setLanguageTransitioning] = useState(false);
+  const languageTransitionTimer = useRef<number | null>(null);
   const languageMenuRef = useRef<HTMLDivElement | null>(null);
   const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(
     () => getAppRouteFromPath(window.location.pathname).selectedUserRole
@@ -2814,7 +2816,17 @@ export function App() {
   }, [languageMenuOpen]);
 
   const handleChangeLanguage = (lang: Language) => {
-    setLanguage(lang);
+    if (lang !== language) {
+      if (languageTransitionTimer.current !== null) {
+        window.clearTimeout(languageTransitionTimer.current);
+      }
+      setLanguageTransitioning(true);
+      languageTransitionTimer.current = window.setTimeout(() => {
+        setLanguageTransitioning(false);
+        languageTransitionTimer.current = null;
+      }, 240);
+      setLanguage(lang);
+    }
     setLanguageMenuOpen(false);
     announceStatus(`Language changed to ${lang}`);
   };
@@ -2847,7 +2859,7 @@ export function App() {
       lang={language}
       className={`pr-app-root ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
         lowDataMode ? 'low-data-mode' : ''
-      }`}
+      } ${languageTransitioning ? 'pr-language-transition' : ''}`}
     >
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{statusAnnouncement}</div>
 
