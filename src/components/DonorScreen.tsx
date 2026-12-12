@@ -138,7 +138,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     minutesSinceCooked: draft.minutesSinceCooked ?? 0,
     keptTempControlled: Boolean(draft.keptTempControlled),
     aiFlags: mergedFlags,
-    aiSafeMinutesCap: draft.aiAnalysis?.aiSafeMinutes,
   });
 
   const safetyReasons = [
@@ -586,20 +585,19 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     <span className="font-semibold text-sm inline-flex items-center gap-1.5">
                       <Sparkle className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" aria-hidden="true" />
                       <span>
-                        {draft.aiAnalysis.qualityGrade === 'Fresh / Safe'
-                          ? copy.donorExtra.aiResultOk
-                          : draft.aiAnalysis.qualityGrade === 'Needs Check'
-                          ? copy.donorExtra.aiResultOk
-                          : copy.donorExtra.aiResultBlocked}
+                        {draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
+                          ? copy.donorExtra.aiResultBlocked
+                          : copy.donorExtra.aiResultOk}
                       </span>
                     </span>
                     <span className="font-mono tabular-nums font-semibold shrink-0">
                       {draft.aiAnalysis.isFood
-                        ? `Safe ${safety.minutesRemaining}m`
+                        ? `Rule estimate ${safety.minutesRemaining}m`
                         : 'Not food'}
                     </span>
                   </div>
                   <p className="leading-relaxed text-[#4b5563]">{aiSummary}</p>
+                  <p className="text-[11px] leading-relaxed font-medium text-[#78350f]">A photo cannot establish food safety. This is only a visual screening aid; verify preparation time, storage temperature and handling, and have the Hub Steward inspect the food.</p>
                   {draft.aiAnalysis.isFood && suggestedDietaryTags.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                       {suggestedDietaryTags.map((tag) => (
@@ -617,7 +615,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     </div>
                   )}
                   {draft.aiAnalysis.isFood && (
-                    <p className="text-[11px] font-semibold text-[#15693b] pt-0.5">{translate('Filled in food name, Veg/Non-Veg labels, meal count &amp; safe time below — just add your name!')}</p>
+                    <p className="text-[11px] font-semibold text-[#15693b] pt-0.5">{translate('Filled in food name, dietary suggestions, meal count &amp; a prototype time estimate below — please verify every detail.')}</p>
                   )}
                 </div>
               )}
