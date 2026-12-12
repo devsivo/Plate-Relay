@@ -113,12 +113,10 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   return (
     <div
       ref={screenRef}
-      className={`pr-community-screen w-full max-w-6xl mx-auto flex flex-col gap-3.5 lg:h-[calc(100dvh-150px)] lg:overflow-hidden ${
-        activeTab === 'streaks' ? 'pr-community-screen--streaks' : ''
-      }`}
+      className="pr-community-screen w-full max-w-7xl mx-auto flex flex-col gap-3 lg:h-[calc(100dvh-148px)] lg:overflow-hidden"
     >
       {activeDonation?.stage === 'cancelled_expired' && (
-        <section role="status" className="shrink-0 rounded-2xl border border-red-300 bg-red-50 px-4 py-2.5 space-y-0.5">
+        <section role="status" className="shrink-0 rounded-2xl border border-red-300 bg-red-50 px-4 py-2 space-y-0.5">
           <p className="text-sm font-semibold text-red-800">{translate('Food Expired')}</p>
           <p className="text-xs text-red-800">
             {activeDonation.title} expired at {activeDonation.safeUntilLabel}. Its delivery was automatically cancelled.
@@ -126,7 +124,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         </section>
       )}
 
-      {/* Minimalist Page Header */}
+      {/* Header */}
       <div className="pr-community-header shrink-0 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] leading-[1.12] text-[#1f1b16]">
@@ -142,26 +140,26 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         </div>
       </div>
 
-      {/* Two-Column Main Body: Left Summary Card, Right Tabs & Content */}
+      {/* Main Body */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left Column: Profile, Tier Progress, Stats & 7-Day Streak Journey */}
+        {/* Left Column: Profile Summary & 7-Day Streak Journey */}
         <section
           aria-label={t.community.heading}
-          className="lg:col-span-5 pr-community-summary rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-[0_8px_24px_rgba(36,55,35,0.06)] min-w-0"
+          className="lg:col-span-4 pr-community-summary rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-4 flex flex-col justify-between gap-2.5 shadow-[0_8px_24px_rgba(36,55,35,0.06)] min-w-0"
         >
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <GameBadgeEmblem id="tier-hero" earned size={46} />
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <GameBadgeEmblem id="tier-hero" earned size={44} />
               <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <p className="font-display text-lg sm:text-xl font-semibold text-[#17452f] truncate">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <p className="font-display text-lg font-semibold text-[#17452f] truncate">
                     {volunteerName}
                   </p>
                   <span className="px-2 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold shrink-0">
                     {copy.communityExtra.lv} {myTierIndex + 1} · {copy.tierTitles[gamification.currentTierTitle] || gamification.currentTierTitle}
                   </span>
                 </div>
-                <p className="text-xs text-[#68776b] mt-0.5">
+                <p className="text-xs text-[#68776b] mt-0.5 truncate">
                   {earnedBadgesCount}/{gamification.badges.length} {copy.communityExtra.badgesLabel} · {areaLabel}
                 </p>
               </div>
@@ -169,19 +167,19 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
             <div className="text-right text-xs text-[#68776b] shrink-0">
               <span className="block">{copy.communityExtra.todayLabel}</span>
-              <span className="text-base sm:text-lg font-bold text-[#17613d]">
+              <span className="text-base font-bold text-[#17613d]">
                 {gamification.carePointsToday} {copy.communityExtra.pts}
               </span>
             </div>
           </div>
 
-          {/* Tier & Points Progress */}
-          <div className="rounded-2xl border border-[#e8dfcf] bg-[#f8f6ef] p-3 space-y-1.5">
+          {/* Tier Progress */}
+          <div className="rounded-2xl border border-[#e8dfcf] bg-[#f8f6ef] p-2.5 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#17452f]">
+              <span className="font-semibold text-[#17452f] truncate">
                 {copy.tierTitles[currentTier.title] || currentTier.title}
               </span>
-              <span className="font-mono text-[#5e554a]">
+              <span className="font-mono text-[#5e554a] shrink-0">
                 {nextTier
                   ? `${gamification.totalPoints} / ${nextTier.minPoints} ${copy.communityExtra.pts}`
                   : `${gamification.totalPoints} ${copy.communityExtra.pts}`}
@@ -197,39 +195,39 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
           {/* 3 Compact Summary Tiles */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2.5 py-2 text-center">
-              <span className="block font-mono text-sm sm:text-base font-bold text-[#15693b]">
+            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2 py-1.5 text-center">
+              <span className="block font-mono text-sm font-bold text-[#15693b]">
                 {earnedBadgesCount}/{gamification.badges.length}
               </span>
-              <span className="block text-[10px] text-[#5e554a]">
+              <span className="block text-[10px] text-[#5e554a] truncate">
                 {copy.communityExtra.tabBadges}
               </span>
             </div>
-            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2.5 py-2 text-center">
-              <span className="block font-mono text-sm sm:text-base font-bold text-[#b45309]">
+            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2 py-1.5 text-center">
+              <span className="block font-mono text-sm font-bold text-[#b45309]">
                 {unlockedGiftsCount}/{gamification.streakRewards.length}
               </span>
-              <span className="block text-[10px] text-[#5e554a]">
+              <span className="block text-[10px] text-[#5e554a] truncate">
                 {copy.communityExtra.tabStreaks}
               </span>
             </div>
-            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2.5 py-2 text-center">
-              <span className="block font-mono text-sm sm:text-base font-bold text-[#17452f]">
+            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2 py-1.5 text-center">
+              <span className="block font-mono text-sm font-bold text-[#17452f]">
                 {gamification.verifiedHours}h
               </span>
-              <span className="block text-[10px] text-[#5e554a]">
+              <span className="block text-[10px] text-[#5e554a] truncate">
                 {t.community.verifiedHours}
               </span>
             </div>
           </div>
 
-          {/* Game-style 7-day streak journey */}
-          <div className="pr-streak-game rounded-2xl border border-[#e8dfcf] bg-[linear-gradient(135deg,#fff9e9_0%,#f5f7ed_55%,#edf5eb_100%)] p-3 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* 7-Day Streak Journey */}
+          <div className="pr-streak-game rounded-2xl border border-[#e8dfcf] bg-[linear-gradient(135deg,#fff9e9_0%,#f5f7ed_55%,#edf5eb_100%)] p-2.5 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="pr-streak-flame shrink-0" aria-hidden="true">🔥</span>
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-extrabold tracking-tight text-[#214d34]">
+                  <p className="text-xs font-extrabold tracking-tight text-[#214d34]">
                     {copy.communityExtra.streakOf7} {Math.min(7, gamification.streakDays)}/7
                   </p>
                   <p className="text-[10px] font-medium text-[#718071] truncate">
@@ -237,7 +235,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   </p>
                 </div>
               </div>
-              <div className="pr-streak-next rounded-full border border-[#e5c77f] bg-[#fff4d4] px-2.5 py-0.5 text-[10px] font-bold text-[#8a5a13] shrink-0">
+              <div className="pr-streak-next rounded-full border border-[#e5c77f] bg-[#fff4d4] px-2 py-0.5 text-[10px] font-bold text-[#8a5a13] shrink-0">
                 🎁 {nextStreakReward ? `${copy.communityExtra.nextGiftPrefix} ${copy.header.dayShort}${nextStreakReward.days}` : copy.communityExtra.allGiftsUnlocked}
               </div>
             </div>
@@ -278,9 +276,13 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           </div>
         </section>
 
-        {/* Right Column: Tab Switcher + Active Panel */}
-        <div className="lg:col-span-7 min-h-0 min-w-0 flex flex-col gap-3">
-          {/* Focused View Switcher */}
+        {/* Middle / Right Area */}
+        <div
+          className={`${
+            activeTab === 'activity' ? 'lg:col-span-4' : 'lg:col-span-8'
+          } min-h-0 min-w-0 flex flex-col gap-2.5`}
+        >
+          {/* Tab Switcher */}
           <div className="pr-community-tabs shrink-0 flex flex-wrap items-center justify-between gap-2">
             <div
               className="inline-flex p-1 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] gap-1"
@@ -341,9 +343,9 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             )}
           </div>
 
-          {/* Scrollable/Fitted Right Content Area */}
+          {/* Active Panel Content */}
           <div className="flex-1 min-h-0 lg:overflow-y-auto pr-0.5">
-            {/* TAB 1: Two-Column Badge Grid */}
+            {/* TAB 1: Badges */}
             {activeTab === 'badges' && (
               <section
                 aria-label={translate('Achievement badges')}
@@ -359,7 +361,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     return (
                       <div
                         key={badge.id}
-                        className={`pr-card-interactive pr-card-anim rounded-2xl border p-3.5 flex flex-col justify-between gap-2.5 min-w-0 ${
+                        className={`pr-card-interactive pr-card-anim rounded-2xl border p-3.5 flex flex-col justify-between gap-2 min-w-0 ${
                           badge.earned
                             ? 'border-[#15693b]/30 bg-[#fdfbf7] text-[#1f1b16]'
                             : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a] opacity-85'
@@ -367,7 +369,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                       >
                         <div className="flex items-start gap-3 min-w-0">
                           <div className="shrink-0">
-                            <GameBadgeEmblem id={badge.id} earned={badge.earned} size={44} />
+                            <GameBadgeEmblem id={badge.id} earned={badge.earned} size={42} />
                           </div>
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex items-center justify-between gap-1.5">
@@ -410,190 +412,189 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               </section>
             )}
 
-            {/* TAB 2: Two-Column Streak Gifts */}
+            {/* TAB 2: Streaks & Gifts */}
             {activeTab === 'streaks' && (
-              <div className="pr-community-streak-content h-full">
-                <section
-                  aria-label={translate('Streak gifts')}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-                >
-                  {gamification.streakRewards.map((sr) => {
-                    const emblemId = STREAK_BADGE_MAP[sr.days] || 'streak-day-1';
-                    const progressPct = Math.min(
-                      100,
-                      Math.round((Math.min(gamification.streakDays, sr.days) / sr.days) * 100)
-                    );
-                    const daysRemaining = Math.max(0, sr.days - gamification.streakDays);
+              <section
+                aria-label={translate('Streak gifts')}
+                className="grid grid-cols-1 sm:grid-cols-2 auto-rows-max gap-3"
+              >
+                {gamification.streakRewards.map((sr) => {
+                  const emblemId = STREAK_BADGE_MAP[sr.days] || 'streak-day-1';
+                  const progressPct = Math.min(
+                    100,
+                    Math.round((Math.min(gamification.streakDays, sr.days) / sr.days) * 100)
+                  );
+                  const daysRemaining = Math.max(0, sr.days - gamification.streakDays);
 
-                    return (
-                      <div
-                        key={sr.days}
-                        className={`pr-card-interactive pr-card-anim rounded-2xl border p-3.5 flex items-center gap-3 min-w-0 ${
-                          sr.unlocked
-                            ? 'border-[#15693b]/35 bg-[#15693b]/8 text-[#1f1b16]'
-                            : 'border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a]'
-                        }`}
-                      >
-                        <GameBadgeEmblem id={emblemId} earned={sr.unlocked} size={46} />
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-semibold text-[#1f1b16] truncate">
-                              {copy.streakGifts[sr.days]?.giftName || sr.giftName}
-                            </p>
-                            <span className="font-mono text-[11px] font-semibold text-[#15693b] shrink-0">
-                              +{sr.bonusPoints} {copy.communityExtra.pts}
-                            </span>
-                          </div>
-                          <p className="text-xs text-[#5e554a]">
-                            {sr.unlocked
-                              ? `${sr.days}${copy.header.dayShort} · ${copy.communityExtra.unlockedLabel}`
-                              : `${daysRemaining} ${copy.communityExtra.daysNeededSuffix}`}
+                  return (
+                    <div
+                      key={sr.days}
+                      className={`pr-card-interactive pr-card-anim rounded-2xl border p-3.5 flex items-center gap-3 min-w-0 ${
+                        sr.unlocked
+                          ? 'border-[#15693b]/35 bg-[#15693b]/8 text-[#1f1b16]'
+                          : 'border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a]'
+                      }`}
+                    >
+                      <GameBadgeEmblem id={emblemId} earned={sr.unlocked} size={46} />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-semibold text-[#1f1b16] truncate">
+                            {copy.streakGifts[sr.days]?.giftName || sr.giftName}
                           </p>
-                          <div className="h-1.5 w-full rounded-full bg-[#efe9df] overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-[width] duration-500 ease-out ${
-                                sr.unlocked ? 'bg-[#15693b]' : 'bg-[#d97706]'
-                              }`}
-                              style={{ width: `${progressPct}%` }}
-                            />
-                          </div>
+                          <span className="font-mono text-[11px] font-semibold text-[#15693b] shrink-0">
+                            +{sr.bonusPoints} {copy.communityExtra.pts}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#5e554a]">
+                          {sr.unlocked
+                            ? `${sr.days}${copy.header.dayShort} · ${copy.communityExtra.unlockedLabel}`
+                            : `${daysRemaining} ${copy.communityExtra.daysNeededSuffix}`}
+                        </p>
+                        <div className="h-1.5 w-full rounded-full bg-[#efe9df] overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-[width] duration-500 ease-out ${
+                              sr.unlocked ? 'bg-[#15693b]' : 'bg-[#d97706]'
+                            }`}
+                            style={{ width: `${progressPct}%` }}
+                          />
                         </div>
                       </div>
-                    );
-                  })}
-                </section>
-              </div>
+                    </div>
+                  );
+                })}
+              </section>
             )}
 
-            {/* TAB 3: Two-Column Activity, Hours & Handover Audit */}
+            {/* TAB 3: Weekly Goal + Volunteer Hours (Starts at top of content area) */}
             {activeTab === 'activity' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
-                <div className="space-y-3.5 min-w-0">
-                  {/* Weekly Mission */}
-                  <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 flex items-center gap-3.5">
-                    <div
-                      className="relative w-16 h-16 shrink-0 flex items-center justify-center"
-                      role="progressbar"
-                      aria-label={`Weekly mission: ${gamification.neighbourhoodConfirmedPlates} of ${gamification.neighbourhoodGoalPlates} plates`}
-                      aria-valuenow={gamification.neighbourhoodConfirmedPlates}
-                      aria-valuemin={0}
-                      aria-valuemax={gamification.neighbourhoodGoalPlates}
-                    >
-                      <svg className="w-16 h-16 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                        <circle cx="50" cy="50" r={radius} stroke="#efe9df" strokeWidth="8" fill="none" />
-                        <circle
-                          cx="50"
-                          cy="50"
-                          r={radius}
-                          stroke="#15693b"
-                          strokeWidth="8"
-                          strokeLinecap="round"
-                          fill="none"
-                          strokeDasharray={circumference}
-                          strokeDashoffset={strokeDashoffset}
-                        />
-                      </svg>
-                      <span className="absolute font-mono text-[11px] font-semibold text-[#1f1b16]">
-                        {gamification.neighbourhoodConfirmedPlates}/{gamification.neighbourhoodGoalPlates}
-                      </span>
-                    </div>
-
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="text-xs font-mono text-[#15693b]">{t.community.weeklyMission}</p>
-                      <p className="text-sm font-semibold text-[#1f1b16] truncate">
-                        {gamification.neighbourhoodMissionTitle}
-                      </p>
-                      <p className="text-xs text-[#5e554a]">
-                        {gamification.hubsServedThisWeek} {copy.communityExtra.hubsServed}
-                      </p>
-                    </div>
+              <div className="space-y-3 min-w-0">
+                {/* Weekly Mission */}
+                <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-3.5 flex items-center gap-3">
+                  <div
+                    className="relative w-14 h-14 shrink-0 flex items-center justify-center"
+                    role="progressbar"
+                    aria-label={`Weekly mission: ${gamification.neighbourhoodConfirmedPlates} of ${gamification.neighbourhoodGoalPlates} plates`}
+                    aria-valuenow={gamification.neighbourhoodConfirmedPlates}
+                    aria-valuemin={0}
+                    aria-valuemax={gamification.neighbourhoodGoalPlates}
+                  >
+                    <svg className="w-14 h-14 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                      <circle cx="50" cy="50" r={radius} stroke="#efe9df" strokeWidth="8" fill="none" />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r={radius}
+                        stroke="#15693b"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        fill="none"
+                        strokeDasharray={circumference}
+                        strokeDashoffset={strokeDashoffset}
+                      />
+                    </svg>
+                    <span className="absolute font-mono text-[11px] font-semibold text-[#1f1b16]">
+                      {gamification.neighbourhoodConfirmedPlates}/{gamification.neighbourhoodGoalPlates}
+                    </span>
                   </div>
 
-                  {/* Verified Hours & Donor Summary */}
-                  <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
-                          <FileText className="w-4 h-4 shrink-0" weight="regular" />
-                          <span className="truncate">{t.community.volunteerPassport}</span>
-                        </p>
-                        <p className="font-mono text-xl font-semibold text-[#15693b] mt-0.5">
-                          {gamification.verifiedHours} {t.community.verifiedHours}
-                        </p>
-                        <p className="text-[11px] text-[#78350f] mt-0.5">{t.common.volunteerRecordedNote}</p>
-                      </div>
-                      <button
-                        type="button"
-                        aria-expanded={showCvLetter}
-                        onClick={() => setShowCvLetter((v) => !v)}
-                        className="pr-btn h-8 px-3 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530] shrink-0"
-                      >
-                        {showCvLetter ? copy.communityExtra.closeBtn : t.community.downloadLetter}
-                      </button>
-                    </div>
-
-                    {showCvLetter && (
-                      <div className="pr-card-reveal rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 text-xs space-y-2">
-                        <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-1.5">
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[#1f1b16]">
-                            <PlateRelayLogo size={18} />
-                            {copy.communityExtra.verifiedHoursTitle}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => window.print()}
-                            className="h-7 inline-flex items-center gap-1 px-2.5 rounded-lg bg-[#fdfbf7] border border-[#1f1b16]/15 text-xs font-medium text-[#1f1b16]"
-                          >
-                            <Printer className="w-3.5 h-3.5" weight="regular" /> {copy.communityExtra.printBtn}
-                          </button>
-                        </div>
-                        <p className="text-[#1f1b16] leading-relaxed">
-                          <span className="font-medium">{volunteerName}</span> —{' '}
-                          <span className="font-medium">{gamification.verifiedHours} {t.community.verifiedHours}</span>{' '}
-                          ({areaLabel}) · {t.common.volunteerRecordedNote}
-                        </p>
-                      </div>
-                    )}
-
-                    <div className="pt-2.5 border-t border-[#1f1b16]/10 flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-[#1f1b16] flex items-center gap-1.5 min-w-0">
-                        <Buildings className="w-4 h-4 text-[#5e554a] shrink-0" weight="regular" />
-                        <span className="truncate">{t.community.donorStatement}</span>
-                      </span>
-                      <button
-                        type="button"
-                        aria-expanded={showDonorCsr}
-                        onClick={() => setShowDonorCsr((v) => !v)}
-                        className="pr-btn h-8 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] shrink-0"
-                      >
-                        {showDonorCsr ? copy.communityExtra.closeBtn : copy.communityExtra.viewBtn}
-                      </button>
-                    </div>
-
-                    {showDonorCsr && (
-                      <div className="pr-card-reveal rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 text-xs text-[#1f1b16] space-y-1.5">
-                        {donorSummaryEntries.length === 0 ? (
-                          <p className="text-[#5e554a]">{copy.communityExtra.noConfirmedBatches}</p>
-                        ) : (
-                          donorSummaryEntries.map(([donor, stats]) => (
-                            <p key={donor}>
-                              <span className="font-medium">{donor}:</span> {stats.portions} {copy.communityExtra.platesWord}{' '}
-                              {stats.posts} {copy.communityExtra.sharesWord}
-                            </p>
-                          ))
-                        )}
-                      </div>
-                    )}
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-xs font-mono text-[#15693b]">{t.community.weeklyMission}</p>
+                    <p className="text-sm font-semibold text-[#1f1b16] truncate">
+                      {gamification.neighbourhoodMissionTitle}
+                    </p>
+                    <p className="text-xs text-[#5e554a]">
+                      {gamification.hubsServedThisWeek} {copy.communityExtra.hubsServed}
+                    </p>
                   </div>
                 </div>
 
-                <div className="min-w-0">
-                  <HandoverExplorer donations={donations} activeDonation={activeDonation} />
+                {/* Verified Hours & Donor Summary */}
+                <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
+                        <FileText className="w-4 h-4 shrink-0" weight="regular" />
+                        <span className="truncate">{t.community.volunteerPassport}</span>
+                      </p>
+                      <p className="font-mono text-xl font-semibold text-[#15693b] mt-0.5">
+                        {gamification.verifiedHours} {t.community.verifiedHours}
+                      </p>
+                      <p className="text-[11px] text-[#78350f] mt-0.5">{t.common.volunteerRecordedNote}</p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-expanded={showCvLetter}
+                      onClick={() => setShowCvLetter((v) => !v)}
+                      className="pr-btn h-8 px-3 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530] shrink-0"
+                    >
+                      {showCvLetter ? copy.communityExtra.closeBtn : t.community.downloadLetter}
+                    </button>
+                  </div>
+
+                  {showCvLetter && (
+                    <div className="pr-card-reveal rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5 text-xs space-y-2">
+                      <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-1.5">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-[#1f1b16]">
+                          <PlateRelayLogo size={18} />
+                          {copy.communityExtra.verifiedHoursTitle}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => window.print()}
+                          className="h-7 inline-flex items-center gap-1 px-2.5 rounded-lg bg-[#fdfbf7] border border-[#1f1b16]/15 text-xs font-medium text-[#1f1b16]"
+                        >
+                          <Printer className="w-3.5 h-3.5" weight="regular" /> {copy.communityExtra.printBtn}
+                        </button>
+                      </div>
+                      <p className="text-[#1f1b16] leading-relaxed">
+                        <span className="font-medium">{volunteerName}</span> —{' '}
+                        <span className="font-medium">{gamification.verifiedHours} {t.community.verifiedHours}</span>{' '}
+                        ({areaLabel}) · {t.common.volunteerRecordedNote}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="pt-2 border-t border-[#1f1b16]/10 flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#1f1b16] flex items-center gap-1.5 min-w-0">
+                      <Buildings className="w-4 h-4 text-[#5e554a] shrink-0" weight="regular" />
+                      <span className="truncate">{t.community.donorStatement}</span>
+                    </span>
+                    <button
+                      type="button"
+                      aria-expanded={showDonorCsr}
+                      onClick={() => setShowDonorCsr((v) => !v)}
+                      className="pr-btn h-8 px-3 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df] shrink-0"
+                    >
+                      {showDonorCsr ? copy.communityExtra.closeBtn : copy.communityExtra.viewBtn}
+                    </button>
+                  </div>
+
+                  {showDonorCsr && (
+                    <div className="pr-card-reveal rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5 text-xs text-[#1f1b16] space-y-1">
+                      {donorSummaryEntries.length === 0 ? (
+                        <p className="text-[#5e554a]">{copy.communityExtra.noConfirmedBatches}</p>
+                      ) : (
+                        donorSummaryEntries.map(([donor, stats]) => (
+                          <p key={donor}>
+                            <span className="font-medium">{donor}:</span> {stats.portions} {copy.communityExtra.platesWord}{' '}
+                            {stats.posts} {copy.communityExtra.sharesWord}
+                          </p>
+                        ))
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
           </div>
         </div>
+
+        {/* Third Card / Handover Log: Starts at the same top level as the first card */}
+        {activeTab === 'activity' && (
+          <div className="lg:col-span-4 min-h-0 min-w-0 lg:overflow-y-auto">
+            <HandoverExplorer donations={donations} activeDonation={activeDonation} />
+          </div>
+        )}
       </div>
     </div>
   );
