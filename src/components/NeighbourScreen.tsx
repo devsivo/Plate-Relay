@@ -346,7 +346,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           )}
         </div>
       )}
-      {outsiderGpsStatus && <p role="status" className="text-sm text-[#5e554a]">{outsiderGpsStatus}</p>}
+      {outsiderGpsStatus && <p role="status" className="text-sm text-[#5e554a]">{translate(outsiderGpsStatus)}</p>}
     </div>
   );
 
