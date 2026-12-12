@@ -4301,3 +4301,19 @@ body:has(.pr-app-root) {
   height: 0;
 }
 
+
+
+/* Keep the two donor setup cards equal in height on desktop. The grid row
+   follows the taller card and stretches its sibling without clipping content. */
+@media (min-width: 1100px) {
+  .pr-role-screen--donor .pr-donor-steps-grid {
+    align-items: stretch !important;
+  }
+
+  .pr-role-screen--donor .pr-donor-step1,
+  .pr-role-screen--donor .pr-donor-step2 {
+    height: 100% !important;
+    align-self: stretch !important;
+    box-sizing: border-box;
+  }
+}
