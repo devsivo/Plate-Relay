@@ -217,7 +217,7 @@ export const INITIAL_BADGES: GamificationState['badges'] = [
   {
     id: 'first-hub-check',
     name: 'First Hub Check-In',
-    description: 'Approved arriving food at a Hub and issued pickup codes',
+    description: 'Approved arriving food at a Hub and managed meal reservations',
     earned: false,
     category: 'scenario',
   },
@@ -572,7 +572,7 @@ export function createDemoScenario(
         smsReplyHistory: [
           {
             sender: 'system',
-            text: `Plate ready: ${location.hubName}, until ${formatClockTime(safeUntilMs)}. Code ${firstCode} (${passes[0]?.portions || 3} portions). ${preset.dietaryTags.join(', ')}. Reply 1 if coming, 2 to pass on.`,
+            text: `Plate ready: ${location.hubName}, until ${formatClockTime(safeUntilMs)}. ${passes[0]?.portions || 3} portions reserved. ${preset.dietaryTags.join(', ')}. Reply 1 if coming, 2 to pass on.`,
             time: formatClockTime(nowMs),
           },
         ],
@@ -591,7 +591,7 @@ export function createDemoScenario(
             actorRole: 'Hub Steward',
             actorName: location.hubName,
             action: 'Hub check-in confirmed',
-            detail: `${preset.portions} portions confirmed. ${passes.length} Plate Passes issued.`,
+            detail: `${preset.portions} portions confirmed. ${passes.length} meal reservations created.`,
           },
         ],
       },
