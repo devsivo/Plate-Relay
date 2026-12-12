@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, NavigationArrow, Users } from '@phosphor-icons/react';
+import { useLanguageCopy } from '../logic/languageContext';
 
 type NearbyDispatchMapProps = {
   mode: 'hubs' | 'volunteers';
@@ -14,6 +15,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   placeLabel,
   donationTitle,
 }) => {
+  const { translate } = useLanguageCopy();
   const isHubMode = mode === 'hubs';
   const mockMarkers = isHubMode
     ? [
@@ -33,7 +35,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${anchor.lat},${anchor.lng}`;
 
   return (
-    <section className="pr-nearby-dispatch-map overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] shadow-sm" aria-label={isHubMode ? 'Nearby hub map' : 'Nearby volunteer map'}>
+    <section className="pr-nearby-dispatch-map overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] shadow-sm" aria-label={translate(isHubMode ? 'Nearby hub map' : 'Nearby volunteer map')}>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[#1f1b16]">
@@ -66,7 +68,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
         <div className="pointer-events-none absolute inset-0" aria-label={isHubMode ? 'Mock nearby hub markers' : 'Mock nearby volunteer markers'}>
           {mockMarkers.map((marker) => (
             <div
-              key={marker.label}
+              key={translate(marker.label)}
               className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
               style={{ left: marker.left, top: marker.top }}
             >
