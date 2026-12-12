@@ -142,17 +142,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 type="button"
                 onClick={onGoToNeighbour}
                 className="pr-btn h-9 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
-              >
-                Neighbour view
-              </button>
+              >{translate('Neighbour view')}</button>
             )}
             <button
               type="button"
               onClick={onGoToCommunity}
               className="pr-btn h-9 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530]"
-            >
-              Community board
-            </button>
+            >{translate('Community board')}</button>
           </div>
         </div>
       </div>
@@ -254,28 +250,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse border border-[#1f1b16]/15 font-mono tabular-nums">
                 <caption className="sr-only">
-                  Offline Paper Backup Sheet for {donation.hubName}
+                  {translate('Offline Paper Backup Sheet')} for {donation.hubName}
                 </caption>
                 <thead>
                   <tr className="bg-[#efe9df] text-[#1f1b16]">
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
-                      Collector
-                    </th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{translate('Collector')}</th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
                       {t.hub.enterCodePlaceholder}
                     </th>
                     <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
                       Meals
                     </th>
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
-                      Food tags
-                    </th>
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
-                      OK Until
-                    </th>
-                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">
-                      Given
-                    </th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{translate('Food tags')}</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{translate('OK Until')}</th>
+                    <th scope="col" className="border border-[#1f1b16]/15 p-2 text-left font-medium">{translate('Given')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -378,9 +366,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   className="w-full h-32 sm:h-36 object-cover rounded-xl border border-[#1f1b16]/10"
                 />
               ) : (
-                <div className="w-full h-32 sm:h-36 rounded-xl border border-dashed border-[#1f1b16]/20 bg-[#f7f4ee] flex items-center justify-center text-center px-3 text-xs text-[#5e554a]">
-                  No food photo was attached
-                </div>
+                <div className="w-full h-32 sm:h-36 rounded-xl border border-dashed border-[#1f1b16]/20 bg-[#f7f4ee] flex items-center justify-center text-center px-3 text-xs text-[#5e554a]">{translate('No food photo was attached')}</div>
               )}
 
               <div className="min-w-0 space-y-1.5">
