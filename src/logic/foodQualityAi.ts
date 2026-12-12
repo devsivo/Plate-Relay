@@ -94,14 +94,13 @@ function finalizeBoundedAnalysis(params: {
     minutesSinceCooked: params.estimatedMinutesSinceCooked,
     keptTempControlled: params.estimatedTempControlled,
     aiFlags: flags,
-    aiSafeMinutesCap: params.isFood ? params.rawSafeMinutes : 0,
   });
 
   const qualityGrade: FoodQualityAnalysis['qualityGrade'] = safety.isBlocked
     ? 'Unsafe / Blocked'
     : safety.requiresStewardReview || params.qualityScore < 72
     ? 'Needs Check'
-    : 'Fresh / Safe';
+    : 'Visual Check: No Obvious Issue';
 
   return {
     provider: params.provider,
