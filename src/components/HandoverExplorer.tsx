@@ -104,7 +104,7 @@ export function HandoverExplorer({ donations, activeDonation }: HandoverExplorer
               <span aria-hidden="true" className={`absolute -left-[26px] top-2 size-2.5 rounded-full ring-4 ring-[#fdfbf7] ${index === visibleEntries.length - 1 ? 'bg-[#15693b]' : 'bg-[#a4b7aa]'}`} />
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${roleColors[entry.actorRole]}`}>
-                  {roleLabels[entry.actorRole]}
+                  {translate(roleLabels[entry.actorRole])}
                 </span>
                 <span className="font-mono text-xs text-[#5e554a]">{entry.timestamp}</span>
               </div>
