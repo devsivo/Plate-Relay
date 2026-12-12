@@ -541,7 +541,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           assignedVolunteer={assignedVolunteer}
           viewerRole="volunteer"
           onToggleRealGps={onToggleRealGps}
-          gpsError={translate(gpsError)}
+          gpsError={gpsError ? translate(gpsError) : undefined}
         />
       )}
 
