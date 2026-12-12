@@ -99,11 +99,16 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [aiStatusMsg, setAiStatusMsg] = useState<string>('Checking your photo with AI…');
   const [aiError, setAiError] = useState<string | null>(null);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
+  const [expiredNoticeDismissed, setExpiredNoticeDismissed] = useState(false);
   const [portionsInput, setPortionsInput] = useState<string>(String(draft.portions ?? 1));
 
   useEffect(() => {
     setPortionsInput(String(draft.portions ?? 1));
   }, [draft.portions]);
+
+  useEffect(() => {
+    setExpiredNoticeDismissed(false);
+  }, [activeDonation?.id]);
 
   const safeDietaryTags: DietaryTag[] = Array.isArray(draft.dietaryTags)
     ? draft.dietaryTags
@@ -257,6 +262,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       return;
     }
     setValidationMsg(null);
+    setExpiredNoticeDismissed(true);
     onSubmitPost();
   };
 
@@ -266,8 +272,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         activeDonation.stage === 'ready_for_neighbour' ||
         activeDonation.stage === 'collected')
   );
+  const isExpired = Boolean(
+    activeDonation &&
+      (activeDonation.stage === 'cancelled_expired' ||
+        (Number.isFinite(activeDonation.safeUntilMs) && Date.now() >= activeDonation.safeUntilMs))
+  );
   const showTracker = Boolean(
     activeDonation &&
+      !isExpired &&
       activeDonation.stage !== 'blocked_unsafe' &&
       !isDelivered
   );
@@ -281,6 +293,15 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     assignedVolunteer?.name ||
     tracker?.volunteerLabel ||
     'Guest #9466 (Scooter)';
+  const helperDistanceLeftKm =
+    typeof tracker?.distanceRemainingKm === 'number'
+      ? tracker.distanceRemainingKm
+      : activeDonation?.legDistanceKm ?? 310.61;
+  const etaMinutes =
+    typeof tracker?.etaMinutes === 'number'
+      ? tracker.etaMinutes
+      : activeDonation?.legEtaMinutes ?? 1036;
+  const arrivalTimeLabel = tracker?.etaClockLabel || '9:09 am';
   const hubDisplayName = activeDonation?.hubName || 'Nearest Local Community Hub';
   const receiverAlias =
     activeDonation?.platePasses?.[0]?.neighbourAlias || 'Neighbour #N-19';
@@ -288,6 +309,13 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     typeof tracker?.receiverDistanceMeters === 'number'
       ? tracker.receiverDistanceMeters
       : 232166;
+  const progressPct = Math.max(
+    8,
+    Math.min(
+      95,
+      typeof tracker?.progressPercent === 'number' ? tracker.progressPercent : 42
+    )
+  );
 
   return (
     <div ref={screenRef} className="pr-role-screen pr-role-screen--donor w-full space-y-2">
@@ -331,6 +359,15 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           )
         )}
       </div>
+
+      {isExpired && activeDonation && !expiredNoticeDismissed && (
+        <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-3 space-y-1">
+          <p className="text-sm font-semibold text-red-800">Food Expired</p>
+          <p className="text-xs text-red-800">
+            {activeDonation.title} expired at {activeDonation.safeUntilLabel}. The delivery has been automatically cancelled.
+          </p>
+        </section>
+      )}
 
       {showTracker && activeDonation ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:h-[calc(100vh-176px)] lg:min-h-[430px]">
