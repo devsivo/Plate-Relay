@@ -604,7 +604,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                       {suggestedDietaryTags.map((tag) => (
                         <span
-                          key={tag}
+                          key={translate(tag)}
                           className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                             tag === 'Non-Veg'
                               ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/25'
@@ -932,9 +932,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     type="button"
                     onClick={handleFormSubmit}
                     className="pr-btn w-full h-11 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115430] transition-colors"
-                  >
-                    Share food
-                  </button>
+                  >{translate('Share food')}</button>
                 </>
               )}
             </section>
