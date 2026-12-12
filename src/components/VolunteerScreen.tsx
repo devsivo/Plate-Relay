@@ -678,7 +678,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       >
                         ✓
                       </span>
-                      <span className="text-sm text-[#1f1b16]">{translate('Food looks and smells fresh and safe')}</span>
+                      <span className="text-sm text-[#1f1b16]">{translate('No obvious visual or smell concerns on inspection')}</span>
                     </button>
 
                     <div
