@@ -3914,7 +3914,19 @@ body:has(.pr-app-root) {
   .pr-role-screen--volunteer > .space-y-4,
   .pr-role-screen--receiver > :first-child,
   .pr-role-screen--receiver > label,
+  .pr-role-screen--receiver > .pr-card-reveal {
+    grid-column: 1 / -1;
+  }
+
   .pr-role-screen--receiver > figure {
+    grid-column: 1;
+  }
+
+  .pr-role-screen--receiver:has(> figure) > section {
+    grid-column: 2;
+  }
+
+  .pr-role-screen--receiver:not(:has(> figure)) > section {
     grid-column: 1 / -1;
   }
 
@@ -3935,12 +3947,12 @@ body:has(.pr-app-root) {
     width: 100%;
   }
 
-  .pr-role-screen--hub .grid.grid-cols-1.md\\:grid-cols-12 {
-    gap: 16px !important;
+  .pr-role-screen--hub [class~="md:col-span-6"] {
+    padding: 16px !important;
   }
 
-  .pr-role-screen--hub .md\\:col-span-6 {
-    padding: 16px !important;
+  .pr-role-screen--hub [class~="md:grid-cols-12"] {
+    gap: 16px !important;
   }
 }
 
