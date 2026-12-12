@@ -629,14 +629,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             <NavigationArrow className="size-5" aria-hidden="true" />
             {copy.neighbourExtra.getDirections}
           </a>
-          {myPass ? (
-            <p className="flex flex-wrap items-center gap-3 text-sm text-[#5e554a]">
-              <strong className="font-mono text-xl tracking-widest text-[#1f1b16]">{myPass.code}</strong>
-              {t.neighbour.showCodeHint}
-            </p>
-          ) : (
-            <p className="text-sm text-[#5e554a]">{copy.neighbourExtra.showCodeSub}</p>
-          )}
+
 
           {hasReservation && ownDeliveryStatus !== 'picked_up' && (
             <div className="flex flex-wrap items-center gap-2">
