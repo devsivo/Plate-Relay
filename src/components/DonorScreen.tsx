@@ -337,7 +337,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <span>{copy.donorExtra.shareAnotherBtn}</span>
           </button>
         ) : (
-          hasLastPost && (
+          hasLastPost && !isExpired && !isDelivered && !isNewPostMode && (
             <button
               type="button"
               onClick={onRepeatLastPost}
