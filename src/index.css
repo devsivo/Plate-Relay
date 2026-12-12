@@ -3874,77 +3874,13 @@ body:has(.pr-app-root) {
 }
 
 
-/* Wider role workspaces and balanced desktop card columns. */
+/* Stable wider role workspace: preserve each screen's original card hierarchy. */
 @media (min-width: 1024px) {
-  .pr-app-root--workspace {
-    width: min(1680px, calc(100% - 40px));
-    max-width: 1680px;
-  }
-
-  .pr-app-root--workspace > #main-content {
-    width: calc(100% - 40px);
-    max-width: 1600px;
-  }
-
-  .pr-workspace {
-    width: 100%;
-  }
-
-  .pr-role-screen {
-    width: 100%;
-    max-width: none !important;
-    min-width: 0;
-  }
-
-  .pr-role-screen > :first-child {
-    grid-column: 1 / -1;
-  }
-
-  .pr-role-screen > :is(section, figure),
-  .pr-role-screen > div[class*="rounded-2xl"][class*="border"] {
-    grid-column: span 6;
-    min-width: 0;
-  }
-
-  .pr-role-screen > :is(section, figure) > *,
-  .pr-role-screen > div[class*="rounded-2xl"][class*="border"] > * {
-    min-width: 0;
-  }
+  .pr-app-root--workspace { width: min(100%, 1680px); max-width: 1680px; }
+  .pr-app-root--workspace > #main-content { width: calc(100% - 40px); max-width: 1600px; }
+  .pr-workspace { width: 100%; max-width: none; }
+  .pr-role-screen { display: block; width: 100%; max-width: none !important; min-width: 0; }
 }
-
-@media (min-width: 1024px) {
-  .pr-role-screen {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: start;
-    column-gap: 24px;
-    row-gap: 22px;
-  }
-
-  .pr-role-screen > :not(:first-child):not(section):not(figure):not([class*="rounded-2xl"][class*="border"]) {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 1023px) {
-  .pr-role-screen {
-    width: 100%;
-    max-width: none !important;
-  }
-}
-
-
-@media (min-width: 1024px) {
-  /* Let simple layout wrappers expose their task cards to the shared grid. */
-  .pr-role-screen > :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6) {
-    display: contents;
-  }
-
-  .pr-role-screen > :is(section, figure, div[class*="rounded-2xl"][class*="border"]) {
-    grid-column: span 6;
-  }
-
-  .pr-role-screen > :is(section, figure, div[class*="rounded-2xl"][class*="border"]):first-child {
-    grid-column: 1 / -1;
-  }
+  .pr-role-screen { display: block; width: 100%; max-width: none !important; min-width: 0; }
 }
