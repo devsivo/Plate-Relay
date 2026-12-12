@@ -4524,3 +4524,55 @@ body:has(.pr-app-root) {
     gap: 8px !important;
   }
 }
+
+/* Keep the mobile destination bar visible in every language.
+   Longer Sinhala/Tamil labels wrap inside each destination instead of
+   pushing the fixed bar off-screen or being clipped. */
+@media (max-width: 767px) {
+  nav.pr-mobile-bottom-nav,
+  .pr-mobile-bottom-nav,
+  [class~="pr-mobile-bottom-nav"] {
+    display: grid !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    position: fixed !important;
+    inset-inline: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    z-index: 120 !important;
+    padding: 6px !important;
+    gap: 3px !important;
+  }
+
+  .pr-mobile-bottom-nav > button {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    height: auto !important;
+    padding: 5px 2px !important;
+    gap: 3px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    text-align: center;
+    line-height: 1.2 !important;
+    font-size: clamp(9px, 2.5vw, 11px) !important;
+  }
+
+  .pr-mobile-bottom-nav > button > svg {
+    flex: 0 0 auto;
+  }
+
+  .pr-app-root--home #main-content,
+  .pr-app-root--workspace #main-content {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+}
