@@ -307,13 +307,11 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             </>
           ) : ownDeliveryStatus === 'requested' ? (
             <div role="status" className="rounded-xl border border-[#b45309]/30 bg-[#fffbeb] p-3.5 space-y-1">
-              <p className="text-xs font-medium text-[#78350f]">
-                Volunteer home delivery requested!
-              </p>
+              <p className="text-xs font-medium text-[#78350f]">{translate('Volunteer home delivery requested!')}</p>
               <p className="text-xs text-[#5e554a]">
                 Nearby volunteers received a separate alert to deliver your meal from {donation.hubName} to{' '}
                 <span className="font-medium text-[#1f1b16]">
-                  {donation.outsiderDeliveryArea || 'your location'}
+                  {donation.outsiderDeliveryArea || translate('your location')}
                 </span>
                 .
               </p>
@@ -494,18 +492,16 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       ) : isAllReservedForHub ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-2">
           <p className="text-base font-medium text-[#1f1b16]">
-            All meals reserved for {donation.hubName}
+            {translate('All meals reserved for ')}{donation.hubName}
           </p>
           <p className="text-sm text-[#5e554a]">
-            The Hub needed all {donation.portionsPosted} meals from this batch for its own use. You will be notified when the next food share has leftover meals for outsiders.
+            {translate('The Hub needed all ')}{donation.portionsPosted} {translate('meals from this batch for its own use. You will be notified when the next food share has leftover meals for outsiders.')}
           </p>
         </div>
       ) : claimedByOther ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-2">
           <p className="text-base font-medium text-[#1f1b16]">{translate('All meals are reserved')}</p>
-          <p className="text-sm text-[#5e554a]">
-            Check another meal or come back when more food is shared.
-          </p>
+          <p className="text-sm text-[#5e554a]">{translate('Check another meal or come back when more food is shared.')}</p>
         </div>
       ) : !matchesDietaryPrefs && !hasReservation ? (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
