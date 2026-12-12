@@ -3062,7 +3062,6 @@ export function App() {
                 t={t}
                 donation={activeDonation}
                 donations={liveDonations}
-                onSelectDonation={(id) => setWorkingState((prev) => ({ ...prev, activeDonationId: id }))}
                 currentUserId={currentUser.id}
                 accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
                 userAreaLabel={userLocation.areaLabel}
