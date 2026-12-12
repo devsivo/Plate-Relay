@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLanguageCopy } from '../../logic/languageContext';
 
 export type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info' | 'loading' | 'celebration';
-type ToastItem = { id: number; type: ToastType; title: ReactNode; description?: ReactNode; duration: number };
+type ToastItem = { id: number; type: ToastType; title: ReactNode; description?: ReactNode; duration: number; exiting?: boolean };
 
 let nextId = 1;
 let lastEmissionKey = '';
@@ -61,11 +61,11 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
     const add = (event: Event) => {
       const item = (event as CustomEvent<ToastItem>).detail;
       setItems((current) => [...current.filter((entry) => entry.id !== item.id), item].slice(-3));
-      if (item.duration > 0) window.setTimeout(() => setItems((current) => current.filter((entry) => entry.id !== item.id)), item.duration);
+      if (item.duration > 0) window.setTimeout(() => {\n        setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, exiting: true } : entry));\n        window.setTimeout(() => setItems((current) => current.filter((entry) => entry.id !== item.id)), 260);\n      }, item.duration);
     };
     const dismiss = (event: Event) => {
       const id = (event as CustomEvent<number | undefined>).detail;
-      setItems((current) => id == null ? [] : current.filter((entry) => entry.id !== id));
+      setItems((current) => current.map((entry) => id == null || entry.id === id ? { ...entry, exiting: true } : entry));\n      window.setTimeout(() => setItems((current) => id == null ? [] : current.filter((entry) => entry.id !== id)), 260);
     };
     window.addEventListener('plate-relay:toast', add);
     window.addEventListener('plate-relay:toast-dismiss', dismiss);
@@ -86,7 +86,7 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
       )}
       <div className={`pr-rare-toaster pr-rare-toaster--${position}`} aria-live="polite" aria-atomic="false">
       {items.map((item) => (
-        <div key={item.id} className={`pr-rare-toast pr-rare-toast--${item.type}`} role={item.type === 'error' ? 'alert' : 'status'}>
+        <div key={item.id} className={`pr-rare-toast pr-rare-toast--${item.type}${item.exiting ? ' pr-rare-toast--exit' : ''}`} role={item.type === 'error' ? 'alert' : 'status'}>
           {item.type === 'celebration' && <div className="pr-rare-burst" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--burst-angle': `${index * 20}deg`, '--burst-distance': `${42 + (index % 4) * 13}px` } as CSSProperties} />)}</div>}
           <span className="pr-rare-toast-icon" aria-hidden="true">{iconFor[item.type]}</span>
           <div className="pr-rare-toast-copy">
