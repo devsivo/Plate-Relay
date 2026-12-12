@@ -798,8 +798,9 @@ export function App() {
   useEffect(() => {
     const expiredIds = liveDonations
       .filter((d) =>
-        d.clockState === 'RED' &&
-        !['blocked_unsafe', 'hub_rejected', 'arrived_at_hub', 'ready_for_neighbour', 'collected', 'cancelled_expired'].includes(d.stage)
+        Number.isFinite(d.safeUntilMs) &&
+        nowMs >= d.safeUntilMs &&
+        !['blocked_unsafe', 'hub_rejected', 'collected', 'cancelled_expired'].includes(d.stage)
       )
       .map((d) => d.id);
     if (expiredIds.length === 0) return;
@@ -821,7 +822,7 @@ export function App() {
       ),
     }));
     announceStatus('Food expired. The delivery has been automatically cancelled.');
-  }, [liveDonations, setWorkingState]);
+  }, [liveDonations, nowMs, setWorkingState]);
 
   const shortArea =
     userLocation.areaLabel.split('·').pop()?.trim() || userLocation.areaLabel;
