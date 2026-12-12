@@ -260,6 +260,9 @@ export interface UiCopyPack {
     reservationShortage: string;
     approveAdjusted: string;
     confirmArrivalBtn: string;
+    readyPrefix: string;
+    rejectedPrefix: string;
+    defaultRejectReason: string;
     rejectBtn: string;
     pickRejectReason: string;
     handOutHeading: string;
@@ -929,6 +932,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       reservationShortage: '{received} meals are available for {reserved} reserved meals. Approval adjusts reservations in booking order.',
       approveAdjusted: 'Approve and adjust reservations',
       confirmArrivalBtn: 'Approve arrival',
+      readyPrefix: 'Food accepted ·',
+      rejectedPrefix: 'Food rejected:',
+      defaultRejectReason: 'No rejection reason provided.',
       rejectBtn: 'Reject',
       pickRejectReason: 'Pick reason why food was rejected:',
       handOutHeading: 'Step 2 · Supply meals',
@@ -1395,6 +1401,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       reservationShortage: 'වෙන් කළ ආහාර වේල් {reserved} සඳහා ලැබී ඇත්තේ {received} යි. අනුමත කළ විට වෙන් කිරීම් කළ පිළිවෙළට ඒවා සකස් කෙරේ.',
       approveAdjusted: 'අනුමත කර වෙන් කිරීම් සකස් කරන්න',
       confirmArrivalBtn: 'පැමිණීම අනුමත කරන්න',
+      readyPrefix: 'ආහාර පිළිගත්තා ·',
+      rejectedPrefix: 'ආහාර ප්‍රතික්ෂේප කළා:',
+      defaultRejectReason: 'ප්‍රතික්ෂේප කිරීමට හේතුවක් සඳහන් කර නැත.',
       rejectBtn: 'ප්‍රතික්ෂේප කරන්න',
       pickRejectReason: 'ආපසු හැරවීමට හේතුව තෝරන්න:',
       handOutHeading: 'පියවර 2 · ආහාර බෙදා දෙන්න',
@@ -1861,6 +1870,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       reservationShortage: 'முன்பதிவு செய்த {reserved} உணவுகளில் {received} உணவுகள் கிடைத்துள்ளன. ஒப்புதல் அளிக்கும்போது முன்பதிவு வரிசையில் அளவுகள் சரிசெய்யப்படும்.',
       approveAdjusted: 'ஒப்புதல் அளித்து முன்பதிவுகளைச் சரிசெய்',
       confirmArrivalBtn: 'வருகையை ஏற்றுக்கொள்',
+      readyPrefix: 'உணவு ஏற்கப்பட்டது ·',
+      rejectedPrefix: 'உணவு நிராகரிக்கப்பட்டது:',
+      defaultRejectReason: 'நிராகரிப்புக்கான காரணம் வழங்கப்படவில்லை.',
       rejectBtn: 'நிராகரி',
       pickRejectReason: 'நிராகரித்த காரணத்தைத் தேர்ந்தெடுக்கவும்:',
       handOutHeading: 'படி 2 · உணவு வழங்கவும்',
