@@ -811,7 +811,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
               {donation.platePasses.length > 0 && (
                 <div className="space-y-1.5 pt-1">
-                  <p className="text-xs font-medium text-[#5e554a]">{translate('Plate passes')}</p>
+                  <p className="text-xs font-medium text-[#5e554a]">{translate('Meal reservations')}</p>
                   <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
                     {donation.platePasses.map((pass) => {
                       const done = pass.status === 'collected';
