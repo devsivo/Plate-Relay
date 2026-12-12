@@ -563,9 +563,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               rel="noopener noreferrer"
               className="absolute bottom-3.5 right-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#174a34] shadow-md hover:bg-[#f7f8f9]"
             >
-              <NavigationArrow className="h-4 w-4" weight="fill" />
-              Open Google Maps
-              <ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
+              <NavigationArrow className="h-4 w-4" weight="fill" />{translate('Open Google Maps')}<ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
             </a>
           </div>
 
