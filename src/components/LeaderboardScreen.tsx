@@ -64,10 +64,10 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
       {/* Personal Standing Banner */}
       <section
         aria-label={copy.leaderboardExtra.rankLabel}
-        className="pr-leaderboard-personal rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_8px_24px_rgba(36,55,35,0.06)]"
+        className="pr-leaderboard-personal rounded-2xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_5px_16px_rgba(36,55,35,0.05)]"
       >
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="w-14 h-14 rounded-2xl bg-[#e7f2e4] text-[#17613d] flex flex-col items-center justify-center shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-xl bg-[#e7f2e4] text-[#17613d] flex flex-col items-center justify-center shrink-0">
             <span className="text-[10px] font-mono uppercase opacity-80">{copy.leaderboardExtra.rankLabel}</span>
             <span className="font-mono text-xl font-bold leading-none">#{myRank}</span>
           </div>
@@ -81,14 +81,14 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
           </div>
         </div>
 
-        <div className="pr-leaderboard-stats grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3 w-full sm:w-auto sm:flex-wrap">
-          <div className="pr-leaderboard-stat rounded-xl bg-[#f6f4eb] border border-[#e9e1d2] px-2.5 sm:px-3.5 py-2 text-center min-w-0">
+        <div className="pr-leaderboard-stats grid grid-cols-3 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:flex-wrap">
+          <div className="pr-leaderboard-stat rounded-lg bg-[#f6f4eb] border border-[#e9e1d2] px-2 py-1.5 text-center min-w-0">
             <span className="block text-[10px] font-mono uppercase text-[#738074]">{copy.leaderboardExtra.scoreLabel}</span>
             <span className="font-mono text-base font-bold text-[#17613d]">
               {me?.totalPoints ?? 0} {copy.leaderboardExtra.ptsWord}
             </span>
           </div>
-          <div className="pr-leaderboard-stat rounded-xl bg-[#e7f2e4] border border-[#d7e7d4] px-2.5 sm:px-3.5 py-2 text-center min-w-0">
+          <div className="pr-leaderboard-stat rounded-lg bg-[#e7f2e4] border border-[#d7e7d4] px-2 py-1.5 text-center min-w-0">
             <span className="block text-[10px] font-mono uppercase text-[#aaa398]">{copy.leaderboardExtra.streakLabel}</span>
             <span className="font-mono text-base font-bold text-[#c46a17]">
               {me?.streakDays ?? 0}{copy.header.dayShort}
@@ -97,7 +97,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
           <button
             type="button"
             onClick={onGoToShareFood}
-            className="pr-leaderboard-earn pr-btn h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-semibold hover:bg-[#115530] col-span-2 sm:col-span-1 w-full sm:w-auto"
+            className="pr-leaderboard-earn pr-btn h-9 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-[11px] sm:text-xs font-semibold hover:bg-[#115530] col-span-1 w-full sm:w-auto"
           >
             {copy.leaderboardExtra.earnPtsBtn}
           </button>
