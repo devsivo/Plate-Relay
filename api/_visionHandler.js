@@ -25,7 +25,7 @@ export const CLOUD_VISION_PROMPT = [
 /**
  * Forward a compressed food photo to Gemini using a server-side API key.
  */
-export async function forwardVisionRequest({ photoDataUrl, env }) {
+export async function forwardVisionRequest({ photoDataUrl, language = 'en', env }) {
   if (!photoDataUrl || typeof photoDataUrl !== 'string') {
     return {
       status: 400,
@@ -59,7 +59,7 @@ export async function forwardVisionRequest({ photoDataUrl, env }) {
     body: JSON.stringify({
       contents: [{
         parts: [
-          { text: CLOUD_VISION_PROMPT },
+          { text: `${CLOUD_VISION_PROMPT}\n\nLanguage requirement: Return detectedFoodTitle and summary in ${language === 'si' ? 'Sinhala' : language === 'ta' ? 'Tamil' : 'English'}. Keep all enum values, field names, and suggestedDietaryTags exactly in the required English format.` },
           { inline_data: { mime_type: match[1], data: match[2] } },
         ],
       }],
