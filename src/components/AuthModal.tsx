@@ -159,7 +159,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     const rawName = currentUser.isGuest ? guestNameInput : displayName;
     if (!rawName.trim()) {
-      setErrorMsg('Name cannot be empty.');
+      setErrorMsg(translate('Name cannot be empty.'));
       return;
     }
     const updated = updateAccountProfile(currentUser, {
@@ -285,7 +285,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {errorMsg && (
               <div role="alert" className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 text-xs text-[#7f1d1d]">
-                {errorMsg}
+                {translate(errorMsg)}
               </div>
             )}
 
