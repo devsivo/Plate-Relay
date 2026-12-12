@@ -2595,7 +2595,7 @@ export function App() {
     const code = targetCodeOrEmpty?.trim();
     const matchedPass = activeDonation.platePasses.find((p) => p.code === code && isOpenPlatePass(p));
     if (targetCodeOrEmpty !== undefined && !matchedPass) {
-      return { ok: false, message: 'Enter a valid, unused pickup code for this batch.' };
+      return { ok: false, message: 'Select a valid, unused meal reservation.' };
     }
     const deliveryPass = getHomeDeliveryPass(activeDonation);
     const isDeliveryPass = matchedPass && matchedPass.code === deliveryPass?.code;
@@ -3051,7 +3051,7 @@ export function App() {
                 onHubAcceptDonation={handleHubAcceptDonation}
                 onConfirmCheckIn={handleConfirmCheckIn}
                 onRejectCheckIn={handleRejectCheckIn}
-                onHandOutByCode={handleHandOutByCode}
+                onHandOutMeal={handleHandOutMeal}
                 onGoToNeighbour={() => navigateToRole('neighbour')}
                 onGoToCommunity={() => navigateToRole('community')}
               />
