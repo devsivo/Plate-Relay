@@ -4170,38 +4170,58 @@ body:has(.pr-app-root) {
 }
 
 
-/* Expanded donor details need room to grow; scroll the workspace, not the card. */
+/* Expanded donor details: preserve both columns and let the page grow naturally. */
 @media (min-width: 1100px) {
   .pr-app-root--workspace:has(.pr-donor-step2 [aria-expanded="true"]) > #main-content {
     display: block !important;
+    flex: 1 1 auto !important;
+    width: calc(100% - 40px) !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    align-items: stretch !important;
+    align-items: initial !important;
   }
 
   .pr-role-screen--donor:has(.pr-donor-step2 [aria-expanded="true"]) {
-    display: flex !important;
+    display: block !important;
+    width: 100% !important;
     height: auto !important;
-    min-height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
     overflow: visible !important;
-    flex: 0 0 auto !important;
   }
 
   .pr-role-screen--donor:has(.pr-donor-step2 [aria-expanded="true"]) .pr-donor-steps-grid {
-    flex: 0 0 auto !important;
-    min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) !important;
+    grid-auto-rows: max-content !important;
     align-items: start !important;
+    flex: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
   .pr-role-screen--donor:has(.pr-donor-step2 [aria-expanded="true"]) .pr-donor-step1,
   .pr-role-screen--donor:has(.pr-donor-step2 [aria-expanded="true"]) .pr-donor-step2 {
+    display: block !important;
+    width: 100% !important;
     height: auto !important;
-    max-height: none !important;
     min-height: 0 !important;
+    max-height: none !important;
     overflow: visible !important;
     align-self: start !important;
+  }
+
+  .pr-role-screen--donor .pr-donor-step2 > .pt-1 {
+    margin-top: -5px !important;
+    padding-top: 0 !important;
+  }
+
+  .pr-role-screen--donor .pr-donor-step2 > .pt-1 > button[aria-expanded] {
+    min-height: 30px !important;
+    line-height: 1.2 !important;
   }
 }
