@@ -4,7 +4,6 @@ import {
   Printer,
   Buildings,
   CheckCircle,
-  Flame,
   Gift,
   LockSimple,
   Medal,
@@ -71,6 +70,8 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   );
 
   const unlockedGiftsCount = gamification.streakRewards.filter((s) => s.unlocked).length;
+  const nextStreakReward = gamification.streakRewards.find((r) => !r.unlocked) || null;
+  const streakPctTo7 = Math.min(100, Math.round((gamification.streakDays / 7) * 100));
   const myTierIndex = REWARD_TIERS.reduce(
     (best, tier, idx) => (gamification.totalPoints >= tier.minPoints ? idx : best),
     0
@@ -136,29 +137,24 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-mono shrink-0">
+        <div className="inline-flex items-center px-3.5 py-2 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-mono shrink-0">
           <span className="font-semibold text-[#15693b]">{gamification.totalPoints} {copy.communityExtra.pts}</span>
-          <span className="text-[#1f1b16]/25">·</span>
-          <span className="inline-flex items-center gap-1 font-semibold text-[#b45309]">
-            <Flame className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
-            {gamification.streakDays}{copy.header.dayShort} {copy.communityExtra.streak}
-          </span>
         </div>
       </div>
 
       {/* Two-Column Main Body: Left Summary Card, Right Tabs & Content */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left Column: Profile, Tier Progress & Summary Metrics (Streak Removed) */}
+        {/* Left Column: Profile, Tier Progress, Stats & 7-Day Streak Journey */}
         <section
           aria-label={t.community.heading}
-          className="lg:col-span-5 pr-community-summary rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-5 flex flex-col justify-between gap-4 shadow-[0_8px_24px_rgba(36,55,35,0.06)] min-w-0"
+          className="lg:col-span-5 pr-community-summary rounded-3xl bg-[#fffdf7] text-[#17452f] border border-[#e9e1d2] p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-[0_8px_24px_rgba(36,55,35,0.06)] min-w-0"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <GameBadgeEmblem id="tier-hero" earned size={48} />
+              <GameBadgeEmblem id="tier-hero" earned size={46} />
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="font-display text-xl font-semibold text-[#17452f] truncate">
+                  <p className="font-display text-lg sm:text-xl font-semibold text-[#17452f] truncate">
                     {volunteerName}
                   </p>
                   <span className="px-2 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold shrink-0">
@@ -173,14 +169,14 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
             <div className="text-right text-xs text-[#68776b] shrink-0">
               <span className="block">{copy.communityExtra.todayLabel}</span>
-              <span className="text-lg font-bold text-[#17613d]">
+              <span className="text-base sm:text-lg font-bold text-[#17613d]">
                 {gamification.carePointsToday} {copy.communityExtra.pts}
               </span>
             </div>
           </div>
 
           {/* Tier & Points Progress */}
-          <div className="rounded-2xl border border-[#e8dfcf] bg-[#f8f6ef] p-3.5 space-y-2">
+          <div className="rounded-2xl border border-[#e8dfcf] bg-[#f8f6ef] p-3 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#17452f]">
                 {copy.tierTitles[currentTier.title] || currentTier.title}
@@ -191,46 +187,93 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   : `${gamification.totalPoints} ${copy.communityExtra.pts}`}
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-[#e6e0d2] overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[#e6e0d2] overflow-hidden">
               <div
                 className="h-full rounded-full bg-[#15693b] transition-[width] duration-300"
                 style={{ width: `${tierProgressPct}%` }}
               />
             </div>
-            <p className="text-[11px] text-[#5e554a]">
-              {nextTier
-                ? `${Math.max(0, nextTier.minPoints - gamification.totalPoints)} ${copy.communityExtra.pts} → ${
-                    copy.tierTitles[nextTier.title] || nextTier.title
-                  }`
-                : copy.communityExtra.allGiftsUnlocked}
-            </p>
           </div>
 
-          {/* 3-Tile Breakdown to Fill the Card Evenly */}
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-2xl border border-[#e9e1d2] bg-[#fffefa] p-3 text-center">
-              <span className="block font-mono text-lg font-bold text-[#15693b]">
+          {/* 3 Compact Summary Tiles */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2.5 py-2 text-center">
+              <span className="block font-mono text-sm sm:text-base font-bold text-[#15693b]">
                 {earnedBadgesCount}/{gamification.badges.length}
               </span>
-              <span className="block text-[11px] text-[#5e554a] mt-0.5">
+              <span className="block text-[10px] text-[#5e554a]">
                 {copy.communityExtra.tabBadges}
               </span>
             </div>
-            <div className="rounded-2xl border border-[#e9e1d2] bg-[#fffefa] p-3 text-center">
-              <span className="block font-mono text-lg font-bold text-[#b45309]">
+            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2.5 py-2 text-center">
+              <span className="block font-mono text-sm sm:text-base font-bold text-[#b45309]">
                 {unlockedGiftsCount}/{gamification.streakRewards.length}
               </span>
-              <span className="block text-[11px] text-[#5e554a] mt-0.5">
+              <span className="block text-[10px] text-[#5e554a]">
                 {copy.communityExtra.tabStreaks}
               </span>
             </div>
-            <div className="rounded-2xl border border-[#e9e1d2] bg-[#fffefa] p-3 text-center">
-              <span className="block font-mono text-lg font-bold text-[#17452f]">
+            <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2.5 py-2 text-center">
+              <span className="block font-mono text-sm sm:text-base font-bold text-[#17452f]">
                 {gamification.verifiedHours}h
               </span>
-              <span className="block text-[11px] text-[#5e554a] mt-0.5">
+              <span className="block text-[10px] text-[#5e554a]">
                 {t.community.verifiedHours}
               </span>
+            </div>
+          </div>
+
+          {/* Game-style 7-day streak journey */}
+          <div className="pr-streak-game rounded-2xl border border-[#e8dfcf] bg-[linear-gradient(135deg,#fff9e9_0%,#f5f7ed_55%,#edf5eb_100%)] p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="pr-streak-flame shrink-0" aria-hidden="true">🔥</span>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-extrabold tracking-tight text-[#214d34]">
+                    {copy.communityExtra.streakOf7} {Math.min(7, gamification.streakDays)}/7
+                  </p>
+                  <p className="text-[10px] font-medium text-[#718071] truncate">
+                    {translate('Keep going to unlock your next reward!')}
+                  </p>
+                </div>
+              </div>
+              <div className="pr-streak-next rounded-full border border-[#e5c77f] bg-[#fff4d4] px-2.5 py-0.5 text-[10px] font-bold text-[#8a5a13] shrink-0">
+                🎁 {nextStreakReward ? `${copy.communityExtra.nextGiftPrefix} ${copy.header.dayShort}${nextStreakReward.days}` : copy.communityExtra.allGiftsUnlocked}
+              </div>
+            </div>
+
+            <div
+              className="pr-streak-track"
+              role="progressbar"
+              aria-label={`Streak progress ${gamification.streakDays} of 7 days`}
+              aria-valuenow={Math.min(7, gamification.streakDays)}
+              aria-valuemin={0}
+              aria-valuemax={7}
+            >
+              <div className="pr-streak-track-fill" style={{ width: `${streakPctTo7}%` }} />
+            </div>
+
+            <div className="pr-streak-journey">
+              {[1, 2, 3, 4, 5, 6, 7].map((dayNum) => {
+                const completed = gamification.streakDays >= dayNum;
+                const current = !completed && dayNum === Math.min(7, gamification.streakDays + 1);
+                const isGift = dayNum === 1 || dayNum === 2 || dayNum === 3 || dayNum === 7;
+                return (
+                  <div
+                    key={dayNum}
+                    title={`Day ${dayNum}${isGift ? ' gift milestone' : ''}`}
+                    className={`pr-streak-stop ${completed ? 'is-complete' : ''} ${current ? 'is-current' : ''} ${isGift ? 'is-gift' : ''}`}
+                    aria-label={`Day ${dayNum}: ${completed ? 'completed' : current ? 'next day' : 'locked'}${isGift ? ', reward day' : ''}`}
+                  >
+                    <span className="pr-streak-stop-icon" aria-hidden="true">
+                      {completed ? '✓' : isGift ? '🎁' : dayNum}
+                    </span>
+                    <span className="pr-streak-stop-label">
+                      {copy.header.dayShort} {dayNum}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
