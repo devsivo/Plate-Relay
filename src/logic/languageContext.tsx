@@ -223,6 +223,8 @@ export const LanguageProvider: React.FC<{
     '4. Hub rejects': { si: '4. මධ්‍යස්ථානය ප්‍රතික්ෂේප කරයි', ta: '4. மையம் நிராகரிக்கிறது' },
     '5. Offline / SMS': { si: '5. නොබැඳි / SMS', ta: '5. ஆஃப்லைன் / SMS' },
     'Volunteer pickup AI check': { si: 'ස්වේච්ඡා සේවක ලබාගැනීමේ AI පරීක්ෂාව', ta: 'தன்னார்வலர் பெறும் AI சரிபார்ப்பு' },
+    'Running AI quality check…': { si: 'AI තත්ත්ව පරීක්ෂාව ක්‍රියාත්මකයි…', ta: 'AI தரச் சரிபார்ப்பு இயங்குகிறது…' },
+    'Checking food photo with Vision AI (0 MB download)…': { si: 'Vision AI මගින් ආහාර ඡායාරූපය පරීක්ෂා කරයි…', ta: 'Vision AI மூலம் உணவுப் புகைப்படம் சரிபார்க்கப்படுகிறது…' },
     'Hub arrival AI check': { si: 'මධ්‍යස්ථානයට පැමිණීමේ AI පරීක්ෂාව', ta: 'மைய வருகை AI சரிபார்ப்பு' },
     'Dismiss notification': { si: 'දැනුම්දීම වසන්න', ta: 'அறிவிப்பை மூடவும்' },
     'Close reward notification': { si: 'ත්‍යාග දැනුම්දීම වසන්න', ta: 'வெகுமதி அறிவிப்பை மூடவும்' },
@@ -318,11 +320,8 @@ export const LanguageProvider: React.FC<{
     'Theme set to ': { si: 'තේමාව සකසා ඇත්තේ ', ta: 'தீம் அமைக்கப்பட்டது: ' },
   };
   const suffixes: Record<string, { si: string; ta: string }> = {
-    ' to outsider!': { si: ' අසල්වැසියාට!', ta: ' அண்டைவருக்கு!' },
-    ' workspace.': { si: ' වැඩබිම.', ta: ' பணியிடம்.' },
     '). Complete AI food photo check before leaving.': { si: '). පිටත්වීමට පෙර AI ඡායාරූප පරීක්ෂාව සම්පූර්ණ කරන්න.', ta: '). புறப்படுவதற்கு முன் AI புகைப்படச் சரிபார்ப்பை முடிக்கவும்.' },
     ' meals for pickup at ': { si: ' ආහාර වේල් ලබාගැනීමට: ', ta: ' உணவுகளைப் பெற: ' },
-    ' km away from ': { si: ' කි.මீ. දුරින්: ', ta: ' கி.மீ. தொலைவில்: ' },
   };
   const translate = (text: string): string => {
     if (language === 'en') return text;
