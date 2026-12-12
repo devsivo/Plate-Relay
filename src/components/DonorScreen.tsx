@@ -438,7 +438,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 }
                 className="pr-btn h-9 px-4 rounded-xl bg-[#15693b] text-white text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
               >
-                {activeDonation.donorHandedOver ? 'Handed over ✓' : 'Handed over'}
+                {activeDonation.donorHandedOver ? translate('Handed over ✓') : translate('Handed over')}
               </button>
             </div>
           </div>
