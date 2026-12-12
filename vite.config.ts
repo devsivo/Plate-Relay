@@ -425,5 +425,12 @@ function githubPagesSpaFallbackPlugin(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
+  // These files are runtime persistence, not source files. Watching their atomic
+  // writes causes Vite to reload the app on every relay-state save.
+  server: {
+    watch: {
+      ignored: ['**/.relay-state.json', '**/.relay-state.json.tmp', '**/.relay-accounts.json'],
+    },
+  },
   plugins: [react(), tailwindcss(), cloudVisionProxyPlugin(mode), githubPagesSpaFallbackPlugin()],
 }));
