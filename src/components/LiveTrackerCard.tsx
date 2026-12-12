@@ -19,7 +19,6 @@ interface LiveTrackerCardProps {
   onToggleRealGps?: () => void;
   gpsError?: string | null;
   mapOnly?: boolean;
-  hideMap?: boolean;
 }
 
 export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
@@ -29,7 +28,6 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   onToggleRealGps,
   gpsError,
   mapOnly = false,
-  hideMap = false,
 }) => {
   const { copy } = useLanguageCopy();
   const tracking = donation.liveTracking;
