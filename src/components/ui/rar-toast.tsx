@@ -61,11 +61,15 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
     const add = (event: Event) => {
       const item = (event as CustomEvent<ToastItem>).detail;
       setItems((current) => [...current.filter((entry) => entry.id !== item.id), item].slice(-3));
-      if (item.duration > 0) window.setTimeout(() => {\n        setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, exiting: true } : entry));\n        window.setTimeout(() => setItems((current) => current.filter((entry) => entry.id !== item.id)), 260);\n      }, item.duration);
+      if (item.duration > 0) window.setTimeout(() => {
+        setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, exiting: true } : entry));
+        window.setTimeout(() => setItems((current) => current.filter((entry) => entry.id !== item.id)), 260);
+      }, item.duration);
     };
     const dismiss = (event: Event) => {
       const id = (event as CustomEvent<number | undefined>).detail;
-      setItems((current) => current.map((entry) => id == null || entry.id === id ? { ...entry, exiting: true } : entry));\n      window.setTimeout(() => setItems((current) => id == null ? [] : current.filter((entry) => entry.id !== id)), 260);
+      setItems((current) => current.map((entry) => id == null || entry.id === id ? { ...entry, exiting: true } : entry));
+      window.setTimeout(() => setItems((current) => id == null ? [] : current.filter((entry) => entry.id !== id)), 260);
     };
     window.addEventListener('plate-relay:toast', add);
     window.addEventListener('plate-relay:toast-dismiss', dismiss);
