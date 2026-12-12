@@ -50,7 +50,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   areaLabel,
   onCompleteLesson,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const [activeTab, setActiveTab] = useState<CommunityTab>('badges');
   const [badgeFilter, setBadgeFilter] = useState<BadgeFilter>('all');
@@ -100,7 +100,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
     <div ref={screenRef} className="pr-community-screen max-w-5xl mx-auto space-y-5">
       {activeDonation?.stage === 'cancelled_expired' && (
         <section role="status" className="rounded-2xl border border-red-300 bg-red-50 p-4 space-y-1">
-          <p className="text-base font-semibold text-red-800">Food Expired</p>
+          <p className="text-base font-semibold text-red-800">{translate('Food Expired')}</p>
           <p className="text-sm text-red-800">
             {activeDonation.title} expired at {activeDonation.safeUntilLabel}. Its delivery was automatically cancelled.
           </p>
@@ -161,7 +161,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               <span className="pr-streak-flame" aria-hidden="true">🔥</span>
               <div>
                 <p className="text-sm font-extrabold tracking-tight text-[#214d34]">{copy.communityExtra.streakOf7} {Math.min(7, gamification.streakDays)}/7</p>
-                <p className="text-[11px] font-medium text-[#718071]">Keep going to unlock your next reward!</p>
+                <p className="text-[11px] font-medium text-[#718071]">{translate('Keep going to unlock your next reward!')}</p>
               </div>
             </div>
             <div className="pr-streak-next rounded-full border border-[#e5c77f] bg-[#fff4d4] px-3 py-1 text-[11px] font-bold text-[#8a5a13]">
@@ -198,7 +198,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               );
             })}
           </div>
-          <p className="text-center text-[11px] font-semibold text-[#718071]">Every day counts. Your next check-in moves you forward!</p>
+          <p className="text-center text-[11px] font-semibold text-[#718071]">{translate('Every day counts. Your next check-in moves you forward!')}</p>
         </div>
       </section>
 
@@ -207,7 +207,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         <div
           className="inline-flex p-1 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] gap-1"
           role="tablist"
-          aria-label="Badges and streaks sections"
+          aria-label={translate('Badges and streaks sections')}
         >
           {(
             [
@@ -238,7 +238,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         </div>
 
         {activeTab === 'badges' && (
-          <div className="flex items-center gap-1.5" role="group" aria-label="Filter badges">
+          <div className="flex items-center gap-1.5" role="group" aria-label={translate('Filter badges')}>
             {(
               [
                 { id: 'all', label: `${copy.communityExtra.filterAll} (${gamification.badges.length})` },
@@ -265,7 +265,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
       {/* TAB 1: Minimalist Badge Grid */}
       {activeTab === 'badges' && (
-        <section aria-label="Achievement badges" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <section aria-label={translate('Achievement badges')} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {filteredBadges.length === 0 ? (
             <div className="sm:col-span-2 lg:col-span-3 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center text-sm text-[#5e554a]">
               {copy.communityExtra.noBadgesYet}
@@ -301,7 +301,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                         <LockSimple
                           className="w-3.5 h-3.5 text-[#8d867c] shrink-0"
                           weight="regular"
-                          aria-label="Locked"
+                          aria-label={translate('Locked')}
                         />
                       )}
                     </div>
@@ -328,7 +328,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       {/* TAB 2: Clean Streak Gifts & Level Trail */}
       {activeTab === 'streaks' && (
         <div className="space-y-5">
-          <section aria-label="Streak gifts" className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <section aria-label={translate('Streak gifts')} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {gamification.streakRewards.map((sr) => {
               const emblemId = STREAK_BADGE_MAP[sr.days] || 'streak-day-1';
               const progressPct = Math.min(100, Math.round((Math.min(gamification.streakDays, sr.days) / sr.days) * 100));
