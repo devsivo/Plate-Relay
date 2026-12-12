@@ -743,18 +743,22 @@ export function App() {
       const snapshot = await fetchServerRelayState();
       networkHydratedRef.current = true;
       if (!snapshot) return;
-      const serverDeletedIds = new Set(snapshot.deletedDonationIds);
-      const missingIds = loadSharedNetworkState().deletedDonationIds.filter((id) => !serverDeletedIds.has(id));
-      if (missingIds.length) {
-        const updated = await pushServerRelayState({
-          ...snapshot,
-          donations: [],
-          volunteers: [],
-          forecasts: [],
-          leaderboard: [],
-          deletedDonationIds: missingIds,
-        });
-        applyIncomingNetwork(updated ?? snapshot);
+
+      // Merge the server snapshot with the durable local snapshot before syncing.
+      // This is the retry queue: changes made offline are not lost when the app
+      // reconnects, and unchanged data is not uploaded on every poll.
+      const localSnapshot = loadSharedNetworkState([]);
+      const merged = mergeSharedNetworkStates(snapshot, localSnapshot);
+      const signature = (state: SharedNetworkState) => JSON.stringify({
+        donations: state.donations,
+        deletedDonationIds: state.deletedDonationIds,
+        volunteers: state.volunteers,
+        forecasts: state.forecasts,
+        leaderboard: state.leaderboard,
+      });
+      if (signature(merged) !== signature(snapshot)) {
+        const synced = await pushServerRelayState(merged);
+        applyIncomingNetwork(synced ?? merged);
       } else {
         applyIncomingNetwork(snapshot);
       }
