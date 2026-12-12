@@ -926,7 +926,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                               ) : (
                                 <Warning className="w-4 h-4 text-[#b45309] shrink-0 mt-0.5" weight="fill" aria-hidden="true" />
                               )}
-                              <span>{reason}</span>
+                              <span>{translate(reason)}</span>
                             </li>
                           ))}
                         </ul>
