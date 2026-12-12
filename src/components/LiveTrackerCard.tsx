@@ -413,7 +413,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           <p className="text-xs text-[#aaa398]">
             {tracking?.usingRealGps
               ? 'Volunteer has shared their live GPS location.'
-              : 'Showing the estimated route until the volunteer device provides GPS.'}
+              : translate('Showing the estimated route until the volunteer device provides GPS.')}
           </p>
           {liveLocationMapsUrl && (
             <div className="flex flex-wrap gap-2">
@@ -447,7 +447,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           <span className="text-xs text-[#aaa398]">
             {tracking?.usingRealGps
               ? 'Your live phone location is being shared'
-              : 'Live GPS is unavailable; route estimate is shown'}
+              : translate('Live GPS is unavailable; route estimate is shown')}
           </span>
           <button
             type="button"
@@ -459,7 +459,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             }`}
           >
             <Crosshair className="w-3.5 h-3.5" weight="regular" />
-            <span>{tracking?.usingRealGps ? 'Live GPS On' : 'Share Phone GPS'}</span>
+            <span>{tracking?.usingRealGps ? translate('Live GPS On') : translate('Share Phone GPS')}</span>
           </button>
           {gpsError && <p className="w-full text-[11px] text-[#f87171]">{translate(gpsError)}</p>}
         </div>
