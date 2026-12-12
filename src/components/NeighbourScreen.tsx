@@ -322,7 +322,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             <div role="status" className="rounded-xl border border-[#15693b]/30 bg-[#15693b]/8 p-3.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-[#15693b]">
-                  Volunteer delivering to you ({donation.outsiderDeliveryTracking?.locationLabel || 'On the way'})
+                  {translate('Volunteer delivering to you')} ({donation.outsiderDeliveryTracking?.locationLabel || translate('On the way')})
                 </span>
                 <span className="font-mono text-[#1f1b16]">
                   {donation.outsiderDeliveryTracking?.etaMinutes ?? 0} min ·{' '}
@@ -478,8 +478,8 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           <p className="font-medium">{translate('No meal available right now')}</p>
           <p className="text-xs">
             {donation.clockState === 'RED'
-              ? 'The Safe-Until Clock finished, so pickup codes are closed.'
-              : 'This food did not pass safety checks, so it was not shared.'}
+              ? translate('The Safe-Until Clock finished, so pickup codes are closed.')
+              : translate('This food did not pass safety checks, so it was not shared.')}
           </p>
         </div>
       ) : isWaitingForHubAllocation ? (
