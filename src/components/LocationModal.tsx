@@ -90,11 +90,11 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             </div>
             <div className="rounded-lg bg-white/70 border border-[#15693b]/15 px-3 py-3">
               <span className="block text-[11px] text-[#5e554a]">{translate('Your detected place')}</span>
-              <span className="mt-0.5 block text-base font-semibold text-[#1f1b16]">{currentLocation.areaLabel || 'Location detected'}</span>
-              {currentLocation.hubName && <span className="mt-1 block text-xs text-[#5e554a]">Nearest hub: {currentLocation.hubName}</span>}
+              <span className="mt-0.5 block text-base font-semibold text-[#1f1b16]">{currentLocation.areaLabel || translate('Location detected')}</span>
+              {currentLocation.hubName && <span className="mt-1 block text-xs text-[#5e554a]">{translate('Nearest hub:')} {currentLocation.hubName}</span>}
             </div>
             <p className="text-xs text-[#5e554a]">
-              Reported GPS accuracy: <strong className="text-[#1f1b16]">{typeof currentLocation.accuracyMeters === 'number' ? `±${Math.round(currentLocation.accuracyMeters)} m` : translate('Not provided by device')}</strong>
+              {translate('Reported GPS accuracy:')} <strong className="text-[#1f1b16]">{typeof currentLocation.accuracyMeters === 'number' ? `±${Math.round(currentLocation.accuracyMeters)} m` : translate('Not provided by device')}</strong>
             </p>
             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="pr-btn min-h-10 w-full px-3 rounded-lg bg-[#1f1b16] text-[#fdfbf7] text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-[#342e27]">
               <MapPin className="w-4 h-4" weight="regular" aria-hidden="true" />
@@ -104,7 +104,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
           </section>
         )}
 
-        {errorMessage && <div role="alert" className="rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f]">{errorMessage}</div>}
+        {errorMessage && <div role="alert" className="rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f]">{translate(errorMessage)}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-2">
           <label htmlFor="manual-location-input" className="block text-xs font-medium text-[#5e554a]">{copy.modals.orTypeArea}</label>
