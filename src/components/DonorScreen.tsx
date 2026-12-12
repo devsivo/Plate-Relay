@@ -964,9 +964,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   <button
                     type="button"
                     onClick={handleFormSubmit}
-                    className="pr-btn w-full h-11 sm:h-12 rounded-xl bg-[#15693b] hover:bg-[#115430] text-[#fdfbf7] text-sm sm:text-base font-semibold transition-colors"
+                    aria-label={t.donor.postBtn || translate('Share food now')}
+                    className="pr-btn w-full h-11 sm:h-12 rounded-xl bg-[#15693b] hover:bg-[#115430] text-[#fdfbf7] text-sm sm:text-base font-semibold leading-none text-center inline-flex items-center justify-center transition-colors"
                   >
-                    {t.donor.shareBtn}
+                    <span className="block text-[#fdfbf7]">
+                      {t.donor.postBtn || translate('Share food now')}
+                    </span>
                   </button>
                 </section>
               </div>
