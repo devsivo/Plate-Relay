@@ -17,6 +17,7 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const outcome = await forwardVisionRequest({
       photoDataUrl: body.photoDataUrl,
+      language: body.language,
       env: process.env,
     });
     return res.status(outcome.status).json(outcome.body);
