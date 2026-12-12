@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguageCopy } from '../logic/languageContext';
 
 interface PlateRelayLogoProps {
   size?: number;
@@ -12,10 +13,11 @@ export const PlateRelayLogo: React.FC<PlateRelayLogoProps> = ({
   size = 36,
   className = '',
 }) => {
+  const { translate } = useLanguageCopy();
   return (
     <img
       src="/app-logo.png"
-      alt="Plate Relay emblem"
+      alt={translate("Plate Relay emblem")}
       width={size}
       height={size}
       style={{ width: size, height: size }}
