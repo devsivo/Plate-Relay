@@ -416,8 +416,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </div>
 
             {/* Helper & Receiver Live Details Panel */}
-            <div className="rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-3 space-y-2 flex-1 flex flex-col justify-between min-h-0">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="pr-donor-tracking-details rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-3 space-y-2 flex-1 flex flex-col justify-between min-h-0">
+              <div className="pr-donor-tracking-people grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-2.5 space-y-0.5">
                   <p className="text-[11px] font-mono uppercase tracking-wider text-[#aaa398] flex items-center gap-1.5">
                     <NavigationArrow className="w-3.5 h-3.5 text-[#4cc38a] shrink-0" weight="regular" aria-hidden="true" />
@@ -469,7 +469,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </div>
 
             {/* Food Handover Card */}
-            <div className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] px-4 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div className="pr-donor-handover-card rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] px-4 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#1f1b16]">Food handover</p>
                 <p className="text-xs text-[#5e554a]">
