@@ -260,7 +260,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         activeDonation.stage === 'collected')
   );
   const showTracker = Boolean(
-    activeDonation && activeDonation.stage !== 'blocked_unsafe' && !isDelivered
+    activeDonation && activeDonation.stage !== 'blocked_unsafe' && activeDonation.stage !== 'cancelled_expired' && !isDelivered
   );
   useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
@@ -306,6 +306,15 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           )
         )}
       </div>
+
+      {activeDonation?.stage === 'cancelled_expired' && (
+        <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-5 space-y-2">
+          <p className="text-lg font-semibold text-red-800">Food Expired</p>
+          <p className="text-sm text-red-800">
+            {activeDonation.title} expired at {activeDonation.safeUntilLabel}. The delivery was automatically cancelled.
+          </p>
+        </section>
+      )}
 
       {/* Keep the live tracker and role handover action visible while this donation is active. */}
       {showTracker && activeDonation ? (
