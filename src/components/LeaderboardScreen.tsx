@@ -115,7 +115,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
           <p className="text-xs text-[#68776b]">{filtered.length}</p>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="pr-leaderboard-list-scroll space-y-2">
           {filtered.length === 0 ? (
             <p className="text-sm text-[#5e554a] py-4 text-center">
               {copy.leaderboardExtra.emptyFilter}
