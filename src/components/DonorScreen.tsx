@@ -427,7 +427,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#1f1b16]">{translate('Food handover')}</p>
                 <p className="text-xs text-[#5e554a]">
-                  Confirm when you have physically given the food to the volunteer.
+                  {translate('Confirm when you have physically given the food to the volunteer.')}
                 </p>
               </div>
               <button
@@ -491,7 +491,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <div className="rounded-xl overflow-hidden border border-[#1f1b16]/10 bg-[#efe9df]">
                   <img
                     src={draft.photoDataUrl}
-                    alt="Your food photo"
+                    alt={translate("Your food photo")}
                     className="w-full h-40 sm:h-44 object-cover block"
                   />
                   <div className="p-3 bg-[#fdfbf7] border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2">
@@ -649,7 +649,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                       setValidationMsg(null);
                       onUpdateDraft({ donorName: e.target.value });
                     }}
-                    placeholder="Cinnamon Café"
+                    placeholder={translate("e.g. Cinnamon Café")}
                     className="w-full h-11 px-3.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm text-[#1f1b16] placeholder:text-[#5c5347]"
                   />
                 </div>
