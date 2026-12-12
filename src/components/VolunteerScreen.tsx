@@ -39,7 +39,7 @@ interface VolunteerScreenProps {
   forecasts: SurplusForecast[];
   pledgedForecastIds: string[];
   gpsError?: string | null;
-  onToggleChecklist: (key: keyof RelayDonation['pickupChecklist']) => void;
+  onToggleChecklist: (key: keyof RelayDonation['pickupChecklist'], checked: boolean) => void;
   onAcceptLeg: () => void;
   onDeclineLeg: () => void;
   onArrivedAtPickup?: () => void;
@@ -650,8 +650,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       role="checkbox"
                       aria-checked={sealedChecked}
                       onClick={() => {
-                        setSealedChecked((prev) => !prev);
-                        onToggleChecklist('containerSealed');
+                        const nextChecked = !sealedChecked;
+                        setSealedChecked(nextChecked);
+                        onToggleChecklist('containerSealed', nextChecked);
                       }}
                       className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
                     >
@@ -672,8 +673,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       role="checkbox"
                       aria-checked={freshChecked}
                       onClick={() => {
-                        setFreshChecked((prev) => !prev);
-                        onToggleChecklist('looksSmellsNormal');
+                        const nextChecked = !freshChecked;
+                        setFreshChecked(nextChecked);
+                        onToggleChecklist('looksSmellsNormal', nextChecked);
                       }}
                       className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
                     >
