@@ -395,8 +395,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       <CheckCircle className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
                       <span>
                         {donation.stage === 'picked_up'
-                          ? 'Live tracker active'
-                          : 'Outsiders notified · Waiting for delivery'}
+                          ? translate('Live tracker active')
+                          : translate('Outsiders notified · Waiting for delivery')}
                       </span>
                     </span>
                   )}
@@ -437,7 +437,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 <p className="text-xs sm:text-sm font-medium text-[#1f1b16]">
                   Current location:{' '}
                   {donation.liveTracking?.locationLabel ||
-                    'Waiting for the volunteer’s first location update'}
+                    translate('Waiting for the volunteer’s first location update')}
                 </p>
 
                 <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#5e554a]">
@@ -462,7 +462,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     <p className="text-xs text-[#5e554a]">
                       {locationArrived
                         ? `Volunteer location arrived at ${donation.hubName}. Confirm physical handover.`
-                        : 'Waiting for the volunteer to reach the hub.'}
+                        : translate('Waiting for the volunteer to reach the hub.')}
                     </p>
                     <button
                       type="button"
@@ -478,7 +478,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         ? 'Received ✓'
                         : locationArrived
                           ? 'Confirm arrival'
-                          : 'Waiting for arrival…'}
+                          : translate('Waiting for arrival…')}
                     </button>
                   </div>
                 )}
