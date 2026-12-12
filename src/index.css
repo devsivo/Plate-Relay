@@ -4598,3 +4598,24 @@ body:has(.pr-app-root) {
     flex: 0 0 auto !important;
   }
 }
+
+
+/* Brief, accessible cross-fade when the active interface language changes. */
+@keyframes pr-language-fade {
+  from { opacity: 0.58; }
+  to { opacity: 1; }
+}
+
+.pr-language-transition #main-content,
+.pr-language-transition .pr-site-header,
+.pr-language-transition .pr-mobile-bottom-nav {
+  animation: pr-language-fade 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-language-transition #main-content,
+  .pr-language-transition .pr-site-header,
+  .pr-language-transition .pr-mobile-bottom-nav {
+    animation: none !important;
+  }
+}
