@@ -162,7 +162,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
         type="file"
         accept="image/*"
         capture="environment"
-        aria-label={roleLabel}
+        aria-label={translate(roleLabel)}
         onChange={(e) => void handleFileChange(e)}
         className="hidden"
       />
@@ -174,13 +174,13 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
           className="rounded-lg border border-[#15693b]/20 bg-[#15693b]/5 p-3 flex items-center gap-2 text-xs text-[#15693b]"
         >
           <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" aria-hidden="true" />
-          <span>{statusMsg}</span>
+          <span>{translate(statusMsg)}</span>
         </div>
       )}
 
       {errorMsg && (
         <p role="alert" className="text-xs text-[#dc2626]">
-          {errorMsg}
+          {translate(errorMsg)}
         </p>
       )}
 
