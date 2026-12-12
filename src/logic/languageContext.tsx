@@ -138,6 +138,12 @@ export const LanguageProvider: React.FC<{
     'Volunteer route to': { si: 'ස්වේච්ඡා සේවකයාගේ මාර්ගය:', ta: 'தன்னார்வலரின் பாதை:' },
     'Reading & Data': { si: 'කියවීම සහ දත්ත', ta: 'வாசிப்பு மற்றும் தரவு' },
     'Language': { si: 'භාෂාව', ta: 'மொழி' },
+    'English': { si: 'ඉංග්‍රීසි', ta: 'ஆங்கிலம்' },
+    'Sinhala': { si: 'සිංහල', ta: 'சிங்களம்' },
+    'Tamil': { si: 'දෙමළ', ta: 'தமிழ்' },
+    'light': { si: 'ආලෝකමත්', ta: 'ஒளி' },
+    'dark': { si: 'අඳුරු', ta: 'இருள்' },
+    'system': { si: 'පද්ධතිය', ta: 'கணினி' },
     'ON': { si: 'සක්‍රියයි', ta: 'இயக்கம்' },
     'OFF': { si: 'අක්‍රියයි', ta: 'முடக்கம்' },
     'Location detected': { si: 'ස්ථානය හඳුනා ගන්නා ලදී', ta: 'இடம் கண்டறியப்பட்டது' },
@@ -309,15 +315,34 @@ export const LanguageProvider: React.FC<{
     'Language changed to ': { si: 'භාෂාව වෙනස් කළේ ', ta: 'மொழி மாற்றப்பட்டது: ' },
     'Theme set to ': { si: 'තේමාව සකසා ඇත්තේ ', ta: 'தீம் அமைக்கப்பட்டது: ' },
   };
+  const suffixes: Record<string, { si: string; ta: string }> = {
+    ' to outsider!': { si: ' අසල්වැසියාට!', ta: ' அண்டைவருக்கு!' },
+    ' workspace.': { si: ' වැඩබිම.', ta: ' பணியிடம்.' },
+    '). Complete AI food photo check before leaving.': { si: '). පිටත්වීමට පෙර AI ඡායාරූප පරීක්ෂාව සම්පූර්ණ කරන්න.', ta: '). புறப்படுவதற்கு முன் AI புகைப்படச் சரிபார்ப்பை முடிக்கவும்.' },
+    ' meals for pickup at ': { si: ' ආහාර වේල් ලබාගැනීමට: ', ta: ' உணவுகளைப் பெற: ' },
+    ' km away from ': { si: ' කි.මீ. දුරින්: ', ta: ' கி.மீ. தொலைவில்: ' },
+  };
   const translate = (text: string): string => {
     if (language === 'en') return text;
     const exact = inline[text]?.[language];
     if (exact) return exact;
     for (const [prefix, localized] of Object.entries(prefixes)) {
       if (text.startsWith(prefix)) {
-        const remainder = text.slice(prefix.length);
+        let remainder = text.slice(prefix.length);
+        if (prefix === 'Language changed to ') {
+          remainder = remainder === 'en' ? 'English' : remainder === 'si' ? 'Sinhala' : remainder === 'ta' ? 'Tamil' : remainder;
+        }
         return localized[language] + (remainder ? translate(remainder) : '');
       }
+    }
+    for (const [suffix, localized] of Object.entries(suffixes)) {
+      if (text.endsWith(suffix)) {
+        const remainder = text.slice(0, -suffix.length);
+        return (remainder ? translate(remainder) : '') + localized[language];
+      }
+    }
+    if (text.includes(' km away from ')) {
+      return text.replace(' km away from ', language === 'si' ? ' කි.මී. දුරින්: ' : ' கி.மீ. தொலைவில்: ');
     }
     return text;
   };
