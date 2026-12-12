@@ -4168,3 +4168,40 @@ body:has(.pr-app-root) {
     font-size: 11px !important;
   }
 }
+
+
+/* Expanded donor details need room to grow; scroll the workspace, not the card. */
+@media (min-width: 1100px) {
+  .pr-app-root--workspace:has(.pr-donor-step2 [aria-expanded="true"]) > #main-content {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    align-items: stretch !important;
+  }
+
+  .pr-role-screen--donor:has(.pr-donor-step2 [aria-expanded="true"]) {
+    display: flex !important;
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+  }
+
+  .pr-role-screen--donor:has(.pr-donor-step2 [aria-expanded="true"]) .pr-donor-steps-grid {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    align-items: start !important;
+  }
+
+  .pr-role-screen--donor:has(.pr-donor-step2 [aria-expanded="true"]) .pr-donor-step1,
+  .pr-role-screen--donor:has(.pr-donor-step2 [aria-expanded="true"]) .pr-donor-step2 {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    align-self: start !important;
+  }
+}
