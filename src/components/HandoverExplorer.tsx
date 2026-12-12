@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ClockCounterClockwise } from '@phosphor-icons/react';
-import { useLanguageCopy } from '../logic/languageContext';
 import type { HandoverLogEntry, RelayDonation } from '../types';
 
 type ActorRole = HandoverLogEntry['actorRole'];
