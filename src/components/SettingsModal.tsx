@@ -45,7 +45,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleHighContrast,
   onToggleLowData,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <Translate className="w-4 h-4" weight="regular" aria-hidden="true" />
             <span>{copy.modals.languageLabel}</span>
           </span>
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Language">
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label={translate("Language")}>
             {(
               [
                 { id: 'en', label: 'English' },
