@@ -89,6 +89,9 @@ export interface TranslationPack {
 export interface UiCopyPack {
   header: {
     home: string;
+    homeLinkLabel: string;
+    primaryNavigation: string;
+    pointsAndStreakRewards: string;
     about: string;
     leaderboard: string;
     impact: string;
@@ -709,6 +712,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
   en: {
     header: {
       home: "Home",
+      homeLinkLabel: "Plate Relay home — return to role selection",
+      primaryNavigation: "Primary navigation",
+      pointsAndStreakRewards: "Points and streak rewards",
       about: "About",
       leaderboard: "Leaderboard",
       impact: "Impact",
@@ -1178,6 +1184,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
   si: {
     header: {
       home: "මුල් පිටුව",
+      homeLinkLabel: "Plate Relay මුල් පිටුව — භූමිකා තේරීමට ආපසු යන්න",
+      primaryNavigation: "ප්‍රධාන සංචාලනය",
+      pointsAndStreakRewards: "ලකුණු සහ අඛණ්ඩ දින ත්‍යාග",
       about: "අප ගැන",
       leaderboard: "ලකුණු පුවරුව",
       impact: "බලපෑම",
@@ -1647,6 +1656,9 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
   ta: {
     header: {
       home: "முகப்பு",
+      homeLinkLabel: "Plate Relay முகப்பு — பங்கு தேர்வுக்குத் திரும்பு",
+      primaryNavigation: "முதன்மை வழிசெலுத்தல்",
+      pointsAndStreakRewards: "புள்ளிகள் மற்றும் தொடர் நாள் வெகுமதிகள்",
       about: "எங்களைப் பற்றி",
       leaderboard: "தரவரிசை",
       impact: "தாக்கம்",
