@@ -188,6 +188,7 @@ export interface UiCopyPack {
     checkingPhoto: string;
     aiResultOk: string;
     aiResultBlocked: string;
+    aiSafetyDisclaimer: string;
     step2Title: string;
     dishTitleLabel: string;
     dishPlaceholder: string;
@@ -554,7 +555,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       onlyYouSeeThis: 'ඔබට පමණක් පෙනේ · පෞද්ගලික අංකය',
       paperBackupNote: 'කඩදාසි ලැයිස්තුව',
       noPenaltyDecline: 'බැහැ කියන්න බාධාවක් නැත',
-      volunteerRecordedNote: 'උදව් කළ පැය සටහන · පෞද්ගලික වාර්තාවකි',
+      volunteerRecordedNote: 'ඇස්තමේන්තුගත පැය පමණි · තහවුරු කළ කාල වාර්තා ක්‍රියාත්මක කර නැත',
       noRankingsNote: 'අසල්වැසි ඉලක්ක සහ සජීවී ලකුණු',
     },
     donor: {
@@ -639,7 +640,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       onlyYouSeeThis: 'உங்களுக்கு மட்டுமே தெரியும் · ரகசிய எண்',
       paperBackupNote: 'காகிதப் பட்டியல்',
       noPenaltyDecline: 'மறுப்பதில் எந்தத் தவறும் இல்லை',
-      volunteerRecordedNote: 'உதவிய மணிநேரப் பதிவு · தனிப்பட்ட குறிப்பு',
+      volunteerRecordedNote: 'மதிப்பிடப்பட்ட நேரம் மட்டுமே · சரிபார்க்கப்பட்ட நேரப் பதிவுகள் இல்லை',
       noRankingsNote: 'அயலக இலக்குகள் & நேரடிப் புள்ளிகள்',
     },
     donor: {
@@ -846,6 +847,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       checkingPhoto: 'Checking food photo with AI…',
       aiResultOk: 'No obvious visual issue detected — not a safety clearance',
       aiResultBlocked: 'Visual warning: do not share without an in-person review',
+      aiSafetyDisclaimer: 'A photo cannot establish food safety. Verify preparation time, storage temperature and handling, and have the Hub Steward inspect the food.',
       step2Title: 'Check food details',
       dishTitleLabel: 'What food is it?',
       dishPlaceholder: 'e.g. Chicken fried rice',
@@ -1318,6 +1320,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       checkingPhoto: 'AI මගින් ආහාර ඡායාරූපය පරීක්ෂා කරමින්…',
       aiResultOk: 'ඡායාරූපයේ පැහැදිලි දෘශ්‍ය ගැටලුවක් නොපෙනේ — මෙය ආරක්ෂිත බව තහවුරු කිරීමක් නොවේ',
       aiResultBlocked: 'දෘශ්‍ය අනතුරු ඇඟවීමක්: සජීවී පරීක්ෂාවකින් තොරව බෙදා නොගන්න',
+      aiSafetyDisclaimer: 'ඡායාරූපයකින් ආහාරයේ ආරක්ෂාව තහවුරු කළ නොහැක. සකස් කළ වේලාව, ගබඩා උෂ්ණත්වය සහ හැසිරවීම පරීක්ෂා කර මධ්‍යස්ථාන භාරකරු ලවා ආහාරය පරීක්ෂා කරවන්න.',
       step2Title: 'ආහාර විස්තර පරීක්ෂා කරන්න',
       dishTitleLabel: 'ආහාරයේ නම කුමක්ද?',
       dishPlaceholder: 'උදා: චිකන් ෆ්‍රයිඩ් රයිස්',
@@ -1790,6 +1793,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       checkingPhoto: 'AI மூலம் உணவுப் படம் சோதிக்கப்படுகிறது…',
       aiResultOk: 'படத்தில் வெளிப்படையான காட்சி குறைபாடு தெரியவில்லை — இது பாதுகாப்புச் சான்று அல்ல',
       aiResultBlocked: 'காட்சி எச்சரிக்கை: நேரடி ஆய்வின்றி பகிர வேண்டாம்',
+      aiSafetyDisclaimer: 'ஒரு புகைப்படம் உணவின் பாதுகாப்பை உறுதிப்படுத்த முடியாது. தயாரிப்பு நேரம், சேமிப்பு வெப்பநிலை மற்றும் கையாளுதலைச் சரிபார்த்து, மையப் பொறுப்பாளர் நேரில் பரிசோதிக்க வேண்டும்.',
       step2Title: 'உணவு விவரங்களைச் சரிபார்க்கவும்',
       dishTitleLabel: 'இது என்ன உணவு?',
       dishPlaceholder: 'எ.கா. சிக்கன் பிரைட் ரைஸ்',
