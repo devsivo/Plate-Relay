@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CaretDown,
   Check,
-  Trash,
   SlidersHorizontal,
   UserCircle,
   Flame,
@@ -2673,19 +2672,6 @@ export function App() {
     });
   };
 
-  const handleRemoveBatch = (id: string) => {
-    deletedDonationIdsRef.current.add(id);
-    setWorkingState((prev) => {
-      const remaining = prev.donations.filter((d) => d.id !== id);
-      return {
-        ...prev,
-        donations: remaining,
-        activeDonationId:
-          prev.activeDonationId === id ? remaining[0]?.id || null : prev.activeDonationId,
-      };
-    });
-  };
-
   const ui = UI_COPY[language];
 
   const roleDisplayName = (role: OperationalRole): string => {
@@ -2910,72 +2896,6 @@ export function App() {
           />
         ) : (
           <>
-            {/* Active Batches Switcher when batches exist */}
-            {activeRole !== 'neighbour' && liveDonations.length > 0 && (
-              <div className="mb-6 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-[#5e554a] mr-1">
-                  {ui.header.activeBatches} ({liveDonations.length}):
-                </span>
-                {liveDonations.map((batch) => {
-                  const selected = activeDonation?.id === batch.id;
-                  const batchAccess = getAccessibility(batch);
-                  return (
-                    <div
-                      key={batch.id}
-                      className={`inline-flex items-center rounded-lg border text-xs overflow-hidden max-w-full ${
-                        selected
-                          ? 'border-[#15693b] bg-[#15693b]/10 text-[#15693b]'
-                          : !batchAccess.accessible
-                          ? 'border-[#1f1b16]/10 bg-[#efe9df] text-[#7b7266]'
-                          : 'border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a]'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setWorkingState((prev) => ({ ...prev, activeDonationId: batch.id }))
-                        }
-                        className="h-8 px-2.5 sm:px-3 font-medium truncate max-w-[220px] sm:max-w-56"
-                      >
-                        {batch.title} ·{' '}
-                        {!batchAccess.accessible
-                          ? `${ui.header.far} (${batchAccess.distanceKm ? `${batchAccess.distanceKm} km` : ui.header.outOfArea})`
-                          : batch.stage === 'searching_matches'
-                          ? ui.header.preparing
-                          : batch.stage === 'awaiting_hub_allocation'
-                          ? ui.header.hubCheckIn
-                          : batch.stage === 'awaiting_receiver'
-                          ? ui.header.waitingOutsider
-                          : batch.stage === 'offered_to_volunteer'
-                          ? batch.volunteerAccepted && batch.hubAccepted === false
-                            ? ui.header.pendingHub
-                            : ui.header.waitingVolunteer
-                          : batch.stage === 'picked_up'
-                          ? ui.header.onTheWay
-                          : batch.stage === 'arrived_at_hub'
-                          ? ui.header.atHub
-                          : batch.stage === 'ready_for_neighbour'
-                          ? ui.header.readyForPickup
-                          : batch.stage === 'collected'
-                          ? ui.header.allPickedUp
-                          : batch.stage === 'escalated_to_hub'
-                          ? ui.header.hubPickup
-                          : ui.header.notSafe}
-                      </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveBatch(batch.id)}
-                          aria-label={`${ui.header.removeBatch} ${batch.title}`}
-                          className="h-8 w-7 inline-flex items-center justify-center border-l border-[#1f1b16]/10 hover:text-[#dc2626]"
-                        >
-                          <Trash className="w-3.5 h-3.5" weight="regular" />
-                        </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
             {activeRole === 'donor' && (
               <DonorScreen
                 t={t}
