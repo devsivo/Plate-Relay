@@ -4186,7 +4186,7 @@ body:has(.pr-app-root) {
   }
 
   .pr-role-screen--receiver > figure img {
-    max-height: clamp(180px, 27vh, 280px) !important;
+    max-height: clamp(350px, 27vh, 280px) !important;
     object-fit: cover;
   }
 
