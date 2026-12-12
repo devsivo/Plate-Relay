@@ -1887,7 +1887,10 @@ export function App() {
   };
 
   const handleVolunteerStartDropoffDrive = () => {
-    if (!activeDonation || !activeDonation.donorHandedOver) return;
+    if (!activeDonation) {
+      announceStatus('There is no active delivery to start.');
+      return;
+    }
     if (
       !activeDonation.pickupChecklist.containerSealed ||
       !activeDonation.pickupChecklist.looksSmellsNormal ||
@@ -1903,6 +1906,8 @@ export function App() {
     const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
     updateActiveDonation((d) => ({
       ...d,
+      // Pressing Start Drive confirms the volunteer has physically collected the food.
+      donorHandedOver: true,
       volunteerPickedUp: true,
       stage: 'picked_up',
       deliveryPhase: 'to_dropoff',
