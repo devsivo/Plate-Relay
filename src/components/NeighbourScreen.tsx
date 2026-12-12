@@ -25,7 +25,6 @@ import { getAvailableReceiverPortions, getHomeDeliveryPass, getReceiverPlatePass
 interface NeighbourScreenProps {
   t: TranslationPack;
   donation: RelayDonation | null;
-  donations: RelayDonation[];
   currentUserId?: string;
   accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
   userAreaLabel?: string;
@@ -44,7 +43,6 @@ const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Por
 export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   t,
   donation,
-  donations,
   currentUserId,
   accessibleInfo,
   userAreaLabel,

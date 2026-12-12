@@ -3061,7 +3061,6 @@ export function App() {
               <NeighbourScreen
                 t={t}
                 donation={activeDonation}
-                donations={liveDonations}
                 currentUserId={currentUser.id}
                 accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
                 userAreaLabel={userLocation.areaLabel}

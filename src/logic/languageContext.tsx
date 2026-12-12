@@ -447,7 +447,6 @@ export const LanguageProvider: React.FC<{
     'Declined this offer (no penalty)': { si: 'මෙම ඉල්ලීම ප්‍රතික්ෂේප කළේය (දඬුවමක් නැත)', ta: 'இந்த வாய்ப்பை நிராகரித்தார் (அபராதம் இல்லை)' },
     'Food-handling badge required for cooked meals': { si: 'පිසූ ආහාර රැගෙන යාමට ආහාර හැසිරවීමේ පදක්කම අවශ්‍යය', ta: 'சமைத்த உணவை எடுத்துச் செல்ல உணவு கையாளல் பதக்கம் அவசியம்' },
     'Seal broken or leaking': { si: 'මුද්‍රාව කැඩී හෝ කාන්දු වෙමින් පවතී', ta: 'முத்திரை உடைந்துள்ளது அல்லது கசிகிறது' },
-    'GPS accuracy varies by device and signal. The accuracy value is the browser-reported radius, not a guarantee of exact street-level positioning.': { si: 'GPS නිරවද්‍යතාව උපාංගය සහ සංඥාව අනුව වෙනස් වේ. මෙම අගය බ්‍රවුසරය වාර්තා කරන අරය වන අතර නිශ්චිත වීදි ස්ථානයක් සහතික නොකරයි.', ta: 'GPS துல்லியம் சாதனம் மற்றும் சமிக்ஞையைப் பொறுத்து மாறும். இது உலாவி தெரிவிக்கும் சுற்றளவு மட்டுமே; துல்லியமான தெரு இடத்திற்கான உத்தரவாதமல்ல.' },
     'Location detection is not supported on this browser.': { si: 'මෙම බ්‍රවුසරය ස්ථාන හඳුනාගැනීමට සහාය නොදක්වයි.', ta: 'இந்த உலாவி இருப்பிடத்தைக் கண்டறிவதை ஆதரிக்கவில்லை.' },
     'GPS requires a secure HTTPS connection (or localhost).': { si: 'GPS භාවිතයට ආරක්ෂිත HTTPS සම්බන්ධතාවයක් (හෝ localhost) අවශ්‍යය.', ta: 'GPS-க்கு பாதுகாப்பான HTTPS இணைப்பு (அல்லது localhost) தேவை.' },
     'The device returned invalid GPS coordinates.': { si: 'උපාංගයෙන් ලැබුණු GPS ඛණ්ඩාංක වලංගු නොවේ.', ta: 'சாதனம் தவறான GPS ஆயத்தொலைவுகளை வழங்கியது.' },
