@@ -1557,12 +1557,15 @@ export function App() {
   };
 
   // Volunteer Actions
-  const handleTogglePickupChecklist = (key: keyof RelayDonation['pickupChecklist']) => {
+  const handleTogglePickupChecklist = (
+    key: keyof RelayDonation['pickupChecklist'],
+    checked: boolean
+  ) => {
     updateActiveDonation((d) => ({
       ...d,
       pickupChecklist: {
         ...d.pickupChecklist,
-        [key]: !d.pickupChecklist[key],
+        [key]: checked,
       },
     }));
   };
