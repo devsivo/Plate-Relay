@@ -394,7 +394,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           {/* Two-column grid for Step 1 & Step 2 */}
           <div className="pr-donor-steps-grid grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
             {/* STEP 1: Photo + AI Auto-Fill */}
-            <section className="pr-donor-step1 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 space-y-4 min-w-0">
+            <section className="pr-donor-step1 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 space-y-4 min-w-0 flex flex-col">
               <div className="flex items-center justify-between gap-2 pb-1 border-b border-[#1f1b16]/10">
                 <h2 className="text-base font-medium text-[#1f1b16] flex items-center gap-2.5 min-w-0">
                   <span className="w-7 h-7 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
@@ -467,7 +467,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full min-h-[112px] rounded-xl border-2 border-dashed border-[#15693b]/35 bg-[#f7f4ee] hover:bg-[#efe9df]/70 transition-colors flex flex-col items-center justify-center gap-2.5 p-5 text-center"
+                    className="pr-donor-photo-upload w-full min-h-[112px] rounded-xl border-2 border-dashed border-[#15693b]/35 bg-[#f7f4ee] hover:bg-[#efe9df]/70 transition-colors flex flex-col items-center justify-center gap-2.5 p-5 text-center"
                   >
                     <span className="w-12 h-12 rounded-full bg-[#fdfbf7] border border-[#1f1b16]/10 flex items-center justify-center">
                       <UploadSimple className="w-6 h-6 text-[#15693b]" weight="regular" aria-hidden="true" />
@@ -498,7 +498,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-sm text-[#15693b]"
+                  className="pr-donor-ai-status rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3.5 flex items-center gap-2.5 text-sm text-[#15693b]"
                 >
                   <CircleNotch className="w-4 h-4 animate-spin shrink-0" weight="regular" aria-hidden="true" />
                   <span>{aiStatusMsg}</span>
