@@ -242,7 +242,30 @@ export const LanguageProvider: React.FC<{
     'Not provided by device': { si: 'උපාංගයෙන් ලබා දී නැත', ta: 'சாதனத்தால் வழங்கப்படவில்லை' },
     'GPS accuracy varies by device and signal. The accuracy value is the browser-reported radius, not a guarantee of exact street-level positioning.': { si: 'GPS නිරවද්‍යතාව උපාංගය සහ සංඥාව අනුව වෙනස් වේ. මෙම අගය බ්‍රවුසරය වාර්තා කරන අරය වන අතර නිශ්චිත වීදි ස්ථානයක් සහතික නොකරයි.', ta: 'GPS துல்லியம் சாதனம் மற்றும் சமிக்ஞையைப் பொறுத்து மாறும். இது உலாவி தெரிவிக்கும் சுற்றளவு மட்டுமே; துல்லியமான தெரு இடத்திற்கான உத்தரவாதமல்ல.' },
   };
-  const translate = (text: string) => language === 'en' ? text : inline[text]?.[language] ?? text;
+  const prefixes: Record<string, { si: string; ta: string }> = {
+    'AI check failed: ': { si: 'AI පරීක්ෂාව අසාර්ථකයි: ', ta: 'AI சரிபார்ப்பு தோல்வியடைந்தது: ' },
+    'Batch blocked by safety rule: ': { si: 'ආරක්ෂක නීතියක් නිසා කාණ්ඩය අවහිර විය: ', ta: 'பாதுகாப்பு விதியால் தொகுப்பு தடுக்கப்பட்டது: ' },
+    'Food expired at ': { si: 'ආහාරය කල් ඉකුත් වූ වේලාව ', ta: 'உணவு காலாவதியான நேரம் ' },
+    'Reserved ': { si: 'වෙන්කර ගත් ප්‍රමාණය ', ta: 'முன்பதிவு செய்தது ' },
+    'Arrived at pickup (': { si: 'ලබාගැනීමේ ස්ථානයට පැමිණ ඇත (', ta: 'பெறும் இடத்தை அடைந்தது (' },
+    'Food picked up! Google Maps route started to ': { si: 'ආහාර ලබාගන්නා ලදී! Google Maps මාර්ගය ආරම්භ විය: ', ta: 'உணவு பெறப்பட்டது! Google Maps பாதை தொடங்கியது: ' },
+    'Delivered ': { si: 'භාර දුන්නේ ', ta: 'வழங்கப்பட்டது ' },
+    'Opened ': { si: 'විවෘත කළේ ', ta: 'திறக்கப்பட்டது ' },
+    'Language changed to ': { si: 'භාෂාව වෙනස් කළේ ', ta: 'மொழி மாற்றப்பட்டது: ' },
+    'Theme set to ': { si: 'තේමාව සකසා ඇත්තේ ', ta: 'தீம் அமைக்கப்பட்டது: ' },
+  };
+  const translate = (text: string): string => {
+    if (language === 'en') return text;
+    const exact = inline[text]?.[language];
+    if (exact) return exact;
+    for (const [prefix, localized] of Object.entries(prefixes)) {
+      if (text.startsWith(prefix)) {
+        const remainder = text.slice(prefix.length);
+        return localized[language] + (remainder ? translate(remainder) : '');
+      }
+    }
+    return text;
+  };
   const value: LanguageContextValue = {
     language,
     t: TRANSLATIONS[language],
