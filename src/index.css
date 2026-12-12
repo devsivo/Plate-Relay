@@ -3974,14 +3974,14 @@ body:has(.pr-app-root) {
     gap: 10px !important;
   }
 
-  .pr-leaderboard-screen section:last-child > .space-y-2\\.5 > * {
+  .pr-leaderboard-screen section:last-child > [class~="space-y-2.5"] {
     min-width: 0;
     margin-top: 0 !important;
   }
 }
 
 @media (max-width: 1099px) {
-  .pr-leaderboard-screen section:last-child > .space-y-2\\.5 {
+  .pr-leaderboard-screen section:last-child > [class~="space-y-2.5"] {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
@@ -4235,19 +4235,19 @@ body:has(.pr-app-root) {
   }
 
   .pr-role-screen--donor .pr-donor-steps-grid,
-   .pr-role-screen--hub [class~="md:grid-cols-12"],
+  .pr-role-screen--hub [class~="md:grid-cols-12"],
   .pr-community-screen [aria-label="Achievement badges"],
   .pr-community-screen [aria-label="Streak gifts"],
-  .pr-leaderboard-screen section:last-child > .space-y-2\\.5 {
+  .pr-leaderboard-screen section:last-child > [class~="space-y-2.5"] {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
-   .pr-role-screen--hub [class~="md:col-span-6"] {
+  .pr-role-screen--hub [class~="md:col-span-6"] {
     grid-column: span 1 / span 1 !important;
     min-width: 0;
   }
 
-   .pr-role-screen--hub [class~="md:col-span-12"] {
+  .pr-role-screen--hub [class~="md:col-span-12"] {
     grid-column: 1 / -1 !important;
   }
 
