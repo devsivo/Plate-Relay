@@ -2525,7 +2525,7 @@ export function App() {
                   ? [
                       {
                         sender: 'system',
-                        text: `Plate ready: ${d.hubName}, until ${d.safeUntilLabel}. Code ${firstPass.code} (${firstPass.portions} portions). ${d.dietaryTags.join(', ')}. Reply 1 if coming, 2 to pass on.`,
+                        text: `Plate ready: ${d.hubName}, until ${d.safeUntilLabel}. ${firstPass.portions} portions reserved. ${d.dietaryTags.join(', ')}. Reply 1 if coming, 2 to pass on.`,
                         time: formatClockTime(now),
                       },
                     ]
@@ -2535,7 +2535,7 @@ export function App() {
                   'Hub Steward',
                   d.hubName,
                   'Received',
-                  `${d.hubName} physically received and checked ${d.portionsConfirmed} portions. Issued ${passes.length} Plate Passes.${reconciled.hubReservationAdjustments?.length ? ` Adjusted ${reconciled.hubReservationAdjustments.length} reservations in booking order.` : ''}`,
+                  `${d.hubName} physically received and checked ${d.portionsConfirmed} portions. Created ${passes.length} meal reservations.${reconciled.hubReservationAdjustments?.length ? ` Adjusted ${reconciled.hubReservationAdjustments.length} reservations in booking order.` : ''}`,
                   formatClockTime(now)
                 ),
               }
@@ -2569,7 +2569,7 @@ export function App() {
     }));
   };
 
-  const handleHandOutByCode = (
+  const handleHandOutMeal = (
     targetCodeOrEmpty?: string,
     directPortionsCount = 1
   ): { ok: boolean; message: string } => {
@@ -2678,7 +2678,7 @@ export function App() {
         { sender: 'neighbour', text: '1', time: nowLabel },
         {
           sender: 'system',
-          text: `Confirmed: holding ${myPass.portions} portions until ${d.safeUntilLabel}. Show code ${code}.`,
+          text: `Confirmed: holding ${myPass.portions} portions until ${d.safeUntilLabel}. Your reservation is confirmed.`,
           time: nowLabel,
         },
       ],
