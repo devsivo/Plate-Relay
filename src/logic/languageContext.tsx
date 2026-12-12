@@ -300,6 +300,8 @@ export const LanguageProvider: React.FC<{
   };
   const prefixes: Record<string, { si: string; ta: string }> = {
     'AI check failed: ': { si: 'AI පරීක්ෂාව අසාර්ථකයි: ', ta: 'AI சரிபார்ப்பு தோல்வியடைந்தது: ' },
+    'Gemini API error ': { si: 'Gemini API දෝෂය ', ta: 'Gemini API பிழை ' },
+    'Gemini request failed ': { si: 'Gemini ඉල්ලීම අසාර්ථකයි ', ta: 'Gemini கோரிக்கை தோல்வியடைந்தது ' },
     'Reserved ': { si: 'වෙන්කර ගත්තා: ', ta: 'முன்பதிவு செய்யப்பட்டது: ' },
     'Arrived at pickup (': { si: 'ලබාගැනීමේ ස්ථානයට පැමිණ ඇත (', ta: 'பெறும் இடத்தை அடைந்தது (' },
     'Delivered to Hub. Next delivery loaded: ': { si: 'මධ්‍යස්ථානයට භාර දෙන ලදී. ඊළඟ බෙදාහැරීම සූදානම්: ', ta: 'மையத்தில் வழங்கப்பட்டது. அடுத்த விநியோகம் ஏற்றப்பட்டது: ' },
@@ -343,6 +345,9 @@ export const LanguageProvider: React.FC<{
     }
     if (text.includes(' km away from ')) {
       return text.replace(' km away from ', language === 'si' ? ' කි.මී. දුරින්: ' : ' கி.மீ. தொலைவில்: ');
+    }
+    if (text.includes(' meals for pickup at ')) {
+      return text.replace(' meals for pickup at ', language === 'si' ? ' ආහාර වේල් ලබාගැනීමට: ' : ' உணவுகளைப் பெற: ');
     }
     return text;
   };
