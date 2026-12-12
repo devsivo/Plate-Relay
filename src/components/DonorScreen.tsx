@@ -878,7 +878,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           )}
 
           {validationMsg && (
-            <p role="alert" className="text-xs font-medium text-[#b45309] px-1">
+            <p role="alert" className="pr-donor-validation-alert">
               {validationMsg}
             </p>
           )}
