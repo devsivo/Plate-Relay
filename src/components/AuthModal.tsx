@@ -361,9 +361,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
 
                 <div>
-                  <span className="block text-xs font-medium text-[#5e554a] mb-1.5">
-                    Food preferences
-                  </span>
+                  <span className="block text-xs font-medium text-[#5e554a] mb-1.5">{translate('Food preferences')}</span>
                   <div className="flex flex-wrap gap-1.5">
                     {ALL_DIETARY.map((tag) => {
                       const active = dietaryPrefs.includes(tag);
@@ -562,9 +560,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
 
             <div>
-              <label htmlFor="prof-name" className="block text-xs font-medium text-[#5e554a] mb-1">
-                Your name
-              </label>
+              <label htmlFor="prof-name" className="block text-xs font-medium text-[#5e554a] mb-1">{translate('Your name')}</label>
               <input
                 id="prof-name"
                 type="text"
@@ -576,9 +572,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="prof-role" className="block text-xs font-medium text-[#5e554a] mb-1">
-                  Usual role
-                </label>
+                <label htmlFor="prof-role" className="block text-xs font-medium text-[#5e554a] mb-1">{translate('Usual role')}</label>
                 <select
                   id="prof-role"
                   value={preferredRole}
@@ -587,16 +581,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 >
                   {ROLE_LABELS.map((r) => (
                     <option key={r.id} value={r.id}>
-                      {r.label}
+                      {translate(r.label)}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label htmlFor="prof-vehicle" className="block text-xs font-medium text-[#5e554a] mb-1">
-                  Delivery vehicle
-                </label>
+                <label htmlFor="prof-vehicle" className="block text-xs font-medium text-[#5e554a] mb-1">{translate('Delivery vehicle')}</label>
                 <select
                   id="prof-vehicle"
                   value={vehicle}
@@ -626,9 +618,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
 
             <div>
-              <span className="block text-xs font-medium text-[#5e554a] mb-1.5">
-                Food preferences
-              </span>
+              <span className="block text-xs font-medium text-[#5e554a] mb-1.5">{translate('Food preferences')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {ALL_DIETARY.map((tag) => {
                   const active = dietaryPrefs.includes(tag);
