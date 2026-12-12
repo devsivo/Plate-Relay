@@ -39,7 +39,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
   required = true,
   onVerified,
 }) => {
-  const { copy, translate } = useLanguageCopy();
+  const { copy, translate, language } = useLanguageCopy();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [statusMsg, setStatusMsg] = useState('Running AI quality check…');
@@ -59,6 +59,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
         ),
         keptTempControlled: donation.keptTempControlled,
         containerSealedConfirmed: false,
+        language,
         onStatus: (msg) => setStatusMsg(msg),
       });
 
