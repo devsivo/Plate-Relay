@@ -62,7 +62,7 @@ export interface FoodQualityAnalysis {
   estimatedMinutesSinceCooked: number;
   estimatedTempControlled: boolean;
   suggestedDietaryTags: DietaryTag[];
-  qualityGrade: 'Fresh / Safe' | 'Needs Check' | 'Unsafe / Blocked';
+  qualityGrade: 'Visual Check: No Obvious Issue' | 'Needs Check' | 'Unsafe / Blocked';
   qualityScore: number;
   confidence: number;
   topLabels: { label: string; probability: number }[];
