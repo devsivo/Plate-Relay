@@ -543,7 +543,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           assignedVolunteer={assignedVolunteer}
           viewerRole="volunteer"
           onToggleRealGps={onToggleRealGps}
-          gpsError={gpsError}
+          gpsError={translate(gpsError)}
         />
       )}
 
@@ -711,7 +711,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b] flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5" />
-                        <span>{translate(translate('Pickup point'))}</span>
+                        <span>{translate('Pickup point')}</span>
                       </p>
                       <p className="mt-1 text-sm font-semibold text-[#1f1b16] truncate">
                         {donation.donorName}
@@ -825,7 +825,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       {acceptedByOtherVolunteer && !isAtOrPastHub && (
         <div className="w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
           <p className="text-base font-medium text-[#1f1b16]">
-            Delivery accepted by {assignedVolunteer?.name || 'another volunteer'}
+            {translate('Delivery accepted by ')}{assignedVolunteer?.name || translate('another volunteer')}
           </p>
           <p className="text-sm text-[#5e554a]">
             Another volunteer in the network already accepted this delivery ride and is handling pickup and drop-off.
@@ -890,10 +890,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           </div>
           <div className="space-y-1.5">
             <h2 className="text-xl font-medium text-[#1f1b16]">
-              Delivered! Ready for your next delivery
+              {translate('Delivered! Ready for your next delivery')}
             </h2>
             <p className="text-sm text-[#5e554a] max-w-md mx-auto">
-              You delivered {donation.title} safely to {donation.hubName}. New pickup alerts will appear here right away when more food is shared.
+              {translate('You delivered ')}{donation.title}{translate(' safely to ')}{donation.hubName}{translate('. New pickup alerts will appear here right away when more food is shared.')}
             </p>
           </div>
         </div>
