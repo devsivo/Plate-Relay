@@ -287,32 +287,63 @@ export async function analyzeFoodPhotoQuality(params: {
     ta: 'Gemini AI மூலம் உணவின் தோற்றத் தரம் சரிபார்க்கப்படுகிறது…',
   };
   params.onStatus?.(statusText[params.language]);
-  const response = await fetch('/api/analyze-food', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      photoDataUrl: params.photoDataUrl,
-      keptTempControlled: params.keptTempControlled,
-      language: params.language,
-    }),
-  });
-
-  const payload = (await response.json()) as {
-    error?: string;
-    message?: string;
-    result?: CloudVisionJson;
-    provider?: string;
-    modelLabel?: string;
-  };
-  if (!response.ok) {
-    throw new Error(payload.message || payload.error || `Gemini request failed (${response.status})`);
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    throw new Error('You are offline. Your photo is kept on this device; reconnect to run the required AI food check.');
   }
-  if (!payload.result) throw new Error('Gemini returned an empty analysis.');
 
-  return buildAnalysisFromCloudJson({
-    parsed: payload.result,
-    providerId: 'gemini-free',
-    modelLabel: payload.modelLabel || 'Gemini 3.5 Flash Lite Vision',
-    donorSource: params.donorSource,
-  });
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 25000);
+    try {
+      const response = await fetch('/api/analyze-food', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          photoDataUrl: params.photoDataUrl,
+          keptTempControlled: params.keptTempControlled,
+          language: params.language,
+        }),
+        signal: controller.signal,
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+        result?: CloudVisionJson;
+        provider?: string;
+        modelLabel?: string;
+      };
+      if (!response.ok) {
+        const retryable = response.status === 408 || response.status === 429 ||
+          response.status >= 500;
+        if (retryable && attempt === 0) {
+          lastError = new Error(payload.message || `AI service temporarily unavailable (${response.status}). Retrying…`);
+        } else {
+          throw new Error(payload.message || payload.error || `Gemini request failed (${response.status})`);
+        }
+      } else {
+        if (!payload.result) throw new Error('Gemini returned an empty analysis.');
+        return buildAnalysisFromCloudJson({
+          parsed: payload.result,
+          providerId: 'gemini-free',
+          modelLabel: payload.modelLabel || 'Gemini 3.5 Flash Lite Vision',
+          donorSource: params.donorSource,
+        });
+      }
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error('AI food check failed.');
+      if (attempt === 1 || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+        if (lastError.name === 'AbortError') {
+          throw new Error('The AI food check timed out on this slow connection. Your photo is still here; tap Check again when the connection improves.');
+        }
+        throw lastError;
+      }
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 900));
+  }
+  throw lastError || new Error('AI food check is temporarily unavailable. Please try again.');
+
 }
