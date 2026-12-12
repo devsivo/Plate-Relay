@@ -137,13 +137,15 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <p className="text-base font-medium text-[#1f1b16]">{copy.hubExtra.emptyTitle}</p>
           <p className="text-sm text-[#5e554a] max-w-lg mx-auto">{copy.hubExtra.emptyBody}</p>
           <div className="pt-1 flex flex-wrap justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={onGoToNeighbour}
-              className="pr-btn h-9 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
-            >
-              Neighbour view
-            </button>
+            {!allMealsHandedOut && (
+              <button
+                type="button"
+                onClick={onGoToNeighbour}
+                className="pr-btn h-9 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+              >
+                Neighbour view
+              </button>
+            )}
             <button
               type="button"
               onClick={onGoToCommunity}
