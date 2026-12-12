@@ -89,7 +89,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   onStartNewPost,
   onConfirmHandedOver,
 }) => {
-  const { copy, translate } = useLanguageCopy();
+  const { copy, translate, language } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const aiRequestIdRef = useRef(0);
@@ -167,6 +167,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         minutesSinceCooked: draft.minutesSinceCooked ?? 0,
         keptTempControlled: Boolean(draft.keptTempControlled),
         containerSealedConfirmed: Boolean(draft.containerSealedConfirmed),
+        language,
         onStatus: (msg) => {
           if (requestId === aiRequestIdRef.current) setAiStatusMsg(msg);
         },
