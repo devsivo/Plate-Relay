@@ -40,7 +40,7 @@ npm test
 
 The build runs TypeScript checking before Vite production bundling. The current automated test suite covers Plate Pass reservations, portion reconciliation, home-delivery constraints and shared-state deletion merging. It is not a substitute for manual usability testing.
 
-**Latest repository CI:** [Build and test workflow](https://github.com/devsivo/Plate-Relay/actions/runs/48968752717) — passed for commit `727ff95d70878234ce5699cf1a5f26945883b791`.
+**Latest repository CI:** [Plate Relay CI](https://github.com/devsivo/Plate-Relay/actions/runs/49021768552) — passed for commit `5a082397d5b28f03d15e9f17a7a5c6e6480f971f` (12 December 2026). The separate [GitHub Pages deployment](https://github.com/devsivo/Plate-Relay/actions/runs/49021766789) was still pending when this README was updated.
 
 ## The core journey
 
@@ -61,8 +61,8 @@ The build runs TypeScript checking before Vite production bundling. The current 
 | Surplus forecasting | Sample forecast cards and pledge interactions | Forecasts are sample/demo data; no validated predictive model is trained on real donor history. |
 | Hub workflow | Arrival confirmation, portion reconciliation, rejection reasons, Plate Pass handout and printable backup | No real hub partners or physical handovers are connected. |
 | Neighbour workflow | Portion reservation, private pickup code, dietary preferences, pass-on and directions | No real recipient accounts or notifications are connected. |
-| SMS / offline | The prototype records illustrative SMS-style messages and provides a low-data presentation mode; paper backup can be printed | **No SMS gateway or real SMS delivery is integrated.** Low-data mode is not full offline operation. |
-| Maps and tracking | Map embeds, route links and a live-tracking interface | Sample hub/volunteer markers and demo routes are illustrative. This is not a production dispatch or navigation service. |
+| SMS / offline | Illustrative SMS-style messages, low-data presentation mode, browser-local state persistence, saved donor drafts, offline status banner and reconnect synchronisation | **No SMS gateway is integrated.** Maps, live GPS, AI photo analysis and cross-device updates require connectivity. Offline changes remain on the current device until reconnection and successful sync. |
+| Maps and tracking | Map embeds, route links and a live-tracking interface; each donation snapshots its donor pickup and hub coordinates for consistent use across role screens | Sample locations/routes remain illustrative. Volunteer GPS is live only while tracking is active; this is not a production dispatch or navigation service. |
 | Gamification | Points, tiers, badges, streaks, mission progress, activity records and printable summaries | Seeded scores and example rewards are synthetic; rewards are not redeemable partner offers. |
 | Languages and accessibility | English, Sinhala and Tamil copy, large-text and high-contrast settings, low-data mode and responsive layouts | These are implemented design features, not evidence of a completed WCAG 2.2 AA audit or testing with assistive-technology users. |
 
@@ -92,7 +92,9 @@ The Volunteer Passport's displayed hours are calculated from fixed prototype est
 ## Data, privacy and technical limitations
 
 - **Synthetic data only:** sample donors, volunteers, hubs, recipient aliases, quantities, forecasts, scores and activity records are fictional. Keep real names, phone numbers, addresses and passwords out of the demo.
-- **Browser-local persistence:** the static frontend stores prototype state in browser storage and synchronises tabs in the same browser. This does not provide a shared, durable multi-device service.
+- **Browser-local persistence and offline recovery:** the frontend stores working state and in-progress donor form drafts (including the selected photo) in browser storage. When the connection returns, it fetches the shared snapshot, merges local changes and retries synchronisation. This is a best-effort prototype queue, not a guaranteed durable multi-device database; clearing browser storage or changing devices can lose unsynchronised changes.
+- **Connectivity boundaries:** offline mode keeps supported local work available and pauses server polling. The app shows an offline banner; reconnecting triggers a sync attempt. Gemini photo analysis requires a connection to the configured server endpoint. It times out and retries transient failures, but it does not bypass the AI check when unavailable. Maps, live GPS and cross-device updates are not available offline.
+- **Location consistency:** donor pickup and hub coordinates are captured on the donation record and reused across donor, volunteer and hub tracking screens, rather than recalculated from changing profile locations. Volunteer position is a separate live tracking value and changes while tracking is active.
 - **Local development API:** `vite.config.ts` supplies development/preview middleware for `/api/analyze-food`, `/api/relay-state` and `/api/accounts`. The relay-state and account middleware are not production serverless endpoints in this repository.
 - **Hosted API:** `api/analyze-food.js` is a Vercel-style serverless endpoint and `workers/analyze-food.js` is a Cloudflare Worker entry point for the Gemini photo check. A static GitHub Pages deployment cannot execute these server-side endpoints. Configure a supported backend and `GEMINI_API_KEY` for hosted AI analysis.
 - **Demo authentication only:** profiles use browser storage and a prototype password digest; there are no production-grade sessions or account authorization. The relay-state API does not enforce user identity. Do not use real credentials or sensitive information.
@@ -104,7 +106,7 @@ The Volunteer Passport's displayed hours are calculated from fixed prototype est
 
 The interface provides English, Sinhala and Tamil; large-text and high-contrast settings; responsive role screens; private Plate Pass codes; dietary preference filters; and no requirement to display a recipient's identity publicly. The prototype uses fictional recipient aliases and does not require recipient photos.
 
-The low-data mode and printable hub sheet demonstrate design directions for limited connectivity. They do not replace a real SMS service, offline data queue, or field-tested assisted-access process.
+The low-data mode, local draft persistence, reconnect sync attempt and printable hub sheet improve resilience under limited connectivity. They do not replace a guaranteed offline-first database, real SMS service, or field-tested assisted-access process.
 
 ## Testing status
 
@@ -136,6 +138,7 @@ Keep raw notes anonymised. Clearly separate real observations from assumptions a
 - [ ] Label Volunteer Passport hours as estimates or implement genuinely measured and confirmed hours.
 - [ ] Replace any wording that suggests a photo check certifies food as safe; make its advisory limits visible in the UI.
 - [ ] Decide whether to implement real SMS or clearly present the current SMS content as a simulator.
+- [ ] Test offline startup, editing a donor draft, reloading while offline, reconnect merging and AI timeout/retry on the target devices and browsers.
 - [ ] Conduct and document both required usability scenarios with 3–5 real testers; include changes made after testing.
 - [ ] Prepare the technical report (maximum 5 pages excluding references) with problem evidence, solution flow, AI/gamification data and risks, prototype/testing, 2–4 KPIs with baselines/targets/assumptions, feasibility, privacy and references.
 - [ ] Record a demo video of no more than 5 minutes showing the prototype in use, especially the complete core journey and one exception case.
