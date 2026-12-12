@@ -1,6 +1,5 @@
 import React from 'react';
 import { MapPin, NavigationArrow, Users } from '@phosphor-icons/react';
-import { COLOMBO_HUB_AREAS, haversineMeters } from '../logic/location';
 
 type NearbyDispatchMapProps = {
   mode: 'hubs' | 'volunteers';
@@ -64,10 +63,8 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
         <a href={mapsUrl} target="_blank" rel="noreferrer" className="absolute bottom-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1f1b16] shadow-md" aria-label="Open this area in Google Maps">
           <NavigationArrow size={18} weight="fill" />
         </a>
-      </div>
-
         <div className="pointer-events-none absolute inset-0" aria-label={isHubMode ? 'Mock nearby hub markers' : 'Mock nearby volunteer markers'}>
-          {mockMarkers.map((marker, index) => (
+          {mockMarkers.map((marker) => (
             <div
               key={marker.label}
               className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
@@ -80,6 +77,9 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
             </div>
           ))}
         </div>
+      </div>
+
+
 
       <p className="border-t border-[#1f1b16]/10 bg-[#f6f3ec] px-4 py-2.5 text-[10px] leading-relaxed text-[#746b60]">
         {isHubMode
