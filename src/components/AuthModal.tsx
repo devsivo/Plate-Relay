@@ -605,14 +605,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div>
               <label htmlFor="prof-kitchen" className="block text-xs font-medium text-[#5e554a] mb-1">
-                Kitchen / place name (for sharing food)
+                {translate('Kitchen / place name (for sharing food)')}
               </label>
               <input
                 id="prof-kitchen"
                 type="text"
                 value={kitchenName}
                 onChange={(e) => setKitchenName(e.target.value)}
-                placeholder="e.g. Cinnamon Café"
+                placeholder={translate("e.g. Cinnamon Café")}
                 className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
               />
             </div>
@@ -697,7 +697,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
           <p className="text-[11px] text-[#5e554a]">
-            Every Guest ID &amp; browser tab acts as an independent user sharing the live relay with its own points, badges &amp; private pickup codes.
+            {translate('Every Guest ID & browser tab acts as an independent user sharing the live relay with its own points, badges & private pickup codes.')}
           </p>
         </div>
       </div>
