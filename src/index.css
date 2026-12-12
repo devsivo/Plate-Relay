@@ -4952,3 +4952,51 @@ body:has(.pr-app-root) {
   .pr-mobile-bottom-nav > button:active { transform: none !important; }
   .pr-screen-transition #main-content { animation: none !important; }
 }
+
+
+/* Keep the nearby-hubs/volunteers Google Maps embed filling its complete card viewport. */
+.pr-nearby-dispatch-map {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0;
+  width: 100%;
+}
+
+.pr-nearby-dispatch-map__viewport {
+  position: relative !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: clamp(280px, 46vh, 440px) !important;
+  min-height: 280px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+
+.pr-nearby-dispatch-map__viewport > iframe {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  border: 0 !important;
+}
+
+@media (max-width: 639px) {
+  .pr-nearby-dispatch-map__viewport {
+    height: clamp(260px, 42vh, 360px) !important;
+    min-height: 260px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-nearby-dispatch-map,
+  .pr-nearby-dispatch-map__viewport,
+  .pr-nearby-dispatch-map__viewport > iframe {
+    transition: none !important;
+  }
+}
