@@ -100,7 +100,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
       const compressed = await compressImageToDataUrl(file);
       await runCheck(compressed);
     } catch {
-      setErrorMsg('Could not read that image. Please choose a JPG or PNG.');
+      setErrorMsg(translate('Could not read that image. Please choose a JPG or PNG.'));
     } finally {
       e.target.value = '';
     }
@@ -214,7 +214,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
                   ) : (
                     <CheckCircle className="w-3.5 h-3.5 text-[#15693b]" weight="regular" aria-hidden="true" />
                   )}
-                  <span>{analysis.qualityGrade}</span>
+                  <span>{translate(analysis.qualityGrade)}</span>
                 </span>
                 <span className="font-mono tabular-nums text-[11px] font-medium">
                   Quality {analysis.qualityScore}/100
