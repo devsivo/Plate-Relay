@@ -73,18 +73,23 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
     },
   };
 
-  const s = styles[clockState];
+  // Treat unexpected runtime values as unsafe rather than crashing the screen.
+  const resolvedClockState: ClockState =
+    clockState === 'GREEN' || clockState === 'AMBER' || resolvedClockState === 'RED'
+      ? clockState
+      : 'RED';
+  const s = styles[resolvedClockState];
   const Icon = s.Icon;
-  const statusLabel = statusLabels[clockState];
+  const statusLabel = statusLabels[resolvedClockState];
   const remainingTimeLabel =
-    clockState === 'RED' ? 'Expired' : `${formatRemainingTime(minutesRemaining)} left`;
+    resolvedClockState === 'RED' ? 'Expired' : `${formatRemainingTime(minutesRemaining)} left`;
 
   return (
     <div
       className={`@container rounded-2xl ${s.card} ${compact ? 'px-5 py-3' : 'p-5'}`}
       role="region"
       aria-label={`Food safety status: ${statusLabel}, ${
-        clockState === 'RED'
+        resolvedClockState === 'RED'
           ? 'expired, do not share or hand out'
           : `${formatRemainingTime(minutesRemaining)} remaining until ${safeUntilLabel}`
       }`}
@@ -98,7 +103,7 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
         </span>
 
         <p className="order-last w-full min-w-0 wrap-break-word text-sm font-medium @sm:order-none @sm:w-auto @sm:flex-1">
-          {clockState === 'RED' ? copy.widgets.expiredDoNotShare : (
+          {resolvedClockState === 'RED' ? copy.widgets.expiredDoNotShare : (
             <>{okLabel} <span className="whitespace-nowrap">{safeUntilLabel}</span></>
           )}
         </p>
