@@ -1140,11 +1140,11 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       },
       'first-hub-check': {
         name: 'First Hub Check-in',
-        description: 'Checked arriving meals and opened pickup codes.',
+        description: 'Checked arriving meals and managed reservations.',
       },
       'first-receive': {
         name: 'First Meal Claimed',
-        description: 'Reserved and picked up a meal using a Plate Pass code.',
+        description: 'Reserved and collected a meal at the Hub.',
       },
       'streak-day-1': {
         name: 'Day 1 Starter',
