@@ -89,7 +89,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   onStartNewPost,
   onConfirmHandedOver,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const aiRequestIdRef = useRef(0);
@@ -338,7 +338,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
       {isExpired && activeDonation && !expiredNoticeDismissed && (
         <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-3 space-y-1">
-          <p className="text-sm font-semibold text-red-800">Food Expired</p>
+          <p className="text-sm font-semibold text-red-800">{translate('Food Expired')}</p>
           <p className="text-xs text-red-800">
             {activeDonation.title} expired at {activeDonation.safeUntilLabel}. The delivery has been automatically cancelled.
           </p>
@@ -397,23 +397,23 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-2.5 space-y-0.5">
                   <p className="text-[11px] font-mono uppercase tracking-wider text-[#aaa398] flex items-center gap-1.5">
                     <NavigationArrow className="w-3.5 h-3.5 text-[#4cc38a] shrink-0" weight="regular" aria-hidden="true" />
-                    <span>Helper delivering food</span>
+                    <span>{translate('Helper delivering food')}</span>
                   </p>
                   <p className="text-sm font-semibold text-[#efe9de] truncate">{helperLabel}</p>
-                  <p className="text-xs text-[#d6d0c4]">Live GPS location shared</p>
+                  <p className="text-xs text-[#d6d0c4]">{translate('Live GPS location shared')}</p>
                 </div>
 
                 <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-2.5 space-y-0.5">
                   <p className="text-[11px] font-mono uppercase tracking-wider text-[#aaa398] flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-[#4cc38a] shrink-0" weight="regular" aria-hidden="true" />
-                    <span>Person receiving meal</span>
+                    <span>{translate('Person receiving meal')}</span>
                   </p>
                   <p className="text-sm font-semibold text-[#efe9de] truncate">{receiverAlias}</p>
                 </div>
               </div>
 
               <div className="pt-3 border-t border-[#efe9de]/10 flex items-center justify-between gap-3 text-xs">
-                <span className="text-[#aaa398]">Delivery destination</span>
+                <span className="text-[#aaa398]">{translate('Delivery destination')}</span>
                 <span className="font-medium text-[#4cc38a] truncate flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 shrink-0" weight="regular" aria-hidden="true" />
                   <span>{hubDisplayName}</span>
@@ -424,7 +424,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             {/* Food Handover Card */}
             <div className="pr-donor-handover-card rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] px-4 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#1f1b16]">Food handover</p>
+                <p className="text-sm font-semibold text-[#1f1b16]">{translate('Food handover')}</p>
                 <p className="text-xs text-[#5e554a]">
                   Confirm when you have physically given the food to the volunteer.
                 </p>
@@ -481,7 +481,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                aria-label="Upload or take a food photo"
+                aria-label={translate('Upload or take a food photo')}
                 onChange={(e) => void handlePhotoUpload(e)}
                 className="hidden"
               />
@@ -522,7 +522,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                           setPhotoError(null);
                           onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined });
                         }}
-                        aria-label="Remove photo"
+                        aria-label={translate('Remove photo')}
                         className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5c5347] hover:text-[#dc2626]"
                       >
                         <Trash className="w-4 h-4" weight="regular" />
@@ -806,7 +806,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                       aria-expanded={showMoreDetails}
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-[#15693b] hover:underline"
                     >
-                      <span>More details</span>
+                      <span>{translate('More details')}</span>
                       {showMoreDetails ? (
                         <CaretUp className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
                       ) : (
@@ -901,7 +901,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                             }`}
                           >
                             <ThermometerHot className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
-                            <span>Kept hot or chilled</span>
+                            <span>{translate('Kept hot or chilled')}</span>
                           </button>
                         </div>
                       </div>
