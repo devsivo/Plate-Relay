@@ -750,7 +750,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                       <div className="min-w-0">
                         <label htmlFor="portions-input" className="block text-xs sm:text-sm font-medium text-[#5e554a] mb-1.5">
-                          {copy.donorExtra.portionsLabel}
+                          {copy.donorExtra.howManyMeals}
                         </label>
                         <input
                           id="portions-input"
@@ -776,7 +776,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
                       <div className="min-w-0">
                         <label htmlFor="cooked-mins-input" className="block text-xs sm:text-sm font-medium text-[#5e554a] mb-1.5">
-                          {copy.donorExtra.cookedMinsLabel}
+                          {copy.donorExtra.cookedWhenLabel}
                         </label>
                         <input
                           id="cooked-mins-input"
@@ -795,30 +795,30 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
                   {showSafetyClock && (
                     <ClockBanner
-                      safety={safety}
+                      clockState={safety.clockState}
+                      minutesRemaining={safety.minutesRemaining}
                       safeUntilLabel={safeUntilLabel}
-                      safeUntilLabelPrefix={t.common.safeUntil}
-                      minutesLeftLabel={t.common.minutesLeft}
+                      okLabel={t.donor.okToShareUntil}
                     />
                   )}
 
                   {safetyReasons.length > 0 && (
                     <div
-                      role={safety.status === 'blocked' ? 'alert' : 'status'}
+                      role={safety.isBlocked ? 'alert' : 'status'}
                       className={`rounded-xl border p-3.5 text-xs sm:text-sm space-y-1 ${
-                        safety.status === 'blocked'
+                        safety.isBlocked
                           ? 'border-red-300 bg-red-50 text-red-800'
                           : 'border-amber-300 bg-amber-50 text-amber-900'
                       }`}
                     >
                       <p className="font-semibold flex items-center gap-1.5">
-                        {safety.status === 'blocked' ? (
+                        {safety.isBlocked ? (
                           <WarningOctagon className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
                         ) : (
                           <Warning className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
                         )}
                         <span>
-                          {safety.status === 'blocked'
+                          {safety.isBlocked
                             ? translate('Safety check blocked')
                             : translate('Safety check notes')}
                         </span>
