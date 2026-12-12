@@ -338,53 +338,74 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
       {/* Keep the live tracker and role handover action visible while this donation is active. */}
       {showTracker && activeDonation ? (
-        <div className="space-y-4">
-          <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium text-[#15693b] flex items-center gap-2">
-                <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
-                <span>
-                  {copy.donorExtra.sharedPrefix} {activeDonation.portionsPosted} {copy.donorExtra.mealsWord} ({activeDonation.title})
-                </span>
-              </p>
-              <p className="text-xs text-[#5e554a] mt-1">
-                {copy.donorExtra.fromPrefix} {activeDonation.donorName} · {t.common.safeUntil} {activeDonation.safeUntilLabel}
-              </p>
-            </div>
-          </div>
-
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
           {!activeDonation.volunteerAccepted && (
-            <NearbyDispatchMap
-              mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
-              anchor={
-                activeDonation.hubAccepted === true
-                  ? getHubCoordinates(activeDonation.hubName)
-                  : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)
-              }
-              placeLabel={activeDonation.hubAccepted === true ? activeDonation.hubArea : activeDonation.donorArea}
-              donationTitle={activeDonation.title}
-            />
-          )}
-          <LiveTrackerCard
-            donation={activeDonation}
-            assignedVolunteer={assignedVolunteer}
-            viewerRole="donor"
-          />
-          <div className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-[#1f1b16]">Food handover</p>
-              <p className="text-xs text-[#5e554a] mt-1">
-                Confirm when you have physically given the food to the volunteer.
-              </p>
+            <div className="min-w-0 h-full">
+              <NearbyDispatchMap
+                mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
+                anchor={
+                  activeDonation.hubAccepted === true
+                    ? getHubCoordinates(activeDonation.hubName)
+                    : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)
+                }
+                placeLabel={
+                  activeDonation.hubAccepted === true
+                    ? activeDonation.hubArea
+                    : activeDonation.donorArea
+                }
+                donationTitle={activeDonation.title}
+              />
             </div>
-            <button
-              type="button"
-              onClick={onConfirmHandedOver}
-              disabled={Boolean(activeDonation.donorHandedOver) || !activeDonation.volunteerAccepted}
-              className="pr-btn h-11 px-5 rounded-xl bg-[#15693b] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {activeDonation.donorHandedOver ? 'Handed over ✓' : 'Handed over'}
-            </button>
+          )}
+
+          <div
+            className={`flex flex-col gap-4 min-w-0 h-full ${
+              activeDonation.volunteerAccepted ? 'lg:col-span-2' : ''
+            }`}
+          >
+            <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium text-[#15693b] flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                  <span>
+                    {copy.donorExtra.sharedPrefix} {activeDonation.portionsPosted}{' '}
+                    {copy.donorExtra.mealsWord} ({activeDonation.title})
+                  </span>
+                </p>
+                <p className="text-xs text-[#5e554a] mt-1">
+                  {copy.donorExtra.fromPrefix} {activeDonation.donorName} ·{' '}
+                  {t.common.safeUntil} {activeDonation.safeUntilLabel}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex-1 flex flex-col [&>*]:flex-1">
+              <LiveTrackerCard
+                donation={activeDonation}
+                assignedVolunteer={assignedVolunteer}
+                viewerRole="donor"
+              />
+            </div>
+
+            <div className="rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-[#1f1b16]">Food handover</p>
+                <p className="text-xs text-[#5e554a] mt-1">
+                  Confirm when you have physically given the food to the volunteer.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onConfirmHandedOver}
+                disabled={
+                  Boolean(activeDonation.donorHandedOver) ||
+                  !activeDonation.volunteerAccepted
+                }
+                className="pr-btn h-11 px-5 rounded-xl bg-[#15693b] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {activeDonation.donorHandedOver ? 'Handed over ✓' : 'Handed over'}
+              </button>
+            </div>
           </div>
         </div>
       ) : (
@@ -715,224 +736,184 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
                   <div>
                     <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                      {copy.donorExtra.foodLabels}
+                      Dietary labels
                     </span>
-                    <div className="flex flex-wrap gap-2" role="group" aria-labelledby="donor-dietary-label">
+                    <div
+                      role="group"
+                      aria-labelledby="donor-dietary-label"
+                      className="flex flex-wrap gap-2"
+                    >
                       {ALL_DIETARY.map((tag) => {
                         const active = safeDietaryTags.includes(tag);
                         return (
                           <button
                             key={tag}
                             type="button"
-                            aria-pressed={active}
                             onClick={() => onToggleDietaryTag(tag)}
-                            className={`min-h-[34px] h-[34px] px-3 rounded-lg text-xs font-medium border transition-colors inline-flex items-center ${
+                            aria-pressed={active}
+                            className={`h-9 px-3 rounded-full border text-xs font-medium transition-colors ${
                               active
-                                ? tag === 'Non-Veg'
-                                  ? 'bg-[#b45309]/10 text-[#78350f] border-[#b45309]/30'
-                                  : 'bg-[#15693b]/10 text-[#15693b] border-[#15693b]/30'
-                                : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/10'
+                                ? 'border-[#15693b] bg-[#15693b] text-[#fdfbf7]'
+                                : 'border-[#1f1b16]/15 bg-[#f7f4ee] text-[#1f1b16] hover:bg-[#efe9df]'
                             }`}
                           >
-                            {active ? '✓ ' : ''}
-                            {copy.donorExtra.dietary[tag]}
+                            {tag}
                           </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Collapsible Extra Details so screen stays clean */}
-                  <div className="pt-0.5">
+                  <div>
                     <button
                       type="button"
+                      onClick={() => setShowMoreDetails((prev) => !prev)}
                       aria-expanded={showMoreDetails}
-                      onClick={() => setShowMoreDetails((v) => !v)}
-                      className="text-xs font-medium text-[#5e554a] hover:text-[#1f1b16] inline-flex items-center gap-1.5 min-h-[32px]"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#15693b] hover:underline"
                     >
-                      <span>{showMoreDetails ? copy.donorExtra.lessDetailsBtn : copy.donorExtra.moreDetailsBtn}</span>
+                      <span>More details</span>
                       {showMoreDetails ? (
-                        <CaretUp className="w-4 h-4" weight="regular" aria-hidden="true" />
+                        <CaretUp className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
                       ) : (
-                        <CaretDown className="w-4 h-4" weight="regular" aria-hidden="true" />
+                        <CaretDown className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
                       )}
                     </button>
 
                     {showMoreDetails && (
-                      <div className="mt-3 pt-3 border-t border-[#1f1b16]/10 space-y-4">
-                        <div>
-                          <span id="donor-category-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                            {t.donor.foodType}
-                          </span>
-                          <div
-                            className="grid grid-cols-2 sm:grid-cols-4 gap-2"
-                            role="radiogroup"
-                            aria-labelledby="donor-category-label"
-                          >
-                            {ALL_CATEGORIES.map((cat) => (
-                              <button
-                                key={cat.id}
-                                type="button"
-                                role="radio"
-                                aria-checked={draft.foodCategory === cat.id}
-                                onClick={() => onUpdateDraft({ foodCategory: cat.id })}
-                                className={`pr-btn h-10 px-3 rounded-[10px] text-xs font-medium border ${
-                                  draft.foodCategory === cat.id
-                                    ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
-                                    : 'bg-[#efe9df] text-[#1f1b16] border-transparent'
-                                }`}
-                              >
-                                {copy.donorExtra.categories[cat.id]}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <span id="donor-source-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                            {t.donor.sourceType}
-                          </span>
-                          <div
-                            className="grid grid-cols-2 sm:grid-cols-4 gap-2"
-                            role="radiogroup"
-                            aria-labelledby="donor-source-label"
-                          >
-                            {ALL_SOURCES.map((src) => (
-                              <button
-                                key={src.id}
-                                type="button"
-                                role="radio"
-                                aria-checked={draft.donorSource === src.id}
-                                onClick={() => onUpdateDraft({ donorSource: src.id })}
-                                className={`pr-btn h-10 px-3 rounded-[10px] text-xs font-medium border ${
-                                  draft.donorSource === src.id
-                                    ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
-                                    : 'bg-[#efe9df] text-[#1f1b16] border-transparent'
-                                }`}
-                              >
-                                {src.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                      <div className="mt-3 pt-3 border-t border-[#1f1b16]/10 space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <span id="donor-cooked-label" className="block text-xs font-medium text-[#5e554a] mb-1.5">
-                              {copy.donorExtra.cookedWhenLabel}
-                            </span>
-                            <div
-                              className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] overflow-hidden h-10"
-                              role="group"
-                              aria-labelledby="donor-cooked-label"
+                            <label
+                              htmlFor="donor-category-select"
+                              className="block text-xs font-medium text-[#5e554a] mb-1.5"
                             >
-                              <button
-                                type="button"
-                                aria-label="Decrease minutes since cooked"
-                                onClick={() =>
-                                  onUpdateDraft({
-                                    minutesSinceCooked: Math.max(0, (draft.minutesSinceCooked ?? 0) - 15),
-                                  })
-                                }
-                                className="w-10 h-10 text-base font-medium text-[#1f1b16]"
-                              >
-                                −
-                              </button>
-                              <span
-                                className="flex-1 text-center font-mono tabular-nums text-sm font-medium text-[#1f1b16]"
-                                aria-live="polite"
-                              >
-                                {draft.minutesSinceCooked ?? 0} min ago
-                              </span>
-                              <button
-                                type="button"
-                                aria-label="Increase minutes since cooked"
-                                onClick={() =>
-                                  onUpdateDraft({
-                                    minutesSinceCooked: Math.min(360, (draft.minutesSinceCooked ?? 0) + 15),
-                                  })
-                                }
-                                className="w-10 h-10 text-base font-medium text-[#1f1b16]"
-                              >
-                                +
-                              </button>
-                            </div>
+                              Category
+                            </label>
+                            <select
+                              id="donor-category-select"
+                              value={draft.foodCategory}
+                              onChange={(e) =>
+                                onUpdateDraft({ foodCategory: e.target.value as FoodCategory })
+                              }
+                              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs text-[#1f1b16]"
+                            >
+                              {ALL_CATEGORIES.map((cat) => (
+                                <option key={cat.id} value={cat.id}>
+                                  {cat.label}
+                                </option>
+                              ))}
+                            </select>
                           </div>
 
-                          <label className="h-10 sm:mt-5 flex items-center justify-between gap-3 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#f7f4ee] cursor-pointer">
-                            <span className="text-xs font-medium text-[#1f1b16] inline-flex items-center gap-2">
-                              <ThermometerHot className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" />
-                              <span>{t.donor.keptHotOrChilled}</span>
-                            </span>
+                          <div>
+                            <label
+                              htmlFor="donor-source-select"
+                              className="block text-xs font-medium text-[#5e554a] mb-1.5"
+                            >
+                              Kitchen source
+                            </label>
+                            <select
+                              id="donor-source-select"
+                              value={draft.donorSource}
+                              onChange={(e) =>
+                                onUpdateDraft({ donorSource: e.target.value as DonorSource })
+                              }
+                              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs text-[#1f1b16]"
+                            >
+                              {ALL_SOURCES.map((src) => (
+                                <option key={src.id} value={src.id}>
+                                  {src.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                          <div>
+                            <label
+                              htmlFor="donor-minutes-cooked"
+                              className="block text-xs font-medium text-[#5e554a] mb-1.5"
+                            >
+                              Minutes since cooked
+                            </label>
                             <input
-                              type="checkbox"
-                              checked={Boolean(draft.keptTempControlled)}
-                              onChange={(e) => onUpdateDraft({ keptTempControlled: e.target.checked })}
-                              className="w-4 h-4 accent-[#15693b]"
+                              id="donor-minutes-cooked"
+                              type="number"
+                              min={0}
+                              max={720}
+                              value={draft.minutesSinceCooked ?? 0}
+                              onChange={(e) =>
+                                onUpdateDraft({
+                                  minutesSinceCooked: Math.max(0, Number(e.target.value) || 0),
+                                })
+                              }
+                              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-xs font-mono tabular-nums text-[#1f1b16]"
                             />
-                          </label>
+                          </div>
+
+                          <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={Boolean(draft.keptTempControlled)}
+                            onClick={() =>
+                              onUpdateDraft({ keptTempControlled: !draft.keptTempControlled })
+                            }
+                            className={`h-10 px-3 rounded-[10px] border inline-flex items-center gap-2 text-xs font-medium transition-colors ${
+                              draft.keptTempControlled
+                                ? 'border-[#15693b]/35 bg-[#15693b]/5 text-[#15693b]'
+                                : 'border-[#1f1b16]/15 bg-[#f7f4ee] text-[#5e554a]'
+                            }`}
+                          >
+                            <ThermometerHot className="w-4 h-4 shrink-0" weight="regular" aria-hidden="true" />
+                            <span>Kept hot or chilled</span>
+                          </button>
                         </div>
                       </div>
                     )}
                   </div>
+
+                  {showSafetyClock && (
+                    <div className="space-y-2">
+                      <ClockBanner
+                        minutesRemaining={safety.minutesRemaining}
+                        safeUntilLabel={safeUntilLabel}
+                        status={safety.status}
+                      />
+                      {safetyReasons.length > 0 && (
+                        <ul className="space-y-1 text-xs text-[#78350f]">
+                          {safetyReasons.map((reason) => (
+                            <li key={reason} className="flex items-start gap-1.5">
+                              {safety.status === 'blocked' ? (
+                                <WarningOctagon className="w-4 h-4 text-[#dc2626] shrink-0 mt-0.5" weight="fill" aria-hidden="true" />
+                              ) : (
+                                <Warning className="w-4 h-4 text-[#b45309] shrink-0 mt-0.5" weight="fill" aria-hidden="true" />
+                              )}
+                              <span>{reason}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {validationMsg && (
+                    <p role="alert" className="text-xs font-medium text-[#dc2626]">
+                      {validationMsg}
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleFormSubmit}
+                    className="pr-btn w-full h-11 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115430] transition-colors"
+                  >
+                    Share food
+                  </button>
                 </>
               )}
-
-              <div className="pt-3 mt-auto border-t border-[#1f1b16]/10 space-y-3">
-                <p className="text-xs text-[#5e554a]">
-                  {t.donor.okToShareUntil} <span className="font-mono font-medium">{safeUntilLabel}</span>
-                </p>
-                <button
-                  type="button"
-                  onClick={handleFormSubmit}
-                  disabled={analyzingAi}
-                  className="pr-btn w-full h-12 px-7 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
-                >
-                  {analyzingAi ? 'Checking photo…' : t.donor.postBtn}
-                </button>
-              </div>
             </section>
           </div>
-
-          {/* Safety Rules and Clock (full width below the two cards) */}
-          {safetyReasons.length > 0 && (
-            <div
-              role="alert"
-              className={`rounded-2xl border p-4 space-y-2 ${
-                safety.isBlocked
-                  ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
-                  : 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
-              }`}
-            >
-              {safetyReasons.map((r, i) => (
-                <div key={i} className="flex items-start gap-2.5 text-sm">
-                  {safety.isBlocked ? (
-                    <WarningOctagon className="w-4 h-4 shrink-0 mt-0.5 text-[#dc2626]" weight="fill" aria-hidden="true" />
-                  ) : (
-                    <Warning className="w-4 h-4 shrink-0 mt-0.5 text-[#b45309]" weight="fill" aria-hidden="true" />
-                  )}
-                  <span>{r}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {showSafetyClock && (
-            <ClockBanner
-              clockState={safety.clockState}
-              minutesRemaining={safety.minutesRemaining}
-              safeUntilLabel={safeUntilLabel}
-              okLabel={t.common.safeUntil}
-            />
-          )}
-
-          {validationMsg && (
-            <p role="alert" className="pr-donor-validation-alert">
-              {validationMsg}
-            </p>
-          )}
-
-
         </>
       )}
     </div>
