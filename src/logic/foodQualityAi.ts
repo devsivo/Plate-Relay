@@ -4,6 +4,7 @@ import type {
   FoodCategory,
   FoodQualityAnalysis,
   SafetyFlag,
+  Language,
 } from '../types';
 import {
   FIXED_MAX_WINDOW_MINUTES,
@@ -278,15 +279,22 @@ export async function analyzeFoodPhotoQuality(params: {
   minutesSinceCooked: number;
   keptTempControlled: boolean;
   containerSealedConfirmed: boolean;
+  language: Language;
   onStatus?: (msg: string) => void;
 }): Promise<FoodQualityAnalysis> {
-  params.onStatus?.('Analyzing food quality with Gemini 3.5 Flash Lite Vision…');
+  const statusText: Record<Language, string> = {
+    en: 'Analyzing food quality with Gemini 3.5 Flash Lite Vision…',
+    si: 'Gemini AI මගින් ආහාරයේ දෘශ්‍ය තත්ත්වය පරීක්ෂා කරයි…',
+    ta: 'Gemini AI மூலம் உணவின் தோற்றத் தரம் சரிபார்க்கப்படுகிறது…',
+  };
+  params.onStatus?.(statusText[params.language]);
   const response = await fetch('/api/analyze-food', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       photoDataUrl: params.photoDataUrl,
       keptTempControlled: params.keptTempControlled,
+      language: params.language,
     }),
   });
 
