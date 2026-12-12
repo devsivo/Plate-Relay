@@ -4219,3 +4219,85 @@ body:has(.pr-app-root) {
   width: 0;
   height: 0;
 }
+
+/* Cross-screen desktop density pass.
+   Keep each screen's existing state-specific layout and action order; only
+   tighten spacing and ensure the established card groups use two columns. */
+@media (min-width: 1100px) {
+  .pr-role-screen,
+  .pr-community-screen,
+  .pr-leaderboard-screen {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    row-gap: 12px !important;
+    column-gap: 16px !important;
+  }
+
+  .pr-role-screen--donor .pr-donor-steps-grid,
+  .pr-role-screen--hub .md\\:grid-cols-12,
+  .pr-community-screen [aria-label="Achievement badges"],
+  .pr-community-screen [aria-label="Streak gifts"],
+  .pr-leaderboard-screen section:last-child > .space-y-2\\.5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .pr-role-screen--hub .md\\:col-span-6 {
+    grid-column: span 1 / span 1 !important;
+    min-width: 0;
+  }
+
+  .pr-role-screen--hub .md\\:col-span-12 {
+    grid-column: 1 / -1 !important;
+  }
+
+  .pr-role-screen--donor > :first-child,
+  .pr-role-screen--volunteer > .pr-volunteer-top-row {
+    grid-column: 1 / -1;
+  }
+
+  .pr-role-screen--donor,
+  .pr-role-screen--hub,
+  .pr-role-screen--volunteer,
+  .pr-role-screen--receiver {
+    min-width: 0;
+  }
+
+  .pr-role-screen--donor .pr-donor-step1,
+  .pr-role-screen--donor .pr-donor-step2,
+  .pr-role-screen--hub [class~="md:col-span-6"],
+  .pr-role-screen--volunteer > .rounded-2xl.border,
+  .pr-role-screen--receiver > section,
+  .pr-community-screen section,
+  .pr-leaderboard-screen section {
+    min-width: 0;
+  }
+
+  .pr-role-screen--hub,
+  .pr-role-screen--donor,
+  .pr-role-screen--volunteer,
+  .pr-role-screen--receiver,
+  .pr-community-screen,
+  .pr-leaderboard-screen {
+    gap: 12px !important;
+  }
+}
+
+/* Remove scrollbar chrome on workspace screens while retaining natural
+   scrolling whenever content, zoom, or a short viewport needs it. */
+.pr-app-root--workspace > #main-content,
+.pr-role-screen,
+.pr-community-screen,
+.pr-leaderboard-screen {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pr-app-root--workspace > #main-content::-webkit-scrollbar,
+.pr-role-screen::-webkit-scrollbar,
+.pr-community-screen::-webkit-scrollbar,
+.pr-leaderboard-screen::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
