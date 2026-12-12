@@ -894,7 +894,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               disabled={analyzingAi}
               className="pr-btn h-12 px-7 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
             >
-              {analyzingAi ? 'Checking photo…' : t.donor.submitPost}
+              {analyzingAi ? 'Checking photo…' : t.donor.postBtn}
             </button>
           </div>
         </>
