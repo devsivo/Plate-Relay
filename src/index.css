@@ -4929,3 +4929,26 @@ body:has(.pr-app-root) {
     border: 0 !important;
   }
 }
+
+
+/* Consistent, subtle motion for navbar feedback and every screen transition. */
+.pr-site-header-nav > button,
+.pr-mobile-bottom-nav > button {
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.pr-site-header-nav > button:active,
+.pr-mobile-bottom-nav > button:active { transform: scale(0.96); }
+.pr-screen-transition #main-content {
+  animation: pr-screen-enter 260ms cubic-bezier(.2,.7,.25,1) both;
+}
+@keyframes pr-screen-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-site-header-nav > button,
+  .pr-mobile-bottom-nav > button { transition: none !important; }
+  .pr-site-header-nav > button:active,
+  .pr-mobile-bottom-nav > button:active { transform: none !important; }
+  .pr-screen-transition #main-content { animation: none !important; }
+}
