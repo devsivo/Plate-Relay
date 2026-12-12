@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useLanguageCopy } from '../../logic/languageContext';
 
 export type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info' | 'loading' | 'celebration';
 type ToastItem = { id: number; type: ToastType; title: ReactNode; description?: ReactNode; duration: number };
@@ -54,6 +55,7 @@ const iconFor: Record<ToastType, string> = {
 };
 
 export function Toaster({ position = 'top-center' }: { position?: 'top-center' | 'top-right' | 'bottom-right' }) {
+  const { translate } = useLanguageCopy();
   const [items, setItems] = useState<ToastItem[]>([]);
   useEffect(() => {
     const add = (event: Event) => {
@@ -88,10 +90,10 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
           {item.type === 'celebration' && <div className="pr-rare-burst" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--burst-angle': `${index * 20}deg`, '--burst-distance': `${42 + (index % 4) * 13}px` } as CSSProperties} />)}</div>}
           <span className="pr-rare-toast-icon" aria-hidden="true">{iconFor[item.type]}</span>
           <div className="pr-rare-toast-copy">
-            <p>{item.title}</p>
-            {item.description && <span>{item.description}</span>}
+            <p>{typeof item.title === 'string' ? translate(item.title) : item.title}</p>
+            {item.description && <span>{typeof item.description === 'string' ? translate(item.description) : item.description}</span>}
           </div>
-          <button type="button" aria-label="Dismiss notification" onClick={() => toast.dismiss(item.id)}>×</button>
+          <button type="button" aria-label={translate("Dismiss notification")} onClick={() => toast.dismiss(item.id)}>×</button>
         </div>
       ))}
       </div>
