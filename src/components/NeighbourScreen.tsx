@@ -476,7 +476,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           <p className="font-medium">{translate('No meal available right now')}</p>
           <p className="text-xs">
             {donation.clockState === 'RED'
-              ? translate('The Safe-Until Clock finished, so pickup codes are closed.')
+              ? translate('The Safe-Until Clock finished, so reservations are closed.')
               : translate('This food did not pass safety checks, so it was not shared.')}
           </p>
         </div>
