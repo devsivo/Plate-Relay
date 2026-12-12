@@ -327,7 +327,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <button
               type="button"
               onClick={onRepeatLastPost}
-              title={`Fill from ${lastPostedTitle || 'last post'}`}
+              title={translate(`Fill from ${lastPostedTitle || 'last post'}`)}
               className="pr-btn h-9 inline-flex items-center gap-2 px-3.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs sm:text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
             >
               <ArrowsClockwise className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
@@ -924,7 +924,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
                   {validationMsg && (
                     <p role="alert" className="text-xs font-medium text-[#dc2626]">
-                      {validationMsg}
+                      {translate(validationMsg)}
                     </p>
                   )}
 
