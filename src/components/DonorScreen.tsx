@@ -288,34 +288,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   );
   useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
-  const tracker = activeDonation?.liveTracking;
-  const helperLabel =
-    assignedVolunteer?.name ||
-    tracker?.volunteerLabel ||
-    'Guest #9466 (Scooter)';
-  const helperDistanceLeftKm =
-    typeof tracker?.distanceRemainingKm === 'number'
-      ? tracker.distanceRemainingKm
-      : activeDonation?.legDistanceKm ?? 310.61;
-  const etaMinutes =
-    typeof tracker?.etaMinutes === 'number'
-      ? tracker.etaMinutes
-      : activeDonation?.legEtaMinutes ?? 1036;
-  const arrivalTimeLabel = tracker?.etaClockLabel || '9:09 am';
+  const helperLabel = assignedVolunteer?.name || 'Volunteer pending';
   const hubDisplayName = activeDonation?.hubName || 'Nearest Local Community Hub';
   const receiverAlias =
-    activeDonation?.platePasses?.[0]?.neighbourAlias || 'Neighbour #N-19';
-  const receiverDistanceMeters =
-    typeof tracker?.receiverDistanceMeters === 'number'
-      ? tracker.receiverDistanceMeters
-      : 232166;
-  const progressPct = Math.max(
-    8,
-    Math.min(
-      95,
-      typeof tracker?.progressPercent === 'number' ? tracker.progressPercent : 42
-    )
-  );
+    activeDonation?.platePasses?.[0]?.neighbourAlias || 'Neighbour';
 
   return (
     <div ref={screenRef} className="pr-role-screen pr-role-screen--donor w-full space-y-2">
@@ -433,9 +409,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     <span>Person receiving meal</span>
                   </p>
                   <p className="text-sm font-semibold text-[#efe9de] truncate">{receiverAlias}</p>
-                  <p className="text-xs text-[#d6d0c4] font-mono tabular-nums">
-                    {receiverDistanceMeters} m from Hub
-                  </p>
                 </div>
               </div>
 
@@ -938,15 +911,16 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   {showSafetyClock && (
                     <div className="space-y-2">
                       <ClockBanner
+                        clockState={safety.clockState}
                         minutesRemaining={safety.minutesRemaining}
                         safeUntilLabel={safeUntilLabel}
-                        status={safety.status}
+                        okLabel={t.common.safeUntil}
                       />
                       {safetyReasons.length > 0 && (
                         <ul className="space-y-1 text-xs text-[#78350f]">
                           {safetyReasons.map((reason) => (
                             <li key={reason} className="flex items-start gap-1.5">
-                              {safety.status === 'blocked' ? (
+                              {safety.isBlocked ? (
                                 <WarningOctagon className="w-4 h-4 text-[#dc2626] shrink-0 mt-0.5" weight="fill" aria-hidden="true" />
                               ) : (
                                 <Warning className="w-4 h-4 text-[#b45309] shrink-0 mt-0.5" weight="fill" aria-hidden="true" />
