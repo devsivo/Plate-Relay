@@ -3935,3 +3935,70 @@ body:has(.pr-app-root) {
     display: block !important;
   }
 }
+
+/* Desktop donor workspace: fit the share flow inside the viewport. */
+@media (min-width: 1100px) {
+  .pr-app-root--workspace:has(.pr-donor-steps-grid) > #main-content {
+    display: flex;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    margin-top: 8px !important;
+    margin-bottom: 8px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+
+  .pr-role-screen--donor:has(.pr-donor-steps-grid) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    gap: 12px;
+  }
+
+  .pr-role-screen--donor:has(.pr-donor-steps-grid) > .flex.flex-wrap.items-end {
+    flex: 0 0 auto;
+  }
+
+  .pr-role-screen--donor .pr-donor-steps-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .pr-role-screen--donor .pr-donor-step1,
+  .pr-role-screen--donor .pr-donor-step2 {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 14px !important;
+    gap: 10px;
+    scrollbar-width: thin;
+  }
+
+  .pr-role-screen--donor .pr-donor-step1 > button.w-full,
+  .pr-role-screen--donor .pr-donor-step1 > .rounded-xl.overflow-hidden {
+    min-height: 180px;
+  }
+
+  .pr-role-screen--donor .pr-donor-step1 > .rounded-xl.overflow-hidden {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pr-role-screen--donor .pr-donor-step1 > .rounded-xl.overflow-hidden > img {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 140px;
+  }
+
+  .pr-role-screen--donor .pr-donor-step2 .grid {
+    gap: 10px;
+  }
+
+  .pr-role-screen--donor .pr-donor-step2 input:not([type="checkbox"]) {
+    height: 42px;
+  }
+}
