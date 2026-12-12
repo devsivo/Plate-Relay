@@ -424,9 +424,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     <span>Helper delivering food</span>
                   </p>
                   <p className="text-sm font-semibold text-[#efe9de] truncate">{helperLabel}</p>
-                  <p className="text-xs text-[#d6d0c4] font-mono tabular-nums">
-                    Live GPS · {helperDistanceLeftKm.toFixed(2)} km from {helperLabel.split(' (')[0]}
-                  </p>
+                  <p className="text-xs text-[#d6d0c4]">Live GPS location shared</p>
                 </div>
 
                 <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-2.5 space-y-0.5">
@@ -441,31 +439,13 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-1.5 pt-1.5 border-t border-[#efe9de]/10">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#aaa398]">
-                  <span className="font-medium text-[#efe9de] truncate">{helperLabel.split(' (')[0]}</span>
-                  <span className="font-medium text-[#4cc38a] truncate flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" weight="regular" aria-hidden="true" />
-                    <span>{hubDisplayName}</span>
-                  </span>
-                </div>
-                <div className="w-full h-2 rounded-full bg-[#262421] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-[#4cc38a] transition-all duration-300"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
-                  <span className="text-[#efe9de]">{helperDistanceLeftKm.toFixed(2)} km left</span>
-                  <span className="text-[#4cc38a] font-medium">
-                    Arrives in ~{etaMinutes} min ({arrivalTimeLabel})
-                  </span>
-                </div>
+              <div className="pt-3 border-t border-[#efe9de]/10 flex items-center justify-between gap-3 text-xs">
+                <span className="text-[#aaa398]">Delivery destination</span>
+                <span className="font-medium text-[#4cc38a] truncate flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" weight="regular" aria-hidden="true" />
+                  <span>{hubDisplayName}</span>
+                </span>
               </div>
-
-              <p className="text-xs text-[#aaa398]">
-                Volunteer has shared their live GPS location.
-              </p>
             </div>
 
             {/* Food Handover Card */}
