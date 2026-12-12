@@ -182,6 +182,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   const remainingSupply = Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut);
   const unreservedSupply = getUnreservedHubPortions(donation);
+  const reservedPortions = getReservedHubPortions(donation);
+  const hasReservationShortage = reservedPortions > remainingSupply;
 
   const handleDirectHandOut = (passCode?: string, count = 1) => {
     const res = onHandOutByCode(passCode, count);

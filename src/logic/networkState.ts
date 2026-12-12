@@ -1,4 +1,4 @@
-import { compareHandoverHistory } from './handoverHistory';
+import { compareHandoverHistory } from './handoverHistory.ts';
 import type {
   DietaryTag,
   DonorDraft,
@@ -7,13 +7,14 @@ import type {
   SurplusForecast,
   VolunteerCandidate,
 } from '../types';
-import { getDateKey, getTierProgress } from './gamification';
+import { getDateKey, getTierProgress } from './gamification.ts';
 import type { UserAccount } from './auth';
 
 export interface SharedNetworkState {
   version: number;
   updatedAtMs: number;
   donations: RelayDonation[];
+  deletedDonationIds: string[];
   volunteers: VolunteerCandidate[];
   forecasts: SurplusForecast[];
   leaderboard: LeaderboardEntry[];
@@ -64,6 +65,7 @@ function getDonationProgressScore(d: RelayDonation): number {
     arrived_at_hub: 7,
     hub_rejected: 8,
     ready_for_neighbour: 8,
+    cancelled_expired: 9,
     collected: 10,
   };
   const outWeight =
@@ -87,9 +89,9 @@ function getDonationProgressScore(d: RelayDonation): number {
 
 export function mergeSharedNetworkStates(
   base: SharedNetworkState,
-  incoming: SharedNetworkState,
-  deletedIds: Set<string> = new Set()
+  incoming: SharedNetworkState
 ): SharedNetworkState {
+  const deletedIds = new Set([...base.deletedDonationIds, ...incoming.deletedDonationIds]);
   const donationMap = new Map<string, RelayDonation>();
   for (const d of base.donations) {
     if (!deletedIds.has(d.id)) donationMap.set(d.id, d);
@@ -150,6 +152,7 @@ export function mergeSharedNetworkStates(
     version: Math.max(base.version, incoming.version),
     updatedAtMs: Math.max(base.updatedAtMs, incoming.updatedAtMs),
     donations: mergedDonations,
+    deletedDonationIds: [...deletedIds].sort(),
     volunteers: Array.from(volMap.values()),
     forecasts: Array.from(fcMap.values()),
     leaderboard: mergedLeaderboard,
@@ -163,10 +166,15 @@ export function loadSharedNetworkState(
     const raw = localStorage.getItem(SHARED_NETWORK_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SharedNetworkState>;
+      const deletedDonationIds = Array.isArray(parsed.deletedDonationIds) ? parsed.deletedDonationIds : [];
+      const deletedIds = new Set(deletedDonationIds);
       return {
         version: typeof parsed.version === 'number' ? parsed.version : 1,
         updatedAtMs: typeof parsed.updatedAtMs === 'number' ? parsed.updatedAtMs : Date.now(),
-        donations: Array.isArray(parsed.donations) ? parsed.donations : [],
+        donations: Array.isArray(parsed.donations)
+          ? parsed.donations.filter((donation) => !deletedIds.has(donation.id))
+          : [],
+        deletedDonationIds,
         volunteers: Array.isArray(parsed.volunteers)
           ? stripDemoVolunteers(parsed.volunteers)
           : stripDemoVolunteers(fallbackVolunteers),
@@ -183,6 +191,7 @@ export function loadSharedNetworkState(
     version: 0,
     updatedAtMs: 0,
     donations: [],
+    deletedDonationIds: [],
     volunteers: stripDemoVolunteers(fallbackVolunteers),
     forecasts: [],
     leaderboard: ensureStarterLeaderboard([]),
@@ -257,6 +266,7 @@ export async function fetchServerRelayState(): Promise<SharedNetworkState | null
       version: typeof data.version === 'number' ? data.version : 0,
       updatedAtMs: typeof data.updatedAtMs === 'number' ? data.updatedAtMs : 0,
       donations: data.donations,
+      deletedDonationIds: Array.isArray(data.deletedDonationIds) ? data.deletedDonationIds : [],
       volunteers: Array.isArray(data.volunteers) ? data.volunteers : [],
       forecasts: Array.isArray(data.forecasts) ? data.forecasts : [],
       leaderboard: Array.isArray(data.leaderboard) ? data.leaderboard : [],
@@ -267,8 +277,7 @@ export async function fetchServerRelayState(): Promise<SharedNetworkState | null
 }
 
 export async function pushServerRelayState(
-  state: SharedNetworkState,
-  deletedDonationIds: string[] = []
+  state: SharedNetworkState
 ): Promise<SharedNetworkState | null> {
   try {
     const res = await fetch('/api/relay-state', {
@@ -279,7 +288,7 @@ export async function pushServerRelayState(
         volunteers: stripDemoVolunteers(state.volunteers),
         forecasts: state.forecasts,
         leaderboard: state.leaderboard,
-        deletedDonationIds,
+        deletedDonationIds: state.deletedDonationIds,
       }),
     });
     if (!res.ok) return null;
@@ -289,6 +298,7 @@ export async function pushServerRelayState(
       version: typeof data.version === 'number' ? data.version : state.version,
       updatedAtMs: typeof data.updatedAtMs === 'number' ? data.updatedAtMs : Date.now(),
       donations: data.donations,
+      deletedDonationIds: Array.isArray(data.deletedDonationIds) ? data.deletedDonationIds : [],
       volunteers: stripDemoVolunteers(Array.isArray(data.volunteers) ? data.volunteers : []),
       forecasts: Array.isArray(data.forecasts) ? data.forecasts : [],
       leaderboard: Array.isArray(data.leaderboard) ? data.leaderboard : [],

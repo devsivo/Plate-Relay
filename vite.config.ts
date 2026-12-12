@@ -9,10 +9,12 @@ import { compareHandoverHistory } from './src/logic/handoverHistory.ts';
 import { forwardVisionRequest } from './api/_visionHandler.js';
 
 const RELAY_STATE_FILE = path.resolve(process.cwd(), '.relay-state.json');
+let relayStateFileWrite = Promise.resolve();
 let memoryRelayState: {
   version: number;
   updatedAtMs: number;
   donations: unknown[];
+  deletedDonationIds: string[];
   volunteers: unknown[];
   forecasts: unknown[];
   leaderboard: unknown[];
@@ -51,10 +53,13 @@ function readServerRelayState() {
     if (fs.existsSync(RELAY_STATE_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(RELAY_STATE_FILE, 'utf8'));
       if (parsed && Array.isArray(parsed.donations)) {
+        const deletedDonationIds: string[] = Array.isArray(parsed.deletedDonationIds) ? parsed.deletedDonationIds : [];
+        const deletedIds = new Set(deletedDonationIds);
         memoryRelayState = {
           version: parsed.version || 0,
           updatedAtMs: parsed.updatedAtMs || 0,
-          donations: parsed.donations,
+          donations: parsed.donations.filter((donation: { id: string }) => !deletedIds.has(donation.id)),
+          deletedDonationIds,
           volunteers: Array.isArray(parsed.volunteers) ? parsed.volunteers : [],
           forecasts: Array.isArray(parsed.forecasts) ? parsed.forecasts : [],
           leaderboard: seedStarterLeaderboard(
@@ -71,6 +76,7 @@ function readServerRelayState() {
     version: 0,
     updatedAtMs: 0,
     donations: [],
+    deletedDonationIds: [],
     volunteers: [],
     forecasts: [],
     leaderboard: seedStarterLeaderboard([]),
@@ -99,6 +105,7 @@ function donationScore(d: Record<string, unknown>): number {
     arrived_at_hub: 7,
     hub_rejected: 8,
     ready_for_neighbour: 8,
+    cancelled_expired: 9,
     collected: 10,
   };
   const stage = stageWeights[String(d.stage || '')] || 0;
@@ -155,9 +162,12 @@ function attachRelayStateMiddleware(middlewares: Connect.Server) {
         const raw = Buffer.concat(chunks).toString('utf8');
         const body = raw ? JSON.parse(raw) : {};
         const current = readServerRelayState()!;
-        const deletedIds = new Set<string>(
-          Array.isArray(body.deletedDonationIds) ? body.deletedDonationIds.map(String) : []
-        );
+        const deletedIds = new Set(current.deletedDonationIds);
+        if (Array.isArray(body.deletedDonationIds)) {
+          for (const id of body.deletedDonationIds) {
+            if (typeof id === 'string') deletedIds.add(id);
+          }
+        }
 
         const baseDonations = (Array.isArray(current.donations) ? current.donations : []).filter(
           (d: Record<string, unknown>) => !deletedIds.has(String(d.id || ''))
@@ -224,12 +234,19 @@ function attachRelayStateMiddleware(middlewares: Connect.Server) {
           version: (current.version || 0) + 1,
           updatedAtMs: Date.now(),
           donations: mergedDonations,
+          deletedDonationIds: [...deletedIds].sort(),
           volunteers: mergedVolunteers,
           forecasts: mergedForecasts,
           leaderboard: mergedLeaderboard,
         };
         memoryRelayState = nextState;
-        fs.writeFile(RELAY_STATE_FILE, JSON.stringify(nextState), () => {});
+        const saved = relayStateFileWrite.then(async () => {
+          const temporaryFile = `${RELAY_STATE_FILE}.tmp`;
+          await fs.promises.writeFile(temporaryFile, JSON.stringify(nextState));
+          await fs.promises.rename(temporaryFile, RELAY_STATE_FILE);
+        });
+        relayStateFileWrite = saved.catch(() => {});
+        await saved;
         res.statusCode = 200;
         res.end(JSON.stringify(nextState));
       } catch (err) {

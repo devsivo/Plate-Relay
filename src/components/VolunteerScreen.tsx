@@ -26,6 +26,7 @@ import {
 } from '../logic/location';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
+import { getDispatchableHomeDeliveryPass, getHomeDeliveryPass } from '../logic/platePass';
 
 interface VolunteerScreenProps {
   t: TranslationPack;
@@ -207,10 +208,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.stage === 'collected';
 
   const outsiderStatus = donation.outsiderDeliveryStatus;
+  const deliveryPass = outsiderStatus === 'delivered'
+    ? getHomeDeliveryPass(donation)
+    : getDispatchableHomeDeliveryPass(donation, Date.now());
   const acceptedOutsiderByOther = Boolean(
     currentUserId &&
       outsiderStatus === 'picked_up' &&
-      donation.outsiderDeliveryVolunteerUserId &&
       donation.outsiderDeliveryVolunteerUserId !== currentUserId
   );
   const pickupPointCoords = getPickupCoordinates(donation.donorName, donation.hubName);
@@ -232,8 +235,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const isGoingToHub = activePhase === 'to_dropoff';
   const activeOriginCoords = isGoingToHub
     ? pickupPointCoords
-    : donation.volunteerTracking?.lat && donation.volunteerTracking?.lng
-    ? { lat: donation.volunteerTracking.lat, lng: donation.volunteerTracking.lng }
+    : donation.liveTracking
+    ? { lat: donation.liveTracking.lat, lng: donation.liveTracking.lng }
     : hubPointCoords;
   const activeDestCoords = isGoingToHub ? hubPointCoords : pickupPointCoords;
   const activeDriveMapEmbedUrl = buildGoogleMapsEmbedUrl({
@@ -413,7 +416,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isPlaceAccessible && outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
+      {isPlaceAccessible && deliveryPass && outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
         <div className="pr-card-reveal w-full rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
           <div className="bg-[#1c1a18] text-[#efe9de] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -427,8 +430,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               </span>
             </div>
             <span className="text-xs font-mono text-[#aaa398]">
-              {donation.requestedPortions || donation.outsiderPortionsAvailable || donation.portionsPosted}{' '}
-              meals
+              {deliveryPass.portions} meals
             </span>
           </div>
 
@@ -738,14 +740,14 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <div>
                       <span className="text-[#5e554a] block">Estimated route</span>
                       <strong className="text-sm text-[#1f1b16]">
-                        {donation.volunteerTracking?.etaMinutes ?? donation.legEtaMinutes} min ·{' '}
-                        {donation.volunteerTracking?.distanceRemainingKm ?? donation.legDistanceKm} km
+                        {donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes} min ·{' '}
+                        {donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm} km
                       </strong>
                     </div>
                     <div>
                       <span className="text-[#5e554a] block">GPS status</span>
                       <strong className="text-sm text-[#15693b]">
-                        {donation.volunteerTracking?.source === 'gps' ? 'Live phone GPS on' : 'Route tracker active'}
+                        {donation.liveTracking?.usingRealGps ? 'Live phone GPS on' : 'Route tracker active'}
                       </strong>
                     </div>
                   </div>
@@ -768,7 +770,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     >
                       <Crosshair className="w-4 h-4" weight="bold" />
                       <span>
-                        {donation.volunteerTracking?.source === 'gps'
+                        {donation.liveTracking?.usingRealGps
                           ? 'Live Phone GPS On'
                           : 'Use Live Phone GPS'}
                       </span>
