@@ -96,11 +96,16 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [aiStatusMsg, setAiStatusMsg] = useState<string>('Checking your photo with AI…');
   const [aiError, setAiError] = useState<string | null>(null);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
+  const [expiredNoticeDismissed, setExpiredNoticeDismissed] = useState(false);
   const [portionsInput, setPortionsInput] = useState<string>(String(draft.portions ?? 1));
 
   useEffect(() => {
     setPortionsInput(String(draft.portions ?? 1));
   }, [draft.portions]);
+
+  useEffect(() => {
+    setExpiredNoticeDismissed(false);
+  }, [activeDonation?.id]);
 
   const safeDietaryTags: DietaryTag[] = Array.isArray(draft.dietaryTags)
     ? draft.dietaryTags
@@ -255,6 +260,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       return;
     }
     setValidationMsg(null);
+    // Dismiss the previous batch's expiry notice as soon as the next share starts.
+    setExpiredNoticeDismissed(true);
     onSubmitPost();
   };
 
@@ -320,7 +327,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
       </div>
 
-      {isExpired && activeDonation && (
+      {isExpired && activeDonation && !expiredNoticeDismissed && (
         <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-5 space-y-2">
           <p className="text-lg font-semibold text-red-800">Food Expired</p>
           <p className="text-sm text-red-800">
