@@ -230,9 +230,15 @@ export interface RelayDonation {
   safeUntilMs: number;
   donorName: string;
   donorArea: string;
+  /** Fixed donor pickup coordinates captured when this donation is created. */
+  donorLat?: number;
+  donorLng?: number;
   donorSource: DonorSource;
   hubName: string;
   hubArea: string;
+  /** Fixed hub coordinates captured with this donation. */
+  hubLat?: number;
+  hubLng?: number;
   hubDistanceMeters: number;
   title: string;
   foodCategory: FoodCategory;
