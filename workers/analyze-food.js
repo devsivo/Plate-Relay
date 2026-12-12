@@ -23,6 +23,7 @@ export default {
       const body = await request.json();
       const outcome = await forwardVisionRequest({
         photoDataUrl: body?.photoDataUrl,
+        language: body?.language,
         env,
       });
       return new Response(JSON.stringify(outcome.body), {
