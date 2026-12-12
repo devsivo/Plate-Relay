@@ -96,7 +96,12 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     );
   }
 
-  if (donation.stage === 'cancelled_expired') {
+  const receiverAcceptedExpiredFood = Boolean(
+    (currentUserId && donation.acceptedReceiverUserId === currentUserId) ||
+      (currentUserId && donation.receiverClaims?.some((claim) => claim.userId === currentUserId))
+  );
+
+  if (donation.stage === 'cancelled_expired' && receiverAcceptedExpiredFood) {
     return (
       <div ref={screenRef} className="pr-role-screen pr-role-screen--receiver mx-auto space-y-6">
         <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">{copy.neighbourExtra.title}</h1>
