@@ -280,6 +280,17 @@ function loadWorkingStateForUser(user: UserAccount, areaLabel = 'Colombo 03'): W
   };
 }
 
+function loadSavedDonorDraft(userId: string, fallback: DonorDraft): DonorDraft {
+  try {
+    const raw = localStorage.getItem(`plate_relay_donor_draft_v1_${userId}`);
+    if (!raw) return fallback;
+    const saved = JSON.parse(raw) as Partial<DonorDraft>;
+    return { ...fallback, ...saved };
+  } catch {
+    return fallback;
+  }
+}
+
 function loadSavedLocation(): ResolvedLocation | null {
   try {
     const raw = localStorage.getItem('plate_relay_location');
@@ -451,14 +462,16 @@ export function App() {
   const [workingState, setWorkingState] = useState<WorkingState>(() =>
     loadWorkingStateForUser(currentUser)
   );
-  const [draft, setDraft] = useState<DonorDraft>(() => ({
-    ...EMPTY_DRAFT,
-    donorName:
-      currentUser.kitchenName ||
-      currentUser.displayName ||
-      workingState.lastPostedDraft?.donorName ||
-      '',
-  }));
+  const [draft, setDraft] = useState<DonorDraft>(() =>
+    loadSavedDonorDraft(currentUser.id, {
+      ...EMPTY_DRAFT,
+      donorName:
+        currentUser.kitchenName ||
+        currentUser.displayName ||
+        workingState.lastPostedDraft?.donorName ||
+        '',
+    })
+  );
   const [hasPostedCurrent, setHasPostedCurrent] = useState<boolean>(false);
 
   const t = TRANSLATIONS[language];
@@ -623,6 +636,15 @@ export function App() {
   const lastRemoteSigRef = useRef<string>('');
   const networkHydratedRef = useRef<boolean>(false);
 
+  // Keep an in-progress donor form available after refreshes or temporary outages.
+  useEffect(() => {
+    try {
+      localStorage.setItem(`plate_relay_donor_draft_v1_${currentUser.id}`, JSON.stringify(draft));
+    } catch {
+      // The form remains usable in memory if browser storage is full or disabled.
+    }
+  }, [draft, currentUser.id]);
+
   // Persist individual private profile + sync shared multi-user relay network
   useEffect(() => {
     saveUserProfileState(currentUser.id, {
@@ -739,7 +761,15 @@ export function App() {
     };
 
     const syncWithServer = async () => {
-      if (!navigator.onLine) return;
+      if (!navigator.onLine) {
+        // If the app starts offline, allow the normal persistence effect to
+        // save local changes instead of waiting forever for server hydration.
+        if (!networkHydratedRef.current) {
+          networkHydratedRef.current = true;
+          setWorkingState((prev) => ({ ...prev }));
+        }
+        return;
+      }
       const snapshot = await fetchServerRelayState();
       networkHydratedRef.current = true;
       if (!snapshot) return;
