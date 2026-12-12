@@ -393,7 +393,7 @@ export const LanguageProvider: React.FC<{
     'GPS location detected': { si: 'GPS ස්ථානය හඳුනා ගන්නා ලදී', ta: 'GPS இடம் கண்டறியப்பட்டது' },
     'Your detected place': { si: 'ඔබගේ හඳුනාගත් ස්ථානය', ta: 'கண்டறியப்பட்ட உங்கள் இடம்' },
     'Not provided by device': { si: 'උපාංගයෙන් ලබා දී නැත', ta: 'சாதனத்தால் வழங்கப்படவில்லை' },
-    'GPS accuracy varies by device and signal. The accuracy value is the browser-reported radius, not a guarantee of exact street-level positioning.'
+    'GPS accuracy varies by device and signal. The accuracy value is the browser-reported radius, not a guarantee of exact street-level positioning.': { si: 'GPS නිරවද්‍යතාව උපාංගය සහ සංඥාව අනුව වෙනස් වේ. මෙම අගය බ්‍රවුසරය වාර්තා කරන අරය වන අතර නිශ්චිත වීදි ස්ථානයක් සහතික නොකරයි.', ta: 'GPS துல்லியம் சாதனம் மற்றும் சமிக்ஞையைப் பொறுத்து மாறும். இது உலாவி தெரிவிக்கும் சுற்றளவு மட்டுமே; துல்லியமான தெரு இடத்திற்கான உத்தரவாதமல்ல.' },
     'Please enter your name.': { si: 'කරුණාකර ඔබගේ නම ඇතුළත් කරන්න.', ta: 'உங்கள் பெயரை உள்ளிடவும்.' },
     'Please enter a valid email or phone number.': { si: 'වලංගු විද්‍යුත් තැපෑලක් හෝ දුරකථන අංකයක් ඇතුළත් කරන්න.', ta: 'சரியான மின்னஞ்சல் அல்லது தொலைபேசி எண்ணை உள்ளிடவும்.' },
     'Password must be at least 4 characters.': { si: 'මුරපදය අවම වශයෙන් අක්ෂර 4ක් විය යුතුය.', ta: 'கடவுச்சொல் குறைந்தது 4 எழுத்துகளைக் கொண்டிருக்க வேண்டும்.' },
