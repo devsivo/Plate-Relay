@@ -5435,3 +5435,105 @@ body:has(.pr-app-root) {
     grid-auto-rows: minmax(0, 1fr) !important;
   }
 }
+
+
+/* Explicit Streaks dashboard layout. Uses stable classes rather than translated
+   aria-label selectors so the same layout applies in English, Sinhala and Tamil. */
+@media (min-width: 768px) {
+  .pr-app-root--workspace > #main-content:has(.pr-community-screen--streaks) {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  .pr-community-screen--streaks {
+    display: grid !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    gap: 12px 16px !important;
+    align-content: stretch !important;
+  }
+  .pr-community-screen--streaks > .pr-community-header {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    margin: 0 !important;
+  }
+  .pr-community-screen--streaks > .pr-community-summary {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 18px !important;
+    gap: 16px !important;
+    overflow: hidden !important;
+  }
+  .pr-community-screen--streaks > .pr-community-summary .pr-streak-game {
+    padding: 14px !important;
+    gap: 12px !important;
+  }
+  .pr-community-screen--streaks > .pr-community-tabs {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    align-self: start !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+  }
+  .pr-community-screen--streaks > .pr-community-streak-content {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    align-self: stretch !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 54px 0 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .pr-community-screen--streaks .pr-community-streak-content > section {
+    display: grid !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+    align-content: stretch !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+  }
+  .pr-community-screen--streaks .pr-community-streak-content > section > div {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 12px !important;
+    gap: 10px !important;
+    overflow: hidden !important;
+  }
+}
+@media (min-width: 768px) and (max-height: 820px) {
+  .pr-community-screen--streaks { gap: 8px 12px !important; }
+  .pr-community-screen--streaks > .pr-community-summary { padding: 12px !important; gap: 10px !important; }
+  .pr-community-screen--streaks > .pr-community-summary .pr-streak-game { padding: 9px !important; gap: 7px !important; }
+  .pr-community-screen--streaks .pr-streak-stop-icon { width: 25px !important; height: 25px !important; }
+  .pr-community-screen--streaks .pr-community-streak-content > section { gap: 8px !important; }
+  .pr-community-screen--streaks .pr-community-streak-content > section > div { padding: 8px !important; gap: 6px !important; }
+}
+@media (max-width: 767px) {
+  .pr-community-screen--streaks {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
