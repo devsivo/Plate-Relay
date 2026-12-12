@@ -451,7 +451,6 @@ export const LanguageProvider: React.FC<{
     'Location detection is not supported on this browser.': { si: 'මෙම බ්‍රවුසරය ස්ථාන හඳුනාගැනීමට සහාය නොදක්වයි.', ta: 'இந்த உலாவி இருப்பிடத்தைக் கண்டறிவதை ஆதரிக்கவில்லை.' },
     'GPS requires a secure HTTPS connection (or localhost).': { si: 'GPS භාවිතයට ආරක්ෂිත HTTPS සම්බන්ධතාවයක් (හෝ localhost) අවශ්‍යය.', ta: 'GPS-க்கு பாதுகாப்பான HTTPS இணைப்பு (அல்லது localhost) தேவை.' },
     'The device returned invalid GPS coordinates.': { si: 'උපාංගයෙන් ලැබුණු GPS ඛණ්ඩාංක වලංගු නොවේ.', ta: 'சாதனம் தவறான GPS ஆயத்தொலைவுகளை வழங்கியது.' },
-    'Visual check flagged (': { si: 'දෘශ්‍ය පරීක්ෂාවේදී கவனம் தேவை (', ta: 'காட்சி பரிசோதனையில் கவனம் தேவை (' },
     'Gemini request failed (': { si: 'Gemini ඉල්ලීම අසාර්ථකයි (', ta: 'Gemini கோரிக்கை தோல்வியடைந்தது (' },
     'Visual check flagged (': { si: 'දෘශ්‍ය පරීක්ෂාවේදී கவனம் தேவை (', ta: 'காட்சி பரிசோதனையில் கவனம் தேவை (' },
     'Listing checked': { si: 'ලැයිස්තුව පරීක්ෂා කරන ලදී', ta: 'பட்டியல் சரிபார்க்கப்பட்டது' },
