@@ -393,7 +393,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                capture="environment"
                 aria-label="Upload or take a food photo"
                 onChange={(e) => void handlePhotoUpload(e)}
                 className="hidden"
