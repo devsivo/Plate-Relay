@@ -504,16 +504,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                         disabled={analyzingAi}
                         onClick={() => draft.photoDataUrl && void runPhotoAiAnalysis(draft.photoDataUrl)}
                         className="h-9 px-3 rounded-lg border border-[#15693b]/25 bg-[#15693b]/10 text-xs font-medium text-[#15693b] hover:bg-[#15693b]/15 disabled:opacity-50"
-                      >
-                        Check again
-                      </button>
+                      >{translate('Check again')}</button>
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         className="h-9 px-3 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
-                      >
-                        Change photo
-                      </button>
+                      >{translate('Change photo')}</button>
                       <button
                         type="button"
                         onClick={() => {
@@ -771,9 +767,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   </div>
 
                   <div>
-                    <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">
-                      Dietary labels
-                    </span>
+                    <span id="donor-dietary-label" className="block text-xs font-medium text-[#5e554a] mb-2">{translate('Dietary labels')}</span>
                     <div
                       role="group"
                       aria-labelledby="donor-dietary-label"
@@ -822,9 +816,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                             <label
                               htmlFor="donor-category-select"
                               className="block text-xs font-medium text-[#5e554a] mb-1.5"
-                            >
-                              Category
-                            </label>
+                            >{translate('Category')}</label>
                             <select
                               id="donor-category-select"
                               value={draft.foodCategory}
@@ -835,7 +827,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                             >
                               {ALL_CATEGORIES.map((cat) => (
                                 <option key={cat.id} value={cat.id}>
-                                  {cat.label}
+                                  {translate(cat.label)}
                                 </option>
                               ))}
                             </select>
@@ -845,9 +837,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                             <label
                               htmlFor="donor-source-select"
                               className="block text-xs font-medium text-[#5e554a] mb-1.5"
-                            >
-                              Kitchen source
-                            </label>
+                            >{translate('Kitchen source')}</label>
                             <select
                               id="donor-source-select"
                               value={draft.donorSource}
@@ -858,7 +848,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                             >
                               {ALL_SOURCES.map((src) => (
                                 <option key={src.id} value={src.id}>
-                                  {src.label}
+                                  {translate(src.label)}
                                 </option>
                               ))}
                             </select>
@@ -870,9 +860,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                             <label
                               htmlFor="donor-minutes-cooked"
                               className="block text-xs font-medium text-[#5e554a] mb-1.5"
-                            >
-                              Minutes since cooked
-                            </label>
+                            >{translate('Minutes since cooked')}</label>
                             <input
                               id="donor-minutes-cooked"
                               type="number"
