@@ -1396,7 +1396,6 @@ export function App() {
       minutesSinceCooked: draft.minutesSinceCooked,
       keptTempControlled: draft.keptTempControlled,
       aiFlags: flags,
-      aiSafeMinutesCap: draft.aiAnalysis?.aiSafeMinutes,
     });
 
     const resetVolunteers = rankVolunteerCandidates(
