@@ -105,6 +105,20 @@ const DEFAULT_LOCATION: ResolvedLocation = {
   source: 'manual',
 };
 
+function getDonationPickupCoordinates(donation: Pick<RelayDonation, 'donorName' | 'hubName' | 'donorLat' | 'donorLng'>) {
+  if (typeof donation.donorLat === 'number' && typeof donation.donorLng === 'number') {
+    return { lat: donation.donorLat, lng: donation.donorLng };
+  }
+  return getPickupCoordinates(donation.donorName, donation.hubName);
+}
+
+function getDonationHubCoordinates(donation: Pick<RelayDonation, 'hubName' | 'hubLat' | 'hubLng'>) {
+  if (typeof donation.hubLat === 'number' && typeof donation.hubLng === 'number') {
+    return { lat: donation.hubLat, lng: donation.hubLng };
+  }
+  return getHubCoordinates(donation.hubName);
+}
+
 const EMPTY_DRAFT: DonorDraft = {
   donorName: '',
   title: '',
@@ -916,8 +930,8 @@ export function App() {
       return;
     }
 
-    const hubCoords = getHubCoordinates(activeDonation.hubName);
-    const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
+    const hubCoords = getDonationHubCoordinates(activeDonation);
+    const pickupCoords = getDonationPickupCoordinates(activeDonation);
     const outsiderFallbackCoords = getPickupCoordinates(
       `outsider-${activeDonation.acceptedReceiverUserId || currentUser.id}`,
       activeDonation.hubName
@@ -1433,6 +1447,12 @@ export function App() {
     const receiverAlias = `Neighbour #N-${11 + workingState.donations.length}`;
     const receiverDistance = Math.max(250, Math.round(userLocation.distanceMeters * 0.75));
     const nowTimeLabel = formatClockTime(now);
+    // Snapshot both endpoints when this donation is created. Later profile/location
+    // changes must not move an already active donation on another role screen.
+    const donorCoords = typeof userLocation.lat === 'number' && typeof userLocation.lng === 'number'
+      ? { lat: userLocation.lat, lng: userLocation.lng }
+      : getPickupCoordinates(draft.donorName.trim(), userLocation.hubName);
+    const hubCoords = getHubCoordinates(userLocation.hubName);
 
     const newDonation: RelayDonation = {
       id: batchId,
@@ -1441,9 +1461,13 @@ export function App() {
       safeUntilMs,
       donorName: draft.donorName.trim(),
       donorArea: shortArea,
+      donorLat: donorCoords.lat,
+      donorLng: donorCoords.lng,
       donorSource: draft.donorSource,
       hubName: userLocation.hubName,
       hubArea: shortArea,
+      hubLat: hubCoords.lat,
+      hubLng: hubCoords.lng,
       hubDistanceMeters: userLocation.distanceMeters,
       title: draft.title.trim(),
       foodCategory: draft.foodCategory,
@@ -1787,8 +1811,8 @@ export function App() {
     );
     const hubCoords = getHubCoordinates(activeDonation.hubName);
     const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
-    const startLat = pickupCoords.lat - 0.006;
-    const startLng = pickupCoords.lng - 0.005;
+    const startLat = userLocation.lat ?? (pickupCoords.lat - 0.006);
+    const startLng = userLocation.lng ?? (pickupCoords.lng - 0.005);
 
     setWorkingState((prev) => ({
       ...prev,
