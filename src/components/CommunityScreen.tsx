@@ -97,7 +97,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   useScreenCardEffects(screenRef, [activeTab, badgeFilter]);
 
   return (
-    <div ref={screenRef} className="pr-community-screen max-w-5xl mx-auto space-y-5">
+    <div ref={screenRef} className={`pr-community-screen max-w-5xl mx-auto space-y-5 ${activeTab === 'streaks' ? 'pr-community-screen--streaks' : ''}`}>
       {activeDonation?.stage === 'cancelled_expired' && (
         <section role="status" className="rounded-2xl border border-red-300 bg-red-50 p-4 space-y-1">
           <p className="text-base font-semibold text-red-800">{translate('Food Expired')}</p>
@@ -108,7 +108,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       )}
 
       {/* Minimalist Page Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="pr-community-header flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold tracking-[-0.025em] leading-[1.12] text-[#1f1b16]">
             {t.community.heading}
@@ -203,7 +203,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       </section>
 
       {/* Focused View Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="pr-community-tabs flex flex-wrap items-center justify-between gap-3">
         <div
           className="inline-flex p-1 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] gap-1"
           role="tablist"
@@ -327,7 +327,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
       {/* TAB 2: Clean Streak Gifts & Level Trail */}
       {activeTab === 'streaks' && (
-        <div className="space-y-5">
+        <div className="pr-community-streak-content space-y-5">
           <section aria-label={translate('Streak gifts')} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {gamification.streakRewards.map((sr) => {
               const emblemId = STREAK_BADGE_MAP[sr.days] || 'streak-day-1';
