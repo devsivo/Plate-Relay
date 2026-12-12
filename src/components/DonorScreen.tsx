@@ -152,7 +152,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         minutesSinceCooked: draft.minutesSinceCooked ?? 0,
         keptTempControlled: Boolean(draft.keptTempControlled),
         containerSealedConfirmed: Boolean(draft.containerSealedConfirmed),
-        onStatus: (msg) => setAiStatusMsg(msg),
+        onStatus: (msg) => {
+          if (requestId === aiRequestIdRef.current) setAiStatusMsg(msg);
+        },
       });
 
       if (requestId !== aiRequestIdRef.current) return;
@@ -188,9 +190,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     const uploadRequestId = ++aiRequestIdRef.current;
-    setAnalyzingAi(false);
+    setAnalyzingAi(true);
+    setAiStatusMsg('Preparing your photo…');
     setPhotoError(null);
     setAiError(null);
+    onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined });
     try {
       const dataUrl = await compressImageToDataUrl(file);
       if (uploadRequestId !== aiRequestIdRef.current) return;
@@ -203,6 +207,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     } catch {
       if (uploadRequestId === aiRequestIdRef.current) {
         setPhotoError('Could not open that photo. Please pick a JPG or PNG.');
+        setAnalyzingAi(false);
       }
     } finally {
       e.target.value = '';
