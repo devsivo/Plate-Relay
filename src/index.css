@@ -4176,3 +4176,133 @@ body:has(.pr-app-root) {
     border-radius: 16px !important;
   }
 }
+
+/* Receiver workspace: fit the meal and action cards into the desktop viewport. */
+@media (min-width: 1024px) {
+  .pr-app-root--workspace:has(.pr-role-screen--receiver) {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .pr-app-root--workspace:has(.pr-role-screen--receiver) > #main-content {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    scrollbar-gutter: auto !important;
+    padding: 8px 14px 10px !important;
+  }
+
+  .pr-role-screen--receiver {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch !important;
+    align-items: stretch !important;
+    gap: 10px 14px !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .pr-role-screen--receiver > * {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+
+  .pr-role-screen--receiver > :first-child,
+  .pr-role-screen--receiver > label,
+  .pr-role-screen--receiver > .pr-card-reveal {
+    grid-column: 1 / -1 !important;
+  }
+
+  .pr-role-screen--receiver > figure {
+    grid-column: 1 !important;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+
+  .pr-role-screen--receiver > figure img {
+    width: 100% !important;
+    height: min(34vh, 300px) !important;
+    max-height: min(34vh, 300px) !important;
+    object-fit: cover !important;
+  }
+
+  .pr-role-screen--receiver:has(> figure) > section {
+    grid-column: 2 !important;
+    grid-row: 2;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: auto !important;
+    padding: clamp(12px, 1.2vw, 18px) !important;
+    gap: 10px !important;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+
+  .pr-role-screen--receiver:has(> figure) > section::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pr-role-screen--receiver:not(:has(> figure)) > section {
+    grid-column: 1 / -1 !important;
+    grid-row: 2;
+    align-self: stretch;
+    justify-self: stretch;
+    max-height: 100% !important;
+    overflow: auto !important;
+    scrollbar-width: none;
+  }
+
+  .pr-role-screen--receiver:not(:has(> figure)) > section::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pr-role-screen--receiver h1 {
+    font-size: clamp(1.35rem, 1.8vw, 1.8rem) !important;
+    line-height: 1.15 !important;
+  }
+
+  .pr-role-screen--receiver section h2 {
+    font-size: clamp(1rem, 1.25vw, 1.3rem) !important;
+    line-height: 1.2 !important;
+  }
+
+  .pr-role-screen--receiver section .text-2xl {
+    font-size: clamp(1.2rem, 1.6vw, 1.65rem) !important;
+  }
+
+  .pr-role-screen--receiver iframe[title^="Google Maps route"] {
+    height: clamp(150px, 21vh, 220px) !important;
+  }
+}
+
+/* Keep narrow screens usable while hiding only the scrollbar artwork. */
+.pr-role-screen--receiver,
+.pr-app-root--workspace:has(.pr-role-screen--receiver) > #main-content {
+  scrollbar-width: none;
+}
+
+.pr-role-screen--receiver::-webkit-scrollbar,
+.pr-app-root--workspace:has(.pr-role-screen--receiver) > #main-content::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .pr-role-screen--receiver {
+    padding-bottom: 8px;
+  }
+
+  .pr-role-screen--receiver > figure img {
+    max-height: 240px !important;
+  }
+}
