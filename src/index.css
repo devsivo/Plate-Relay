@@ -3987,3 +3987,69 @@ body:has(.pr-app-root) {
     gap: 10px;
   }
 }
+
+
+/* Desktop map views: keep the map and its related details in one viewport. */
+@media (min-width: 1100px) and (min-height: 650px) {
+  .pr-nearby-dispatch-map {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.85fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+
+  .pr-nearby-dispatch-map > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .pr-nearby-dispatch-map__viewport {
+    grid-column: 1;
+    grid-row: 2;
+    height: clamp(250px, 38vh, 360px) !important;
+    min-height: 0;
+  }
+
+  .pr-nearby-dispatch-map__list {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px !important;
+    padding: 8px !important;
+    overflow: hidden;
+  }
+
+  .pr-nearby-dispatch-map__list > a {
+    min-height: 0;
+    padding: 7px 8px !important;
+  }
+
+  .pr-nearby-dispatch-map > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .pr-nearby-dispatch-map:not(:has(.pr-nearby-dispatch-map__list)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pr-nearby-dispatch-map:not(:has(.pr-nearby-dispatch-map__list)) .pr-nearby-dispatch-map__viewport {
+    grid-column: 1;
+    height: clamp(260px, 42vh, 390px) !important;
+  }
+
+  .pr-role-screen--volunteer iframe[title^="Google Maps route"],
+  .pr-role-screen--receiver iframe[title^="Google Maps route"],
+  .pr-role-screen iframe[title^="Volunteer route"] {
+    height: clamp(190px, 27vh, 270px) !important;
+  }
+
+  .pr-role-screen--volunteer .relative:has(> iframe[title^="Google Maps route"]) {
+    height: clamp(190px, 27vh, 270px) !important;
+  }
+
+  .pr-role-screen .overflow-hidden:has(> .relative > iframe[title^="Volunteer route"]) > .relative {
+    height: clamp(180px, 25vh, 250px) !important;
+  }
+}
