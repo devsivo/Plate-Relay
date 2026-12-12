@@ -364,6 +364,8 @@ export function App() {
   });
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [languageTransitioning, setLanguageTransitioning] = useState(false);
+  const [screenTransitioning, setScreenTransitioning] = useState(false);
+  const previousRouteKey = useRef(`${selectedUserRole ?? 'home'}:${activeRole}`);
   const languageTransitionTimer = useRef<number | null>(null);
   const languageMenuRef = useRef<HTMLDivElement | null>(null);
   const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(
@@ -482,6 +484,16 @@ export function App() {
     if (canonicalCurrentPath !== nextPath) {
       window.history.pushState({ plateRelayRoute: true }, '', nextPath);
     }
+  }, [selectedUserRole, activeRole]);
+
+  // Animate every route change, including navbar clicks and browser Back/Forward.
+  useEffect(() => {
+    const routeKey = `${selectedUserRole ?? 'home'}:${activeRole}`;
+    if (previousRouteKey.current === routeKey) return;
+    previousRouteKey.current = routeKey;
+    setScreenTransitioning(true);
+    const timer = window.setTimeout(() => setScreenTransitioning(false), 280);
+    return () => window.clearTimeout(timer);
   }, [selectedUserRole, activeRole]);
 
   // Every screen transition starts at the top, including Back/Forward navigation.
@@ -2859,7 +2871,7 @@ export function App() {
     <Toaster position="top-center" />
     <div
       lang={language}
-      className={`pr-app-root ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
+      className={`pr-app-root ${screenTransitioning ? 'pr-screen-transition' : ''} ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
         lowDataMode ? 'low-data-mode' : ''
       } ${languageTransitioning ? 'pr-language-transition' : ''}`}
     >
