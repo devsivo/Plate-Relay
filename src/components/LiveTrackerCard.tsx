@@ -165,7 +165,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
 
   if (mapOnly && isVolunteerEnRoute && !isArrivedOrReady && tracking) {
     return (
-      <div className="h-full min-h-[420px] w-full max-w-full min-w-0 flex flex-col rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] overflow-hidden">
+      <div className="pr-donor-live-map h-full min-h-[420px] w-full max-w-full min-w-0 flex flex-col rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] overflow-hidden">
         <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[#efe9de]/10 shrink-0 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <Broadcast
@@ -189,7 +189,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           )}
         </div>
 
-        <div className="relative flex-1 min-h-[320px] w-full max-w-full min-w-0 overflow-hidden bg-[#e8ece8]">
+        <div className="pr-donor-live-map__viewport relative flex-1 min-h-[320px] w-full max-w-full min-w-0 overflow-hidden bg-[#e8ece8]">
           <iframe
             key={`${stableOriginLat},${stableOriginLng}-${stableDestLat},${stableDestLng}`}
             title={`Volunteer route to ${donation.hubName}`}
