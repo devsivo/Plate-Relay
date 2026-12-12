@@ -27,7 +27,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${anchor.lat},${anchor.lng}`;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] shadow-sm" aria-label={isHubMode ? 'Nearby hub map' : 'Nearby volunteer map'}>
+    <section className="pr-nearby-dispatch-map overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] shadow-sm" aria-label={isHubMode ? 'Nearby hub map' : 'Nearby volunteer map'}>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[#1f1b16]">
@@ -42,7 +42,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
         </span>
       </div>
 
-      <div className="relative h-[250px] overflow-hidden bg-[#e8ece8] sm:h-[310px]">
+      <div className="pr-nearby-dispatch-map__viewport relative h-[250px] overflow-hidden bg-[#e8ece8] sm:h-[310px]">
         <iframe
           title={isHubMode ? 'Map around the donation pickup' : 'Map around the accepted hub'}
           src={mapUrl}
@@ -60,7 +60,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
       </div>
 
       {isHubMode ? (
-        <div className="space-y-1 p-3">
+        <div className="pr-nearby-dispatch-map__list space-y-1 p-3">
           {nearbyHubs.map((hub) => {
             const distanceKm = (hub.distanceMeters / 1000).toFixed(1);
             const hubMapUrl = `https://www.google.com/maps/search/?api=1&query=${hub.lat},${hub.lng}`;
