@@ -4317,3 +4317,35 @@ body:has(.pr-app-root) {
     box-sizing: border-box;
   }
 }
+
+
+/* Let the donor photo/AI panel use the available height beside the details card. */
+@media (min-width: 1100px) {
+  .pr-role-screen--donor .pr-donor-step1 {
+    min-height: 100%;
+  }
+
+  .pr-role-screen--donor .pr-donor-photo-upload {
+    flex: 1 1 auto;
+    min-height: 280px;
+  }
+
+  .pr-role-screen--donor .pr-donor-ai-status {
+    flex: 1 1 auto;
+    min-height: 220px;
+    justify-content: center;
+    padding: 24px !important;
+  }
+
+  .pr-role-screen--donor .pr-donor-step1 > .rounded-xl.overflow-hidden {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pr-role-screen--donor .pr-donor-step1 > .rounded-xl.overflow-hidden > img {
+    flex: 1 1 auto;
+    min-height: 220px;
+    height: clamp(220px, 32vh, 360px);
+  }
+}
