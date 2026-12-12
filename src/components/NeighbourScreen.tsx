@@ -300,9 +300,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                       type="button"
                       onClick={() => setShowDeliveryForm(false)}
                       className="h-10 px-3 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-xs text-[#5e554a]"
-                    >
-                      Cancel
-                    </button>
+                    >{translate('Cancel')}</button>
                   </div>
                 </div>
               )}
@@ -459,9 +457,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         </div>
       ) : accessibleInfo?.accessible === false && !hasReservation ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#b45309]/25 bg-[#fffbeb] p-7 text-center space-y-3">
-          <p className="text-base font-medium text-[#78350f]">
-            This meal is too far away
-          </p>
+          <p className="text-base font-medium text-[#78350f]">{translate('This meal is too far away')}</p>
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
             <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> ({donation.hubArea})
             {accessibleInfo.distanceKm !== null ? ` is ${accessibleInfo.distanceKm} km from ` : ' is far from '}
@@ -506,18 +502,14 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         </div>
       ) : claimedByOther ? (
         <div className="max-w-2xl mx-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-2">
-          <p className="text-base font-medium text-[#1f1b16]">
-            All meals are reserved
-          </p>
+          <p className="text-base font-medium text-[#1f1b16]">{translate('All meals are reserved')}</p>
           <p className="text-sm text-[#5e554a]">
             Check another meal or come back when more food is shared.
           </p>
         </div>
       ) : !matchesDietaryPrefs && !hasReservation ? (
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
-          <p className="text-base font-medium text-[#1f1b16]">
-            This meal does not match your food preferences
-          </p>
+          <p className="text-base font-medium text-[#1f1b16]">{translate('This meal does not match your food preferences')}</p>
           <p className="text-sm text-[#5e554a]">
             Contains: {donation.dietaryTags.map((tag) => copy.donorExtra.dietary[tag]).join(', ')}.
           </p>
