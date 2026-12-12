@@ -24,7 +24,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   onGoToCommunity,
   onGoToShareFood,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
 
   const myIndex = leaderboard.findIndex((e) => e.userId === currentUserId);
