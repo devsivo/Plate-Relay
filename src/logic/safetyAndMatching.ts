@@ -16,7 +16,7 @@ import type {
  * perishable cooked food to be held at <=4°C or >=60°C, with a limited exception
  * for periods not exceeding 2 hours when not exposed/displayed for sale and for
  * necessary preparation/service. This does not establish the prototype's
- * generic 3-hour controlled window or the bakery/packaged/produce windows below.
+ * a generic time cap for temperature-controlled holding or the bakery/packaged/produce windows below.
  * The 2-hour cooked-food cap is retained as a conservative prototype cap only.
  * Obtain review from the relevant Sri Lankan food authority / Public Health
  * Inspector before using any of these rules operationally.
