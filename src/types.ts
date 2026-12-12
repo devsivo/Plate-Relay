@@ -29,7 +29,8 @@ export type DonationStage =
   | 'arrived_at_hub'
   | 'hub_rejected'
   | 'ready_for_neighbour'
-  | 'collected';
+  | 'collected'
+  | 'cancelled_expired';
 
 export type PhotoPresetId =
   | 'custom_upload'

@@ -793,6 +793,36 @@ export function App() {
     );
   }, [liveDonations, workingState.activeDonationId]);
 
+  // Automatically cancel any in-progress donation as soon as its safe time expires.
+  // Completed/previously rejected donations remain unchanged.
+  useEffect(() => {
+    const expiredIds = liveDonations
+      .filter((d) =>
+        d.clockState === 'RED' &&
+        !['blocked_unsafe', 'hub_rejected', 'arrived_at_hub', 'ready_for_neighbour', 'collected', 'cancelled_expired'].includes(d.stage)
+      )
+      .map((d) => d.id);
+    if (expiredIds.length === 0) return;
+
+    setWorkingState((prev) => ({
+      ...prev,
+      donations: prev.donations.map((d) =>
+        expiredIds.includes(d.id)
+          ? {
+              ...d,
+              stage: 'cancelled_expired',
+              volunteerAccepted: false,
+              liveTracking: d.liveTracking ? { ...d.liveTracking, active: false } : d.liveTracking,
+              outsiderDeliveryTracking: d.outsiderDeliveryTracking
+                ? { ...d.outsiderDeliveryTracking, active: false }
+                : d.outsiderDeliveryTracking,
+            }
+          : d
+      ),
+    }));
+    announceStatus('Food expired. The delivery has been automatically cancelled.');
+  }, [liveDonations, setWorkingState]);
+
   const shortArea =
     userLocation.areaLabel.split('·').pop()?.trim() || userLocation.areaLabel;
 
@@ -1887,7 +1917,10 @@ export function App() {
   };
 
   const handleVolunteerStartDropoffDrive = () => {
-    if (!activeDonation || !activeDonation.donorHandedOver) return;
+    if (!activeDonation) {
+      announceStatus('There is no active delivery to start.');
+      return;
+    }
     if (
       !activeDonation.pickupChecklist.containerSealed ||
       !activeDonation.pickupChecklist.looksSmellsNormal ||
@@ -1903,6 +1936,8 @@ export function App() {
     const pickupCoords = getPickupCoordinates(activeDonation.donorName, activeDonation.hubName);
     updateActiveDonation((d) => ({
       ...d,
+      // Pressing Start Drive confirms the volunteer has physically collected the food.
+      donorHandedOver: true,
       volunteerPickedUp: true,
       stage: 'picked_up',
       deliveryPhase: 'to_dropoff',
