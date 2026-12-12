@@ -337,10 +337,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               onChange={(e) => setVolVehicle(e.target.value as VolunteerCandidate['vehicle'])}
               className="w-full h-10 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
             >
-              <option value="Scooter">Scooter</option>
-              <option value="Bicycle">Bicycle</option>
-              <option value="Car">Car</option>
-              <option value="Walking">Walking</option>
+              <option value="Scooter">{translate('Scooter')}</option>
+              <option value="Bicycle">{translate('Bicycle')}</option>
+              <option value="Car">{translate('Car')}</option>
+              <option value="Walking">{translate('Walking')}</option>
             </select>
           </div>
           <div>
@@ -398,7 +398,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             {copy.volunteerExtra.outsideAreaTitle}
           </p>
           <p className="text-xs text-[#5e554a] leading-relaxed">
-            This surplus food was posted at <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> ({donation.donorArea})
+            {translate('This surplus food was posted at')} <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> ({donation.donorArea})
             {accessibleInfo?.distanceKm !== null && accessibleInfo?.distanceKm !== undefined
               ? `, ${accessibleInfo.distanceKm} km from ${userAreaLabel || 'your area'}`
               : ''}
@@ -437,7 +437,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           <div className="p-6 space-y-4">
             <p className="text-xs text-[#5e554a] leading-relaxed">
               Food Receiver cannot travel to collect their reserved meals. Pick up from{' '}
-              <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> and deliver to{' '}
+              <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> {translate('and deliver to')}{' '}
               <span className="font-medium text-[#1f1b16]">
                 {donation.outsiderDeliveryArea || 'Outsider drop-off point'}
               </span>
@@ -452,7 +452,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
                 >
                   <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
-                  <span>Accept Home Delivery</span>
+                  <span>{translate('Accept Home Delivery')}</span>
                 </button>
                 {onDeclineOutsiderDelivery && (
                   <button
@@ -461,7 +461,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
                   >
                     <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                    <span>Deny</span>
+                    <span>{translate('Deny')}</span>
                   </button>
                 )}
               </div>
@@ -734,7 +734,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
                   <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <span className="text-[#5e554a] block">Meals</span>
+                      <span className="text-[#5e554a] block">{translate('Meals')}</span>
                       <strong className="text-sm text-[#1f1b16]">{donation.portionsPosted} portions</strong>
                     </div>
                     <div>
@@ -805,7 +805,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                         : 'bg-[#1f1b16]/10 text-[#5e554a] cursor-not-allowed'
                     }`}
                   >
-                    <span>Start Drive to {donation.hubName}</span>
+                    <span>{translate('Start Drive to')} {donation.hubName}</span>
                     <ArrowRight className="w-4 h-4" weight="bold" aria-hidden="true" />
                   </button>
                 )}
@@ -921,7 +921,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           </p>
           <p className="text-sm leading-relaxed">
             Everyone was busy right now — no worries!{' '}
-            <span className="font-medium">{donation.hubName}</span> will pick it up directly.
+            <span className="font-medium">{donation.hubName}</span> {translate('will pick it up directly.')}
           </p>
           <button
             type="button"
@@ -1021,11 +1021,11 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     Portion allocation
                   </p>
                   <div className="mt-2.5 flex items-center justify-between gap-2 text-sm">
-                    <span className="text-[#5e554a]">For hub</span>
+                    <span className="text-[#5e554a]">{translate('For hub')}</span>
                     <strong className="text-[#1f1b16]">{donation.hubOwnPortions ?? 0} meals</strong>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-2 text-sm">
-                    <span className="text-[#5e554a]">For neighbours</span>
+                    <span className="text-[#5e554a]">{translate('For neighbours')}</span>
                     <strong className="text-[#1f1b16]">{donation.outsiderPortionsAvailable ?? 0} meals</strong>
                   </div>
                 </div>
