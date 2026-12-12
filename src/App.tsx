@@ -2770,14 +2770,6 @@ export function App() {
     >
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{statusAnnouncement}</div>
 
-      {/* Skip to main content for keyboard & screen reader users */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-[#15693b] focus:text-[#fdfbf7] focus:text-sm focus:font-medium"
-      >
-        {ui.header.skipToMain}
-      </a>
-
       {/* Shared Plate Relay navigation — one header across landing and workspaces */}
       <header className="pr-site-header sticky top-0 z-40 mx-auto mt-3 w-[calc(100%-24px)] max-w-[1380px] rounded-[26px] border border-white/85 bg-[#fffdf6]/90 shadow-[0_10px_32px_-20px_rgba(52,65,42,.34)] backdrop-blur-xl no-print">
         <div className="pr-site-header-inner mx-auto flex min-h-[76px] flex-wrap items-center justify-between gap-3 px-3 py-2.5 sm:px-5 lg:flex-nowrap lg:px-7">
