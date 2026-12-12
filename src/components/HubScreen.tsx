@@ -394,7 +394,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
                 <p className="text-xs sm:text-sm text-[#5e554a]">
                   {donation.portionsPosted} {copy.donorExtra.mealsWord} · {donation.donorName} ·
-                  Safe until {donation.safeUntilLabel}
+                  {translate('Safe until ')}{donation.safeUntilLabel}
                 </p>
 
                 {!isHubAccepted && (
@@ -410,9 +410,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 aria-live="polite"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#15693b]">
-                    Volunteer accepted · Delivery updates
-                  </p>
+                  <p className="text-xs font-semibold text-[#15693b]">{translate('Volunteer accepted · Delivery updates')}</p>
                   {donation.liveTracking?.lastUpdatedLabel && (
                     <span className="text-[11px] font-mono text-[#5e554a]">
                       Updated {donation.liveTracking.lastUpdatedLabel}
