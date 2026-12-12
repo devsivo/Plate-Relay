@@ -831,14 +831,28 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
     display: none;
   }
 
+  .pr-site-header-nav {
+    flex-wrap: nowrap !important;
+    overflow-x: visible !important;
+    min-width: 0 !important;
+  }
+
   .pr-site-header-nav > button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    justify-content: center;
+    gap: 5px !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    text-align: center;
+  }
+
+  .pr-site-header-nav > button svg {
     flex: 0 0 auto;
-    height: 38px !important;
-    gap: 6px !important;
-    padding-left: 11px !important;
-    padding-right: 11px !important;
-    font-size: 11px !important;
-    white-space: nowrap;
   }
 
   .pr-site-header-utilities {
