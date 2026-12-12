@@ -26,7 +26,6 @@ interface NeighbourScreenProps {
   t: TranslationPack;
   donation: RelayDonation | null;
   donations: RelayDonation[];
-  onSelectDonation: (id: string) => void;
   currentUserId?: string;
   accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
   userAreaLabel?: string;
@@ -46,7 +45,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   t,
   donation,
   donations,
-  onSelectDonation,
   currentUserId,
   accessibleInfo,
   userAreaLabel,
@@ -372,27 +370,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           )}
         </button>
       </div>
-
-      {donations.length > 1 && (
-        <label className="block space-y-1 text-sm font-medium">
-          <span>{copy.neighbourExtra.chooseMeal}</span>
-          <select
-            value={donation.id}
-            onChange={(event) => {
-              onSelectDonation(event.target.value);
-              setShowDeliveryForm(false);
-              setDeliveryAreaNote('');
-            }}
-            className="block min-h-11 w-full rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] px-3 text-sm"
-          >
-            {donations.map((meal) => (
-              <option key={meal.id} value={meal.id}>
-                {meal.title}{donations.some((other) => other.id !== meal.id && other.title === meal.title) ? ` · ${meal.hubName}` : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
 
       {showDietFilter && (
         <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
