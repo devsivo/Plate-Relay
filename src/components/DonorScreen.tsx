@@ -617,9 +617,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     </div>
                   )}
                   {draft.aiAnalysis.isFood && (
-                    <p className="text-[11px] font-semibold text-[#15693b] pt-0.5">
-                      Filled in food name, Veg/Non-Veg labels, meal count &amp; safe time below — just add your name!
-                    </p>
+                    <p className="text-[11px] font-semibold text-[#15693b] pt-0.5">{translate('Filled in food name, Veg/Non-Veg labels, meal count &amp; safe time below — just add your name!')}</p>
                   )}
                 </div>
               )}
