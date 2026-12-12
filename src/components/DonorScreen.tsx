@@ -289,7 +289,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const isExpired = Boolean(
     activeDonation &&
       (activeDonation.stage === 'cancelled_expired' ||
-        (Number.isFinite(activeDonation.safeUntilMs) && Date.now() >= activeDonation.safeUntilMs))
+        (!isDelivered && Number.isFinite(activeDonation.safeUntilMs) && Date.now() >= activeDonation.safeUntilMs))
   );
   const showTracker = Boolean(
     !isNewPostMode &&
@@ -357,9 +357,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           className={`rounded-2xl border px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isExpired ? 'border-red-300 bg-red-50 text-red-800' : 'border-[#15693b]/25 bg-[#15693b]/8 text-[#15693b]'}`}
         >
           <div className="flex items-start gap-3 min-w-0">
-            <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" weight="fill" aria-hidden="true" />
+            {isExpired ? <WarningOctagon className="w-5 h-5 shrink-0 mt-0.5" weight="fill" aria-hidden="true" /> : <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" weight="fill" aria-hidden="true" />}
             <div className="min-w-0">
-              <p className="text-sm font-semibold">{isExpired ? translate('Food Expired') : translate('Delivery successful')}</p>
+              <p className="text-sm font-semibold">{isExpired ? translate('Food Expired') : translate('Food delivered')}</p>
               <p className="text-xs mt-1">
                 {isExpired
                   ? `${activeDonation.title} expired at ${activeDonation.safeUntilLabel}. ${translate('The delivery has been automatically cancelled.')}`
