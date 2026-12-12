@@ -431,6 +431,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   <p className="font-mono text-2xl font-semibold text-[#15693b] mt-0.5">
                     {gamification.verifiedHours} {t.community.verifiedHours}
                   </p>
+                  <p className="text-[11px] text-[#78350f] mt-1">{t.common.volunteerRecordedNote}</p>
                 </div>
                 <button
                   type="button"
@@ -460,7 +461,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   <p className="text-[#1f1b16] leading-relaxed">
                     <span className="font-medium">{volunteerName}</span> —{' '}
                     <span className="font-medium">{gamification.verifiedHours} {t.community.verifiedHours}</span>{' '}
-                    ({areaLabel})
+                    ({areaLabel}) · {t.common.volunteerRecordedNote}
                   </p>
                 </div>
               )}
