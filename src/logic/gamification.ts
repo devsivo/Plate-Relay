@@ -154,9 +154,14 @@ export function computeRewardUpdate(params: {
     unlockedReward = 'New streak started!';
   }
 
-  const rawGain = params.carePointsFrozenReason ? 0 : params.basePoints + streakBonus;
-  const nextDailyCare = Math.min(100, dailyResetToday + rawGain);
-  const actualAdded = params.carePointsFrozenReason ? 0 : rawGain;
+  const rawGain = params.carePointsFrozenReason
+    ? 0
+    : Math.max(0, params.basePoints + streakBonus);
+  // Apply the daily cap to the actual reward, not just the displayed counter.
+  // Streak bonuses count toward the same 100-point daily allowance.
+  const remainingDailyAllowance = Math.max(0, 100 - dailyResetToday);
+  const actualAdded = Math.min(rawGain, remainingDailyAllowance);
+  const nextDailyCare = dailyResetToday + actualAdded;
   const nextTotal = params.currentTotalPoints + actualAdded;
 
   const prevTier = getTierProgress(params.currentTotalPoints).currentTierTitle;
