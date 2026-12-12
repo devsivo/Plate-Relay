@@ -39,10 +39,10 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[#1f1b16]">
-            {isHubMode ? 'Finding nearby hubs' : 'Finding nearby volunteers'}
+            {translate(isHubMode ? 'Finding nearby hubs' : 'Finding nearby volunteers')}
           </p>
           <p className="mt-0.5 truncate text-xs text-[#6b6257]">
-            {isHubMode ? 'Nearby mapped hubs for' : 'Volunteer search around'} {donationTitle}
+            {translate(isHubMode ? 'Nearby mapped hubs for' : 'Volunteer search around')} {donationTitle}
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-[#e7f2e4] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#15693b]">
@@ -52,20 +52,20 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
 
       <div className="pr-nearby-dispatch-map__viewport relative h-[250px] overflow-hidden bg-[#e8ece8] sm:h-[310px]">
         <iframe
-          title={isHubMode ? 'Map around the donation pickup' : 'Map around the accepted hub'}
+          title={translate(isHubMode ? 'Map around the donation pickup' : 'Map around the accepted hub')}
           src={mapUrl}
           className="absolute inset-0 h-full w-full border-0"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />
         <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 px-3 py-2 shadow-md backdrop-blur">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#777064]">Search area</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#777064]">{translate('Search area')}</p>
           <p className="max-w-[190px] truncate text-xs font-semibold text-[#1f1b16]">{placeLabel}</p>
         </div>
-        <a href={mapsUrl} target="_blank" rel="noreferrer" className="absolute bottom-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1f1b16] shadow-md" aria-label="Open this area in Google Maps">
+        <a href={mapsUrl} target="_blank" rel="noreferrer" className="absolute bottom-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1f1b16] shadow-md" aria-label={translate("Open this area in Google Maps")}>
           <NavigationArrow size={18} weight="fill" />
         </a>
-        <div className="pointer-events-none absolute inset-0" aria-label={isHubMode ? 'Mock nearby hub markers' : 'Mock nearby volunteer markers'}>
+        <div className="pointer-events-none absolute inset-0" aria-label={translate(isHubMode ? 'Mock nearby hub markers' : 'Mock nearby volunteer markers')}>
           {mockMarkers.map((marker) => (
             <div
               key={translate(marker.label)}
@@ -75,7 +75,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
               <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-white shadow-lg ${isHubMode ? 'bg-[#16834a]' : 'bg-[#315b9a]'}`}>
                 {isHubMode ? <MapPin size={16} weight="fill" className="text-white" /> : <Users size={16} weight="fill" className="text-white" />}
               </span>
-              <span className="rounded-md bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold text-[#1f1b16] shadow">{marker.label}</span>
+              <span className="rounded-md bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold text-[#1f1b16] shadow">{translate(marker.label)}</span>
             </div>
           ))}
         </div>
@@ -85,8 +85,8 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
 
       <p className="border-t border-[#1f1b16]/10 bg-[#f6f3ec] px-4 py-2.5 text-[10px] leading-relaxed text-[#746b60]">
         {isHubMode
-          ? 'Illustrative hub markers only. These sample positions are for layout preview and do not represent live hub locations.'
-          : 'Illustrative volunteer markers only. These sample positions are for layout preview and do not represent real volunteer locations.'}
+          ? translate('Illustrative hub markers only. These sample positions are for layout preview and do not represent live hub locations.')
+          : translate('Illustrative volunteer markers only. These sample positions are for layout preview and do not represent real volunteer locations.')}
       </p>
     </section>
   );
