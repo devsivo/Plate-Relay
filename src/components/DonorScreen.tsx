@@ -259,8 +259,16 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         activeDonation.stage === 'ready_for_neighbour' ||
         activeDonation.stage === 'collected')
   );
+  const isExpired = Boolean(
+    activeDonation &&
+      (activeDonation.stage === 'cancelled_expired' ||
+        (Number.isFinite(activeDonation.safeUntilMs) && Date.now() >= activeDonation.safeUntilMs))
+  );
   const showTracker = Boolean(
-    activeDonation && activeDonation.stage !== 'blocked_unsafe' && activeDonation.stage !== 'cancelled_expired' && !isDelivered
+    activeDonation &&
+      !isExpired &&
+      activeDonation.stage !== 'blocked_unsafe' &&
+      !isDelivered
   );
   useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
@@ -307,11 +315,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
       </div>
 
-      {activeDonation?.stage === 'cancelled_expired' && (
+      {isExpired && activeDonation && (
         <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-5 space-y-2">
           <p className="text-lg font-semibold text-red-800">Food Expired</p>
           <p className="text-sm text-red-800">
-            {activeDonation.title} expired at {activeDonation.safeUntilLabel}. The delivery was automatically cancelled.
+            {activeDonation.title} expired at {activeDonation.safeUntilLabel}. The delivery has been automatically cancelled.
           </p>
         </section>
       )}
