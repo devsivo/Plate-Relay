@@ -104,7 +104,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                 : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
             }`}
           >
-            <p className="font-medium">1. Hub Allocation</p>
+            <p className="font-medium">{translate('1. Hub Allocation')}</p>
             <p className="mt-0.5 leading-snug">
               {isHubAccepted
                 ? `Kept ${donation.hubOwnPortions ?? 0} · ${outsiderAvailable} for outsiders`
@@ -119,7 +119,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                 : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
             }`}
           >
-            <p className="font-medium">2. Outsiders (Receiver)</p>
+            <p className="font-medium">{translate('2. Outsiders (Receiver)')}</p>
             <p className="mt-0.5 leading-snug">{recLabel}</p>
           </div>
 
@@ -130,7 +130,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                 : 'border-[#1f1b16]/10 bg-[#f7f4ee] text-[#5e554a]'
             }`}
           >
-            <p className="font-medium">3. Nearby Volunteer</p>
+            <p className="font-medium">{translate('3. Nearby Volunteer')}</p>
             <p className="mt-0.5 leading-snug">
               {!isHubAccepted || (!receiverDone && outsiderAvailable > 0)
                 ? 'Waiting for Hub & Outsider check'
@@ -177,7 +177,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                   : donation.deliveryPhase === 'pickup_check'
                   ? copy.widgets.atPickupAi
                   : copy.widgets.liveToHub
-                : 'Volunteer accepted · awaiting pickup'}
+                : translate('Volunteer accepted · awaiting pickup')}
             </span>
           </div>
           {tracking?.lastUpdatedLabel && (
@@ -202,7 +202,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                 tracking.usingRealGps ? 'bg-[#4cc38a] animate-pulse' : 'bg-[#f0b35b]'
               }`}
             />
-            {tracking.usingRealGps ? 'Volunteer live location' : 'Estimated route · GPS not shared'}
+            {tracking.usingRealGps ? translate('Volunteer live location') : translate('Estimated route · GPS not shared')}
           </div>
           <a
             href={
@@ -264,7 +264,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
               : isArrivedOrReady
               ? copy.widgets.reachedHub
               : isVolunteerEnRoute
-              ? 'Volunteer accepted · awaiting pickup'
+              ? translate('Volunteer accepted · awaiting pickup')
               : copy.widgets.waitingVolunteer}
           </span>
         </div>
@@ -293,7 +293,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                   tracking.usingRealGps ? 'bg-[#4cc38a] animate-pulse' : 'bg-[#f0b35b]'
                 }`}
               />
-              {tracking.usingRealGps ? 'Volunteer live location' : 'Estimated route · GPS not shared'}
+              {tracking.usingRealGps ? translate('Volunteer live location') : translate('Estimated route · GPS not shared')}
             </div>
             <a
               href={
@@ -342,7 +342,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           <p className="font-medium text-sm text-[#efe9de]">
             {assignedVolunteer
               ? `${assignedVolunteer.name} (${assignedVolunteer.vehicle})`
-              : 'Hub helper picking up'}
+              : translate('Hub helper picking up')}
           </p>
           <p className="text-[#aaa398]">
             {isVolunteerEnRoute && tracking
@@ -402,7 +402,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             {isArrivedOrReady
               ? viewerRole === 'neighbour'
                 ? 'At Hub now!'
-                : 'Arrived!'
+                : translate('Arrived!')
               : `Arrives in ~${etaMinutes} min (${estimatedArrivalLabel})`}
           </span>
         </div>
