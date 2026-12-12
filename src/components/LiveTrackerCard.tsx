@@ -75,9 +75,9 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
     const outsiderAvailable = donation.outsiderPortionsAvailable ?? donation.portionsPosted;
     const recLabel =
       !isHubAccepted
-        ? 'Notified after Hub checks in own portions'
+        ? translate('Notified after Hub checks in own portions')
         : outsiderAvailable === 0
-        ? 'All portions reserved for Hub use'
+        ? translate('All portions reserved for Hub use')
         : donation.receiverDecision === 'accepted_full'
         ? `Accepted all available (${donation.requestedPortions || outsiderAvailable} meals)`
         : donation.receiverDecision === 'accepted_small'
@@ -133,10 +133,10 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             <p className="font-medium">{translate('3. Nearby Volunteer')}</p>
             <p className="mt-0.5 leading-snug">
               {!isHubAccepted || (!receiverDone && outsiderAvailable > 0)
-                ? 'Waiting for Hub & Outsider check'
+                ? translate('Waiting for Hub & Outsider check')
                 : isVolunteerAccepted
-                ? `${assignedVolunteer?.name || 'Volunteer'} accepted ride`
-                : `Offer sent to ${assignedVolunteer?.name || 'nearby volunteers'}`}
+                ? translate(`${assignedVolunteer?.name || 'Volunteer'} accepted ride`)
+                : translate(`Offer sent to ${assignedVolunteer?.name || 'nearby volunteers'}`)}
             </p>
           </div>
         </div>
@@ -190,7 +190,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         <div className="pr-donor-live-map__viewport relative flex-1 min-h-[320px] w-full max-w-full min-w-0 overflow-hidden bg-[#e8ece8]">
           <iframe
             key={`${stableOriginLat},${stableOriginLng}-${stableDestLat},${stableDestLng}`}
-            title={`Volunteer route to ${donation.hubName}`}
+            title={translate(`Volunteer route to ${donation.hubName}`)}
             src={liveRouteMapUrl}
             className="absolute inset-0 w-full h-full border-0"
             loading="eager"
@@ -230,13 +230,13 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
           <div className="border-x border-[#efe9de]/10">
             <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Estimated arrival')}</p>
             <p className="mt-0.5 text-sm font-semibold text-[#4cc38a] tabular-nums">
-              {tracking.etaMinutes <= 0 ? 'Arriving' : `${tracking.etaMinutes} min`}
+              {tracking.etaMinutes <= 0 ? translate('Arriving') : `${tracking.etaMinutes} min`}
             </p>
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Last update')}</p>
             <p className="mt-0.5 text-sm font-semibold text-[#efe9de]">
-              {tracking.lastUpdatedLabel || 'Just now'}
+              {tracking.lastUpdatedLabel || translate('Just now')}
             </p>
           </div>
         </div>
@@ -320,13 +320,13 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             <div className="border-x border-[#efe9de]/10">
               <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Estimated arrival')}</p>
               <p className="mt-1 text-sm font-semibold text-[#4cc38a] tabular-nums">
-                {tracking.etaMinutes <= 0 ? 'Arriving' : `${tracking.etaMinutes} min`}
+                {tracking.etaMinutes <= 0 ? translate('Arriving') : `${tracking.etaMinutes} min`}
               </p>
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-wide text-[#aaa398]">{translate('Last update')}</p>
               <p className="mt-1 text-sm font-semibold text-[#efe9de]">
-                {tracking.lastUpdatedLabel || 'Just now'}
+                {tracking.lastUpdatedLabel || translate('Just now')}
               </p>
             </div>
           </div>
@@ -401,7 +401,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             <Clock className="w-3.5 h-3.5" weight="regular" />
             {isArrivedOrReady
               ? viewerRole === 'neighbour'
-                ? 'At Hub now!'
+                ? translate('At Hub now!')
                 : translate('Arrived!')
               : `Arrives in ~${etaMinutes} min (${estimatedArrivalLabel})`}
           </span>
@@ -412,7 +412,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         <div className="pt-3 border-t border-[#efe9de]/10 space-y-2">
           <p className="text-xs text-[#aaa398]">
             {tracking?.usingRealGps
-              ? 'Volunteer has shared their live GPS location.'
+              ? translate('Volunteer has shared their live GPS location.')
               : translate('Showing the estimated route until the volunteer device provides GPS.')}
           </p>
           {liveLocationMapsUrl && (
@@ -446,7 +446,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         <div className="pt-2 border-t border-[#efe9de]/10 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-[#aaa398]">
             {tracking?.usingRealGps
-              ? 'Your live phone location is being shared'
+              ? translate('Your live phone location is being shared')
               : translate('Live GPS is unavailable; route estimate is shown')}
           </span>
           <button
