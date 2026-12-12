@@ -5175,3 +5175,113 @@ body:has(.pr-app-root) {
     height: 20px !important;
   }
 }
+
+
+/* Two-column desktop composition for Leaderboard and Streaks. */
+@media (min-width: 768px) {
+  .pr-app-root--workspace > #main-content:has(.pr-leaderboard-screen),
+  .pr-app-root--workspace > #main-content:has(.pr-community-screen section[aria-label="Streak gifts"]) {
+    min-height: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .pr-leaderboard-screen {
+    display: grid !important;
+    grid-template-columns: minmax(280px, 0.82fr) minmax(0, 1.18fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    column-gap: 14px !important;
+    row-gap: 10px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .pr-leaderboard-screen > div:first-child {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+  }
+
+  .pr-leaderboard-screen > .pr-leaderboard-personal {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    align-self: start !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .pr-leaderboard-screen > .pr-leaderboard-personal .pr-leaderboard-stats {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .pr-leaderboard-screen > .pr-leaderboard-personal .pr-leaderboard-earn {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
+  .pr-leaderboard-screen > .pr-leaderboard-list-card {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  .pr-leaderboard-screen > .pr-leaderboard-list-card .pr-leaderboard-list-scroll {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  .pr-community-screen:has(section[aria-label="Streak gifts"]) {
+    display: grid !important;
+    grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.15fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    column-gap: 14px !important;
+    row-gap: 10px !important;
+    align-items: stretch !important;
+  }
+
+  .pr-community-screen:has(section[aria-label="Streak gifts"]) > :nth-child(1) {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+  }
+
+  .pr-community-screen:has(section[aria-label="Streak gifts"]) > .pr-community-summary {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    align-self: start !important;
+  }
+
+  .pr-community-screen:has(section[aria-label="Streak gifts"]) > div:has([role="tablist"]) {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    align-self: start !important;
+  }
+
+  .pr-community-screen:has(section[aria-label="Streak gifts"]) > div:has(section[aria-label="Streak gifts"]) {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    margin-top: 42px !important;
+    min-height: 0 !important;
+  }
+
+  .pr-community-screen:has(section[aria-label="Streak gifts"]) > div:has(section[aria-label="Streak gifts"]) section[aria-label="Streak gifts"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-content: start !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .pr-leaderboard-screen {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .pr-community-screen:has(section[aria-label="Streak gifts"]) {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+}
