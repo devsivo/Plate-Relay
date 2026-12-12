@@ -162,6 +162,7 @@ export const LanguageProvider: React.FC<{
     'System Rule': { si: 'පද්ධති නීතිය', ta: 'கணினி விதி' },
     'Google Maps route to': { si: 'Google Maps මාර්ගය:', ta: 'Google Maps பாதை:' },
     'Active route for': { si: 'සක්‍රිය මාර්ගය:', ta: 'செயலில் உள்ள பாதை:' },
+    'Plate Relay emblem': { si: 'Plate Relay ලාංඡනය', ta: 'Plate Relay சின்னம்' },
     'Traditional meal served on a fresh green banana leaf': { si: 'නැවුම් කොළ පැහැති කෙසෙල් කොළයක පිළිගන්වන සාම්ප්‍රදායික ආහාර වේලක්', ta: 'புதிய பச்சை வாழை இலையில் பரிமாறப்படும் பாரம்பரிய உணவு' },
     'No food photo was attached': { si: 'ආහාර ඡායාරූපයක් අමුණා නැත', ta: 'உணவுப் புகைப்படம் இணைக்கப்படவில்லை' },
     'Required: upload or take a photo of the food so AI verifies food quality and containers before proceeding.': { si: 'ඉදිරියට යාමට පෙර AI මඟින් ආහාරයේ ගුණාත්මකභාවය සහ බහාලුම් පරීක්ෂා කිරීමට ආහාරයේ ඡායාරූපයක් උඩුගත කරන්න හෝ ගන්න.', ta: 'தொடர்வதற்கு முன் AI உணவின் தரத்தையும் கொள்கலன்களையும் சரிபார்க்க உணவின் புகைப்படத்தை பதிவேற்றவும் அல்லது எடுக்கவும்.' },
