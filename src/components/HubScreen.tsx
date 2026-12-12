@@ -840,7 +840,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     handoutFeedback.ok ? 'text-[#15693b]' : 'text-[#dc2626]'
                   }`}
                 >
-                  {handoutFeedback.message}
+                  {translate(handoutFeedback.message)}
                 </p>
               )}
 
