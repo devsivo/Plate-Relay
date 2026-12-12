@@ -5000,4 +5000,18 @@ body:has(.pr-app-root) {
     transition: none !important;
   }
 }
-\n\n/* Toasts leave smoothly before being removed from the stack. */\n.pr-rare-toast--exit {\n  pointer-events: none !important;\n  transform-origin: top center;\n  animation: prRareToastOut 260ms cubic-bezier(.4, 0, .8, .2) both !important;\n}\n@keyframes prRareToastOut {\n  from { opacity: 1; transform: translateY(0) scale(1); max-height: 120px; margin-bottom: 0; }\n  to { opacity: 0; transform: translateY(-12px) scale(.96); max-height: 0; margin-bottom: -10px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pr-rare-toast--exit { animation-duration: 1ms !important; }\n}\n
+
+
+/* Toasts leave smoothly before being removed from the stack. */
+.pr-rare-toast--exit {
+  pointer-events: none !important;
+  transform-origin: top center;
+  animation: prRareToastOut 260ms cubic-bezier(.4, 0, .8, .2) both !important;
+}
+@keyframes prRareToastOut {
+  from { opacity: 1; transform: translateY(0) scale(1); max-height: 120px; margin-bottom: 0; }
+  to { opacity: 0; transform: translateY(-12px) scale(.96); max-height: 0; margin-bottom: -10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-rare-toast--exit { animation-duration: 1ms !important; }
+}
