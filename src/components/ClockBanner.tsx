@@ -1,5 +1,4 @@
 import React from 'react';
-import { useLanguageCopy } from '../logic/languageContext';
 import { Clock, ShieldCheck, Warning, Prohibit } from '@phosphor-icons/react';
 import type { ClockState } from '../types';
 import { useLanguageCopy } from '../logic/languageContext';
@@ -19,13 +18,12 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
   okLabel,
   compact = false,
 }) => {
-  const { translate } = useLanguageCopy();
-  const { copy } = useLanguageCopy();
+  const { translate, copy } = useLanguageCopy();
 
   const statusLabels: Record<ClockState, string> = {
-    GREEN: 'SAFE',
-    AMBER: 'CAUTION',
-    RED: 'UNSAFE',
+    GREEN: translate('SAFE'),
+    AMBER: translate('CAUTION'),
+    RED: translate('UNSAFE'),
   };
 
   const formatRemainingTime = (totalMinutes: number) => {
