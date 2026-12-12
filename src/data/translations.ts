@@ -96,7 +96,6 @@ export interface UiCopyPack {
     chooseLanguage: string;
     skipToMain: string;
     rolesLabel: string;
-    activeBatches: string;
     far: string;
     outOfArea: string;
     preparing: string;
@@ -110,7 +109,6 @@ export interface UiCopyPack {
     allPickedUp: string;
     hubPickup: string;
     notSafe: string;
-    removeBatch: string;
     backToRoles: string;
     demo: string;
     exitDemo: string;
@@ -712,7 +710,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       chooseLanguage: "Choose language",
       skipToMain: "Skip to main content",
       rolesLabel: "Roles",
-      activeBatches: "Active batches",
       far: "Far",
       outOfArea: "out of area",
       preparing: "Preparing",
@@ -726,7 +723,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       allPickedUp: "All picked up",
       hubPickup: "Hub pickup",
       notSafe: "Not safe",
-      removeBatch: "Remove",
       backToRoles: 'Back to role selection',
       demo: 'Demo',
       exitDemo: 'Exit Demo',
@@ -1177,7 +1173,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       chooseLanguage: "භාෂාව තෝරන්න",
       skipToMain: "ප්‍රධාන අන්තර්ගතයට යන්න",
       rolesLabel: "භූමිකා",
-      activeBatches: "ක්‍රියාකාරී කාණ්ඩ",
       far: "දුරයි",
       outOfArea: "ප්‍රදේශයෙන් පිටත",
       preparing: "සූදානම් කරමින්",
@@ -1191,7 +1186,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       allPickedUp: "සියල්ල ලබාගෙන ඇත",
       hubPickup: "මධ්‍යස්ථානයෙන් ලබාගන්න",
       notSafe: "ආරක්ෂිත නොවේ",
-      removeBatch: "ඉවත් කරන්න",
       backToRoles: 'භූමිකා තේරීමට ආපසු යන්න',
       demo: 'නිදර්ශනය',
       exitDemo: 'නිදර්ශනය වසන්න',
@@ -1642,7 +1636,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       chooseLanguage: "மொழியைத் தேர்ந்தெடுக்கவும்",
       skipToMain: "முக்கிய உள்ளடக்கத்திற்குச் செல்லவும்",
       rolesLabel: "பணிகள்",
-      activeBatches: "செயலில் உள்ள தொகுதிகள்",
       far: "தொலைவில்",
       outOfArea: "பகுதிக்கு வெளியே",
       preparing: "தயாராகிறது",
@@ -1656,7 +1649,6 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       allPickedUp: "அனைத்தும் பெறப்பட்டன",
       hubPickup: "மையத்தில் பெறுக",
       notSafe: "பாதுகாப்பற்றது",
-      removeBatch: "நீக்கு",
       backToRoles: 'பணித் தேர்வுக்குத் திரும்பு',
       demo: 'மாதிரி',
       exitDemo: 'மாதிரியை மூடு',
