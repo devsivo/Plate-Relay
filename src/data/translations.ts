@@ -257,6 +257,8 @@ export interface UiCopyPack {
     confirmHubAllocationBtn: string;
     arrivalCheckTitle: string;
     mealsReceivedLabel: string;
+    reservationShortage: string;
+    approveAdjusted: string;
     confirmArrivalBtn: string;
     rejectBtn: string;
     pickRejectReason: string;
@@ -275,6 +277,7 @@ export interface UiCopyPack {
     waitingForPickup: string;
     reservedTitle: string;
     waitingForPickupBody: string;
+    reservationAdjusted: string;
     atHubForChecks: string;
     onTheWayToHub: string;
     readyForPickup: string;
@@ -923,6 +926,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       confirmHubAllocationBtn: 'Confirm Hub meals',
       arrivalCheckTitle: 'Check food on arrival',
       mealsReceivedLabel: 'Meals received',
+      reservationShortage: '{received} meals are available for {reserved} reserved meals. Approval adjusts reservations in booking order.',
+      approveAdjusted: 'Approve and adjust reservations',
       confirmArrivalBtn: 'Approve arrival',
       rejectBtn: 'Reject',
       pickRejectReason: 'Pick reason why food was rejected:',
@@ -948,6 +953,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       waitingForPickupBody: 'Wait for this screen to show “Ready for pickup” before you leave.',
       atHubForChecks: 'The food is at the hub for safety checks.',
       onTheWayToHub: 'A volunteer is bringing the food to the hub.',
+      reservationAdjusted: 'Fewer meals arrived than expected. Your reservation changed from {requested} to {approved} meals.',
       readyForPickup: 'Ready for pickup',
       getDirections: 'Get directions',
       previewMap: 'Preview the pickup route',
@@ -1386,6 +1392,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       confirmHubAllocationBtn: 'වෙන් කිරීම තහවුරු කරන්න',
       arrivalCheckTitle: 'පැමිණි ආහාර පරීක්ෂා කරන්න',
       mealsReceivedLabel: 'ලැබුණු ආහාර ගණන',
+      reservationShortage: 'වෙන් කළ ආහාර වේල් {reserved} සඳහා ලැබී ඇත්තේ {received} යි. අනුමත කළ විට වෙන් කිරීම් කළ පිළිවෙළට ඒවා සකස් කෙරේ.',
+      approveAdjusted: 'අනුමත කර වෙන් කිරීම් සකස් කරන්න',
       confirmArrivalBtn: 'පැමිණීම අනුමත කරන්න',
       rejectBtn: 'ප්‍රතික්ෂේප කරන්න',
       pickRejectReason: 'ආපසු හැරවීමට හේතුව තෝරන්න:',
@@ -1411,6 +1419,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       waitingForPickupBody: 'පිටත් වීමට පෙර “ලබාගැනීමට සූදානම්” යනුවෙන් මෙහි පෙන්වන තුරු රැඳී සිටින්න.',
       atHubForChecks: 'ආරක්ෂාව පරීක්ෂා කිරීමට ආහාර මධ්‍යස්ථානයේ ඇත.',
       onTheWayToHub: 'ස්වේච්ඡා සේවකයෙක් ආහාර මධ්‍යස්ථානයට ගෙන එයි.',
+      reservationAdjusted: 'බලාපොරොත්තු වූවාට වඩා අඩු ආහාර ප්‍රමාණයක් ලැබිණි. ඔබේ වෙන් කිරීම ආහාර වේල් {requested} සිට {approved} දක්වා වෙනස් විය.',
       readyForPickup: 'ලබාගැනීමට සූදානම්',
       getDirections: 'මාර්ගය බලන්න',
       previewMap: 'ලබාගැනීමේ මාර්ගය බලන්න',
@@ -1849,6 +1858,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       confirmHubAllocationBtn: 'மையப் பங்கை உறுதிசெய்',
       arrivalCheckTitle: 'வந்த உணவைச் சரிபார்க்கவும்',
       mealsReceivedLabel: 'வந்த உணவுகள்',
+      reservationShortage: 'முன்பதிவு செய்த {reserved} உணவுகளில் {received} உணவுகள் கிடைத்துள்ளன. ஒப்புதல் அளிக்கும்போது முன்பதிவு வரிசையில் அளவுகள் சரிசெய்யப்படும்.',
+      approveAdjusted: 'ஒப்புதல் அளித்து முன்பதிவுகளைச் சரிசெய்',
       confirmArrivalBtn: 'வருகையை ஏற்றுக்கொள்',
       rejectBtn: 'நிராகரி',
       pickRejectReason: 'நிராகரித்த காரணத்தைத் தேர்ந்தெடுக்கவும்:',
@@ -1874,6 +1885,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       waitingForPickupBody: 'புறப்படுவதற்கு முன் “பெறத் தயார்” என்று இங்கே காட்டப்படும் வரை காத்திருங்கள்.',
       atHubForChecks: 'பாதுகாப்புச் சோதனைக்காக உணவு மையத்தில் உள்ளது.',
       onTheWayToHub: 'தன்னார்வலர் உணவை மையத்திற்குக் கொண்டு வருகிறார்.',
+      reservationAdjusted: 'எதிர்பார்த்ததை விடக் குறைவான உணவுகள் வந்துள்ளன. உங்கள் முன்பதிவு {requested} உணவுகளிலிருந்து {approved} ஆக மாறியுள்ளது.',
       readyForPickup: 'பெறத் தயார்',
       getDirections: 'வழியைப் பாருங்கள்',
       previewMap: 'மையத்திற்குச் செல்லும் வழியைப் பாருங்கள்',

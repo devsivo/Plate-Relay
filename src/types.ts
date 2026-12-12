@@ -287,6 +287,7 @@ export interface RelayDonation {
   liveTracking?: LiveTrackingState;
   outsiderPickupUnable?: boolean;
   outsiderDeliveryStatus?: 'none' | 'requested' | 'picked_up' | 'delivered';
+  outsiderDeliveryPassCode?: string;
   outsiderDeliveryArea?: string;
   outsiderDeliveryLat?: number;
   outsiderDeliveryLng?: number;
@@ -298,6 +299,7 @@ export interface RelayDonation {
   pickupPhotoDataUrl?: string;
   pickupAiAnalysis?: FoodQualityAnalysis;
   hubChecklist: HubChecklist;
+  hubReservationAdjustments?: { userId: string; requestedPortions: number; approvedPortions: number }[];
   hubPhotoDataUrl?: string;
   hubAiAnalysis?: FoodQualityAnalysis;
   rejectionReason: string | null;

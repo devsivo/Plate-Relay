@@ -14,7 +14,7 @@ import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { hasLocationArrived } from '../logic/location';
-import { getUnreservedHubPortions } from '../logic/platePass';
+import { getReservedHubPortions, getUnreservedHubPortions } from '../logic/platePass';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 
@@ -173,6 +173,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   const remainingSupply = Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut);
   const unreservedSupply = getUnreservedHubPortions(donation);
+  const reservedPortions = getReservedHubPortions(donation);
+  const hasReservationShortage = reservedPortions > remainingSupply;
 
   const handleDirectHandOut = (passCode?: string, count = 1) => {
     const res = onHandOutByCode(passCode, count);
@@ -636,6 +638,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                           </div>
                         </div>
 
+                        {hasReservationShortage && !isExpired && (
+                          <p role="status" className="rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-3 text-sm text-[#78350f]">
+                            {copy.hubExtra.reservationShortage
+                              .replace('{received}', String(remainingSupply))
+                              .replace('{reserved}', String(reservedPortions))}
+                          </p>
+                        )}
+
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <button
                             type="button"
@@ -648,7 +658,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                             }`}
                           >
                             <CheckCircle className="w-5 h-5" weight="regular" aria-hidden="true" />
-                            <span>Approve & Ready</span>
+                            <span>{hasReservationShortage ? copy.hubExtra.approveAdjusted : 'Approve & Ready'}</span>
                           </button>
                           <button
                             type="button"

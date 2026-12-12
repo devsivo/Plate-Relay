@@ -35,6 +35,86 @@ export function getUnreservedHubPortions(donation: RelayDonation): number {
   return Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut - getReservedHubPortions(donation));
 }
 
+export function getHomeDeliveryPass(donation: RelayDonation): PlatePass | undefined {
+  if (donation.outsiderDeliveryPassCode) {
+    return donation.platePasses.find((pass) => pass.code === donation.outsiderDeliveryPassCode);
+  }
+
+  // Older requests did not store a pass code. Only infer an unambiguous reservation.
+  if ((donation.receiverClaims?.length ?? 0) > 1) return undefined;
+  return getReceiverPlatePass(donation, donation.acceptedReceiverUserId);
+}
+
+export function getDispatchableHomeDeliveryPass(donation: RelayDonation, nowMs: number): PlatePass | undefined {
+  if (donation.stage !== 'ready_for_neighbour' || !(nowMs < donation.safeUntilMs)) return undefined;
+  const pass = getHomeDeliveryPass(donation);
+  return pass && isOpenPlatePass(pass) && pass.portions > 0 &&
+    pass.portions <= donation.portionsConfirmed - donation.portionsHandedOut ? pass : undefined;
+}
+
+export function collectHomeDelivery(donation: RelayDonation, volunteerUserId: string, nowMs: number): RelayDonation | undefined {
+  if (donation.outsiderDeliveryStatus !== 'picked_up' ||
+    donation.outsiderDeliveryVolunteerUserId !== volunteerUserId) return undefined;
+  const pass = getDispatchableHomeDeliveryPass(donation, nowMs);
+  if (!pass) return undefined;
+
+  const portionsHandedOut = donation.portionsHandedOut + pass.portions;
+  const allCollected = portionsHandedOut === donation.portionsConfirmed;
+  const platePasses = donation.platePasses.map((item) => item.code === pass.code
+    ? { ...item, status: 'collected' as const, collectedAtMs: nowMs }
+    : item);
+  return {
+    ...donation,
+    outsiderDeliveryStatus: 'delivered',
+    outsiderDeliveryPassCode: pass.code,
+    portionsHandedOut,
+    platePasses,
+    stage: allCollected ? 'collected' : 'ready_for_neighbour',
+    neighbourStatus: allCollected ? 'collected' : 'waiting',
+  };
+}
+
+export function reconcileHubReservations(donation: RelayDonation): RelayDonation {
+  let available = Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut);
+  const reservations = donation.platePasses
+    .filter((pass) => isOpenPlatePass(pass) && isReservedPlatePass(donation, pass))
+    .sort((a, b) => a.issuedAtMs - b.issuedAtMs);
+  const claims = donation.receiverClaims ?? [];
+  const approvedByCode = new Map<string, number>();
+  const adjustments: NonNullable<RelayDonation['hubReservationAdjustments']> = [];
+  for (const pass of reservations) {
+    const approvedPortions = Math.min(available, pass.portions);
+    available -= approvedPortions;
+    approvedByCode.set(pass.code, approvedPortions);
+    const userId = pass.userId ?? claims.find((claim) => claim.passCode === pass.code)?.userId ??
+      donation.acceptedReceiverUserId;
+    if (userId && approvedPortions < pass.portions) {
+      adjustments.push({ userId, requestedPortions: pass.portions, approvedPortions });
+    }
+  }
+  if (!reservations.some((pass) => approvedByCode.get(pass.code) !== pass.portions)) return donation;
+
+  const receiverClaims = claims.flatMap((claim) => {
+    const portions = approvedByCode.get(claim.passCode) ?? claim.portions;
+    return portions > 0 ? [{ ...claim, portions }] : [];
+  });
+  const platePasses = donation.platePasses.flatMap((pass) => {
+    const portions = approvedByCode.get(pass.code) ?? pass.portions;
+    return portions > 0 ? [{ ...pass, portions }] : [];
+  });
+  const latestClaim = receiverClaims[receiverClaims.length - 1];
+  const legacyPass = !claims.length && platePasses.find((pass) => pass.code === donation.platePassCode);
+  return {
+    ...donation,
+    receiverClaims,
+    receiverDecision: latestClaim?.decision ?? (legacyPass ? donation.receiverDecision : 'pending'),
+    acceptedReceiverUserId: latestClaim?.userId ?? (legacyPass ? donation.acceptedReceiverUserId : undefined),
+    requestedPortions: receiverClaims.reduce((sum, claim) => sum + claim.portions, 0) || (legacyPass ? legacyPass.portions : 0),
+    platePasses,
+    hubReservationAdjustments: adjustments,
+  };
+}
+
 export function getAvailableReceiverPortions(donation: RelayDonation): number {
   const claimed = donation.receiverClaims?.reduce((total, claim) => total + claim.portions, 0) ?? 0;
   const available = Math.max(0, (donation.outsiderPortionsAvailable ?? donation.portionsPosted) - claimed);
