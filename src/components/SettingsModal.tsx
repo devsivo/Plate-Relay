@@ -163,7 +163,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Accessibility toggles */}
         <div className="space-y-2">
-          <span className="text-xs font-medium text-[#5e554a]">Reading &amp; Data</span>
+          <span className="text-xs font-medium text-[#5e554a]">{translate('Reading & Data')}</span>
           <div className="space-y-2">
             <button
               type="button"
