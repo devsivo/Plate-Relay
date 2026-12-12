@@ -137,6 +137,7 @@ interface WorkingState {
   foodHandlingLessonDone: boolean;
   earnedBadgeIds?: string[];
   leaderboard: LeaderboardEntry[];
+  pendingCelebration?: CelebrationEvent;
 }
 
 function buildLeaderboardEntryForUser(
@@ -529,6 +530,15 @@ export function App() {
       toast[resolvedType](message);
     }
   };
+
+  const lastCelebrationRef = useRef<CelebrationEvent | null>(null);
+
+  useEffect(() => {
+    const event = workingState.pendingCelebration;
+    if (!event || lastCelebrationRef.current === event) return;
+    lastCelebrationRef.current = event;
+    showRewardToast(event);
+  }, [workingState.pendingCelebration]);
 
   const showRewardToast = (event: CelebrationEvent) => {
     const details = [
@@ -1296,7 +1306,6 @@ export function App() {
         )
       );
 
-      showRewardToast(reward.celebration);
       return {
         ...merged,
         totalPoints: reward.totalPoints,
@@ -1306,6 +1315,7 @@ export function App() {
         lastActivityDateKey: reward.lastActivityDateKey,
         earnedBadgeIds: nextEarnedIds,
         leaderboard: updatedLeaderboard,
+        pendingCelebration: reward.celebration,
       };
     });
   };
