@@ -23,7 +23,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
   event,
   onDismiss,
 }) => {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   if (!event) return null;
 
   return (
@@ -62,7 +62,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
               <button
                 type="button"
                 onClick={onDismiss}
-                aria-label="Close reward notification"
+                aria-label={translate("Close reward notification")}
                 className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#aaa398] hover:text-[#fdfbf7]"
               >
                 <X className="w-3.5 h-3.5" weight="bold" />
