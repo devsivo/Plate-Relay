@@ -213,9 +213,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="absolute bottom-3 right-3 z-10 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#1f1b16] shadow-lg"
-          >
-            Open in Google Maps
-          </a>
+          >{translate('Open in Google Maps')}</a>
         </div>
 
         <div className="grid grid-cols-3 gap-2 p-3 text-center bg-[#262421] shrink-0">
@@ -304,9 +302,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="absolute bottom-3 right-3 z-10 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#1f1b16] shadow-lg"
-            >
-              Open in Google Maps
-            </a>
+            >{translate('Open in Google Maps')}</a>
           </div>
           <div className="grid grid-cols-3 gap-2 p-3 text-center">
             <div>
@@ -336,28 +332,24 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-3.5 space-y-1">
           <span className="text-[#aaa398] flex items-center gap-1.5">
-            <NavigationArrow className="w-3.5 h-3.5 text-[#4cc38a]" weight="regular" />
-            Helper delivering food
-          </span>
+            <NavigationArrow className="w-3.5 h-3.5 text-[#4cc38a]" weight="regular" />{translate('Helper delivering food')}</span>
           <p className="font-medium text-sm text-[#efe9de]">
             {assignedVolunteer
-              ? `${assignedVolunteer.name} (${assignedVolunteer.vehicle})`
+              ? `${assignedVolunteer.name} (${translate(assignedVolunteer.vehicle)})`
               : translate('Hub helper picking up')}
           </p>
           <p className="text-[#aaa398]">
             {isVolunteerEnRoute && tracking
               ? tracking.locationLabel
               : isArrivedOrReady
-              ? `At ${donation.hubName}`
-              : `About ${donation.legEtaMinutes} min ride`}
+              ? `${translate('At')} ${donation.hubName}`
+              : `${translate('About')} ${donation.legEtaMinutes} ${translate('min')} ${translate('ride')}`}
           </p>
         </div>
 
         <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-3.5 space-y-1">
           <span className="text-[#aaa398] flex items-center gap-1.5">
-            <UserCheck className="w-3.5 h-3.5 text-[#4cc38a]" weight="regular" />
-            Person receiving meal
-          </span>
+            <UserCheck className="w-3.5 h-3.5 text-[#4cc38a]" weight="regular" />{translate('Person receiving meal')}</span>
           <p className="font-medium text-sm text-[#efe9de]">
             {receiver ? receiver.alias : donation.neighbourCodeAlias}
           </p>
@@ -423,9 +415,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                 rel="noopener noreferrer"
                 className="h-10 px-3 rounded-lg bg-[#15693b] text-[#fdfbf7] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
               >
-                <MapPin className="w-4 h-4" weight="regular" aria-hidden="true" />
-                View volunteer on Google Maps
-              </a>
+                <MapPin className="w-4 h-4" weight="regular" aria-hidden="true" />{translate('View volunteer on Google Maps')}</a>
               {hubDirectionsMapsUrl && (
                 <a
                   href={hubDirectionsMapsUrl}
@@ -433,9 +423,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
                   rel="noopener noreferrer"
                   className="h-10 px-3 rounded-lg border border-[#efe9de]/20 text-[#efe9de] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#322f2b]"
                 >
-                  <NavigationArrow className="w-4 h-4" weight="regular" aria-hidden="true" />
-                  Directions to hub
-                </a>
+                  <NavigationArrow className="w-4 h-4" weight="regular" aria-hidden="true" />{translate('Directions to hub')}</a>
               )}
             </div>
           )}
