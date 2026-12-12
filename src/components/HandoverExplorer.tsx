@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ClockCounterClockwise } from '@phosphor-icons/react';
 import type { HandoverLogEntry, RelayDonation } from '../types';
+import { useLanguageCopy } from '../logic/languageContext';
 
 type ActorRole = HandoverLogEntry['actorRole'];
 
@@ -29,7 +30,7 @@ interface HandoverExplorerProps {
 }
 
 export function HandoverExplorer({ donations, activeDonation }: HandoverExplorerProps) {
-  const { copy } = useLanguageCopy();
+  const { copy, translate } = useLanguageCopy();
   const labels = copy.communityExtra;
   const [batchId, setBatchId] = useState('');
   const [role, setRole] = useState<ActorRole | null>(null);
@@ -107,8 +108,8 @@ export function HandoverExplorer({ donations, activeDonation }: HandoverExplorer
                 </span>
                 <span className="font-mono text-xs text-[#5e554a]">{entry.timestamp}</span>
               </div>
-              <p className="text-sm font-semibold text-[#1f1b16]">{displayAction(entry.action)}</p>
-              <p className="text-xs leading-relaxed text-[#5e554a]">{displayDetail(entry.detail)}</p>
+              <p className="text-sm font-semibold text-[#1f1b16]">{translate(displayAction(entry.action))}</p>
+              <p className="text-xs leading-relaxed text-[#5e554a]">{translate(displayDetail(entry.detail))}</p>
             </li>
           ))}
         </ol>
