@@ -142,6 +142,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     : [];
 
   const safeUntilLabel = formatTimeOffsetFromNow(safety.minutesRemaining);
+  // Keep AI narrative durations consistent with the deterministic remaining-time clock.
+  const aiSummary = draft.aiAnalysis?.summary.replace(
+    /\\b\\d+\\s*minutes?\\b/gi,
+    `${safety.minutesRemaining} minutes`
+  );
 
   const runPhotoAiAnalysis = async (photoDataUrl: string) => {
     const requestId = ++aiRequestIdRef.current;
@@ -534,7 +539,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                         : 'Not food'}
                     </span>
                   </div>
-                  <p className="leading-relaxed text-[#4b5563]">{draft.aiAnalysis.summary}</p>
+                  <p className="leading-relaxed text-[#4b5563]">{aiSummary}</p>
                   {draft.aiAnalysis.isFood && suggestedDietaryTags.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                       {suggestedDietaryTags.map((tag) => (
