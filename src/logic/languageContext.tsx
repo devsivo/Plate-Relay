@@ -161,6 +161,9 @@ export const LanguageProvider: React.FC<{
     'Complete the two food checks and confirm the food is still within its safe time window.': { si: 'ආහාර පරීක්ෂා දෙක සම්පූර්ණ කර ආහාරය ආරක්ෂිත කාල සීමාව තුළ ඇති බව තහවුරු කරන්න.', ta: 'இரண்டு உணவு சரிபார்ப்புகளையும் முடித்து, உணவு பாதுகாப்பான நேர வரம்பிற்குள் இருப்பதை உறுதிப்படுத்தவும்.' },
     'For hub': { si: 'මධ්‍යස්ථානය සඳහා', ta: 'மையத்திற்காக' },
     'For neighbours': { si: 'අසල්වැසියන් සඳහා', ta: 'அண்டைவர்களுக்காக' },
+    'Outsider': { si: 'අසල්වැසියා', ta: 'அண்டைவர்' },
+    'portions': { si: 'ආහාර වේල්', ta: 'உணவுகள்' },
+    'Step 3 · Driving to Hub Drop-off': { si: 'පියවර 3 · මධ්‍යස්ථානයට ගමන් කරමින්', ta: 'படி 3 · மையத்திற்கு பயணம் செய்கிறது' }
     'Start Drive to': { si: 'ගමන ආරම්භ කරන්න:', ta: 'பயணத்தைத் தொடங்கவும்:' },
     'and deliver to': { si: 'සහ භාර දෙන්න', ta: 'மற்றும் வழங்கவும்' },
     'will pick it up directly.': { si: 'එය සෘජුවම ලබාගනී.', ta: 'அதை நேரடியாகப் பெற்றுக்கொள்வார்.' },
