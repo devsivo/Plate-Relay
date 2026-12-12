@@ -365,7 +365,6 @@ export function App() {
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [languageTransitioning, setLanguageTransitioning] = useState(false);
   const [screenTransitioning, setScreenTransitioning] = useState(false);
-  const previousRouteKey = useRef(`${selectedUserRole ?? 'home'}:${activeRole}`);
   const languageTransitionTimer = useRef<number | null>(null);
   const languageMenuRef = useRef<HTMLDivElement | null>(null);
   const [selectedUserRole, setSelectedUserRole] = useState<OperationalRole | null>(
@@ -374,7 +373,8 @@ export function App() {
   const [activeRole, setActiveRole] = useState<RoleTab>(
     () => getAppRouteFromPath(window.location.pathname).activeRole
   );
-  const mainRef = useRef<HTMLElement | null>(null);
+  const previousRouteKey = useRef(`${selectedUserRole ?? 'home'}:${activeRole}`);
+    const mainRef = useRef<HTMLElement | null>(null);
   const focusMainAfterNavigation = useRef(false);
 
   const [largeText, setLargeText] = useState<boolean>(() => {
