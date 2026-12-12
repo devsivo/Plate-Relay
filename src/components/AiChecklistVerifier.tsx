@@ -84,7 +84,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
     } catch (err) {
       console.error('Checklist AI verification failed:', err);
       setErrorMsg(
-        err instanceof Error ? `AI check failed: ${err.message}` : 'AI check failed.'
+        err instanceof Error ? `AI check failed: ${err.message}` : translate('AI check failed')
       );
     } finally {
       setAnalyzing(false);
@@ -117,7 +117,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-[#1f1b16] flex items-center gap-1.5">
           <Sparkle className="w-3.5 h-3.5 text-[#15693b]" weight="fill" aria-hidden="true" />
-          <span>{roleLabel}</span>
+          <span>{translate(roleLabel)}</span>
           {aiPassed ? (
             <span className="px-2 py-0.5 rounded-full bg-[#15693b]/15 text-[#15693b] text-[10px] font-medium">
               {copy.widgets.verifiedBadge}
@@ -248,7 +248,7 @@ export const AiChecklistVerifier: React.FC<AiChecklistVerifierProps> = ({
         <p className="text-[11px] text-[#5c5347]">
           {required
             ? 'Required: upload or take a photo of the food so AI verifies food quality and containers before proceeding.'
-            : 'On-site check: scan the collected containers with AI to auto-verify seal, food quality, and Safe-Until Clock.'}
+            : translate('On-site check: scan the collected containers with AI to auto-verify seal, food quality, and Safe-Until Clock.')}
         </p>
       )}
     </div>
