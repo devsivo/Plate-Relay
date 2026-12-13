@@ -47,6 +47,7 @@ interface VolunteerScreenProps {
   onCompleteDropoff: () => void;
   onMarkMessageRead: (messageId: string) => void;
   onAcceptOutsiderDelivery?: () => void;
+  onConfirmOutsiderPickup?: () => void;
   onDeclineOutsiderDelivery?: () => void;
   onCompleteOutsiderDelivery?: () => void;
   onToggleRealGps: () => void;
@@ -77,6 +78,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onStartDropoffDrive,
   onCompleteDropoff,
   onAcceptOutsiderDelivery,
+  onConfirmOutsiderPickup,
   onDeclineOutsiderDelivery,
   onCompleteOutsiderDelivery,
   onToggleRealGps,
@@ -245,17 +247,24 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const outsiderDestFallback = getPickupCoordinates('outsider-home', donation.hubName);
   const outsiderDestLat = donation.outsiderDeliveryLat ?? outsiderDestFallback.lat;
   const outsiderDestLng = donation.outsiderDeliveryLng ?? outsiderDestFallback.lng;
+  const outsiderHeadingToHub = outsiderStatus === 'accepted';
+  const outsiderRouteOrigin = donation.outsiderDeliveryTracking
+    ? { lat: donation.outsiderDeliveryTracking.lat, lng: donation.outsiderDeliveryTracking.lng }
+    : outsiderHubCoords;
+  const outsiderRouteDestination = outsiderHeadingToHub
+    ? outsiderHubCoords
+    : { lat: outsiderDestLat, lng: outsiderDestLng };
   const outsiderMapEmbedUrl = buildGoogleMapsEmbedUrl({
-    originLat: donation.outsiderDeliveryTracking?.lat ?? outsiderHubCoords.lat,
-    originLng: donation.outsiderDeliveryTracking?.lng ?? outsiderHubCoords.lng,
-    destLat: outsiderDestLat,
-    destLng: outsiderDestLng,
+    originLat: outsiderRouteOrigin.lat,
+    originLng: outsiderRouteOrigin.lng,
+    destLat: outsiderRouteDestination.lat,
+    destLng: outsiderRouteDestination.lng,
   });
   const outsiderMapDirUrl = buildGoogleMapsDirectionsUrl({
-    originLat: donation.outsiderDeliveryTracking?.lat ?? outsiderHubCoords.lat,
-    originLng: donation.outsiderDeliveryTracking?.lng ?? outsiderHubCoords.lng,
-    destLat: outsiderDestLat,
-    destLng: outsiderDestLng,
+    originLat: outsiderRouteOrigin.lat,
+    originLng: outsiderRouteOrigin.lng,
+    destLat: outsiderRouteDestination.lat,
+    destLng: outsiderRouteDestination.lng,
   });
 
   const showOfferSplitCard =
@@ -412,9 +421,11 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               <span className="text-base font-medium">
                 {outsiderStatus === 'delivered'
                   ? translate('Outsider Home Delivery Completed')
+                  : outsiderStatus === 'accepted'
+                  ? translate('Volunteer → Hub · Food pickup')
                   : outsiderStatus === 'picked_up'
-                  ? translate('Driving Hub → Outsider Drop-off')
-                  : translate('Optional Home Delivery · Hub → Outsider')}
+                    ? translate('Driving Hub → Receiver Drop-off')
+                    : translate('Optional Home Delivery · Hub → Receiver')}
               </span>
             </div>
             <span className="text-sm font-mono text-[#aaa398]">{deliveryPass.portions} meals</span>
@@ -423,7 +434,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
             <div className="lg:col-span-5 min-w-0 min-h-[260px] lg:min-h-[390px] bg-[#e7ece8] relative">
               <iframe
-                title={translate('Google Maps route from Hub to Outsider')}
+                title={outsiderHeadingToHub ? translate('Google Maps route to Hub pickup') : translate('Google Maps route from Hub to receiver')}
                 src={outsiderMapEmbedUrl}
                 className="absolute inset-0 w-full h-full min-h-[260px] border-0"
                 loading="lazy"
@@ -443,7 +454,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
             <div className="lg:col-span-7 min-w-0 p-5 sm:p-6 space-y-4">
               <p className="text-sm text-[#5e554a] leading-relaxed">
-                Food Receiver cannot travel to collect their reserved meals. Pick up from{' '}
+                {outsiderHeadingToHub ? translate('Collect the reserved food from') : translate('Food Receiver cannot travel to collect their reserved meals. Pick up from')}{' '}
                 <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> {translate('and deliver to')}{' '}
                 <span className="font-medium text-[#1f1b16]">
                   {donation.outsiderDeliveryArea || translate('Outsider drop-off point')}
@@ -473,6 +484,31 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 </div>
               )}
 
+              {outsiderStatus === 'accepted' && acceptedOutsiderByOther && (
+                <p className="text-sm text-[#5e554a]">{translate('Another volunteer already accepted this receiver delivery and is travelling to the Hub.')}</p>
+              )}
+
+              {outsiderStatus === 'accepted' && !acceptedOutsiderByOther && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="font-medium text-[#15693b]">{donation.outsiderDeliveryTracking?.locationLabel || translate('Travelling to Hub')}</span>
+                    <span className="font-mono text-[#1f1b16]">{donation.outsiderDeliveryTracking?.etaMinutes ?? 0} min · {donation.outsiderDeliveryTracking?.distanceRemainingKm ?? 0} km</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-[#efe9df] overflow-hidden">
+                    <div className="h-full bg-[#15693b] transition-all duration-500" style={{ width: `${donation.outsiderDeliveryTracking?.progressPct ?? 8}%` }} />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={(donation.outsiderDeliveryTracking?.progressPct ?? 0) < 100}
+                    onClick={onConfirmOutsiderPickup}
+                    className="pr-btn h-12 w-full px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115530] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                    <span>{(donation.outsiderDeliveryTracking?.progressPct ?? 0) >= 100 ? translate('Got the food · Confirm handover') : translate('Arriving at Hub…')}</span>
+                  </button>
+                </div>
+              )}
+
               {outsiderStatus === 'picked_up' && acceptedOutsiderByOther && (
                 <p className="text-sm text-[#5e554a]">{translate('Another volunteer already accepted this outsider home delivery.')}</p>
               )}
@@ -497,8 +533,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   {onCompleteOutsiderDelivery && (
                     <button
                       type="button"
+                      disabled={(donation.outsiderDeliveryTracking?.progressPct ?? 0) < 100}
                       onClick={onCompleteOutsiderDelivery}
-                      className="pr-btn h-11 w-full px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-sm font-semibold hover:bg-[#15693b]/15 inline-flex items-center justify-center gap-2"
+                      className="pr-btn h-11 w-full px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-sm font-semibold hover:bg-[#15693b]/15 disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                     >
                       <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
                       <span>{copy.volunteerExtra.markHomeDeliveredBtn} ✓</span>
