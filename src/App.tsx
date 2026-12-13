@@ -2327,12 +2327,11 @@ export function App() {
     }
     const now = Date.now();
     const myVolunteer = workingState.volunteers.find((v) => v.userId === currentUser.id);
-    let didDecline = false;
+    const requestWasOpen = activeDonation?.outsiderDeliveryStatus === 'requested';
     setWorkingState((prev) => ({
       ...prev,
       donations: prev.donations.map((d) => {
         if (d.id !== donationId || d.outsiderDeliveryStatus !== 'requested') return d;
-        didDecline = true;
         return {
           ...d,
           outsiderDeliveryStatus: 'none',
@@ -2356,7 +2355,7 @@ export function App() {
       }),
     }));
     announceStatus(
-      didDecline
+      requestWasOpen
         ? 'Home delivery declined. The request is closed and can be sent again if needed.'
         : 'This home delivery request is no longer available.'
     );
