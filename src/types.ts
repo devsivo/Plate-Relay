@@ -285,7 +285,7 @@ export interface RelayDonation {
   volunteerMessages?: VolunteerMessage[];
   liveTracking?: LiveTrackingState;
   outsiderPickupUnable?: boolean;
-  outsiderDeliveryStatus?: 'none' | 'requested' | 'picked_up' | 'delivered';
+  outsiderDeliveryStatus?: 'none' | 'requested' | 'accepted' | 'picked_up' | 'delivered';
   outsiderDeliveryPassCode?: string;
   outsiderDeliveryArea?: string;
   outsiderDeliveryLat?: number;
