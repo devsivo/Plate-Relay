@@ -103,9 +103,8 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
           </div>
         </div>
 
-        <div className="absolute left-3 top-3 z-[3] inline-flex items-center gap-2 rounded-full border border-white/70 bg-[#123b29]/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-white shadow-lg backdrop-blur">
+        <div className="absolute left-3 top-3 z-[3] flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-[#123b29]/90 shadow-lg backdrop-blur" aria-hidden="true">
           <span className="pr-nearby-scan-live-dot" />
-          {translate('Scanning nearby')} · {translate(isHubMode ? 'Hubs' : 'Volunteers')}
         </div>
 
         <div className="absolute bottom-3 left-3 z-[3] rounded-lg bg-white/95 px-3 py-2 shadow-md backdrop-blur">
