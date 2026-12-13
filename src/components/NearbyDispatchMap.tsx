@@ -35,7 +35,6 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   mode,
   anchor,
   placeLabel,
-  donationTitle,
 }) => {
   const { translate } = useLanguageCopy();
   const isHubMode = mode === 'hubs';
