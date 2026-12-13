@@ -892,11 +892,36 @@ export function App() {
 
   const activeDonation = useMemo(() => {
     if (liveDonations.length === 0) return null;
+
+    // The Hub role must display a donation assigned to this hub, not the
+    // globally active donation (which may belong to another role or hub).
+    if (selectedUserRole === 'hub') {
+      const hubStages = new Set([
+        'searching_matches',
+        'awaiting_hub_allocation',
+        'awaiting_receiver',
+        'offered_to_volunteer',
+        'picked_up',
+        'arrived_at_hub',
+        'ready_for_neighbour',
+      ]);
+      const hubDonations = liveDonations.filter((d) =>
+        d.hubName === userLocation.hubName &&
+        hubStages.has(d.stage) &&
+        d.clockState !== 'RED'
+      );
+      return (
+        hubDonations.find((d) => d.id === workingState.activeDonationId) ||
+        hubDonations[0] ||
+        null
+      );
+    }
+
     return (
       liveDonations.find((d) => d.id === workingState.activeDonationId) ||
       liveDonations[0]
     );
-  }, [liveDonations, workingState.activeDonationId]);
+  }, [liveDonations, workingState.activeDonationId, selectedUserRole, userLocation.hubName]);
 
   // Automatically cancel any in-progress donation as soon as its safe time expires.
   // Completed/previously rejected donations remain unchanged.
