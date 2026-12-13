@@ -9,13 +9,16 @@ function StartupScreenDismissal() {
     if (!splash) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let removeTimer: number | undefined;
     const fadeTimer = window.setTimeout(() => {
       splash.classList.add('is-hidden');
-      const removeTimer = window.setTimeout(() => splash.remove(), reducedMotion ? 0 : 440);
-      return () => window.clearTimeout(removeTimer);
+      removeTimer = window.setTimeout(() => splash.remove(), reducedMotion ? 0 : 440);
     }, reducedMotion ? 0 : 240);
 
-    return () => window.clearTimeout(fadeTimer);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      if (removeTimer !== undefined) window.clearTimeout(removeTimer);
+    };
   }, []);
 
   return null;
