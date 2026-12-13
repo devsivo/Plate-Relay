@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CaretDown,
   Check,
@@ -46,12 +46,12 @@ import {
   reconcileHubReservations,
   trimUnreservedPlatePasses,
 } from './logic/platePass';
-import { DonorScreen } from './components/DonorScreen';
-import { VolunteerScreen } from './components/VolunteerScreen';
-import { HubScreen } from './components/HubScreen';
-import { NeighbourScreen } from './components/NeighbourScreen';
-import { CommunityScreen } from './components/CommunityScreen';
-import { LeaderboardScreen } from './components/LeaderboardScreen';
+const DonorScreen = lazy(() => import('./components/DonorScreen').then((module) => ({ default: module.DonorScreen })));
+const VolunteerScreen = lazy(() => import('./components/VolunteerScreen').then((module) => ({ default: module.VolunteerScreen })));
+const HubScreen = lazy(() => import('./components/HubScreen').then((module) => ({ default: module.HubScreen })));
+const NeighbourScreen = lazy(() => import('./components/NeighbourScreen').then((module) => ({ default: module.NeighbourScreen })));
+const CommunityScreen = lazy(() => import('./components/CommunityScreen').then((module) => ({ default: module.CommunityScreen })));
+const LeaderboardScreen = lazy(() => import('./components/LeaderboardScreen').then((module) => ({ default: module.LeaderboardScreen })));
 import { LocationModal } from './components/LocationModal';
 import { PlateRelayLogo } from './components/PlateRelayLogo';
 import {
@@ -3226,6 +3226,7 @@ export function App() {
             }}
           />
         ) : (
+          <Suspense fallback={<div role="status" aria-live="polite" className="mx-auto flex min-h-[240px] max-w-3xl items-center justify-center rounded-3xl border border-[#e8e2d4] bg-white/75 px-6 py-10 text-sm font-semibold text-[#526657]">Loading your workspace…</div>}>
           <>
             {activeRole === 'donor' && (
               <DonorScreen
@@ -3386,6 +3387,7 @@ export function App() {
               />
             )}
           </>
+          </Suspense>
         )}
       </main>
 
