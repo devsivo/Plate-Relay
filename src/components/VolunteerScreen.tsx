@@ -285,7 +285,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     !isSearching &&
     !isAtOrPastHub &&
     !isAwaitingReceiver &&
-    !acceptedByOtherVolunteer;
+    !acceptedByOtherVolunteer &&
+    !declinedByMe;
 
   const showActiveDriveSplitCard =
     isPickedUp &&
@@ -923,6 +924,18 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             onClick={onGoToHub}
             className="pr-btn h-11 px-4 rounded-[10px] bg-[#a14d0a] text-[#fdfbf7] text-base font-medium hover:bg-[#853e08]"
           >{translate('Go to Hub view →')}</button>
+        </div>
+      )}
+
+      {declinedByMe && !isAtOrPastHub && (
+        <div
+          role="status"
+          className="w-full rounded-2xl border border-[#b45309]/25 bg-[#fff8e7] px-5 py-4 text-[#76520b]"
+        >
+          <p className="text-base font-semibold">{translate('Delivery declined')}</p>
+          <p className="mt-1 text-sm">
+            {translate('You declined this delivery. It is now available to other nearby helpers, and there is no penalty.')}
+          </p>
         </div>
       )}
 
