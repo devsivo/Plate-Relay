@@ -438,53 +438,6 @@ html.a11y-high-contrast *:focus-visible {
   animation: prEnterUp 320ms var(--pr-ease) both;
 }
 
-@keyframes prPopBounce {
-  0% {
-    opacity: 0;
-    transform: translateY(18px) scale(0.86);
-  }
-  65% {
-    opacity: 1;
-    transform: translateY(-4px) scale(1.03);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes prConfettiBurst {
-  0% {
-    opacity: 1;
-    transform: translate(0, 0) scale(0.5) rotate(0deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--tx, 24px), var(--ty, -36px)) scale(1.1) rotate(var(--rot, 140deg));
-  }
-}
-
-@keyframes prBadgePulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.12);
-  }
-}
-
-.pr-pop-bounce {
-  animation: prPopBounce 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.pr-confetti-dot {
-  animation: prConfettiBurst 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.pr-badge-pulse {
-  animation: prBadgePulse 1.4s ease-in-out infinite;
-}
-
 @keyframes prMarqueeScroll {
   0% {
     transform: translateX(0);
@@ -508,9 +461,6 @@ html.a11y-high-contrast *:focus-visible {
   .pr-enter,
   .pr-card-reveal,
   .pr-modal-enter,
-  .pr-pop-bounce,
-  .pr-confetti-dot,
-  .pr-badge-pulse,
   .pr-btn,
   .pr-card,
   .pr-card-interactive,
@@ -3582,28 +3532,6 @@ html.dark [class~="text-[#7f1d1d]"] {
 }
 
 /* Shared Dynamic-Island style notification entrance */
-.pr-island-toast {
-  pointer-events: none;
-  transform-origin: top center;
-  animation: prIslandToastIn 480ms cubic-bezier(.2, 1.35, .35, 1) both;
-}
-.pr-island-toast-card {
-  pointer-events: auto;
-  animation: prIslandToastSettle 520ms cubic-bezier(.2, 1.2, .3, 1) both;
-}
-@keyframes prIslandToastIn {
-  from { opacity: 0; transform: translate(-50%, -18px) scale(.88); filter: blur(5px); }
-  to { opacity: 1; transform: translate(-50%, 0) scale(1); filter: blur(0); }
-}
-@keyframes prIslandToastSettle {
-  0% { border-radius: 30px; }
-  55% { border-radius: 20px; }
-  100% { border-radius: 24px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pr-island-toast, .pr-island-toast-card { animation: none !important; }
-}
-
 @media (max-width: 767px) {
   nav.pr-mobile-bottom-nav,
   .pr-mobile-bottom-nav,
