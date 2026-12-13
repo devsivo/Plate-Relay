@@ -2,13 +2,6 @@ export type Language = 'en' | 'si' | 'ta';
 
 export type RoleTab = 'donor' | 'volunteer' | 'hub' | 'neighbour' | 'community' | 'leaderboard';
 
-export type ScenarioId =
-  | 'normal'
-  | 'unsafe_listing'
-  | 'no_volunteer'
-  | 'hub_reject'
-  | 'poor_connectivity';
-
 export type ClockState = 'GREEN' | 'AMBER' | 'RED';
 
 export type FoodCategory = 'cooked' | 'bakery' | 'packaged' | 'produce';
