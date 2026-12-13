@@ -195,7 +195,7 @@ export function RoleSelectorScreen({
                 className="absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
                 style={{ fontFamily: "'Caveat', cursive" }}
               >
-                <p className="text-white text-[22px] sm:text-[26px] leading-[1.05] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                <p className="text-white text-[16px] sm:text-[18px] leading-[1.08] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
                   {home.together}
                   <br />
                   {home.forKinder}
