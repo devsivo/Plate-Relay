@@ -5764,18 +5764,20 @@ html.a11y-reduce-motion .pr-modal-panel {
 }
 
 
-/* Premium role-card hover: slow, polished motion without disturbing badge layout. */
+/* Premium role-card hover: let the transition own movement in both directions. */
 .pr-home-role-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  will-change: auto;
-  transform: translateZ(0);
+  /* The entrance keyframe also animates transform and can override hover motion. */
+  animation: none !important;
+  transform: translate3d(0, 0, 0);
   transition:
-    transform 680ms cubic-bezier(.16, 1, .3, 1),
-    box-shadow 680ms cubic-bezier(.16, 1, .3, 1),
-    border-color 680ms ease,
-    filter 680ms ease;
+    transform 720ms cubic-bezier(.22, 1, .36, 1),
+    box-shadow 720ms cubic-bezier(.22, 1, .36, 1),
+    border-color 720ms ease,
+    filter 720ms ease;
+  will-change: transform;
 }
 
 .pr-home-role-card::after {
@@ -5787,7 +5789,7 @@ html.a11y-reduce-motion .pr-modal-panel {
   border-radius: inherit;
   background: linear-gradient(135deg, rgba(255,255,255,.34), transparent 42%, rgba(255,255,255,.08));
   opacity: 0;
-  transition: opacity 680ms ease;
+  transition: opacity 720ms ease;
 }
 
 /* Keep absolute task-count badges absolute; only layer normal card content. */
@@ -5798,7 +5800,7 @@ html.a11y-reduce-motion .pr-modal-panel {
 
 @media (hover: hover) and (pointer: fine) {
   .pr-home-role-card:hover {
-    transform: translate3d(0, -5px, 0) scale(1.008);
+    transform: translate3d(0, -6px, 0) scale(1.008);
     border-color: rgba(21, 105, 59, .28);
     box-shadow:
       0 20px 38px -20px rgba(21, 65, 42, .38),
@@ -5811,13 +5813,16 @@ html.a11y-reduce-motion .pr-modal-panel {
     opacity: 1;
   }
 
+  .pr-home-role-card .pr-home-role-image img {
+    transition: transform 720ms cubic-bezier(.22, 1, .36, 1);
+  }
+
   .pr-home-role-card:hover .pr-home-role-image img {
     transform: translateY(-3px) scale(1.045);
   }
 
   .pr-home-role-card:active {
-    transform: translate3d(0, -1px, 0) scale(.997);
-    transition-duration: 140ms;
+    transform: translate3d(0, -4px, 0) scale(1.004);
   }
 }
 
