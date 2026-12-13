@@ -5848,3 +5848,43 @@ html.a11y-reduce-motion .pr-modal-panel {
     filter: none !important;
   }
 }
+
+
+/* Consistent, lightweight feedback for every enabled button across the app. */
+button:not(:disabled) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms cubic-bezier(.22, 1, .36, 1),
+    box-shadow 150ms ease,
+    filter 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):not(.pr-home-role-card):hover {
+    filter: brightness(1.035);
+    box-shadow: 0 3px 10px -7px rgba(23, 60, 43, .42);
+  }
+}
+
+button:not(:disabled):not(.pr-home-role-card):active {
+  transform: scale(.975);
+  filter: brightness(.985);
+  transition-duration: 80ms;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled) {
+    transition: none !important;
+  }
+
+  button:not(:disabled):active {
+    transform: none !important;
+  }
+}
