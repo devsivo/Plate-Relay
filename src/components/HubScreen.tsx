@@ -13,7 +13,7 @@ import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
-import { getHubCoordinates, hasLocationArrived } from '../logic/location';
+import { buildGoogleMapsEmbedUrl, getHubCoordinates, hasLocationArrived } from '../logic/location';
 import { getReservedHubPortions, getUnreservedHubPortions } from '../logic/platePass';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
@@ -191,6 +191,19 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const outsiderRemaining = Math.max(0, donation.portionsPosted - parsedHubOwn);
   const isEnRoute = donation.stage === 'picked_up' && isHubAccepted;
   const locationArrived = hasLocationArrived(donation);
+  const outsiderDispatchActive = ['requested', 'accepted', 'picked_up'].includes(donation.outsiderDeliveryStatus || 'none');
+  const outsiderHubPoint = getHubCoordinates(donation.hubName);
+  const outsiderTrackingPoint = donation.outsiderDeliveryTracking;
+  const outsiderDispatchMapUrl = buildGoogleMapsEmbedUrl({
+    originLat: outsiderTrackingPoint?.lat ?? outsiderHubPoint.lat,
+    originLng: outsiderTrackingPoint?.lng ?? outsiderHubPoint.lng,
+    destLat: donation.outsiderDeliveryStatus === 'picked_up'
+      ? donation.outsiderDeliveryLat ?? outsiderHubPoint.lat
+      : outsiderHubPoint.lat,
+    destLng: donation.outsiderDeliveryStatus === 'picked_up'
+      ? donation.outsiderDeliveryLng ?? outsiderHubPoint.lng
+      : outsiderHubPoint.lng,
+  });
 
   const remainingSupply = Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut);
   const unreservedSupply = getUnreservedHubPortions(donation);
@@ -289,6 +302,47 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         okLabel={t.common.safeUntil}
         compact
       />
+
+      {outsiderDispatchActive && (
+        <section className="pr-card-reveal overflow-hidden rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7]">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#123f2d] px-4 py-3 text-[#f5f2e9]">
+            <div>
+              <p className="text-xs font-mono font-semibold tracking-wide text-[#68d5a0]">{translate('RECEIVER HOME DELIVERY')}</p>
+              <p className="text-base font-semibold">{donation.outsiderDeliveryStatus === 'requested' ? translate('Volunteer dispatch requested') : donation.outsiderDeliveryStatus === 'accepted' ? translate('Volunteer travelling to Hub for handover') : translate('Food collected · En route to receiver')}</p>
+            </div>
+            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">{getHomeDeliveryPass(donation)?.portions ?? 0} {translate('meals')}</span>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
+            <div className="lg:col-span-5 min-h-[250px] bg-[#e7ece8] relative">
+              {donation.outsiderDeliveryStatus === 'requested' ? (
+                <NearbyDispatchMap mode="volunteers" anchor={outsiderHubPoint} placeLabel={donation.hubArea} donationTitle={donation.title} hasVolunteers={true} />
+              ) : (
+                <iframe title={translate('Volunteer delivery route map')} src={outsiderDispatchMapUrl} className="absolute inset-0 h-full min-h-[250px] w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+              )}
+            </div>
+            <div className="lg:col-span-7 flex flex-col justify-center gap-3 p-4 sm:p-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#15693b]">{translate('Pickup')}</p>
+                  <p className="mt-1 text-base font-semibold text-[#1f1b16]">{donation.hubName}</p>
+                  <p className="text-sm text-[#5e554a]">{donation.hubArea}</p>
+                </div>
+                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#15693b]">{translate('Receiver drop-off')}</p>
+                  <p className="mt-1 text-base font-semibold text-[#1f1b16]">{donation.outsiderDeliveryArea || translate('Receiver location')}</p>
+                  <p className="text-sm text-[#5e554a]">{donation.outsiderDeliveryStatus === 'picked_up' ? donation.outsiderDeliveryTracking?.locationLabel : translate('Waiting for food handover at Hub')}</p>
+                </div>
+              </div>
+              {donation.outsiderDeliveryStatus !== 'requested' && (
+                <div className="rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 p-3 text-sm text-[#1f1b16]">
+                  <span className="font-semibold text-[#15693b]">{donation.outsiderDeliveryTracking?.locationLabel || translate('Volunteer route active')}</span>
+                  <span className="ml-2 text-[#5e554a]">{donation.outsiderDeliveryTracking?.etaMinutes ?? 0} min · {donation.outsiderDeliveryTracking?.distanceRemainingKm ?? 0} km</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {accessibleInfo?.accessible === false ? (
         <div
