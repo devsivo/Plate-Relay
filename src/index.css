@@ -666,8 +666,8 @@ html:not(.dark) .pr-workspace [class~="text-[#7b7266]"] {
   border: 1px solid #eee8d9;
   border-radius: 30px;
   background:
-    linear-gradient(90deg, rgba(255, 251, 241, .94) 0%, rgba(255, 250, 238, .88) 48%, rgba(255, 251, 242, .93) 100%),
-    url("https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=2200&q=85") center / cover fixed;
+    radial-gradient(ellipse at 82% 12%, rgba(235, 216, 158, .18), transparent 34%),
+    linear-gradient(110deg, #fffaf0 0%, #fbf6e9 52%, #fffdf7 100%);
   box-shadow: 0 18px 48px -36px rgba(46, 58, 39, .38);
 }
 
@@ -5702,3 +5702,63 @@ html.a11y-reduce-motion .pr-modal-panel {
   animation: none !important;
 }
 
+
+
+/* Performance pass: keep motion on intentional controls, not every nested card. */
+#main-content :is(section, div, form).rounded-2xl.border {
+  transition: none;
+}
+
+#main-content .pr-card,
+.pr-card {
+  transition: transform 180ms var(--pr-ease), box-shadow 180ms var(--pr-ease),
+    border-color 180ms var(--pr-ease);
+}
+
+.pr-card-interactive {
+  will-change: auto;
+}
+
+.pr-workspace :is(section, div, form).rounded-2xl.border {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.pr-workspace {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@keyframes prWorkspaceEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pr-workspace {
+  animation: prWorkspaceEnter 220ms var(--pr-ease) both;
+}
+
+.pr-btn,
+.pr-card-interactive {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (max-width: 1023px) {
+  .pr-workspace {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-workspace {
+    animation: none !important;
+  }
+}
