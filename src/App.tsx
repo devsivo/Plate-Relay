@@ -99,10 +99,13 @@ import {
 } from './logic/networkState';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
+  // Demo donor pickup: Jaffna Fort. The receiving hub is intentionally separate.
   areaLabel: 'Jaffna Town · Fort',
-  hubName: 'Jaffna Town Community Hub',
-  distanceMeters: 600,
+  hubName: 'Nallur Community Hub',
+  distanceMeters: 2650,
   source: 'manual',
+  lat: 9.66212,
+  lng: 80.00830,
 };
 
 function getDonationPickupCoordinates(donation: Pick<RelayDonation, 'donorName' | 'hubName' | 'donorLat' | 'donorLng'>) {
@@ -1522,7 +1525,7 @@ export function App() {
       donorLng: donorCoords.lng,
       donorSource: draft.donorSource,
       hubName: userLocation.hubName,
-      hubArea: shortArea,
+      hubArea: 'Nallur',
       hubLat: hubCoords.lat,
       hubLng: hubCoords.lng,
       hubDistanceMeters: userLocation.distanceMeters,
