@@ -5045,3 +5045,63 @@ body:has(.pr-app-root) {
     min-height: 280px !important;
   }
 }
+
+/* Hub pre-arrival volunteer search map: stretch the NearbyDispatchMap card
+   and let its iframe consume the full map column height on desktop. */
+@media (min-width: 1024px) {
+  .pr-role-screen--hub .pr-hub-live-map-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: stretch !important;
+    height: 100% !important;
+    min-height: 430px !important;
+    min-width: 0 !important;
+  }
+
+  .pr-role-screen--hub .pr-hub-live-map-shell > .pr-nearby-dispatch-map {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 430px !important;
+    max-height: none !important;
+    overflow: hidden !important;
+  }
+
+  .pr-role-screen--hub .pr-hub-live-map-shell > .pr-nearby-dispatch-map > .pr-nearby-dispatch-map__viewport {
+    position: relative !important;
+    display: block !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  .pr-role-screen--hub .pr-hub-live-map-shell > .pr-nearby-dispatch-map > .pr-nearby-dispatch-map__viewport > iframe {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    border: 0 !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  .pr-role-screen--hub .pr-hub-live-map-shell > .pr-nearby-dispatch-map {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .pr-role-screen--hub .pr-hub-live-map-shell > .pr-nearby-dispatch-map > .pr-nearby-dispatch-map__viewport {
+    flex: 0 0 auto !important;
+    height: clamp(260px, 42vh, 380px) !important;
+    min-height: 260px !important;
+  }
+}
+
