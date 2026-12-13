@@ -401,29 +401,37 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
  {showTracker && activeDonation ? (
   <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 items-start lg:h-[calc(100dvh-210px)] lg:max-h-[calc(100dvh-210px)] lg:min-h-[380px] overflow-hidden">
-    <div className="lg:col-span-6 min-w-0 h-[280px] lg:h-full rounded-2xl overflow-hidden [&>*]:h-full [&>*]:max-h-full">
-      {hasLiveTrackerMap ? (
-        <LiveTrackerCard
-          donation={activeDonation}
-          assignedVolunteer={assignedVolunteer}
-          viewerRole="donor"
-          mapOnly
-        />
-      ) : (
-        <NearbyDispatchMap
-          mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
-          anchor={
-            activeDonation.hubAccepted === true
-              ? getHubCoordinates(activeDonation.hubName)
-              : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)
-          }
-          placeLabel={
-            activeDonation.hubAccepted === true
-              ? activeDonation.hubArea
-              : activeDonation.donorArea
-          }
-          donationTitle={activeDonation.title}
-        />
+    <div className="lg:col-span-6 min-w-0 flex flex-col gap-2">
+      <div className="h-[280px] lg:h-full min-h-[280px] rounded-2xl overflow-hidden [&>*]:h-full [&>*]:max-h-full">
+        {hasLiveTrackerMap ? (
+          <LiveTrackerCard
+            donation={activeDonation}
+            assignedVolunteer={assignedVolunteer}
+            viewerRole="donor"
+            mapOnly
+          />
+        ) : (
+          <NearbyDispatchMap
+            mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
+            anchor={
+              activeDonation.hubAccepted === true
+                ? getHubCoordinates(activeDonation.hubName)
+                : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)
+            }
+            placeLabel={
+              activeDonation.hubAccepted === true
+                ? activeDonation.hubArea
+                : activeDonation.donorArea
+            }
+            donationTitle={activeDonation.title}
+            hasVolunteers={Boolean(assignedVolunteer)}
+          />
+        )}
+      </div>
+      {activeDonation.hubAccepted === true && !activeDonation.volunteerAccepted && !assignedVolunteer && (
+        <p role="status" className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] px-3.5 py-2.5 text-sm font-medium text-[#78350f]">
+          {translate('No volunteers are available right now. The delivery request remains open for nearby volunteers.')}
+        </p>
       )}
     </div>
 
