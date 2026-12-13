@@ -130,15 +130,15 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     return (
       <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-4">
         <div>
-          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {copy.volunteerExtra.title}
           </h1>
-          <p className="text-sm text-[#5e554a] mt-1">{copy.volunteerExtra.subtitle}</p>
+          <p className="text-base text-[#5e554a] mt-1">{copy.volunteerExtra.subtitle}</p>
         </div>
 
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-3">
-          <p className="text-base font-medium text-[#1f1b16]">{copy.volunteerExtra.emptyTitle}</p>
-          <p className="text-sm text-[#5e554a] max-w-md mx-auto">
+          <p className="text-lg font-medium text-[#1f1b16]">{copy.volunteerExtra.emptyTitle}</p>
+          <p className="text-base text-[#5e554a] max-w-md mx-auto">
             {copy.volunteerExtra.emptyBody}
           </p>
         </div>
@@ -154,17 +154,17 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     return (
       <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer mx-auto space-y-6">
         <div>
-          <h1 className="text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {copy.volunteerExtra.title}
           </h1>
-          <p className="text-sm text-[#5e554a] mt-1.5">{copy.volunteerExtra.subtitle}</p>
+          <p className="text-base text-[#5e554a] mt-1.5">{copy.volunteerExtra.subtitle}</p>
         </div>
         <section role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-6 space-y-2">
-          <p className="text-lg font-semibold text-red-800">{translate('Food Expired')}</p>
-          <p className="text-sm text-red-800">
+          <p className="text-xl font-semibold text-red-800">{translate('Food Expired')}</p>
+          <p className="text-base text-red-800">
             {donation.title} is past its safe time limit. This delivery has been automatically cancelled.
           </p>
-          <p className="text-xs text-red-700">
+          <p className="text-sm text-red-700">
             Safe until {donation.safeUntilLabel}. Do not collect or deliver this food.
           </p>
         </section>
@@ -296,21 +296,21 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   return (
     <div
       ref={screenRef}
-      className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-2"
+      className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-2.5"
     >
-      <div className="pr-volunteer-top-row w-full flex flex-wrap items-end justify-between gap-3">
+      <div className="pr-volunteer-top-row w-full flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl lg:text-3xl font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+          <h1 className="text-3xl lg:text-4xl font-semibold tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
             {copy.volunteerExtra.title}
           </h1>
-          <p className="text-xs lg:text-sm text-[#5e554a] mt-0.5">{copy.volunteerExtra.subtitle}</p>
+          <p className="text-sm lg:text-base text-[#5e554a] mt-0.5">{copy.volunteerExtra.subtitle}</p>
         </div>
 
         <button
           type="button"
           aria-expanded={showAddVol}
           onClick={() => setShowAddVol((v) => !v)}
-          className="pr-btn h-10 inline-flex items-center gap-2 px-3.5 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+          className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] shrink-0"
         >
           <UserPlus className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
           <span>{copy.volunteerExtra.joinHelperBtn}</span>
@@ -323,7 +323,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           className="pr-card-reveal w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
         >
           <div className="sm:col-span-2 lg:col-span-2">
-            <label htmlFor="add-vol-name" className="block text-xs font-medium text-[#5e554a] mb-1">
+            <label htmlFor="add-vol-name" className="block text-sm font-medium text-[#5e554a] mb-1">
               {copy.volunteerExtra.yourNameLabel}
             </label>
             <input
@@ -332,18 +332,18 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               value={volName}
               onChange={(e) => setVolName(e.target.value)}
               placeholder={copy.volunteerExtra.yourNamePlaceholder}
-              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base"
             />
           </div>
           <div>
-            <label htmlFor="add-vol-vehicle" className="block text-xs font-medium text-[#5e554a] mb-1">
+            <label htmlFor="add-vol-vehicle" className="block text-sm font-medium text-[#5e554a] mb-1">
               {copy.volunteerExtra.travelByLabel}
             </label>
             <select
               id="add-vol-vehicle"
               value={volVehicle}
               onChange={(e) => setVolVehicle(e.target.value as VolunteerCandidate['vehicle'])}
-              className="w-full h-10 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm"
+              className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base"
             >
               <option value="Scooter">{translate('Scooter')}</option>
               <option value="Bicycle">{translate('Bicycle')}</option>
@@ -352,7 +352,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="add-vol-eta" className="block text-xs font-medium text-[#5e554a] mb-1">{translate('Minutes away')}</label>
+            <label htmlFor="add-vol-eta" className="block text-sm font-medium text-[#5e554a] mb-1">{translate('Minutes away')}</label>
             <input
               id="add-vol-eta"
               type="number"
@@ -360,11 +360,11 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               max={45}
               value={volEta}
               onChange={(e) => setVolEta(Number(e.target.value))}
-              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm font-mono"
+              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base font-mono"
             />
           </div>
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs text-[#1f1b16] min-h-[40px]">
+            <label className="flex items-center gap-1.5 text-sm text-[#1f1b16] min-h-[44px]">
               <input
                 type="checkbox"
                 checked={volBadge}
@@ -375,7 +375,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </label>
             <button
               type="submit"
-              className="pr-btn h-10 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-xs font-medium ml-auto"
+              className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium ml-auto"
             >
               {copy.volunteerExtra.saveHelperBtn}
             </button>
@@ -400,10 +400,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           role="status"
           className="w-full rounded-2xl border border-[#b45309]/30 bg-[#fffbeb] p-6 space-y-3"
         >
-          <p className="text-sm font-semibold text-[#78350f]">
+          <p className="text-base font-semibold text-[#78350f]">
             {copy.volunteerExtra.outsideAreaTitle}
           </p>
-          <p className="text-xs text-[#5e554a] leading-relaxed">
+          <p className="text-sm text-[#5e554a] leading-relaxed">
             {translate('This surplus food was posted at')} <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> ({donation.donorArea})
             {accessibleInfo?.distanceKm !== null && accessibleInfo?.distanceKm !== undefined
               ? `, ${accessibleInfo.distanceKm} km from ${userAreaLabel || 'your area'}`
@@ -414,7 +414,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             <button
               type="button"
               onClick={onOpenLocationModal}
-              className="pr-btn h-10 px-4 rounded-xl border border-[#b45309]/30 bg-[#fdfbf7] text-xs font-medium text-[#78350f] hover:bg-[#fef3c7]"
+              className="pr-btn h-11 px-4 rounded-xl border border-[#b45309]/30 bg-[#fdfbf7] text-sm font-medium text-[#78350f] hover:bg-[#fef3c7]"
             >
               {copy.volunteerExtra.switchLocationBtn}
             </button>
@@ -426,8 +426,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         <div className="pr-card-reveal w-full rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
           <div className="bg-[#1c1a18] text-[#efe9de] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <NavigationArrow className="w-4 h-4 text-[#fbbf24]" weight="fill" aria-hidden="true" />
-              <span className="text-sm font-medium">
+              <NavigationArrow className="w-5 h-5 text-[#fbbf24]" weight="fill" aria-hidden="true" />
+              <span className="text-base font-medium">
                 {outsiderStatus === 'delivered'
                   ? translate('Outsider Home Delivery Completed')
                   : outsiderStatus === 'picked_up'
@@ -435,13 +435,13 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   : translate('Optional Home Delivery · Hub → Outsider')}
               </span>
             </div>
-            <span className="text-xs font-mono text-[#aaa398]">
+            <span className="text-sm font-mono text-[#aaa398]">
               {deliveryPass.portions} meals
             </span>
           </div>
 
           <div className="p-6 space-y-4">
-            <p className="text-xs text-[#5e554a] leading-relaxed">
+            <p className="text-sm text-[#5e554a] leading-relaxed">
               Food Receiver cannot travel to collect their reserved meals. Pick up from{' '}
               <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> {translate('and deliver to')}{' '}
               <span className="font-medium text-[#1f1b16]">
@@ -455,7 +455,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 <button
                   type="button"
                   onClick={onAcceptOutsiderDelivery}
-                  className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
+                  className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-base font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
                 >
                   <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
                   <span>{translate('Accept Home Delivery')}</span>
@@ -464,7 +464,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   <button
                     type="button"
                     onClick={onDeclineOutsiderDelivery}
-                    className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
+                    className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-base font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
                   >
                     <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
                     <span>{translate('Deny')}</span>
@@ -474,12 +474,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             )}
 
             {outsiderStatus === 'picked_up' && acceptedOutsiderByOther && (
-              <p className="text-xs text-[#5e554a]">{translate('Another volunteer already accepted this outsider home delivery.')}</p>
+              <p className="text-sm text-[#5e554a]">{translate('Another volunteer already accepted this outsider home delivery.')}</p>
             )}
 
             {outsiderStatus === 'picked_up' && !acceptedOutsiderByOther && (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-[#15693b]">
                     {donation.outsiderDeliveryTracking?.locationLabel ||
                       `Delivering from ${donation.hubName}`}
@@ -512,7 +512,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     href={outsiderMapDirUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
+                    className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
                   >
                     <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
                     <span>{translate('Open Google Maps')} ({donation.hubName} → {translate('Outsider')})</span>
@@ -523,7 +523,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <button
                       type="button"
                       onClick={onCompleteOutsiderDelivery}
-                      className="pr-btn h-11 px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs font-medium hover:bg-[#15693b]/15 inline-flex items-center gap-2"
+                      className="pr-btn h-11 px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15 inline-flex items-center gap-2"
                     >
                       <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
                       <span>{copy.volunteerExtra.markHomeDeliveredBtn} ✓</span>
@@ -534,8 +534,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             )}
 
             {outsiderStatus === 'delivered' && (
-              <div className="rounded-xl bg-[#15693b]/10 border border-[#15693b]/25 p-3 text-xs font-medium text-[#15693b] flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
+              <div className="rounded-xl bg-[#15693b]/10 border border-[#15693b]/25 p-3.5 text-sm font-medium text-[#15693b] flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 shrink-0" weight="fill" aria-hidden="true" />
                 <span>{translate('Delivered safely to outsider doorstep!')}</span>
               </div>
             )}
@@ -569,34 +569,34 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               href={activeDriveDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="absolute bottom-3.5 right-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#174a34] shadow-md hover:bg-[#f7f8f9]"
+              className="absolute bottom-3.5 right-3.5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#174a34] shadow-md hover:bg-[#f7f8f9]"
             >
-              <NavigationArrow className="h-4 w-4" weight="fill" />{translate('Open Google Maps')}<ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
+              <NavigationArrow className="h-4 w-4" weight="fill" />{translate('Open Google Maps')}<ArrowSquareOut className="h-4 w-4" weight="bold" />
             </a>
           </div>
 
           {/* Right card: Clock + step bar + details + actions */}
           <div className="pr-volunteer-drive-right lg:col-span-7 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden flex flex-col justify-between h-full">
-            <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-3 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#68d5a0] truncate">
+                <p className="text-base font-semibold text-[#68d5a0] truncate">
                   {activePhase === 'to_pickup'
                     ? 'Live · Going to pickup point'
                     : activePhase === 'pickup_check'
                     ? 'Step 2 · Pickup & Safety Verification'
                     : translate('Step 3 · Driving to Hub Drop-off')}
                 </p>
-                <p className="text-xs text-white/75 truncate mt-0.5">
+                <p className="text-sm text-white/80 truncate mt-0.5">
                   {donation.portionsPosted} {translate('meals')} · {donation.title}
                 </p>
               </div>
 
-              <div className="flex items-center gap-1.5 text-[11px] font-medium shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium shrink-0">
                 <span
                   className={`rounded-full px-2.5 py-1 ${
                     activePhase === 'to_pickup'
                       ? 'bg-[#68d5a0] text-[#0c281c] font-semibold'
-                      : 'bg-white/15 text-white/85'
+                      : 'bg-white/15 text-white/90'
                   }`}
                 >
                   1. Go to Pickup
@@ -605,7 +605,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   className={`rounded-full px-2.5 py-1 ${
                     activePhase === 'pickup_check'
                       ? 'bg-[#68d5a0] text-[#0c281c] font-semibold'
-                      : 'bg-white/15 text-white/85'
+                      : 'bg-white/15 text-white/90'
                   }`}
                 >
                   2. Safety Check
@@ -614,7 +614,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   className={`rounded-full px-2.5 py-1 ${
                     activePhase === 'to_dropoff'
                       ? 'bg-[#68d5a0] text-[#0c281c] font-semibold'
-                      : 'bg-white/15 text-white/85'
+                      : 'bg-white/15 text-white/90'
                   }`}
                 >
                   3. Go to Hub
@@ -622,8 +622,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               </div>
             </div>
 
-            <div className="p-5 flex-1 flex flex-col justify-between gap-3.5">
-              <div className="pr-volunteer-clock-wrap w-full">
+            <div className="p-4 flex-1 flex flex-col justify-between gap-2.5 min-h-0">
+              <div className="pr-volunteer-clock-wrap w-full shrink-0">
                 <ClockBanner
                   clockState={donation.clockState}
                   minutesRemaining={donation.minutesRemaining}
@@ -634,12 +634,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               </div>
 
               {activePhase === 'pickup_check' ? (
-                <div className="space-y-3 flex-1 flex flex-col justify-center">
+                <div className="space-y-2.5 flex-1 flex flex-col justify-center min-h-0">
                   <div className="space-y-0.5">
-                    <h2 className="text-base font-semibold text-[#1f1b16]">
+                    <h2 className="text-lg font-semibold text-[#1f1b16]">
                       Confirm food condition at {donation.donorName}
                     </h2>
-                    <p className="text-xs text-[#5e554a]">
+                    <p className="text-sm text-[#5e554a]">
                       Verify all three safety checks before driving to {donation.hubName}.
                     </p>
                   </div>
@@ -654,10 +654,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                         setSealedChecked(nextChecked);
                         onToggleChecklist('containerSealed', nextChecked);
                       }}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
+                      className="w-full flex items-center gap-3 p-2.5 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
                     >
                       <span
-                        className={`w-4 h-4 shrink-0 rounded flex items-center justify-center text-[11px] font-bold border ${
+                        className={`w-5 h-5 shrink-0 rounded flex items-center justify-center text-xs font-bold border ${
                           sealedChecked
                             ? 'bg-[#15693b] border-[#15693b] text-white'
                             : 'bg-white border-[#1f1b16]/30 text-transparent'
@@ -665,7 +665,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       >
                         ✓
                       </span>
-                      <span className="text-sm text-[#1f1b16]">{translate('Containers are properly sealed and leak-free')}</span>
+                      <span className="text-base text-[#1f1b16]">{translate('Containers are properly sealed and leak-free')}</span>
                     </button>
 
                     <button
@@ -677,10 +677,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                         setFreshChecked(nextChecked);
                         onToggleChecklist('looksSmellsNormal', nextChecked);
                       }}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
+                      className="w-full flex items-center gap-3 p-2.5 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
                     >
                       <span
-                        className={`w-4 h-4 shrink-0 rounded flex items-center justify-center text-[11px] font-bold border ${
+                        className={`w-5 h-5 shrink-0 rounded flex items-center justify-center text-xs font-bold border ${
                           freshChecked
                             ? 'bg-[#15693b] border-[#15693b] text-white'
                             : 'bg-white border-[#1f1b16]/30 text-transparent'
@@ -688,22 +688,22 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       >
                         ✓
                       </span>
-                      <span className="text-sm text-[#1f1b16]">{translate('No obvious visual or smell concerns on inspection')}</span>
+                      <span className="text-base text-[#1f1b16]">{translate('No obvious visual or smell concerns on inspection')}</span>
                     </button>
 
                     <div
                       role="status"
-                      className="flex items-center gap-3 p-3 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5"
+                      className="flex items-center gap-3 p-2.5 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5"
                     >
                       <span
-                        className={`w-4 h-4 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                        className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${
                           withinSafeTimeWindow ? 'bg-[#15693b] text-white' : 'bg-[#dc2626] text-white'
                         }`}
                         aria-label={withinSafeTimeWindow ? translate('Within safe time window') : translate('Outside safe time window')}
                       >
                         {withinSafeTimeWindow ? '✓' : '!'}
                       </span>
-                      <span className="text-sm text-[#1f1b16]">
+                      <span className="text-base text-[#1f1b16]">
                         {withinSafeTimeWindow
                           ? `Within safe time window · Safe until ${donation.safeUntilLabel}`
                           : translate('Safe time window has passed')}
@@ -712,50 +712,50 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3 flex-1 flex flex-col justify-center">
+                <div className="space-y-2.5 flex-1 flex flex-col justify-center min-h-0">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b] flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5" />
+                    <div className="min-w-0 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#15693b] flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 shrink-0" />
                         <span>{translate('Pickup point')}</span>
                       </p>
-                      <p className="mt-1 text-sm font-semibold text-[#1f1b16] truncate">
+                      <p className="mt-1 text-base font-semibold text-[#1f1b16] truncate">
                         {donation.donorName}
                       </p>
-                      <p className="text-xs text-[#5e554a] truncate">{donation.donorArea}</p>
+                      <p className="text-sm text-[#5e554a] truncate">{donation.donorArea}</p>
                     </div>
 
-                    <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#123f2d]">{translate('Destination hub')}</p>
-                      <p className="mt-1 text-sm font-semibold text-[#1f1b16] truncate">
+                    <div className="min-w-0 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#123f2d]">{translate('Destination hub')}</p>
+                      <p className="mt-1 text-base font-semibold text-[#1f1b16] truncate">
                         {donation.hubName}
                       </p>
-                      <p className="text-xs text-[#5e554a] truncate">{donation.hubArea}</p>
+                      <p className="text-sm text-[#5e554a] truncate">{donation.hubArea}</p>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                    <div>
+                  <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                    <div className="min-w-0">
                       <span className="text-[#5e554a] block">{translate('Meals')}</span>
-                      <strong className="text-sm text-[#1f1b16]">{donation.portionsPosted} {translate('portions')}</strong>
+                      <strong className="text-base text-[#1f1b16]">{donation.portionsPosted} {translate('portions')}</strong>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[#5e554a] block">{translate('Estimated route')}</span>
-                      <strong className="text-sm text-[#1f1b16]">
+                      <strong className="text-base text-[#1f1b16]">
                         {donation.liveTracking?.etaMinutes ?? donation.legEtaMinutes} min ·{' '}
                         {donation.liveTracking?.distanceRemainingKm ?? donation.legDistanceKm} km
                       </strong>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[#5e554a] block">{translate('GPS status')}</span>
-                      <strong className="text-sm text-[#15693b]">
+                      <strong className="text-base text-[#15693b]">
                         {donation.liveTracking?.usingRealGps ? translate('Live phone GPS on') : translate('Route tracker active')}
                       </strong>
                     </div>
                   </div>
 
                   {gpsError && (
-                    <p className="text-xs text-[#b45309] bg-[#fffbeb] border border-[#b45309]/20 rounded-xl px-3 py-2">
+                    <p className="text-sm text-[#b45309] bg-[#fffbeb] border border-[#b45309]/20 rounded-xl px-3 py-2">
                       {gpsError}
                     </p>
                   )}
@@ -768,7 +768,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <button
                       type="button"
                       onClick={onToggleRealGps}
-                      className="pr-btn h-11 px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-xs sm:text-sm font-medium hover:bg-[#15693b]/15 inline-flex items-center justify-center gap-2"
+                      className="pr-btn h-11 px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15 inline-flex items-center justify-center gap-2"
                     >
                       <Crosshair className="w-4 h-4" weight="bold" />
                       <span>
@@ -782,7 +782,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       <button
                         type="button"
                         onClick={onArrivedAtPickup}
-                        className="pr-btn flex-1 h-11 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs sm:text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
+                        className="pr-btn flex-1 h-11 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
                       >
                         <CheckCircle className="w-4 h-4" weight="fill" />
                         <span>{translate('Arrived at Donor Location')}</span>
@@ -800,14 +800,14 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       if (!allThreeChecked) return;
                       onStartDropoffDrive?.();
                     }}
-                    className={`pr-btn pointer-events-auto w-full h-11 px-5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    className={`pr-btn pointer-events-auto w-full h-11 px-5 rounded-xl text-base font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                       allThreeChecked
                         ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                         : 'bg-[#1f1b16]/10 text-[#5e554a] cursor-not-allowed'
                     }`}
                   >
                     <span>{translate('Start Drive to')} {donation.hubName}</span>
-                    <ArrowRight className="w-4 h-4" weight="bold" aria-hidden="true" />
+                    <ArrowRight className="w-5 h-5" weight="bold" aria-hidden="true" />
                   </button>
                 )}
 
@@ -815,9 +815,9 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   <button
                     type="button"
                     onClick={onCompleteDropoff}
-                    className="pr-btn w-full h-11 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
+                    className="pr-btn w-full h-11 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-base font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
                   >
-                    <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
+                    <CheckCircle className="w-5 h-5" weight="fill" aria-hidden="true" />
                     <span>{translate('Complete Hub Drop-off')}</span>
                   </button>
                 )}
@@ -829,10 +829,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
       {acceptedByOtherVolunteer && !isAtOrPastHub && (
         <div className="w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
-          <p className="text-base font-medium text-[#1f1b16]">
+          <p className="text-lg font-medium text-[#1f1b16]">
             {translate('Delivery accepted by ')}{assignedVolunteer?.name || translate('another volunteer')}
           </p>
-          <p className="text-sm text-[#5e554a]">{translate('Another volunteer in the network already accepted this delivery ride and is handling pickup and drop-off.')}</p>
+          <p className="text-base text-[#5e554a]">{translate('Another volunteer in the network already accepted this delivery ride and is handling pickup and drop-off.')}</p>
         </div>
       )}
 
@@ -854,31 +854,31 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 <BellRinging className="w-5 h-5" weight="fill" aria-hidden="true" />
               </span>
               <div className="min-w-0 space-y-1">
-                <p className="text-sm font-semibold text-[#78350f]">
+                <p className="text-base font-semibold text-[#78350f]">
                   {copy.volunteerExtra.waitingForHubNote}
                 </p>
-                <p className="text-base font-semibold text-[#1f1b16]">
+                <p className="text-lg font-semibold text-[#1f1b16]">
                   {donation.title}
                 </p>
-                <p className="text-xs text-[#5e554a]">
+                <p className="text-sm text-[#5e554a]">
                   {donation.portionsPosted} meals · From {donation.donorName}
                 </p>
               </div>
             </div>
             <div className="mt-5 border-t border-[#1f1b16]/10 pt-4">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8a6a3a]">{translate('Delivery details')}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#8a6a3a]">{translate('Delivery details')}</p>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] text-[#746b60]">{translate('Pickup area')}</p>
-                  <p className="mt-1 truncate text-sm font-semibold text-[#1f1b16]">{donation.donorArea}</p>
+                  <p className="text-xs text-[#746b60]">{translate('Pickup area')}</p>
+                  <p className="mt-1 truncate text-base font-semibold text-[#1f1b16]">{donation.donorArea}</p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] text-[#746b60]">{translate('Destination hub')}</p>
-                  <p className="mt-1 truncate text-sm font-semibold text-[#1f1b16]">{donation.hubName}</p>
-                  <p className="truncate text-[11px] text-[#746b60]">{donation.hubArea}</p>
+                  <p className="text-xs text-[#746b60]">{translate('Destination hub')}</p>
+                  <p className="mt-1 truncate text-base font-semibold text-[#1f1b16]">{donation.hubName}</p>
+                  <p className="truncate text-sm text-[#746b60]">{donation.hubArea}</p>
                 </div>
               </div>
-              <p className="mt-4 text-xs leading-relaxed text-[#5e554a]">
+              <p className="mt-4 text-sm leading-relaxed text-[#5e554a]">
                 {donation.hubName} is checking its meal requirements. The delivery request will appear here once the Hub accepts.
               </p>
             </div>
@@ -892,10 +892,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             <CheckCircle className="w-7 h-7" weight="fill" aria-hidden="true" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-xl font-medium text-[#1f1b16]">
+            <h2 className="text-2xl font-medium text-[#1f1b16]">
               {translate('Delivered! Ready for your next delivery')}
             </h2>
-            <p className="text-sm text-[#5e554a] max-w-md mx-auto">
+            <p className="text-base text-[#5e554a] max-w-md mx-auto">
               {translate('You delivered ')}{donation.title}{translate(' safely to ')}{donation.hubName}{translate('. New pickup alerts will appear here right away when more food is shared.')}
             </p>
           </div>
@@ -904,24 +904,24 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
       {isBlocked && (
         <div className="w-full rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-6 text-[#7f1d1d] space-y-1">
-          <p className="text-sm font-medium flex items-center gap-2">
-            <ShieldWarning className="w-4 h-4 text-[#dc2626]" weight="regular" />{translate('Food stopped by safety check')}</p>
-          <p className="text-sm">{translate('This food was not safe to share, so no trip is needed.')}</p>
+          <p className="text-base font-medium flex items-center gap-2">
+            <ShieldWarning className="w-5 h-5 text-[#dc2626]" weight="regular" />{translate('Food stopped by safety check')}</p>
+          <p className="text-base">{translate('This food was not safe to share, so no trip is needed.')}</p>
         </div>
       )}
 
       {isEscalated && (
         <div className="w-full rounded-2xl border border-[#b45309]/20 bg-[#fffbeb] p-6 text-[#78350f] space-y-3">
-          <p className="text-sm font-medium flex items-center gap-2">
-            <ShieldWarning className="w-4 h-4 text-[#b45309]" weight="regular" />{translate('Sent directly to Hub Helper')}</p>
-          <p className="text-sm leading-relaxed">
+          <p className="text-base font-medium flex items-center gap-2">
+            <ShieldWarning className="w-5 h-5 text-[#b45309]" weight="regular" />{translate('Sent directly to Hub Helper')}</p>
+          <p className="text-base leading-relaxed">
             Everyone was busy right now — no worries!{' '}
             <span className="font-medium">{donation.hubName}</span> {translate('will pick it up directly.')}
           </p>
           <button
             type="button"
             onClick={onGoToHub}
-            className="pr-btn h-11 px-4 rounded-[10px] bg-[#a14d0a] text-[#fdfbf7] text-sm font-medium hover:bg-[#853e08]"
+            className="pr-btn h-11 px-4 rounded-[10px] bg-[#a14d0a] text-[#fdfbf7] text-base font-medium hover:bg-[#853e08]"
           >{translate('Go to Hub view →')}</button>
         </div>
       )}
@@ -929,7 +929,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       {showOfferSplitCard && (
         <div className="pr-volunteer-offer-split w-full max-w-none grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left column: Map only */}
-          <div className="pr-volunteer-offer-map-col lg:col-span-5 rounded-2xl border border-[#1f1b16]/10 bg-[#e7ece8] overflow-hidden relative h-full">
+          <div className="pr-volunteer-offer-map-col lg:col-span-5 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#e7ece8] overflow-hidden relative h-full">
             <iframe
               title={translate(`Route from ${donation.donorName} to ${donation.hubName}`)}
               src={pickupToHubMapUrl}
@@ -941,58 +941,58 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               href={pickupToHubDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="absolute bottom-3.5 right-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#174a34] shadow-md hover:bg-[#f7f8f9]"
+              className="absolute bottom-3.5 right-3.5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#174a34] shadow-md hover:bg-[#f7f8f9]"
             >
-              <NavigationArrow className="h-4 w-4" weight="fill" />{translate('Open directions')}<ArrowSquareOut className="h-3.5 w-3.5" weight="bold" />
+              <NavigationArrow className="h-4 w-4" weight="fill" />{translate('Open directions')}<ArrowSquareOut className="h-4 w-4" weight="bold" />
             </a>
           </div>
 
           {/* Right column: All other details in a full-height matching card */}
-          <div className="pr-volunteer-offer-details-card lg:col-span-7 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden flex flex-col justify-between h-full">
-            <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+          <div className="pr-volunteer-offer-details-card lg:col-span-7 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden flex flex-col justify-between h-full">
+            <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-3 flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <p className="text-base font-semibold text-[#68d5a0] truncate">
+                <p className="text-lg sm:text-xl font-semibold text-[#68d5a0] truncate">
                   {donation.portionsPosted} meals · {donation.title}
                 </p>
-                <p className="text-xs text-white/75 mt-0.5">{translate('Pickup and hub drop-off details')}</p>
+                <p className="text-sm text-white/80 mt-0.5 truncate">{translate('Pickup and hub drop-off details')}</p>
               </div>
-              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white shrink-0">
+              <span className="rounded-full bg-white/15 px-3.5 py-1 text-sm font-medium text-white shrink-0">
                 {donation.foodCategory}
               </span>
             </div>
 
-            <div className="p-5 flex-1 flex flex-col justify-between gap-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
-                <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#15693b] text-xs font-bold text-white">
+            <div className="p-4 flex-1 flex flex-col justify-between gap-2.5 min-h-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-0">
+                <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#15693b] text-sm font-bold text-white">
                     1
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b]">{translate('Pickup point')}</p>
-                    <p className="mt-0.5 truncate text-sm font-semibold text-[#1f1b16]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#15693b]">{translate('Pickup point')}</p>
+                    <p className="mt-0.5 truncate text-base font-semibold text-[#1f1b16]">
                       {donation.donorName}
                     </p>
-                    <p className="truncate text-xs text-[#5e554a]">{donation.donorArea}</p>
+                    <p className="truncate text-sm text-[#5e554a]">{donation.donorArea}</p>
                   </div>
                 </div>
 
-                <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#123f2d] text-xs font-bold text-white">
+                <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#123f2d] text-sm font-bold text-white">
                     2
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15693b]">{translate('Hub drop-off')}</p>
-                    <p className="mt-0.5 truncate text-sm font-semibold text-[#1f1b16]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#15693b]">{translate('Hub drop-off')}</p>
+                    <p className="mt-0.5 truncate text-base font-semibold text-[#1f1b16]">
                       {donation.hubName}
                     </p>
-                    <p className="truncate text-xs text-[#5e554a]">{donation.hubArea}</p>
+                    <p className="truncate text-sm text-[#5e554a]">{donation.hubArea}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 px-4 py-3 text-xs sm:text-sm shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 px-4 py-2.5 text-sm sm:text-base shrink-0">
                 <span className="inline-flex items-center gap-2 font-medium text-[#1f1b16]">
-                  <Clock className="h-4 w-4 text-[#15693b]" />
+                  <Clock className="h-4 w-4 text-[#15693b] shrink-0" />
                   {donation.legEtaMinutes} min · {donation.legDistanceKm} km estimated route
                 </span>
                 <span className="font-semibold text-[#15693b]">
@@ -1000,77 +1000,78 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#d6a83d]/40 bg-[#fff8e7] px-3 py-2.5 shrink-0">
+              <div className="rounded-xl border border-[#d6a83d]/40 bg-[#fff8e7] px-3.5 py-2 shrink-0">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#76520b]">{translate('Earn care points')}</p>
-                  <p className="text-sm font-bold text-[#15693b]">Up to 20 pts</p>
+                  <p className="text-sm font-semibold text-[#76520b]">{translate('Earn care points')}</p>
+                  <p className="text-base font-bold text-[#15693b]">Up to 20 pts</p>
                 </div>
-                <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-lg bg-white/80 px-2.5 py-2">
-                    <strong className="text-base text-[#15693b]">+5</strong>
+                <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                  <div className="rounded-lg bg-white/80 px-3 py-1.5 min-w-0">
+                    <strong className="text-lg text-[#15693b]">+5</strong>
                     <span className="ml-1.5 text-[#1f1b16]">{translate('when you accept')}</span>
                   </div>
-                  <div className="rounded-lg bg-white/80 px-2.5 py-2">
-                    <strong className="text-base text-[#15693b]">+15</strong>
+                  <div className="rounded-lg bg-white/80 px-3 py-1.5 min-w-0">
+                    <strong className="text-lg text-[#15693b]">+15</strong>
                     <span className="ml-1.5 text-[#1f1b16]">{translate('after successful hub delivery')}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
-                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full flex flex-col justify-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e554a]">{translate('Portion allocation')}</p>
-                  <div className="mt-2.5 flex items-center justify-between gap-2 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-0">
+                <div className="min-w-0 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 flex flex-col justify-center">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5e554a]">{translate('Portion allocation')}</p>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 text-base">
                     <span className="text-[#5e554a]">{translate('For hub')}</span>
                     <strong className="text-[#1f1b16]">{donation.hubOwnPortions ?? 0} meals</strong>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-2 text-sm">
+                  <div className="mt-1 flex items-center justify-between gap-2 text-base">
                     <span className="text-[#5e554a]">{translate('For neighbours')}</span>
                     <strong className="text-[#1f1b16]">{donation.outsiderPortionsAvailable ?? 0} meals</strong>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-4 h-full flex flex-col justify-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e554a]">{translate('Food requirements')}</p>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <div className="min-w-0 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 flex flex-col justify-center">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5e554a]">{translate('Food requirements')}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {donation.dietaryTags.length > 0 ? (
                       donation.dietaryTags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#15693b] ring-1 ring-[#1f1b16]/10"
+                          className="rounded-full bg-white px-3 py-1 text-sm font-medium text-[#15693b] ring-1 ring-[#1f1b16]/10"
                         >
                           {tag.replace(/_/g, ' ')}
                         </span>
                       ))
                     ) : (
-                      <span className="text-xs text-[#5e554a]">{translate('No special dietary tags listed')}</span>
+                      <span className="text-sm text-[#5e554a]">{translate('No special dietary tags listed')}</span>
                     )}
                   </div>
                 </div>
               </div>
 
-              {!isExpired && (
-                <div className="flex flex-col sm:flex-row gap-3 pt-0.5 shrink-0">
+         {!isExpired && (
+                <div className="flex flex-col sm:flex-row gap-3 pt-1 shrink-0">
                   <button
                     type="button"
                     onClick={onAcceptLeg}
                     disabled={declinedByMe && !canAcceptLeg && false}
-                    className="pr-btn flex-1 h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium hover:bg-[#115530] inline-flex items-center justify-center gap-2"
+                    className="pr-btn flex-1 h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] !text-base !font-semibold hover:bg-[#115530] inline-flex items-center justify-center gap-2"
                   >
-                    <HandHeart className="w-4 h-4" weight="regular" aria-hidden="true" />
+                    <HandHeart className="w-5 h-5 shrink-0" weight="regular" aria-hidden="true" />
                     <span>{translate('Accept Pickup & Delivery')}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={onDeclineLeg}
-                    className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-sm font-medium hover:bg-[#efe9df] inline-flex items-center justify-center gap-2"
+                    className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] !text-base !font-semibold hover:bg-[#efe9df] inline-flex items-center justify-center gap-2"
                   >
-                    <XCircle className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                    <XCircle className="w-5 h-5 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
                     <span>{translate('Decline')}</span>
                   </button>
                 </div>
               )}
+
             </div>
           </div>
         </div>
