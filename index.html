@@ -37,7 +37,96 @@
       rel="stylesheet"
     />
   </head>
+  <style>
+      #pr-startup-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 50% 42%, rgba(216, 231, 205, .58), transparent 42%),
+          linear-gradient(145deg, #fbfaf4 0%, #f2f5e9 52%, #e8efe2 100%);
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 420ms cubic-bezier(.22, 1, .36, 1), visibility 420ms;
+      }
+      #pr-startup-screen.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .pr-startup-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 17px;
+        padding: 24px;
+        text-align: center;
+        animation: pr-startup-arrive 620ms cubic-bezier(.22, 1, .36, 1) both;
+      }
+      .pr-startup-logo {
+        width: 82px;
+        height: 82px;
+        object-fit: cover;
+        border-radius: 23px;
+        box-shadow: 0 16px 36px -13px rgba(29, 83, 52, .42);
+      }
+      .pr-startup-name {
+        margin: 0;
+        color: #174d32;
+        font: 800 27px/1.1 system-ui, sans-serif;
+        letter-spacing: -.7px;
+      }
+      .pr-startup-tagline {
+        margin: 6px 0 0;
+        color: #6b786c;
+        font: 500 12px/1.4 system-ui, sans-serif;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+      .pr-startup-track {
+        width: 112px;
+        height: 3px;
+        margin-top: 12px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: rgba(23, 77, 50, .12);
+      }
+      .pr-startup-track::after {
+        content: "";
+        display: block;
+        width: 42%;
+        height: 100%;
+        border-radius: inherit;
+        background: #28764b;
+        animation: pr-startup-progress 1.15s ease-in-out infinite;
+      }
+      @keyframes pr-startup-arrive {
+        from { opacity: 0; transform: translateY(10px) scale(.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes pr-startup-progress {
+        from { transform: translateX(-110%); }
+        to { transform: translateX(270%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #pr-startup-screen, .pr-startup-content { transition: none; animation: none; }
+        .pr-startup-track::after { animation: none; width: 100%; }
+      }
+    </style>
   <body class="bg-[#ffffff] text-[#18181b] antialiased selection:bg-[#ff5722]/15 selection:text-[#e64415]">
+    <div id="pr-startup-screen" role="status" aria-label="Loading Plate Relay">
+      <div class="pr-startup-content">
+        <img class="pr-startup-logo" src="/app-logo.png" alt="" width="82" height="82" fetchpriority="high" />
+        <div>
+          <p class="pr-startup-name">Plate Relay</p>
+          <p class="pr-startup-tagline">Good food. Shared with care.</p>
+        </div>
+        <div class="pr-startup-track" aria-hidden="true"></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
