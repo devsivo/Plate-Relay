@@ -2249,23 +2249,6 @@ export function App() {
       workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId) ||
       workingState.volunteers[0];
     const hubCoords = getDonationHubCoordinates(activeDonation);
-    const destCoords = {
-      lat:
-        activeDonation.outsiderDeliveryLat ??
-        getPickupCoordinates(
-          `outsider-${activeDonation.acceptedReceiverUserId || currentUser.id}`,
-          activeDonation.hubName
-        ).lat,
-      lng:
-        activeDonation.outsiderDeliveryLng ??
-        getPickupCoordinates(
-          `outsider-${activeDonation.acceptedReceiverUserId || currentUser.id}`,
-          activeDonation.hubName
-        ).lng,
-    };
-    const estEta = Math.max(4, Math.round(activeDonation.legEtaMinutes * 0.8));
-    const estDist = Number(Math.max(0.8, activeDonation.legDistanceKm).toFixed(2));
-
     const acceptedDelivery: Partial<RelayDonation> = {
       outsiderDeliveryStatus: 'accepted',
       outsiderDeliveryPassCode: pass.code,
@@ -2414,6 +2397,10 @@ export function App() {
   const handleCompleteOutsiderDelivery = () => {
     if (!activeDonation) return;
     const now = Date.now();
+    if ((activeDonation.outsiderDeliveryTracking?.progressPct ?? 0) < 100) {
+      announceStatus(`Reach ${activeDonation.outsiderDeliveryArea || 'the receiver location'} before confirming delivery.`);
+      return;
+    }
     if (!collectHomeDelivery(activeDonation, currentUser.id, now)) return;
     const myVol =
       workingState.volunteers.find((v) => v.userId === currentUser.id) ||
