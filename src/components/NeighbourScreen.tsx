@@ -171,8 +171,10 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const pickupComplete = donation.stage === 'collected' || myPass?.status === 'collected';
   const onMyWay = myPass?.status === 'on_the_way';
   const deliveryPass = getHomeDeliveryPass(donation);
-  const deliveryIsOpen = deliveryPass && isOpenPlatePass(deliveryPass) &&
-    (donation.outsiderDeliveryStatus === 'requested' || donation.outsiderDeliveryStatus === 'accepted' || donation.outsiderDeliveryStatus === 'picked_up');
+  const deliveryIsOpen = deliveryPass && (
+    (isOpenPlatePass(deliveryPass) && (donation.outsiderDeliveryStatus === 'requested' || donation.outsiderDeliveryStatus === 'accepted' || donation.outsiderDeliveryStatus === 'picked_up')) ||
+    donation.outsiderDeliveryStatus === 'delivered'
+  );
   const ownDeliveryStatus = deliveryIsOpen && deliveryPass.code === myPass?.code ? donation.outsiderDeliveryStatus : undefined;
   const canRequestDelivery = myPass && isOpenPlatePass(myPass) && !deliveryIsOpen;
   const reservationAdjustment = donation.hubReservationAdjustments?.find(
