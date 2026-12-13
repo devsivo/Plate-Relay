@@ -1288,7 +1288,7 @@ export function App() {
         (!d.assignedVolunteerId || d.assignedVolunteerId === myVolunteer?.id) &&
         !d.declinedVolunteerIds?.includes(`vol-user-${currentUser.id}`);
       const hasHomeDeliveryOffer =
-        (d.outsiderDeliveryStatus === 'requested' || d.outsiderDeliveryStatus === 'accepted') &&
+        (d.outsiderDeliveryStatus === 'requested' || d.outsiderDeliveryStatus === 'accepted' || d.outsiderDeliveryStatus === 'picked_up') &&
         d.stage === 'ready_for_neighbour' &&
         d.clockState !== 'RED' &&
         Boolean(getHomeDeliveryPass(d)) &&
