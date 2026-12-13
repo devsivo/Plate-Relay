@@ -74,9 +74,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
           <p className="text-sm font-semibold text-[#1f1b16]">
             {translate(isHubMode ? 'Finding nearby hubs' : 'Finding nearby volunteers')}
           </p>
-          <p className="mt-0.5 truncate text-xs text-[#6b6257]">
-            {translate(isHubMode ? 'Nearby mapped hubs for' : 'Volunteer search around')} {donationTitle}
-          </p>
+          
         </div>
       </div>
 
