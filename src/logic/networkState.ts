@@ -257,6 +257,9 @@ export function subscribeSharedNetwork(
 }
 
 export async function fetchServerRelayState(): Promise<SharedNetworkState | null> {
+  // The production Vercel prototype has no durable /api/relay-state function.
+  // Keep cross-tab/local persistence active without issuing a guaranteed 404.
+  if (!import.meta.env.DEV && import.meta.env.VITE_RELAY_STATE_API !== 'true') return null;
   try {
     const res = await fetch('/api/relay-state', { cache: 'no-store' });
     if (!res.ok) return null;
@@ -279,6 +282,7 @@ export async function fetchServerRelayState(): Promise<SharedNetworkState | null
 export async function pushServerRelayState(
   state: SharedNetworkState
 ): Promise<SharedNetworkState | null> {
+  if (!import.meta.env.DEV && import.meta.env.VITE_RELAY_STATE_API !== 'true') return null;
   try {
     const res = await fetch('/api/relay-state', {
       method: 'PUT',
