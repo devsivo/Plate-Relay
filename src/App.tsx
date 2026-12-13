@@ -2339,8 +2339,9 @@ export function App() {
         'Volunteer',
         myVolunteer?.name || currentUser.displayName,
         'Declined outsider home delivery',
-        'This volunteer declined the request. The receiver can request delivery again.'
-      , formatClockTime(now)),
+        'This volunteer declined the request. The receiver can request delivery again.',
+        formatClockTime(now)
+      ),
     }));
     announceStatus('Declined outsider delivery request. The request is closed and can be sent again if needed.');
   };
