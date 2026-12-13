@@ -99,8 +99,8 @@ import {
 } from './logic/networkState';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
-  areaLabel: 'Colombo 03 · Kollupitiya',
-  hubName: 'Kollupitiya Community Hall',
+  areaLabel: 'Jaffna Town · Fort',
+  hubName: 'Jaffna Town Community Hub',
   distanceMeters: 600,
   source: 'manual',
 };
@@ -244,7 +244,7 @@ function computeBadgesForState(
   });
 }
 
-function loadWorkingStateForUser(user: UserAccount, areaLabel = 'Colombo 03'): WorkingState {
+function loadWorkingStateForUser(user: UserAccount, areaLabel = 'Jaffna Town'): WorkingState {
   const shared = loadSharedNetworkState([]);
   const profile = loadUserProfileState(user);
   const volunteers = rankVolunteerCandidates(

@@ -15,18 +15,17 @@ type MapMarker = {
   lng: number;
 };
 
-// Real, mapped public landmarks in central Colombo. These are only used as
-// visual sample points; they are not partner hubs or volunteer GPS positions.
-const COLOMBO_SAMPLE_POINTS: MapMarker[] = [
-  { label: 'Sample 1', lat: 6.91639, lng: 79.85639 }, // Gangaramaya Temple
-  { label: 'Sample 2', lat: 6.9147, lng: 79.8617 }, // Viharamahadevi Park
-  { label: 'Sample 3', lat: 6.9167, lng: 79.8567 }, // Seema Malaka area
-  { label: 'Sample 4', lat: 6.92468, lng: 79.84466 }, // Galle Face Green
-  { label: 'Sample 5', lat: 6.92014, lng: 79.85436 }, // Nawaloka / Gangarama area
+// Mapped Jaffna landmarks used as illustrative sample points, not partner hubs.
+const JAFFNA_SAMPLE_POINTS: MapMarker[] = [
+  { label: 'Jaffna Fort', lat: 9.662124, lng: 80.008303 },
+  { label: 'Jaffna Public Library', lat: 9.6648, lng: 80.0102 },
+  { label: 'Nallur Temple', lat: 9.6745, lng: 80.0293 },
+  { label: 'Jaffna Town', lat: 9.6685, lng: 80.0074 },
+  { label: 'Nallur North', lat: 9.6777, lng: 80.0306 },
 ];
 
-const isNearColomboSamples = (anchor: { lat: number; lng: number }) =>
-  COLOMBO_SAMPLE_POINTS.some((point) => {
+const isNearJaffnaSamples = (anchor: { lat: number; lng: number }) =>
+  JAFFNA_SAMPLE_POINTS.some((point) => {
     const latKm = (point.lat - anchor.lat) * 111;
     const lngKm = (point.lng - anchor.lng) * 111 * Math.cos((anchor.lat * Math.PI) / 180);
     return Math.hypot(latKm, lngKm) <= 4.5;
@@ -40,7 +39,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
 }) => {
   const { translate } = useLanguageCopy();
   const isHubMode = mode === 'hubs';
-  const showSamplePoints = isHubMode && isNearColomboSamples(anchor);
+  const showSamplePoints = isHubMode && isNearJaffnaSamples(anchor);
   // Clearly-labelled demo-only volunteer pins are positioned around the selected
   // hub so the helper desk map is populated during demonstrations. They are not
   // real people, live GPS positions, or dispatchable volunteers.
@@ -50,7 +49,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
     { label: 'Demo volunteer 3', lat: anchor.lat + 0.0012, lng: anchor.lng - 0.0022 },
   ];
   const markers = isHubMode
-    ? showSamplePoints ? COLOMBO_SAMPLE_POINTS : []
+    ? showSamplePoints ? JAFFNA_SAMPLE_POINTS : []
     : volunteerDemoPoints;
 
   // Fit the pickup point and all sample landmarks into one map view.
@@ -126,7 +125,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
       <p className="border-t border-[#1f1b16]/10 bg-[#f6f3ec] px-4 py-2.5 text-[10px] leading-relaxed text-[#746b60]">
         {isHubMode
           ? showSamplePoints
-            ? translate('Sample markers use real Colombo landmark coordinates for map layout only. They are not live hub locations or confirmed partners.')
+            ? translate('Sample markers use mapped Jaffna landmarks for layout only. They are not live hub locations or confirmed partners.')
             : translate('No sample hub markers are available for this area. Live hub locations appear when verified data is connected.')
           : translate('Demo-only volunteer markers show example nearby positions for this screen. They are simulated and are not real volunteers or live GPS tracking.')}
       </p>
