@@ -2918,12 +2918,23 @@ export function App() {
       if (languageTransitionTimer.current !== null) {
         window.clearTimeout(languageTransitionTimer.current);
       }
-      setLanguageTransitioning(true);
-      languageTransitionTimer.current = window.setTimeout(() => {
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) {
+        setLanguage(lang);
         setLanguageTransitioning(false);
-        languageTransitionTimer.current = null;
-      }, 240);
-      setLanguage(lang);
+      } else {
+        // Fade the current layout down before swapping translated strings, then
+        // reveal the new layout after its text metrics have settled.
+        setLanguageTransitioning(true);
+        languageTransitionTimer.current = window.setTimeout(() => {
+          setLanguage(lang);
+          languageTransitionTimer.current = window.setTimeout(() => {
+            setLanguageTransitioning(false);
+            languageTransitionTimer.current = null;
+          }, 480);
+        }, 150);
+      }
     }
     setLanguageMenuOpen(false);
     announceStatus(`Language changed to ${lang}`);
