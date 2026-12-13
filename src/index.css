@@ -5954,3 +5954,30 @@ button:disabled {
   background-color: #eaf3e5 !important;
   color: #175c37 !important;
 }
+
+/* The landing page is designed to fit the desktop viewport. Keep the main
+   panel from becoming a scroll container during its first layout pass. */
+@media (min-width: 768px) {
+  .pr-app-root--home {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .pr-app-root--home > #main-content {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    scrollbar-gutter: auto !important;
+  }
+
+  .pr-app-root--home > #main-content::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+}
