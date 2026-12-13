@@ -5,7 +5,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { useLanguageCopy } from '../logic/languageContext';
-import heroMealImage from '../../img/gal.jpeg';
+const heroMealImage = '/bg.jpeg';
 
 export type OperationalRole = 'donor' | 'volunteer' | 'hub' | 'neighbour';
 export type UserRole = OperationalRole;
