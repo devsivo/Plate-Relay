@@ -2924,16 +2924,16 @@ export function App() {
         setLanguage(lang);
         setLanguageTransitioning(false);
       } else {
-        // Fade the current layout down before swapping translated strings, then
-        // reveal the new layout after its text metrics have settled.
+        // Bring a full-screen branded curtain over the current layout, swap
+        // the language while covered, then lift the curtain to reveal it.
         setLanguageTransitioning(true);
         languageTransitionTimer.current = window.setTimeout(() => {
           setLanguage(lang);
           languageTransitionTimer.current = window.setTimeout(() => {
             setLanguageTransitioning(false);
             languageTransitionTimer.current = null;
-          }, 480);
-        }, 150);
+          }, 490);
+        }, 350);
       }
     }
     setLanguageMenuOpen(false);
