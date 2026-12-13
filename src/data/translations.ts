@@ -732,6 +732,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       waitingOutsider: "Waiting outsider",
       pendingHub: "Pending Hub",
       waitingVolunteer: "Waiting volunteer",
+      noVolunteersNote: "No volunteers are available right now. The delivery request remains open.",
       onTheWay: "On the way",
       atHub: "At Hub",
       readyForPickup: "Ready for pickup",
