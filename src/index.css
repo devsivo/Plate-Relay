@@ -5481,3 +5481,69 @@ body:has(.pr-app-root) {
 .pr-language-menu .pr-language-option > span:last-child {
   flex: 0 0 24px !important;
 }
+
+
+/* Match the reference English language-menu proportions in every locale. */
+.pr-language-menu {
+  width: 300px !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 8px !important;
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+.pr-language-menu > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 54px !important;
+  padding: 10px 14px !important;
+}
+
+.pr-language-menu > div:first-child p {
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: .16em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+}
+
+.pr-language-menu .pr-language-option {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 62px !important;
+  padding: 9px 14px !important;
+  gap: 12px !important;
+  border-radius: 16px !important;
+  direction: ltr !important;
+  text-align: left !important;
+  white-space: normal !important;
+}
+
+.pr-language-menu .pr-language-option > span:first-child {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  text-align: left !important;
+}
+
+.pr-language-menu .pr-language-option > span:first-child > span:first-child {
+  font-size: 16px !important;
+  line-height: 25px !important;
+  font-weight: 800 !important;
+}
+
+.pr-language-menu .pr-language-option > span:first-child > span:last-child {
+  font-size: 12px !important;
+  line-height: 18px !important;
+}
+
+.pr-language-menu .pr-language-option > span:last-child {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+}
