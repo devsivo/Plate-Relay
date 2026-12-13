@@ -2474,6 +2474,11 @@ export function App() {
           : d
       ),
     }));
+    announceStatus(
+      nextEligible
+        ? 'Delivery declined. This request is now offered to another nearby helper.'
+        : 'Delivery declined. No other eligible helper is available right now; the Hub can arrange the next step.'
+    );
   };
 
   const handleCompleteDropoff = () => {
