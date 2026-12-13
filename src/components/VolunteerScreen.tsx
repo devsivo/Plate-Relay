@@ -464,7 +464,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   <button
                     type="button"
                     onClick={onDeclineOutsiderDelivery}
-                    className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-base font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
+                    className="pr-btn relative z-30 pointer-events-auto h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-base font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
                   >
                     <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
                     <span>{translate('Deny')}</span>
@@ -1064,7 +1064,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   <button
                     type="button"
                     onClick={onDeclineLeg}
-                    className="pr-btn h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] !text-base !font-semibold hover:bg-[#efe9df] inline-flex items-center justify-center gap-2"
+                    className="pr-btn relative z-30 pointer-events-auto h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] !text-base !font-semibold hover:bg-[#efe9df] inline-flex items-center justify-center gap-2"
                   >
                     <XCircle className="w-5 h-5 text-[#5c5347] shrink-0" weight="regular" aria-hidden="true" />
                     <span>{translate('Decline')}</span>
