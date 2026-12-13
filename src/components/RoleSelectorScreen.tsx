@@ -182,6 +182,8 @@ export function RoleSelectorScreen({
               <img
                 src={heroMealImage}
                 alt={translate('Traditional meal served on a fresh green banana leaf')}
+                fetchPriority="high"
+                decoding="async"
                 className="w-full h-full object-cover object-[35%_55%]"
               />
 
@@ -268,7 +270,7 @@ export function RoleSelectorScreen({
                 <img
                   src={image}
                   alt={imageAlt}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   draggable={false}
                   className="h-full w-full max-w-[190px] select-none object-contain transition-transform duration-300 ease-out group-hover:scale-[1.045]"
