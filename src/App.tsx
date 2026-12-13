@@ -3019,7 +3019,8 @@ export function App() {
                 <div
                   role="menu"
                   aria-label={ui.header.chooseLanguage}
-                  className="absolute right-0 top-[calc(100%+10px)] z-[120] w-[190px] origin-top-right overflow-hidden rounded-[18px] border border-[#e8e1d2] bg-[#fffefa] p-1.5 shadow-[0_18px_45px_-16px_rgba(30,57,37,.32),0_4px_12px_-7px_rgba(30,57,37,.18)] ring-1 ring-white/80 animate-in fade-in slide-in-from-top-1 duration-150"
+                  dir="ltr"
+                  className="pr-language-menu absolute right-0 top-[calc(100%+10px)] z-[120] w-[240px] max-w-[calc(100vw-24px)] origin-top-right overflow-hidden rounded-[18px] border border-[#e8e1d2] bg-[#fffefa] p-1.5 text-left shadow-[0_18px_45px_-16px_rgba(30,57,37,.32),0_4px_12px_-7px_rgba(30,57,37,.18)] ring-1 ring-white/80 animate-in fade-in slide-in-from-top-1 duration-150"
                 >
                   <div className="px-3 pb-2 pt-2">
                     <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8b927f]">{ui.header.chooseLanguage}</p>
@@ -3037,7 +3038,7 @@ export function App() {
                         role="menuitemradio"
                         aria-checked={active}
                         onClick={() => handleChangeLanguage(item.code)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17613d]/35 ${active ? 'bg-[#eaf3e5] text-[#175c37]' : 'text-[#4d5b4d] hover:bg-[#f5f3eb] hover:text-[#174b30]'}`}
+                        className={`pr-language-option flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17613d]/35 ${active ? 'bg-[#eaf3e5] text-[#175c37]' : 'text-[#4d5b4d] hover:bg-[#f5f3eb] hover:text-[#174b30]'}`}
                       >
                         <span className="flex min-w-0 flex-col">
                           <span className="text-[13px] font-bold leading-5">{item.native}</span>
