@@ -93,7 +93,22 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
           referrerPolicy="no-referrer-when-downgrade"
         />
 
-        <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 px-3 py-2 shadow-md backdrop-blur">
+        <div className="pr-nearby-scan-layer pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
+          <div className="pr-nearby-scan-radar">
+            <span className="pr-nearby-scan-ring pr-nearby-scan-ring--one" />
+            <span className="pr-nearby-scan-ring pr-nearby-scan-ring--two" />
+            <span className="pr-nearby-scan-ring pr-nearby-scan-ring--three" />
+            <span className="pr-nearby-scan-sweep" />
+            <span className="pr-nearby-scan-origin" />
+          </div>
+        </div>
+
+        <div className="absolute left-3 top-3 z-[3] inline-flex items-center gap-2 rounded-full border border-white/70 bg-[#123b29]/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-white shadow-lg backdrop-blur">
+          <span className="pr-nearby-scan-live-dot" />
+          {translate('Scanning nearby')} · {translate(isHubMode ? 'Hubs' : 'Volunteers')}
+        </div>
+
+        <div className="absolute bottom-3 left-3 z-[3] rounded-lg bg-white/95 px-3 py-2 shadow-md backdrop-blur">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-[#777064]">{translate('Search area')}</p>
           <p className="max-w-[190px] truncate text-xs font-semibold text-[#1f1b16]">{placeLabel}</p>
         </div>
@@ -102,11 +117,11 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
         </a>
 
         {positionedMarkers.length > 0 && (
-          <div className="pointer-events-none absolute inset-0" aria-label={translate('Illustrative mapped landmark sample points')}>
+          <div className="pointer-events-none absolute inset-0 z-[2]" aria-label={translate('Illustrative mapped landmark sample points')}>
             {positionedMarkers.map((marker) => (
               <div
                 key={marker.label}
-                className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+                className="pr-nearby-map-marker absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
                 style={{ left: marker.left, top: marker.top }}
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#16834a] shadow-lg">
