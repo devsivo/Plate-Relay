@@ -1007,7 +1007,7 @@ export function App() {
     );
     const leg2Active = Boolean(
       activeDonation &&
-        activeDonation.outsiderDeliveryStatus === 'picked_up' &&
+        (activeDonation.outsiderDeliveryStatus === 'accepted' || activeDonation.outsiderDeliveryStatus === 'picked_up') &&
         activeDonation.outsiderDeliveryTracking?.active
     );
 
@@ -1087,42 +1087,37 @@ export function App() {
           }
 
           let nextOutsiderTracking = d.outsiderDeliveryTracking;
-          if (d.outsiderDeliveryStatus === 'picked_up' && d.outsiderDeliveryTracking?.active) {
-            const destLat =
-              d.outsiderDeliveryTracking.dropoffLat ??
-              d.outsiderDeliveryLat ??
-              outsiderFallbackCoords.lat;
-            const destLng =
-              d.outsiderDeliveryTracking.dropoffLng ??
-              d.outsiderDeliveryLng ??
-              outsiderFallbackCoords.lng;
-            const totalKm = Math.max(0.8, d.legDistanceKm);
-            const totalEta = Math.max(4, Math.round(d.legEtaMinutes * 0.8));
-
-            const nextPct = Math.min(100, d.outsiderDeliveryTracking.progressPct + 14);
+          if (
+            (d.outsiderDeliveryStatus === 'accepted' || d.outsiderDeliveryStatus === 'picked_up') &&
+            d.outsiderDeliveryTracking?.active
+          ) {
+            const isHeadingToHub = d.outsiderDeliveryStatus === 'accepted';
+            const destLat = isHeadingToHub
+              ? d.outsiderDeliveryTracking.dropoffLat ?? hubCoords.lat
+              : d.outsiderDeliveryTracking.dropoffLat ?? d.outsiderDeliveryLat ?? outsiderFallbackCoords.lat;
+            const destLng = isHeadingToHub
+              ? d.outsiderDeliveryTracking.dropoffLng ?? hubCoords.lng
+              : d.outsiderDeliveryTracking.dropoffLng ?? d.outsiderDeliveryLng ?? outsiderFallbackCoords.lng;
+            const totalKm = Math.max(0.5, d.legDistanceKm * (isHeadingToHub ? 0.45 : 0.8));
+            const totalEta = Math.max(3, Math.round(d.legEtaMinutes * (isHeadingToHub ? 0.4 : 0.8)));
+            const nextPct = Math.min(100, d.outsiderDeliveryTracking.progressPct + (isHeadingToHub ? 12 : 14));
             const arrived = nextPct >= 100;
             const ratioRemaining = arrived ? 0 : Math.max(0.05, (100 - nextPct) / 100);
-            const nextLat = arrived
-              ? destLat
-              : d.outsiderDeliveryTracking.lat +
-                (destLat - d.outsiderDeliveryTracking.lat) * 0.3;
-            const nextLng = arrived
-              ? destLng
-              : d.outsiderDeliveryTracking.lng +
-                (destLng - d.outsiderDeliveryTracking.lng) * 0.3;
+            const nextLat = arrived ? destLat : d.outsiderDeliveryTracking.lat + (destLat - d.outsiderDeliveryTracking.lat) * 0.3;
+            const nextLng = arrived ? destLng : d.outsiderDeliveryTracking.lng + (destLng - d.outsiderDeliveryTracking.lng) * 0.3;
             const nextDist = arrived ? 0 : Number((totalKm * ratioRemaining).toFixed(2));
             const nextEta = arrived ? 0 : Math.max(1, Math.ceil(totalEta * ratioRemaining));
-            const areaLabel = d.outsiderDeliveryArea || 'Outsider drop-off';
+            const areaLabel = d.outsiderDeliveryArea || 'Receiver location';
 
             nextOutsiderTracking = {
               ...d.outsiderDeliveryTracking,
               lat: nextLat,
               lng: nextLng,
               locationLabel: arrived
-                ? `Arrived near ${areaLabel}`
-                : nextPct < 40
-                ? `Left ${d.hubName} · En route to outsider`
-                : `Approaching ${areaLabel}`,
+                ? isHeadingToHub ? `Arrived at ${d.hubName}` : `Arrived near ${areaLabel}`
+                : isHeadingToHub
+                ? nextPct < 70 ? `Travelling to ${d.hubName}` : `Approaching ${d.hubName}`
+                : nextPct < 40 ? `Left ${d.hubName} · En route to receiver` : `Approaching ${areaLabel}`,
               progressPct: nextPct,
               etaMinutes: nextEta,
               distanceRemainingKm: nextDist,
@@ -1293,7 +1288,7 @@ export function App() {
         (!d.assignedVolunteerId || d.assignedVolunteerId === myVolunteer?.id) &&
         !d.declinedVolunteerIds?.includes(`vol-user-${currentUser.id}`);
       const hasHomeDeliveryOffer =
-        d.outsiderDeliveryStatus === 'requested' &&
+        (d.outsiderDeliveryStatus === 'requested' || d.outsiderDeliveryStatus === 'accepted') &&
         d.stage === 'ready_for_neighbour' &&
         d.clockState !== 'RED' &&
         Boolean(getHomeDeliveryPass(d)) &&
@@ -2272,23 +2267,23 @@ export function App() {
     const estDist = Number(Math.max(0.8, activeDonation.legDistanceKm).toFixed(2));
 
     const acceptedDelivery: Partial<RelayDonation> = {
-      outsiderDeliveryStatus: 'picked_up',
+      outsiderDeliveryStatus: 'accepted',
       outsiderDeliveryPassCode: pass.code,
       outsiderDeliveryVolunteerId: myVol?.id,
       outsiderDeliveryVolunteerUserId: currentUser.id,
       outsiderDeliveryTracking: {
         active: true,
         usingRealGps: false,
-        lat: hubCoords.lat,
-        lng: hubCoords.lng,
-        pickupLat: hubCoords.lat,
-        pickupLng: hubCoords.lng,
-        dropoffLat: destCoords.lat,
-        dropoffLng: destCoords.lng,
-        locationLabel: `Left ${activeDonation.hubName} · Delivering to outsider`,
-        progressPct: 12,
-        etaMinutes: estEta,
-        distanceRemainingKm: estDist,
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        pickupLat: userLocation.lat,
+        pickupLng: userLocation.lng,
+        dropoffLat: hubCoords.lat,
+        dropoffLng: hubCoords.lng,
+        locationLabel: `Travelling to ${activeDonation.hubName}`,
+        progressPct: 8,
+        etaMinutes: Math.max(3, Math.round(activeDonation.legEtaMinutes * 0.4)),
+        distanceRemainingKm: Number(Math.max(0.5, activeDonation.legDistanceKm * 0.45).toFixed(2)),
         lastUpdatedLabel: nowLabel,
         lastUpdatedMs: now,
       },
@@ -2310,13 +2305,68 @@ export function App() {
             'Volunteer',
             myVol?.name ?? currentUser.displayName,
             'Accepted outsider home delivery',
-            `Google Maps route started from ${donation.hubName} to outsider (${donation.outsiderDeliveryArea || shortArea}).`
+            `Volunteer accepted the request and started travelling to ${donation.hubName} for the food handover.`
           ),
         };
         return { donations: prev.donations.map((item) => item.id === accepted.id ? accepted : item) };
       }
     );
-    announceStatus('Accepted outsider delivery request. Google Maps route is active.');
+    announceStatus(`Delivery accepted. Travel to ${activeDonation.hubName} and confirm the food handover when you arrive.`);
+  };
+
+  const handleConfirmOutsiderPickup = () => {
+    if (!activeDonation || activeDonation.outsiderDeliveryStatus !== 'accepted') return;
+    const tracking = activeDonation.outsiderDeliveryTracking;
+    if (!tracking || tracking.progressPct < 100) {
+      announceStatus(`Reach ${activeDonation.hubName} before confirming the food handover.`);
+      return;
+    }
+    const now = Date.now();
+    const hubCoords = getDonationHubCoordinates(activeDonation);
+    const receiverCoords = {
+      lat: activeDonation.outsiderDeliveryLat ?? getPickupCoordinates(
+        `outsider-${activeDonation.acceptedReceiverUserId || currentUser.id}`, activeDonation.hubName
+      ).lat,
+      lng: activeDonation.outsiderDeliveryLng ?? getPickupCoordinates(
+        `outsider-${activeDonation.acceptedReceiverUserId || currentUser.id}`, activeDonation.hubName
+      ).lng,
+    };
+    const myVol = workingState.volunteers.find((v) => v.userId === currentUser.id) ||
+      workingState.volunteers.find((v) => v.id === activeDonation.outsiderDeliveryVolunteerId);
+    updateActiveDonation((d) => {
+      if (d.outsiderDeliveryStatus !== 'accepted' ||
+        d.outsiderDeliveryVolunteerUserId !== currentUser.id ||
+        (d.outsiderDeliveryTracking?.progressPct ?? 0) < 100) return d;
+      return {
+        ...d,
+        outsiderDeliveryStatus: 'picked_up',
+        outsiderDeliveryTracking: {
+          active: true,
+          usingRealGps: false,
+          lat: hubCoords.lat,
+          lng: hubCoords.lng,
+          pickupLat: hubCoords.lat,
+          pickupLng: hubCoords.lng,
+          dropoffLat: receiverCoords.lat,
+          dropoffLng: receiverCoords.lng,
+          locationLabel: `Food collected at ${d.hubName} · En route to receiver`,
+          progressPct: 8,
+          etaMinutes: Math.max(4, Math.round(d.legEtaMinutes * 0.8)),
+          distanceRemainingKm: Number(Math.max(0.8, d.legDistanceKm).toFixed(2)),
+          lastUpdatedLabel: formatClockTime(now),
+          lastUpdatedMs: now,
+        },
+        handoverLog: appendLog(
+          d.handoverLog,
+          'Volunteer',
+          myVol?.name ?? currentUser.displayName,
+          'Collected food from Hub',
+          `Volunteer reached ${d.hubName}, confirmed physical food handover, and started the route to ${d.outsiderDeliveryArea || 'the receiver location'}.`,
+          formatClockTime(now)
+        ),
+      };
+    });
+    announceStatus(`Food handover confirmed at ${activeDonation.hubName}. The receiver route is now active.`);
   };
 
   const handleDeclineOutsiderDelivery = () => {
@@ -3230,6 +3280,7 @@ export function App() {
                 onCompleteDropoff={handleCompleteDropoff}
                 onMarkMessageRead={handleMarkMessageRead}
                 onAcceptOutsiderDelivery={handleAcceptOutsiderDelivery}
+                onConfirmOutsiderPickup={handleConfirmOutsiderPickup}
                 onDeclineOutsiderDelivery={handleDeclineOutsiderDelivery}
                 onCompleteOutsiderDelivery={handleCompleteOutsiderDelivery}
                 onToggleRealGps={handleToggleRealGps}
