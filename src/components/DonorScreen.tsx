@@ -399,105 +399,105 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             </section>
           )}
 
-          {showTracker && activeDonation ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:h-[calc(100vh-176px)] lg:min-h-[430px]">
-              <div className="lg:col-span-6 min-w-0 min-h-[320px] lg:h-full rounded-2xl [&>*]:h-full [&>*]:max-h-full">
-                {hasLiveTrackerMap ? (
-                  <LiveTrackerCard
-                    donation={activeDonation}
-                    assignedVolunteer={assignedVolunteer}
-                    viewerRole="donor"
-                    mapOnly
-                  />
-                ) : (
-                  <NearbyDispatchMap
-                    mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
-                    anchor={
-                      activeDonation.hubAccepted === true
-                        ? getHubCoordinates(activeDonation.hubName)
-                        : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)
-                    }
-                    placeLabel={
-                      activeDonation.hubAccepted === true
-                        ? activeDonation.hubArea
-                        : activeDonation.donorArea
-                    }
-                    donationTitle={activeDonation.title}
-                  />
-                )}
-              </div>
+ {showTracker && activeDonation ? (
+  <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 items-start lg:h-[calc(100dvh-210px)] lg:max-h-[calc(100dvh-210px)] lg:min-h-[380px] overflow-hidden">
+    <div className="lg:col-span-6 min-w-0 h-[280px] lg:h-full rounded-2xl overflow-hidden [&>*]:h-full [&>*]:max-h-full">
+      {hasLiveTrackerMap ? (
+        <LiveTrackerCard
+          donation={activeDonation}
+          assignedVolunteer={assignedVolunteer}
+          viewerRole="donor"
+          mapOnly
+        />
+      ) : (
+        <NearbyDispatchMap
+          mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
+          anchor={
+            activeDonation.hubAccepted === true
+              ? getHubCoordinates(activeDonation.hubName)
+              : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)
+          }
+          placeLabel={
+            activeDonation.hubAccepted === true
+              ? activeDonation.hubArea
+              : activeDonation.donorArea
+          }
+          donationTitle={activeDonation.title}
+        />
+      )}
+    </div>
 
-              <div className="lg:col-span-6 flex flex-col gap-2.5 min-w-0 lg:h-full justify-between">
-                {/* Shared Food Summary */}
-                <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                  <div>
-                    <p className="text-sm sm:text-base font-medium text-[#15693b] flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
-                      <span>
-                        {copy.donorExtra.sharedPrefix} {activeDonation.portionsPosted}{' '}
-                        {copy.donorExtra.mealsWord} ({activeDonation.title})
-                      </span>
-                    </p>
-                    <p className="text-xs sm:text-sm text-[#5e554a]">
-                      {copy.donorExtra.fromPrefix} {activeDonation.donorName} ·{' '}
-                      {t.common.safeUntil} {activeDonation.safeUntilLabel}
-                    </p>
-                  </div>
-                </div>
+    <div className="lg:col-span-6 flex flex-col gap-2 min-w-0">
+      {/* Shared Food Summary */}
+      <div className="pr-card-reveal rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <p className="text-sm font-medium text-[#15693b] flex items-center gap-1.5">
+            <CheckCircle className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
+            <span>
+              {copy.donorExtra.sharedPrefix} {activeDonation.portionsPosted}{' '}
+              {copy.donorExtra.mealsWord} ({activeDonation.title})
+            </span>
+          </p>
+          <p className="text-xs text-[#5e554a]">
+            {copy.donorExtra.fromPrefix} {activeDonation.donorName} ·{' '}
+            {t.common.safeUntil} {activeDonation.safeUntilLabel}
+          </p>
+        </div>
+      </div>
 
-                {/* Helper & Receiver Live Details Panel */}
-                <div className="pr-donor-tracking-details rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] p-3.5 space-y-2 flex-1 flex flex-col justify-between min-h-0">
-                  <div className="pr-donor-tracking-people grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-3 space-y-0.5">
-                      <p className="text-xs font-mono uppercase tracking-wider text-[#aaa398] flex items-center gap-1.5">
-                        <NavigationArrow className="w-3.5 h-3.5 text-[#4cc38a] shrink-0" weight="regular" aria-hidden="true" />
-                        <span>{translate('Helper delivering food')}</span>
-                      </p>
-                      <p className="text-sm sm:text-base font-semibold text-[#efe9de] truncate">{helperLabel}</p>
-                      <p className="text-xs sm:text-sm text-[#d6d0c4]">{translate('Live GPS location shared')}</p>
-                    </div>
+      {/* Helper & Receiver Live Details Panel (White Card Style, No Stretch Gap) */}
+      <div className="pr-donor-tracking-details rounded-2xl border border-[#1f1b16]/12 bg-[#fdfbf7] text-[#1f1b16] p-3 space-y-2">
+        <div className="pr-donor-tracking-people grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-2.5 space-y-0.5">
+            <p className="text-[11px] font-mono uppercase tracking-wider text-[#5e554a] flex items-center gap-1.5">
+              <NavigationArrow className="w-3.5 h-3.5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+              <span>{translate('Helper delivering food')}</span>
+            </p>
+            <p className="text-sm font-semibold text-[#1f1b16] truncate">{helperLabel}</p>
+            <p className="text-xs text-[#5e554a]">{translate('Live GPS location shared')}</p>
+          </div>
 
-                    <div className="rounded-xl bg-[#262421] border border-[#efe9de]/10 p-3 space-y-0.5">
-                      <p className="text-xs font-mono uppercase tracking-wider text-[#aaa398] flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-[#4cc38a] shrink-0" weight="regular" aria-hidden="true" />
-                        <span>{translate('Person receiving meal')}</span>
-                      </p>
-                      <p className="text-sm sm:text-base font-semibold text-[#efe9de] truncate">{receiverAlias}</p>
-                    </div>
-                  </div>
+          <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-2.5 space-y-0.5">
+            <p className="text-[11px] font-mono uppercase tracking-wider text-[#5e554a] flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
+              <span>{translate('Person receiving meal')}</span>
+            </p>
+            <p className="text-sm font-semibold text-[#1f1b16] truncate">{receiverAlias}</p>
+          </div>
+        </div>
 
-                  <div className="pt-3 border-t border-[#efe9de]/10 flex items-center justify-between gap-3 text-xs sm:text-sm">
-                    <span className="text-[#aaa398]">{translate('Delivery destination')}</span>
-                    <span className="font-medium text-[#4cc38a] truncate flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 shrink-0" weight="regular" aria-hidden="true" />
-                      <span>{hubDisplayName}</span>
-                    </span>
-                  </div>
-                </div>
+        <div className="pt-2 border-t border-[#1f1b16]/10 flex items-center justify-between gap-2 text-xs">
+          <span className="text-[#5e554a]">{translate('Delivery destination')}</span>
+          <span className="font-medium text-[#15693b] truncate flex items-center gap-1">
+            <MapPin className="w-3.5 h-3.5 shrink-0" weight="regular" aria-hidden="true" />
+            <span>{hubDisplayName}</span>
+          </span>
+        </div>
+      </div>
 
-                {/* Food Handover Card */}
-                <div className="pr-donor-handover-card rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                  <div className="min-w-0">
-                    <p className="text-sm sm:text-base font-semibold text-[#1f1b16]">{translate('Food handover')}</p>
-                    <p className="text-xs sm:text-sm text-[#5e554a]">
-                      {translate('Confirm when you have physically given the food to the volunteer.')}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onConfirmHandedOver}
-                    disabled={
-                      Boolean(activeDonation.donorHandedOver) ||
-                      !activeDonation.volunteerAccepted
-                    }
-                    className="pr-btn h-9 px-4 rounded-xl bg-[#15693b] text-white text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
-                  >
-                    {activeDonation.donorHandedOver ? translate('Handed over ✓') : translate('Handed over')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : (
+     {/* Food Handover Card */}
+      <div className="pr-donor-handover-card rounded-2xl border border-[#15693b]/20 bg-[#fdfbf7] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div className="min-w-0">
+          <p className="text-sm sm:text-base font-semibold text-[#1f1b16]">{translate('Food handover')}</p>
+          <p className="text-xs sm:text-sm text-[#5e554a]">
+            {translate('Confirm when you have physically given the food to the volunteer.')}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onConfirmHandedOver}
+          disabled={
+            Boolean(activeDonation.donorHandedOver) ||
+            !activeDonation.volunteerAccepted
+          }
+          className="pr-btn w-full sm:w-auto min-w-[170px] h-12 px-6 rounded-xl bg-[#15693b] hover:bg-[#115430] text-white text-sm sm:text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed shrink-0 transition-colors"
+        >
+          {activeDonation.donorHandedOver ? translate('Handed over ✓') : translate('Handed over')}
+        </button>
+      </div>
+    </div>
+  </div>
+) : ( 
             <>
               {!isNewPostMode && isDelivered && activeDonation && (
                 <div className="space-y-4">
