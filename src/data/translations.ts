@@ -106,6 +106,7 @@ export interface UiCopyPack {
     waitingOutsider: string;
     pendingHub: string;
     waitingVolunteer: string;
+    noVolunteersNote: string;
     onTheWay: string;
     atHub: string;
     readyForPickup: string;
@@ -1204,7 +1205,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       hubCheckIn: "මධ්‍යස්ථාන පරීක්ෂාව",
       waitingOutsider: "අනෙක් අය බලා සිටී",
       pendingHub: "මධ්‍යස්ථානයේ අනුමැතිය බලාපොරොත්තුවෙන්",
-      waitingVolunteer: "ස්වේච්ඡා සේවකයා බලාපොරොත්තුවෙන්",
+      waitingVolunteer: "ස්වේච්ඡා සේවකයෙකු දැනට නොමැත. බෙදාහැරීමේ ඉල්ලීම තවමත් විවෘතයි.",
+      noVolunteersNote: "දැනට ස්වේච්ඡා සේවකයන් නොමැත. බෙදාහැරීමේ ඉල්ලීම තවමත් විවෘතයි.",
       onTheWay: "ගමන් කරමින්",
       atHub: "මධ්‍යස්ථානයේ",
       readyForPickup: "ලබාගැනීමට සූදානම්",
@@ -1679,6 +1681,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       waitingOutsider: "பிற பெறுநருக்காகக் காத்திருக்கிறது",
       pendingHub: "மைய ஒப்புதலுக்காகக் காத்திருக்கிறது",
       waitingVolunteer: "தன்னார்வலருக்காகக் காத்திருக்கிறது",
+      noVolunteersNote: "தற்போது தன்னார்வலர்கள் இல்லை. விநியோகக் கோரிக்கை தொடர்ந்து திறந்திருக்கும்.",
       onTheWay: "வழியில்",
       atHub: "மையத்தில்",
       readyForPickup: "பெறத் தயாராக உள்ளது",
