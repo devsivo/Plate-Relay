@@ -6,14 +6,16 @@ export interface NeighbourhoodHubOption {
   defaultDistanceMeters: number;
 }
 
-export const COLOMBO_HUB_AREAS: NeighbourhoodHubOption[] = [
-  { area: 'Colombo 03 · Kollupitiya', hubName: 'Kollupitiya Community Hall', lat: 6.9106, lng: 79.8518, defaultDistanceMeters: 600 },
-  { area: 'Colombo 04 · Bambalapitiya', hubName: 'Bambalapitiya Community Centre', lat: 6.8935, lng: 79.8553, defaultDistanceMeters: 520 },
-  { area: 'Colombo 05 · Havelock Town', hubName: 'Havelock Neighbourhood Kitchen', lat: 6.8834, lng: 79.8691, defaultDistanceMeters: 740 },
-  { area: 'Colombo 06 · Wellawatte', hubName: 'Wellawatte Community Hub', lat: 6.8741, lng: 79.8612, defaultDistanceMeters: 480 },
-  { area: 'Colombo 07 · Cinnamon Gardens', hubName: 'Viharamahadevi Parish Hall', lat: 6.9125, lng: 79.8648, defaultDistanceMeters: 650 },
-  { area: 'Colombo 10 · Maradana', hubName: 'Maradana Civic Hub', lat: 6.9296, lng: 79.8669, defaultDistanceMeters: 550 },
-  { area: 'Dehiwala', hubName: 'Dehiwala Community Hall', lat: 6.8511, lng: 79.8659, defaultDistanceMeters: 680 },
+// Jaffna demo hub anchors. Coordinates identify nearby mapped areas/landmarks;
+// the named community hubs are illustrative app locations, not verified facilities.
+export const JAFFNA_HUB_AREAS: NeighbourhoodHubOption[] = [
+  { area: 'Jaffna Town · Fort', hubName: 'Jaffna Town Community Hub', lat: 9.66212, lng: 80.00830, defaultDistanceMeters: 600 },
+  { area: 'Jaffna Town · Library', hubName: 'Jaffna Library Area Hub', lat: 9.6648, lng: 80.0102, defaultDistanceMeters: 520 },
+  { area: 'Nallur', hubName: 'Nallur Community Hub', lat: 9.6745, lng: 80.0293, defaultDistanceMeters: 740 },
+  { area: 'Chundikuli', hubName: 'Chundikuli Community Hub', lat: 9.6720, lng: 80.0150, defaultDistanceMeters: 480 },
+  { area: 'Thirunelvely', hubName: 'Thirunelvely Community Hub', lat: 9.6860, lng: 80.0240, defaultDistanceMeters: 650 },
+  { area: 'Ariyalai', hubName: 'Ariyalai Community Hub', lat: 9.6520, lng: 80.0250, defaultDistanceMeters: 550 },
+  { area: 'Gurunagar', hubName: 'Gurunagar Community Hub', lat: 9.6650, lng: 80.0010, defaultDistanceMeters: 680 },
 ];
 
 export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -26,8 +28,8 @@ export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: 
 }
 
 export function getHubCoordinates(hubName: string): { lat: number; lng: number } {
-  const found = COLOMBO_HUB_AREAS.find((h) => h.hubName === hubName);
-  return found ? { lat: found.lat, lng: found.lng } : { lat: 6.9106, lng: 79.8518 };
+  const found = JAFFNA_HUB_AREAS.find((h) => h.hubName === hubName);
+  return found ? { lat: found.lat, lng: found.lng } : { lat: 9.66212, lng: 80.00830 };
 }
 
 /**
@@ -94,7 +96,7 @@ export function resolveLocationCoords(place: { lat?: number; lng?: number; hubNa
   const hubNorm = (place.hubName || '').trim().toLowerCase();
   const areaNorm = (place.areaLabel || '').trim().toLowerCase();
   const areaSuffix = areaNorm.includes('·') ? areaNorm.split('·').pop()?.trim() || areaNorm : areaNorm;
-  for (const h of COLOMBO_HUB_AREAS) {
+  for (const h of JAFFNA_HUB_AREAS) {
     const hHub = h.hubName.toLowerCase();
     const hArea = h.area.toLowerCase();
     const hSuffix = hArea.split('·')[1]?.trim() || hArea;
@@ -131,9 +133,9 @@ export function checkPlacesAccessible(
 }
 
 export function resolveNearestHub(lat: number, lng: number): NeighbourhoodHubOption & { distanceMeters: number } {
-  let best = COLOMBO_HUB_AREAS[0];
+  let best = JAFFNA_HUB_AREAS[0];
   let bestDist = Infinity;
-  for (const item of COLOMBO_HUB_AREAS) {
+  for (const item of JAFFNA_HUB_AREAS) {
     const d = haversineMeters(lat, lng, item.lat, item.lng);
     if (d < bestDist) { bestDist = d; best = item; }
   }
@@ -231,7 +233,7 @@ export async function detectBrowserLocation(lowDataMode: boolean): Promise<Resol
 export function resolveManualLocation(input: string): ResolvedLocation {
   const cleaned = input.trim();
   const lower = cleaned.toLowerCase();
-  const matched = COLOMBO_HUB_AREAS.find((h) => h.area.toLowerCase().includes(lower) || h.hubName.toLowerCase().includes(lower) || lower.includes(h.area.split('·')[1]?.trim().toLowerCase() || ''));
+  const matched = JAFFNA_HUB_AREAS.find((h) => h.area.toLowerCase().includes(lower) || h.hubName.toLowerCase().includes(lower) || lower.includes(h.area.split('·')[1]?.trim().toLowerCase() || ''));
   if (matched) return { areaLabel: matched.area, hubName: matched.hubName, distanceMeters: matched.defaultDistanceMeters, source: 'manual', lat: matched.lat, lng: matched.lng };
   return { areaLabel: cleaned, hubName: `${cleaned} Community Hub`, distanceMeters: 650, source: 'manual' };
 }
