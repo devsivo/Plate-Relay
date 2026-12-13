@@ -131,20 +131,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         </div>
 
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-3">
-          <p className="text-base font-medium text-[#1f1b16]">{copy.hubExtra.emptyTitle}</p>
-          <p className="text-sm text-[#5e554a] max-w-lg mx-auto">{copy.hubExtra.emptyBody}</p>
+          <p className="text-lg sm:text-xl font-semibold text-[#1f1b16]">{copy.hubExtra.emptyTitle}</p>
+          <p className="text-base sm:text-lg leading-relaxed text-[#5e554a] max-w-lg mx-auto">{copy.hubExtra.emptyBody}</p>
           <div className="pt-1 flex flex-wrap justify-center gap-2.5">
             {!allMealsHandedOut && (
               <button
                 type="button"
                 onClick={onGoToNeighbour}
-                className="pr-btn h-9 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#f7f4ee] text-xs font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                className="pr-btn min-h-10 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#f7f4ee] text-sm font-semibold text-[#1f1b16] hover:bg-[#efe9df]"
               >{translate('Neighbour view')}</button>
             )}
             <button
               type="button"
               onClick={onGoToCommunity}
-              className="pr-btn h-9 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs font-medium hover:bg-[#115530]"
+              className="pr-btn min-h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115530]"
             >{translate('Community board')}</button>
           </div>
         </div>
