@@ -2320,30 +2320,46 @@ export function App() {
   };
 
   const handleDeclineOutsiderDelivery = () => {
-    if (!activeDonation || activeDonation.outsiderDeliveryStatus !== 'requested') return;
+    const donationId = activeDonation?.id;
+    if (!donationId) {
+      announceStatus('There is no active home delivery request to decline.');
+      return;
+    }
     const now = Date.now();
     const myVolunteer = workingState.volunteers.find((v) => v.userId === currentUser.id);
-    updateActiveDonation((d) => ({
-      ...d,
-      outsiderDeliveryStatus: 'none',
-      outsiderDeliveryPassCode: undefined,
-      outsiderDeliveryVolunteerId: undefined,
-      outsiderDeliveryVolunteerUserId: undefined,
-      outsiderDeliveryTracking: undefined,
-      outsiderDeliveryMessages: (d.outsiderDeliveryMessages || []).map((m) => ({
-        ...m,
-        read: true,
-      })),
-      handoverLog: appendLog(
-        d.handoverLog,
-        'Volunteer',
-        myVolunteer?.name || currentUser.displayName,
-        'Declined outsider home delivery',
-        'This volunteer declined the request. The receiver can request delivery again.',
-        formatClockTime(now)
-      ),
+    let didDecline = false;
+    setWorkingState((prev) => ({
+      ...prev,
+      donations: prev.donations.map((d) => {
+        if (d.id !== donationId || d.outsiderDeliveryStatus !== 'requested') return d;
+        didDecline = true;
+        return {
+          ...d,
+          outsiderDeliveryStatus: 'none',
+          outsiderDeliveryPassCode: undefined,
+          outsiderDeliveryVolunteerId: undefined,
+          outsiderDeliveryVolunteerUserId: undefined,
+          outsiderDeliveryTracking: undefined,
+          outsiderDeliveryMessages: (d.outsiderDeliveryMessages || []).map((m) => ({
+            ...m,
+            read: true,
+          })),
+          handoverLog: appendLog(
+            d.handoverLog,
+            'Volunteer',
+            myVolunteer?.name || currentUser.displayName,
+            'Declined outsider home delivery',
+            'This volunteer declined the request. The receiver can request delivery again.',
+            formatClockTime(now)
+          ),
+        };
+      }),
     }));
-    announceStatus('Declined outsider delivery request. The request is closed and can be sent again if needed.');
+    announceStatus(
+      didDecline
+        ? 'Home delivery declined. The request is closed and can be sent again if needed.'
+        : 'This home delivery request is no longer available.'
+    );
   };
 
   const handleCompleteOutsiderDelivery = () => {
@@ -2400,9 +2416,8 @@ export function App() {
     const declinedName =
       workingState.volunteers.find((v) => v.id === currentId)?.name || currentUser.displayName;
     const previouslyDeclined = activeDonation.declinedVolunteerIds || [];
-    const nextDeclined = previouslyDeclined.includes(currentId)
-      ? previouslyDeclined
-      : [...previouslyDeclined, currentId];
+    const userDeclineId = `vol-user-${currentUser.id}`;
+    const nextDeclined = [...new Set([...previouslyDeclined, currentId, userDeclineId])];
 
     const updated = rankVolunteerCandidates(
       workingState.volunteers,
