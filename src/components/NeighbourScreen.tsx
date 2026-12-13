@@ -172,7 +172,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const onMyWay = myPass?.status === 'on_the_way';
   const deliveryPass = getHomeDeliveryPass(donation);
   const deliveryIsOpen = deliveryPass && isOpenPlatePass(deliveryPass) &&
-    (donation.outsiderDeliveryStatus === 'requested' || donation.outsiderDeliveryStatus === 'picked_up');
+    (donation.outsiderDeliveryStatus === 'requested' || donation.outsiderDeliveryStatus === 'accepted' || donation.outsiderDeliveryStatus === 'picked_up');
   const ownDeliveryStatus = deliveryIsOpen && deliveryPass.code === myPass?.code ? donation.outsiderDeliveryStatus : undefined;
   const canRequestDelivery = myPass && isOpenPlatePass(myPass) && !deliveryIsOpen;
   const reservationAdjustment = donation.hubReservationAdjustments?.find(
@@ -311,6 +311,11 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 </span>
                 .
               </p>
+            </div>
+          ) : ownDeliveryStatus === 'accepted' ? (
+            <div role="status" className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3.5 space-y-1">
+              <p className="text-xs font-medium text-[#78350f]">{translate('Volunteer accepted your request')}</p>
+              <p className="text-xs text-[#5e554a]">{translate('Your volunteer is travelling to')} {donation.hubName} {translate('to collect your food. You will see delivery tracking once the handover is confirmed.')}</p>
             </div>
           ) : ownDeliveryStatus === 'picked_up' ? (
             <div role="status" className="rounded-xl border border-[#15693b]/30 bg-[#15693b]/8 p-3.5 space-y-2">
