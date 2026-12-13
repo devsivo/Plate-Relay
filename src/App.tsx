@@ -2821,8 +2821,8 @@ export function App() {
     }
     const deliveryPass = getHomeDeliveryPass(activeDonation);
     const isDeliveryPass = matchedPass && matchedPass.code === deliveryPass?.code;
-    if (isDeliveryPass && activeDonation.outsiderDeliveryStatus === 'picked_up') {
-      return { ok: false, message: 'This reservation is already out for home delivery.' };
+    if (isDeliveryPass && (activeDonation.outsiderDeliveryStatus === 'accepted' || activeDonation.outsiderDeliveryStatus === 'picked_up')) {
+      return { ok: false, message: 'This reservation is assigned to a volunteer for home delivery.' };
     }
     const cancelDelivery = isDeliveryPass && activeDonation.outsiderDeliveryStatus === 'requested';
 
