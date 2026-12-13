@@ -4569,14 +4569,29 @@ body:has(.pr-app-root) {
 }
 
 @keyframes pr-language-fade {
-  from { opacity: 0.58; }
-  to { opacity: 1; }
+  0% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+  28% {
+    opacity: 0.08;
+    filter: blur(7px);
+    transform: scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
 }
 
 .pr-language-transition #main-content,
 .pr-language-transition .pr-site-header,
 .pr-language-transition .pr-mobile-bottom-nav {
-  animation: pr-language-fade 220ms ease-out both;
+  animation: pr-language-fade 630ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center top;
+  will-change: opacity, filter, transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
