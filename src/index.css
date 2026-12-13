@@ -5536,3 +5536,105 @@ body:has(.pr-app-root) {
 }
 
 
+
+
+/* Animated radar sweep used while donor and hub screens search nearby matches. */
+.pr-nearby-scan-layer {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, rgba(16, 83, 52, 0.08), transparent 58%);
+}
+
+.pr-nearby-scan-radar {
+  position: relative;
+  width: min(46vw, 260px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 119, 70, 0.13) 0 2px, rgba(20, 119, 70, 0.07) 2px 34%, transparent 35%);
+  box-shadow: 0 0 0 1px rgba(21, 105, 59, 0.12), 0 0 34px rgba(21, 105, 59, 0.12);
+}
+
+.pr-nearby-scan-ring {
+  position: absolute;
+  inset: 8%;
+  border: 1px solid rgba(21, 105, 59, 0.42);
+  border-radius: 50%;
+  animation: prNearbyRadarPulse 3.2s ease-out infinite;
+}
+
+.pr-nearby-scan-ring--two {
+  animation-delay: 1.05s;
+}
+
+.pr-nearby-scan-ring--three {
+  animation-delay: 2.1s;
+}
+
+.pr-nearby-scan-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 278deg, rgba(22, 131, 74, 0.03) 300deg, rgba(22, 131, 74, 0.34) 355deg, transparent 360deg);
+  animation: prNearbyRadarRotate 4.8s linear infinite;
+}
+
+.pr-nearby-scan-origin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #16834a;
+  box-shadow: 0 0 0 5px rgba(22, 131, 74, 0.18), 0 0 18px rgba(22, 131, 74, 0.8);
+  transform: translate(-50%, -50%);
+}
+
+.pr-nearby-scan-live-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #a7f3c2;
+  box-shadow: 0 0 0 0 rgba(167, 243, 194, 0.75);
+  animation: prNearbyLivePulse 1.5s ease-out infinite;
+}
+
+.pr-nearby-map-marker {
+  animation: prNearbyMarkerFloat 2.8s ease-in-out infinite;
+}
+
+.pr-nearby-map-marker:nth-child(2) { animation-delay: 0.35s; }
+.pr-nearby-map-marker:nth-child(3) { animation-delay: 0.7s; }
+.pr-nearby-map-marker:nth-child(4) { animation-delay: 1.05s; }
+
+@keyframes prNearbyRadarRotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes prNearbyRadarPulse {
+  0% { transform: scale(0.34); opacity: 0.75; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes prNearbyLivePulse {
+  0% { box-shadow: 0 0 0 0 rgba(167, 243, 194, 0.75); }
+  75%, 100% { box-shadow: 0 0 0 7px rgba(167, 243, 194, 0); }
+}
+
+@keyframes prNearbyMarkerFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-nearby-scan-ring,
+  .pr-nearby-scan-sweep,
+  .pr-nearby-scan-live-dot,
+  .pr-nearby-map-marker {
+    animation: none !important;
+  }
+  .pr-nearby-scan-layer { opacity: 0.45; }
+}
