@@ -345,7 +345,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               )}
               {!hasLiveMap && !assignedVolunteer && (
                 <p role="status" className="mt-2 rounded-xl border border-[#b45309]/25 bg-[#fffbeb] px-3.5 py-2.5 text-sm font-medium text-[#78350f]">
-                  {translate('No volunteers are available right now. The delivery request remains open for nearby volunteers.')}
+                  {copy.header.noVolunteersNote}
                 </p>
               )}
             </div>
