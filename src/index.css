@@ -497,7 +497,11 @@ html:not(.dark):not(.a11y-high-contrast) body {
 
 .pr-app-root--home {
   width: min(1376px, calc(100% - 48px));
-  min-height: calc(100dvh - 6px);
+  height: 100dvh;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow: clip;
+
   margin: 3px auto;
   overflow: hidden;
   border: 1px solid #eee8d9;
@@ -514,6 +518,12 @@ html:not(.dark):not(.a11y-high-contrast) body {
 
 .pr-home-main {
   width: 100%;
+}
+
+/* Keep the landing screen inside the viewport from its first painted frame. */
+.pr-app-root--home > #main-content {
+  min-height: 0;
+  overflow-y: clip;
 }
 
 .pr-home {
