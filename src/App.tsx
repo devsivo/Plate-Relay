@@ -1233,7 +1233,9 @@ export function App() {
 
   // Live task counts shown on the home role cards.
   const homeTaskCounts = useMemo(() => {
-    const myVolunteer = workingState.volunteers.find((v) => v.userId === currentUser.id);
+    const myVolunteer = workingState.volunteers.find(
+      (v) => v.userId === currentUser.id || v.isUserProfile
+    );
     const activeStages = new Set([
       'searching_matches',
       'awaiting_hub_allocation',
@@ -1243,41 +1245,73 @@ export function App() {
       'arrived_at_hub',
       'ready_for_neighbour',
     ]);
+    const unavailableStages = new Set([
+      'draft',
+      'blocked_unsafe',
+      'hub_rejected',
+      'cancelled_expired',
+      'collected',
+    ]);
+
+    const donorTasks = liveDonations.filter((d) =>
+      d.donorUserId === currentUser.id &&
+      d.volunteerAccepted === true &&
+      !d.donorHandedOver &&
+      activeStages.has(d.stage) &&
+      d.clockState !== 'RED'
+    );
+
+    const volunteerTasks = liveDonations.filter((d) => {
+      const hasPickupOffer =
+        d.stage === 'offered_to_volunteer' &&
+        d.volunteerAccepted !== true &&
+        (!d.assignedVolunteerId || d.assignedVolunteerId === myVolunteer?.id) &&
+        !d.declinedVolunteerIds?.includes(`vol-user-${currentUser.id}`);
+      const hasHomeDeliveryOffer =
+        d.outsiderDeliveryStatus === 'requested' &&
+        d.stage === 'ready_for_neighbour' &&
+        d.clockState !== 'RED' &&
+        Boolean(getHomeDeliveryPass(d)) &&
+        (!d.outsiderDeliveryVolunteerId ||
+          d.outsiderDeliveryVolunteerUserId === currentUser.id);
+      return hasPickupOffer || hasHomeDeliveryOffer;
+    });
+
+    const hubTasks = liveDonations.filter((d) =>
+      d.hubName === userLocation.hubName &&
+      activeStages.has(d.stage) &&
+      !unavailableStages.has(d.stage) &&
+      d.clockState !== 'RED' &&
+      (
+        !d.hubAccepted ||
+        d.stage === 'picked_up' ||
+        d.stage === 'arrived_at_hub' ||
+        d.stage === 'ready_for_neighbour'
+      )
+    );
+
+    const neighbourTasks = liveDonations.filter((d) => {
+      if (
+        d.hubAccepted !== true ||
+        d.clockState === 'RED' ||
+        unavailableStages.has(d.stage) ||
+        getAvailableReceiverPortions(d) <= 0
+      ) return false;
+
+      const claims = d.receiverClaims || [];
+      const alreadyClaimedByMe = claims.some((claim) => claim.userId === currentUser.id);
+      const hasReceiverOffer =
+        d.stage === 'ready_for_neighbour' ||
+        d.stage === 'awaiting_receiver' ||
+        claims.length > 0;
+      return hasReceiverOffer && !alreadyClaimedByMe;
+    });
+
     return {
-      // Only count donations that need the donor to confirm the physical handover.
-      donor: liveDonations.filter(
-        (d) =>
-          d.donorUserId === currentUser.id &&
-          d.volunteerAccepted &&
-          !d.donorHandedOver &&
-          d.stage !== 'collected' &&
-          d.stage !== 'blocked_unsafe' &&
-          d.stage !== 'hub_rejected'
-      ).length,
-      volunteer: liveDonations.filter(
-        (d) =>
-          (d.stage === 'offered_to_volunteer' &&
-            (!d.assignedVolunteerId || d.assignedVolunteerId === myVolunteer?.id)) ||
-          (d.outsiderDeliveryStatus === 'requested' &&
-            d.stage === 'ready_for_neighbour' && d.clockState !== 'RED' &&
-            Boolean(getHomeDeliveryPass(d)) &&
-            (!d.outsiderDeliveryVolunteerId || d.outsiderDeliveryVolunteerUserId === currentUser.id))
-      ).length,
-      hub: liveDonations.filter(
-        (d) =>
-          d.hubName === userLocation.hubName &&
-          activeStages.has(d.stage) &&
-          d.stage !== 'blocked_unsafe' &&
-          d.stage !== 'hub_rejected'
-      ).length,
-      neighbour: liveDonations.filter(
-        (d) =>
-          d.hubAccepted === true &&
-          ['offered_to_volunteer', 'picked_up', 'arrived_at_hub', 'ready_for_neighbour'].includes(d.stage) &&
-          d.clockState !== 'RED' &&
-          d.stage !== 'collected' &&
-          getAvailableReceiverPortions(d) > 0
-      ).length,
+      donor: donorTasks.length,
+      volunteer: volunteerTasks.length,
+      hub: hubTasks.length,
+      neighbour: neighbourTasks.length,
     };
   }, [liveDonations, workingState.volunteers, currentUser.id, userLocation.hubName]);
 
