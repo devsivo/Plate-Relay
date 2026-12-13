@@ -2249,6 +2249,10 @@ export function App() {
       workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId) ||
       workingState.volunteers[0];
     const hubCoords = getDonationHubCoordinates(activeDonation);
+    const volunteerCoords = {
+      lat: userLocation.lat ?? getPickupCoordinates(currentUser.displayName, activeDonation.hubName).lat,
+      lng: userLocation.lng ?? getPickupCoordinates(currentUser.displayName, activeDonation.hubName).lng,
+    };
     const acceptedDelivery: Partial<RelayDonation> = {
       outsiderDeliveryStatus: 'accepted',
       outsiderDeliveryPassCode: pass.code,
@@ -2257,10 +2261,10 @@ export function App() {
       outsiderDeliveryTracking: {
         active: true,
         usingRealGps: false,
-        lat: userLocation.lat,
-        lng: userLocation.lng,
-        pickupLat: userLocation.lat,
-        pickupLng: userLocation.lng,
+        lat: volunteerCoords.lat,
+        lng: volunteerCoords.lng,
+        pickupLat: volunteerCoords.lat,
+        pickupLng: volunteerCoords.lng,
         dropoffLat: hubCoords.lat,
         dropoffLng: hubCoords.lng,
         locationLabel: `Travelling to ${activeDonation.hubName}`,
