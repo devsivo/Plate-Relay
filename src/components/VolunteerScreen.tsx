@@ -973,10 +973,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       {donation.donorName}
                     </p>
                     <p className="truncate text-xs text-[#5e554a]">{donation.donorArea}</p>
-                    <div className="mt-2 border-t border-[#1f1b16]/10 pt-2 space-y-1">
-                      <p className="text-[11px] font-semibold text-[#15693b]">{translate('Distance from you')}: {translate('GPS after acceptance')}</p>
-                      <p className="text-[11px] text-[#5e554a]">{translate('Arrival time')}: {translate('Live ETA after starting the trip')}</p>
-                    </div>
                   </div>
                 </div>
 
@@ -990,10 +986,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       {donation.hubName}
                     </p>
                     <p className="truncate text-xs text-[#5e554a]">{donation.hubArea}</p>
-                    <div className="mt-2 border-t border-[#1f1b16]/10 pt-2 space-y-1">
-                      <p className="text-[11px] font-semibold text-[#15693b]">{translate('From pickup')}: {donation.legDistanceKm.toFixed(1)} km</p>
-                      <p className="text-[11px] text-[#5e554a]">{translate('Estimated travel time')}: {donation.legEtaMinutes} min</p>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -1008,14 +1000,21 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#d6a83d]/35 bg-[#fff8e7] px-4 py-3 shrink-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#76520b]">{translate('Care points you can earn')}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[#1f1b16]">
-                  <span><strong className="text-[#15693b]">+5</strong> {translate('when you accept')}</span>
-                  <span><strong className="text-[#15693b]">+15</strong> {translate('after successful hub delivery')}</span>
-                  <span className="font-semibold">{translate('Up to 20 points')}</span>
+              <div className="rounded-xl border border-[#d6a83d]/40 bg-[#fff8e7] px-3 py-2.5 shrink-0">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#76520b]">{translate('Earn care points')}</p>
+                  <p className="text-sm font-bold text-[#15693b]">Up to 20 pts</p>
                 </div>
-                <p className="mt-1 text-[11px] text-[#76520b]">{translate('Points are subject to your remaining daily points allowance.')}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-lg bg-white/80 px-2.5 py-2">
+                    <strong className="text-base text-[#15693b]">+5</strong>
+                    <span className="ml-1.5 text-[#1f1b16]">{translate('when you accept')}</span>
+                  </div>
+                  <div className="rounded-lg bg-white/80 px-2.5 py-2">
+                    <strong className="text-base text-[#15693b]">+15</strong>
+                    <span className="ml-1.5 text-[#1f1b16]">{translate('after successful hub delivery')}</span>
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
