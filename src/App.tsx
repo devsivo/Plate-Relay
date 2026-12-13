@@ -2935,7 +2935,7 @@ export function App() {
       );
       const deliveryPass = getHomeDeliveryPass(donation);
       const isDeliveryPass = pass && pass.code === deliveryPass?.code;
-      if (isDeliveryPass && donation.outsiderDeliveryStatus === 'picked_up') return donation;
+      if (isDeliveryPass && (donation.outsiderDeliveryStatus === 'accepted' || donation.outsiderDeliveryStatus === 'picked_up')) return donation;
       const cancelDelivery = isDeliveryPass && donation.outsiderDeliveryStatus === 'requested';
       if ((!claim && !pass && !isLegacyReservation) ||
         (claim && donation.platePasses.some((item) => item.code === claim.passCode && item.status === 'collected'))
