@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Crosshair, MapPin, X, CircleNotch, CheckCircle } from '@phosphor-icons/react';
-import { buildGoogleMapsLocationUrl, COLOMBO_HUB_AREAS, type ResolvedLocation } from '../logic/location';
+import { buildGoogleMapsLocationUrl, JAFFNA_HUB_AREAS, type ResolvedLocation } from '../logic/location';
 import { useLanguageCopy } from '../logic/languageContext';
 
 interface LocationModalProps {
@@ -117,7 +117,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
         <div className="space-y-2">
           <p className="text-xs font-medium text-[#5e554a]" id="quick-select-label">{copy.modals.quickSelect}</p>
           <div className="flex flex-wrap gap-2" role="group" aria-labelledby="quick-select-label">
-            {COLOMBO_HUB_AREAS.map((opt) => {
+            {JAFFNA_HUB_AREAS.map((opt) => {
               const active = currentLocation.areaLabel === opt.area;
               return <button key={opt.area} type="button" aria-pressed={active} onClick={() => onSelectManual(opt.area)} className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${active ? 'bg-[#15693b]/10 border-[#15693b]/30 text-[#15693b]' : 'bg-[#fdfbf7] border-[#1f1b16]/15 text-[#1f1b16] hover:bg-[#efe9df]'}`}>
                 {active ? <CheckCircle className="w-4 h-4 text-[#15693b]" weight="regular" aria-hidden="true" /> : <MapPin className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />}
