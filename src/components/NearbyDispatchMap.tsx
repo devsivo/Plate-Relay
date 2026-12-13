@@ -16,10 +16,10 @@ type MapMarker = {
 };
 
 const JAFFNA_SAMPLE_POINTS = [
-  { name: 'Jaffna Public Library', lat: 9.66217, lng: 80.01181 },
-  { name: 'Jaffna Town', lat: 9.66845, lng: 80.00742 },
-  { name: 'Nallur Temple', lat: 9.6748, lng: 80.0266 },
-  { name: 'Kokkuvil', lat: 9.690824, lng: 80.021143 },
+  { label: 'Jaffna Public Library', lat: 9.66217, lng: 80.01181 },
+  { label: 'Jaffna Town', lat: 9.66845, lng: 80.00742 },
+  { label: 'Nallur Temple', lat: 9.6748, lng: 80.0266 },
+  { label: 'Kokkuvil', lat: 9.690824, lng: 80.021143 },
 ];
 
 const isNearJaffnaSamples = (anchor: { lat: number; lng: number }) =>
