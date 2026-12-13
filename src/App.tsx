@@ -2320,9 +2320,16 @@ export function App() {
   };
 
   const handleDeclineOutsiderDelivery = () => {
-    if (!activeDonation) return;
+    if (!activeDonation || activeDonation.outsiderDeliveryStatus !== 'requested') return;
+    const now = Date.now();
+    const myVolunteer = workingState.volunteers.find((v) => v.userId === currentUser.id);
     updateActiveDonation((d) => ({
       ...d,
+      outsiderDeliveryStatus: 'none',
+      outsiderDeliveryPassCode: undefined,
+      outsiderDeliveryVolunteerId: undefined,
+      outsiderDeliveryVolunteerUserId: undefined,
+      outsiderDeliveryTracking: undefined,
       outsiderDeliveryMessages: (d.outsiderDeliveryMessages || []).map((m) => ({
         ...m,
         read: true,
@@ -2330,12 +2337,12 @@ export function App() {
       handoverLog: appendLog(
         d.handoverLog,
         'Volunteer',
-        'Volunteer',
+        myVolunteer?.name || currentUser.displayName,
         'Declined outsider home delivery',
-        'Outsider home delivery request remains open for another volunteer.'
-      ),
+        'This volunteer declined the request. The receiver can request delivery again.'
+      , formatClockTime(now)),
     }));
-    announceStatus('Declined outsider delivery request.');
+    announceStatus('Declined outsider delivery request. The request is closed and can be sent again if needed.');
   };
 
   const handleCompleteOutsiderDelivery = () => {
@@ -2388,13 +2395,13 @@ export function App() {
     const now = Date.now();
     const nowLabel = formatClockTime(now);
     const myVol = workingState.volunteers.find((v) => v.userId === currentUser.id);
-    const currentId = myVol?.id || activeDonation.assignedVolunteerId;
+    const currentId = myVol?.id || activeDonation.assignedVolunteerId || `vol-user-${currentUser.id}`;
     const declinedName =
       workingState.volunteers.find((v) => v.id === currentId)?.name || currentUser.displayName;
-    const nextDeclined =
-      currentId && !activeDonation.declinedVolunteerIds.includes(currentId)
-        ? [...activeDonation.declinedVolunteerIds, currentId]
-        : activeDonation.declinedVolunteerIds;
+    const previouslyDeclined = activeDonation.declinedVolunteerIds || [];
+    const nextDeclined = previouslyDeclined.includes(currentId)
+      ? previouslyDeclined
+      : [...previouslyDeclined, currentId];
 
     const updated = rankVolunteerCandidates(
       workingState.volunteers,
