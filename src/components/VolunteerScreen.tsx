@@ -204,7 +204,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     : getDispatchableHomeDeliveryPass(donation, Date.now());
   const acceptedOutsiderByOther = Boolean(
     currentUserId &&
-      outsiderStatus === 'picked_up' &&
+      (outsiderStatus === 'accepted' || outsiderStatus === 'picked_up') &&
       donation.outsiderDeliveryVolunteerUserId !== currentUserId
   );
   const pickupPointCoords = getPickupCoordinates(donation.donorName, donation.hubName);
