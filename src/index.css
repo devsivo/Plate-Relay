@@ -1419,6 +1419,22 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
 
 /* Exact viewport fit for the landing screen: account for outer margins so
    the page itself never becomes taller than the visible mobile viewport. */
+/* The desktop role picker can briefly overflow while its entrance/layout settles.
+   Keep scrolling available without flashing a transient scrollbar or shifting content. */
+@media (min-width: 768px) {
+  .pr-app-root--home > #main-content {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scrollbar-gutter: auto;
+  }
+
+  .pr-app-root--home > #main-content::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
 @media (max-width: 767px) {
   html:has(.pr-app-root--home),
   body:has(.pr-app-root--home) {
