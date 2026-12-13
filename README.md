@@ -10,7 +10,7 @@ Plate Relay is a prototype for redistributing surplus food in Colombo through sh
 
 ## Open and run the prototype
 
-**Live prototype link:** Add the verified public deployment URL here after the production build and all core flows have been tested in a browser. The repository URL is not a substitute for a working prototype link.
+**Live prototype link:** https://plate-relay.vercel.app/
 
 **Login:** A guest/demo session is available; account creation is optional. Use fictional details only.
 
