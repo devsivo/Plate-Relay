@@ -21,13 +21,15 @@ export const LocationModal: React.FC<LocationModalProps> = ({
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const timer = window.setTimeout(() => closeBtnRef.current?.focus(), 10);
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); onCloseRef.current(); return; }
       if (e.key === 'Tab' && dialogRef.current) {
         const focusable: HTMLElement[] = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
         if (!focusable.length) return;
@@ -43,7 +45,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
       document.removeEventListener('keydown', handleKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -67,7 +69,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
       role="dialog" aria-modal="true" aria-labelledby="location-modal-title" aria-describedby="location-modal-desc"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div ref={dialogRef} className="pr-modal-enter w-full sm:max-w-md max-h-[90vh] overflow-y-auto bg-[#fdfbf7] rounded-t-2xl sm:rounded-2xl border border-[#1f1b16]/15 p-6 space-y-5">
+      <div ref={dialogRef} className="pr-modal-enter w-full sm:max-w-md max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y bg-[#fdfbf7] rounded-t-2xl sm:rounded-2xl border border-[#1f1b16]/15 p-6 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="location-modal-title" className="text-lg font-medium text-[#1f1b16]">{copy.modals.locationTitle}</h2>
