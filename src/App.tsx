@@ -3020,10 +3020,10 @@ export function App() {
                   role="menu"
                   aria-label={ui.header.chooseLanguage}
                   dir="ltr"
-                  className="pr-language-menu absolute right-0 top-[calc(100%+10px)] z-[120] w-[240px] max-w-[calc(100vw-24px)] origin-top-right overflow-hidden rounded-[18px] border border-[#e8e1d2] bg-[#fffefa] p-1.5 text-left shadow-[0_18px_45px_-16px_rgba(30,57,37,.32),0_4px_12px_-7px_rgba(30,57,37,.18)] ring-1 ring-white/80 animate-in fade-in slide-in-from-top-1 duration-150"
+                  className="pr-language-menu absolute right-0 top-[calc(100%+10px)] z-[120] w-[300px] max-w-[calc(100vw-24px)] origin-top-right overflow-hidden rounded-[18px] border border-[#e8e1d2] bg-[#fffefa] p-1.5 text-left shadow-[0_18px_45px_-16px_rgba(30,57,37,.32),0_4px_12px_-7px_rgba(30,57,37,.18)] ring-1 ring-white/80 animate-in fade-in slide-in-from-top-1 duration-150"
                 >
                   <div className="px-3 pb-2 pt-2">
-                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8b927f]">{ui.header.chooseLanguage}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8b927f]">{'CHOOSE LANGUAGE'}</p>
                   </div>
                   {([
                     { code: 'en', label: 'English', native: 'English' },
