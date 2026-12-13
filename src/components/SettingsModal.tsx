@@ -8,6 +8,7 @@ import {
   CircleHalf,
   WifiSlash,
   Translate,
+  MapPin,
 } from '@phosphor-icons/react';
 import type { Language } from '../types';
 import { useLanguageCopy } from '../logic/languageContext';
@@ -23,6 +24,7 @@ interface SettingsModalProps {
   highContrast: boolean;
   lowDataMode: boolean;
   onClose: () => void;
+  onOpenLocation: () => void;
   onChangeLanguage: (lang: Language) => void;
   onChangeTheme: (mode: ThemeMode) => void;
   onToggleLargeText: () => void;
@@ -39,6 +41,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   highContrast,
   lowDataMode,
   onClose,
+  onOpenLocation,
   onChangeLanguage,
   onChangeTheme,
   onToggleLargeText,
@@ -96,6 +99,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             className="pr-settings-close h-11 w-11 inline-flex items-center justify-center rounded-full text-[#536657]"
           >
             <X className="w-4 h-4" weight="regular" />
+          </button>
+        </div>
+
+        {/* Location */}
+        <div className="pr-settings-section space-y-2">
+          <span className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
+            <MapPin className="w-4 h-4" weight="regular" aria-hidden="true" />
+            <span>{translate('Location')}</span>
+          </span>
+          <button
+            type="button"
+            onClick={onOpenLocation}
+            className="pr-settings-toggle w-full min-h-12 px-4 py-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] text-[#1f1b16] flex items-center justify-between gap-3 text-sm font-semibold hover:border-[#15693b]/35 hover:bg-[#15693b]/5 transition-colors"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <MapPin className="w-4 h-4 shrink-0 text-[#15693b]" weight="fill" aria-hidden="true" />
+              <span>{translate('Change location')}</span>
+            </span>
+            <span className="text-xs font-medium text-[#15693b]">{translate('Update')}</span>
           </button>
         </div>
 
