@@ -90,27 +90,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const [volVehicle, setVolVehicle] = useState<VolunteerCandidate['vehicle']>('Scooter');
   const [volEta, setVolEta] = useState(10);
   const [volBadge, setVolBadge] = useState(true);
-  const [sealedChecked, setSealedChecked] = useState<boolean>(
-    Boolean(donation?.pickupChecklist.containerSealed)
-  );
-  const [freshChecked, setFreshChecked] = useState<boolean>(
-    Boolean(donation?.pickupChecklist.looksSmellsNormal)
-  );
-
-  useEffect(() => {
-    if (!donation) {
-      setSealedChecked(false);
-      setFreshChecked(false);
-      return;
-    }
-    setSealedChecked(Boolean(donation.pickupChecklist.containerSealed));
-    setFreshChecked(Boolean(donation.pickupChecklist.looksSmellsNormal));
-  }, [
-    donation?.id,
-    donation?.pickupChecklist.containerSealed,
-    donation?.pickupChecklist.looksSmellsNormal,
-  ]);
-
   const handleCreateVolunteer = (e: React.FormEvent) => {
     e.preventDefault();
     if (!volName.trim()) return;
@@ -174,6 +153,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
   const assignedVolunteer = volunteers.find((v) => v.id === donation.assignedVolunteerId) || null;
   const withinSafeTimeWindow = donation.clockState !== 'RED';
+  const sealedChecked = Boolean(donation.pickupChecklist.containerSealed);
+  const freshChecked = Boolean(donation.pickupChecklist.looksSmellsNormal);
   const allThreeChecked = sealedChecked && freshChecked && withinSafeTimeWindow;
 
   const canAcceptLeg = allThreeChecked;
@@ -643,11 +624,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       type="button"
                       role="checkbox"
                       aria-checked={sealedChecked}
-                      onClick={() => {
-                        const nextChecked = !sealedChecked;
-                        setSealedChecked(nextChecked);
-                        onToggleChecklist('containerSealed', nextChecked);
-                      }}
+                      onClick={() => onToggleChecklist('containerSealed', !sealedChecked)}
                       className="w-full flex items-center gap-3 p-2.5 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
                     >
                       <span
@@ -666,11 +643,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       type="button"
                       role="checkbox"
                       aria-checked={freshChecked}
-                      onClick={() => {
-                        const nextChecked = !freshChecked;
-                        setFreshChecked(nextChecked);
-                        onToggleChecklist('looksSmellsNormal', nextChecked);
-                      }}
+                      onClick={() => onToggleChecklist('looksSmellsNormal', !freshChecked)}
                       className="w-full flex items-center gap-3 p-2.5 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-left cursor-pointer"
                     >
                       <span
