@@ -2179,7 +2179,7 @@ export function App() {
     if (now >= activeDonation.safeUntilMs) return;
     const pass = getReceiverPlatePass(activeDonation, currentUser.id);
     if (!pass || !isOpenPlatePass(pass) || pass.portions > activeDonation.portionsConfirmed - activeDonation.portionsHandedOut) return;
-    if ((activeDonation.outsiderDeliveryStatus === 'requested' || activeDonation.outsiderDeliveryStatus === 'picked_up') &&
+    if (['requested', 'accepted', 'picked_up'].includes(activeDonation.outsiderDeliveryStatus || 'none') &&
       getDispatchableHomeDeliveryPass(activeDonation, now)) return;
     const nowLabel = formatClockTime(now);
     const fallbackCoords = getPickupCoordinates(
