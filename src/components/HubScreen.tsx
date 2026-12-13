@@ -14,7 +14,7 @@ import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
 import { buildGoogleMapsEmbedUrl, getHubCoordinates, hasLocationArrived } from '../logic/location';
-import { getReservedHubPortions, getUnreservedHubPortions } from '../logic/platePass';
+import { getHomeDeliveryPass, getReservedHubPortions, getUnreservedHubPortions } from '../logic/platePass';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 
