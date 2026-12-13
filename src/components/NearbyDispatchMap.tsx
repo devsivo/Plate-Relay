@@ -41,7 +41,17 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   const { translate } = useLanguageCopy();
   const isHubMode = mode === 'hubs';
   const showSamplePoints = isHubMode && isNearColomboSamples(anchor);
-  const markers = showSamplePoints ? COLOMBO_SAMPLE_POINTS : [];
+  // Clearly-labelled demo-only volunteer pins are positioned around the selected
+  // hub so the helper desk map is populated during demonstrations. They are not
+  // real people, live GPS positions, or dispatchable volunteers.
+  const volunteerDemoPoints: MapMarker[] = [
+    { label: 'Demo volunteer 1', lat: anchor.lat + 0.0021, lng: anchor.lng + 0.0017 },
+    { label: 'Demo volunteer 2', lat: anchor.lat - 0.0018, lng: anchor.lng + 0.0025 },
+    { label: 'Demo volunteer 3', lat: anchor.lat + 0.0012, lng: anchor.lng - 0.0022 },
+  ];
+  const markers = isHubMode
+    ? showSamplePoints ? COLOMBO_SAMPLE_POINTS : []
+    : volunteerDemoPoints;
 
   // Fit the pickup point and all sample landmarks into one map view.
   const bounds = [
@@ -54,7 +64,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   const maxLng = Math.max(...bounds.map((point) => point.lng));
   const centerLat = (minLat + maxLat) / 2;
   const centerLng = (minLng + maxLng) / 2;
-  const mapUrl = `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=13&output=embed`;
+  const mapUrl = `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=${isHubMode ? 13 : 15}&output=embed`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${anchor.lat},${anchor.lng}`;
 
   // Place pins using their actual latitude/longitude within the fitted area.
@@ -114,11 +124,11 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
       </div>
 
       <p className="border-t border-[#1f1b16]/10 bg-[#f6f3ec] px-4 py-2.5 text-[10px] leading-relaxed text-[#746b60]">
-        {showSamplePoints
-          ? translate('Sample markers use real Colombo landmark coordinates for map layout only. They are not live hub locations or confirmed partners.')
-          : translate(isHubMode
-              ? 'No sample hub markers are available for this area. Live hub locations appear when verified data is connected.'
-              : 'Volunteer markers appear only when real volunteer GPS tracking is active.')}
+        {isHubMode
+          ? showSamplePoints
+            ? translate('Sample markers use real Colombo landmark coordinates for map layout only. They are not live hub locations or confirmed partners.')
+            : translate('No sample hub markers are available for this area. Live hub locations appear when verified data is connected.')
+          : translate('Demo-only volunteer markers show example nearby positions for this screen. They are simulated and are not real volunteers or live GPS tracking.')}
       </p>
     </section>
   );
