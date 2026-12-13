@@ -424,10 +424,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       )}
 
       {isPlaceAccessible && deliveryPass && outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
-        <div className="pr-card-reveal w-full rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
-          <div className="bg-[#1c1a18] text-[#efe9de] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <NavigationArrow className="w-5 h-5 text-[#fbbf24]" weight="fill" aria-hidden="true" />
+        <section className="pr-card-reveal w-full rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
+          <div className="lg:col-span-2 bg-[#1c1a18] text-[#efe9de] px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <NavigationArrow className="w-5 h-5 text-[#fbbf24] shrink-0" weight="fill" aria-hidden="true" />
               <span className="text-base font-medium">
                 {outsiderStatus === 'delivered'
                   ? translate('Outsider Home Delivery Completed')
@@ -436,112 +436,105 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   : translate('Optional Home Delivery · Hub → Outsider')}
               </span>
             </div>
-            <span className="text-sm font-mono text-[#aaa398]">
-              {deliveryPass.portions} meals
-            </span>
+            <span className="text-sm font-mono text-[#aaa398]">{deliveryPass.portions} meals</span>
           </div>
 
-          <div className="p-6 space-y-4">
-            <p className="text-sm text-[#5e554a] leading-relaxed">
-              Food Receiver cannot travel to collect their reserved meals. Pick up from{' '}
-              <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> {translate('and deliver to')}{' '}
-              <span className="font-medium text-[#1f1b16]">
-                {donation.outsiderDeliveryArea || translate('Outsider drop-off point')}
-              </span>
-              .
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
+            <div className="lg:col-span-5 min-w-0 min-h-[260px] lg:min-h-[390px] bg-[#e7ece8] relative">
+              <iframe
+                title={translate('Google Maps route from Hub to Outsider')}
+                src={outsiderMapEmbedUrl}
+                className="absolute inset-0 w-full h-full min-h-[260px] border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <a
+                href={outsiderMapDirUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-3.5 right-3.5 z-10 pr-btn h-10 px-3.5 rounded-full bg-white text-sm font-semibold text-[#174a34] shadow-md inline-flex items-center gap-2 hover:bg-[#f7f8f9]"
+              >
+                <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
+                <span>{translate('Open Google Maps')}</span>
+                <ArrowSquareOut className="w-4 h-4" weight="regular" aria-hidden="true" />
+              </a>
+            </div>
 
-            {outsiderStatus === 'requested' && onAcceptOutsiderDelivery && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={onAcceptOutsiderDelivery}
-                  className="pr-btn h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-base font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
-                >
-                  <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
-                  <span>{translate('Accept Home Delivery')}</span>
-                </button>
-                {onDeclineOutsiderDelivery && (
+            <div className="lg:col-span-7 min-w-0 p-5 sm:p-6 space-y-4">
+              <p className="text-sm text-[#5e554a] leading-relaxed">
+                Food Receiver cannot travel to collect their reserved meals. Pick up from{' '}
+                <span className="font-medium text-[#1f1b16]">{donation.hubName}</span> {translate('and deliver to')}{' '}
+                <span className="font-medium text-[#1f1b16]">
+                  {donation.outsiderDeliveryArea || translate('Outsider drop-off point')}
+                </span>.
+              </p>
+
+              {outsiderStatus === 'requested' && onAcceptOutsiderDelivery && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
-                    onClick={onDeclineOutsiderDelivery}
-                    className="pr-btn relative z-30 pointer-events-auto h-12 px-5 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-base font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
+                    onClick={onAcceptOutsiderDelivery}
+                    className="pr-btn h-12 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-base font-medium hover:bg-[#115530] flex items-center justify-center gap-2"
                   >
-                    <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
-                    <span>{translate('Deny')}</span>
+                    <HandHeart className="w-5 h-5" weight="regular" aria-hidden="true" />
+                    <span>{translate('Accept Home Delivery')}</span>
                   </button>
-                )}
-              </div>
-            )}
-
-            {outsiderStatus === 'picked_up' && acceptedOutsiderByOther && (
-              <p className="text-sm text-[#5e554a]">{translate('Another volunteer already accepted this outsider home delivery.')}</p>
-            )}
-
-            {outsiderStatus === 'picked_up' && !acceptedOutsiderByOther && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span className="font-medium text-[#15693b]">
-                    {donation.outsiderDeliveryTracking?.locationLabel ||
-                      `Delivering from ${donation.hubName}`}
-                  </span>
-                  <span className="font-mono text-[#1f1b16]">
-                    {donation.outsiderDeliveryTracking?.etaMinutes ?? 0} min ·{' '}
-                    {donation.outsiderDeliveryTracking?.distanceRemainingKm ?? 0} km
-                  </span>
+                  {onDeclineOutsiderDelivery && (
+                    <button
+                      type="button"
+                      onClick={onDeclineOutsiderDelivery}
+                      className="pr-btn relative z-30 pointer-events-auto h-12 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#fdfbf7] text-[#1f1b16] text-base font-medium hover:bg-[#efe9df] flex items-center justify-center gap-2"
+                    >
+                      <XCircle className="w-5 h-5 text-[#5c5347]" weight="regular" aria-hidden="true" />
+                      <span>{translate('Deny')}</span>
+                    </button>
+                  )}
                 </div>
+              )}
 
-                <div className="w-full h-2 rounded-full bg-[#efe9df] overflow-hidden">
-                  <div
-                    className="h-full bg-[#15693b] transition-all duration-500"
-                    style={{ width: `${donation.outsiderDeliveryTracking?.progressPct ?? 15}%` }}
-                  />
-                </div>
+              {outsiderStatus === 'picked_up' && acceptedOutsiderByOther && (
+                <p className="text-sm text-[#5e554a]">{translate('Another volunteer already accepted this outsider home delivery.')}</p>
+              )}
 
-                <div className="rounded-xl overflow-hidden border border-[#1f1b16]/15 bg-[#efe9df]">
-                  <iframe
-                    title={translate('Google Maps route from Hub to Outsider')}
-                    src={outsiderMapEmbedUrl}
-                    className="w-full h-56 border-0"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={outsiderMapDirUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="pr-btn h-11 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#115530]"
-                  >
-                    <NavigationArrow className="w-4 h-4" weight="fill" aria-hidden="true" />
-                    <span>{translate('Open Google Maps')} ({donation.hubName} → {translate('Outsider')})</span>
-                    <ArrowSquareOut className="w-4 h-4" weight="regular" aria-hidden="true" />
-                  </a>
-
+              {outsiderStatus === 'picked_up' && !acceptedOutsiderByOther && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="font-medium text-[#15693b]">
+                      {donation.outsiderDeliveryTracking?.locationLabel || `Delivering from ${donation.hubName}`}
+                    </span>
+                    <span className="font-mono text-[#1f1b16]">
+                      {donation.outsiderDeliveryTracking?.etaMinutes ?? 0} min ·{' '}
+                      {donation.outsiderDeliveryTracking?.distanceRemainingKm ?? 0} km
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-[#efe9df] overflow-hidden">
+                    <div
+                      className="h-full bg-[#15693b] transition-all duration-500"
+                      style={{ width: `${donation.outsiderDeliveryTracking?.progressPct ?? 15}%` }}
+                    />
+                  </div>
                   {onCompleteOutsiderDelivery && (
                     <button
                       type="button"
                       onClick={onCompleteOutsiderDelivery}
-                      className="pr-btn h-11 px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-sm font-medium hover:bg-[#15693b]/15 inline-flex items-center gap-2"
+                      className="pr-btn h-11 w-full px-4 rounded-xl border border-[#15693b]/30 bg-[#15693b]/10 text-[#15693b] text-sm font-semibold hover:bg-[#15693b]/15 inline-flex items-center justify-center gap-2"
                     >
                       <CheckCircle className="w-4 h-4" weight="fill" aria-hidden="true" />
                       <span>{copy.volunteerExtra.markHomeDeliveredBtn} ✓</span>
                     </button>
                   )}
                 </div>
-              </div>
-            )}
+              )}
 
-            {outsiderStatus === 'delivered' && (
-              <div className="rounded-xl bg-[#15693b]/10 border border-[#15693b]/25 p-3.5 text-sm font-medium text-[#15693b] flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 shrink-0" weight="fill" aria-hidden="true" />
-                <span>{translate('Delivered safely to outsider doorstep!')}</span>
-              </div>
-            )}
+              {outsiderStatus === 'delivered' && (
+                <div className="rounded-xl bg-[#15693b]/10 border border-[#15693b]/25 p-3.5 text-sm font-medium text-[#15693b] flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5 shrink-0" weight="fill" aria-hidden="true" />
+                  <span>{translate('Delivered safely to outsider doorstep!')}</span>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </section>
       )}
 
       {isPendingHubAfterVolAccept && !acceptedByOtherVolunteer && (
@@ -887,7 +880,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isAtOrPastHub && (
+      {isAtOrPastHub && !(outsiderStatus === 'requested' || outsiderStatus === 'picked_up') && (
         <div className="w-full rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-8 text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-[#15693b]/10 text-[#15693b] flex items-center justify-center mx-auto">
             <CheckCircle className="w-7 h-7" weight="fill" aria-hidden="true" />
