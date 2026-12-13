@@ -1419,22 +1419,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
 
 /* Exact viewport fit for the landing screen: account for outer margins so
    the page itself never becomes taller than the visible mobile viewport. */
-/* The desktop role picker can briefly overflow while its entrance/layout settles.
-   Keep scrolling available without flashing a transient scrollbar or shifting content. */
-@media (min-width: 768px) {
-  .pr-app-root--home > #main-content {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    scrollbar-gutter: auto;
-  }
-
-  .pr-app-root--home > #main-content::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-}
-
 @media (max-width: 767px) {
   html:has(.pr-app-root--home),
   body:has(.pr-app-root--home) {
@@ -3730,6 +3714,20 @@ body:has(.pr-app-root) {
   }
 }
 
+/* Prevent a one-frame scrollbar flash while the desktop role picker settles. */
+@media (min-width: 768px) {
+  .pr-app-root--home > #main-content {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scrollbar-gutter: auto;
+  }
+  .pr-app-root--home > #main-content::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pr-app-root > #main-content {
     scroll-behavior: auto;
@@ -5601,14 +5599,8 @@ body:has(.pr-app-root) {
 }
 
 @keyframes prHomeCardEnter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes prModalEnter {
@@ -5631,10 +5623,10 @@ body:has(.pr-app-root) {
 .pr-home-role-card {
   animation: prHomeCardEnter 480ms var(--pr-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
   transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease,
-    background-color 180ms ease;
+    transform 720ms cubic-bezier(.22, 1, .36, 1),
+    box-shadow 720ms cubic-bezier(.22, 1, .36, 1),
+    border-color 720ms ease,
+    background-color 720ms ease;
   will-change: transform;
 }
 
@@ -5780,20 +5772,18 @@ html.a11y-reduce-motion .pr-modal-panel {
 }
 
 
-/* Premium role-card hover: let the transition own movement in both directions. */
+/* Premium role-card hover: one transition owns both enter and return motion. */
 .pr-home-role-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  /* The entrance keyframe also animates transform and can override hover motion. */
-  animation: none !important;
-  transform: translate3d(0, 0, 0);
+  will-change: auto;
+  transform: none;
   transition:
     transform 720ms cubic-bezier(.22, 1, .36, 1),
     box-shadow 720ms cubic-bezier(.22, 1, .36, 1),
     border-color 720ms ease,
     filter 720ms ease;
-  will-change: transform;
 }
 
 .pr-home-role-card::after {
@@ -5805,7 +5795,7 @@ html.a11y-reduce-motion .pr-modal-panel {
   border-radius: inherit;
   background: linear-gradient(135deg, rgba(255,255,255,.34), transparent 42%, rgba(255,255,255,.08));
   opacity: 0;
-  transition: opacity 720ms ease;
+  transition: opacity 680ms ease;
 }
 
 /* Keep absolute task-count badges absolute; only layer normal card content. */
@@ -5829,16 +5819,13 @@ html.a11y-reduce-motion .pr-modal-panel {
     opacity: 1;
   }
 
-  .pr-home-role-card .pr-home-role-image img {
-    transition: transform 720ms cubic-bezier(.22, 1, .36, 1);
-  }
-
   .pr-home-role-card:hover .pr-home-role-image img {
     transform: translateY(-3px) scale(1.045);
   }
 
   .pr-home-role-card:active {
-    transform: translate3d(0, -4px, 0) scale(1.004);
+    transform: translate3d(0, -1px, 0) scale(.997);
+    transition-duration: 720ms;
   }
 }
 
