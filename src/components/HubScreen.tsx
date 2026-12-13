@@ -326,7 +326,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           }
         >
           {showPreArrivalLeftMap && (
-            <div className="pr-hub-live-map-shell lg:col-span-5 min-w-0 min-h-[320px] flex flex-col [&>*]:flex-1 [&>*]:min-h-full">
+            <div className="pr-hub-live-map-shell lg:col-span-5 min-w-0 min-h-[320px] flex flex-col gap-2 [&>section]:flex-1 [&>section]:min-h-full">
               {hasLiveMap ? (
                 <LiveTrackerCard
                   donation={donation}
