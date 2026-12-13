@@ -15,13 +15,11 @@ type MapMarker = {
   lng: number;
 };
 
-// Mapped Jaffna landmarks used as illustrative sample points, not partner hubs.
-const JAFFNA_SAMPLE_POINTS: MapMarker[] = [
-  { label: 'Jaffna Fort', lat: 9.662124, lng: 80.008303 },
-  { label: 'Jaffna Public Library', lat: 9.6648, lng: 80.0102 },
-  { label: 'Nallur Temple', lat: 9.6745, lng: 80.0293 },
-  { label: 'Jaffna Town', lat: 9.6685, lng: 80.0074 },
-  { label: 'Nallur North', lat: 9.6777, lng: 80.0306 },
+const JAFFNA_SAMPLE_POINTS = [
+  { name: 'Jaffna Public Library', lat: 9.66217, lng: 80.01181 },
+  { name: 'Jaffna Town', lat: 9.66845, lng: 80.00742 },
+  { name: 'Nallur Temple', lat: 9.6748, lng: 80.0266 },
+  { name: 'Kokkuvil', lat: 9.690824, lng: 80.021143 },
 ];
 
 const isNearJaffnaSamples = (anchor: { lat: number; lng: number }) =>
