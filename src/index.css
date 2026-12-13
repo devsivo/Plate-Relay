@@ -5015,3 +5015,33 @@ body:has(.pr-app-root) {
 @media (prefers-reduced-motion: reduce) {
   .pr-rare-toast--exit { animation-duration: 1ms !important; }
 }
+
+
+/* Donor pending map: let the map viewport consume the remaining card height. */
+@media (min-width: 1024px) {
+  .pr-role-screen--donor .pr-nearby-dispatch-map {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+  }
+
+  .pr-role-screen--donor .pr-nearby-dispatch-map__viewport {
+    flex: 1 1 0% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+  }
+}
+
+/* Keep the pending map comfortably visible on compact screens. */
+@media (max-width: 1023px) {
+  .pr-role-screen--donor .pr-nearby-dispatch-map__viewport {
+    flex: 0 0 auto !important;
+    height: clamp(280px, 46vh, 440px) !important;
+    min-height: 280px !important;
+  }
+}
