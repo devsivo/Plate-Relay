@@ -1,8 +1,6 @@
 import {
   Leaf,
-
   ArrowRight,
-
   Users,
   Globe,
 } from 'lucide-react';
@@ -39,8 +37,6 @@ export interface RoleSelectorScreenProps {
 export function RoleSelectorScreen({
   onSelectRole,
   onNavigate,
-
-  language = 'en',
   taskCounts = { donor: 0, volunteer: 0, hub: 0, neighbour: 0 },
   stats = {
     mealsShared: 0,
@@ -105,7 +101,7 @@ export function RoleSelectorScreen({
   return (
     <div
       className="w-full overflow-x-hidden text-[#172B21] selection:bg-[#F08A24] selection:text-[#172B21]"
-      style={{ fontFamily: language === 'si' ? "'Noto Sans Sinhala', 'Iskoola Pota', sans-serif" : language === 'ta' ? "'Noto Sans Tamil', 'Latha', sans-serif" : "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
+      style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
       {/* =====================================================================
           MAIN CONTENT CONTAINER
@@ -124,17 +120,9 @@ export function RoleSelectorScreen({
             </div>
 
             {/* Hero Headline */}
-            <h1
-              className="pr-home-headline w-full max-w-full text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4"
-              style={language === 'en' ? undefined : {
-                fontSize: 'clamp(22px, 2.7vw, 36px)',
-                lineHeight: 1.45,
-                letterSpacing: 0,
-                overflowWrap: 'anywhere',
-              }}
-            >
+            <h1 className="pr-home-headline w-full max-w-full text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
               <span className="block">{home.headlineLine1}</span>
-              <span className={language === 'en' ? "inline-flex items-baseline flex-wrap gap-x-2.5" : "flex flex-wrap items-baseline gap-x-2.5"}>
+              <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
                 <span>{home.headlineLine2Prefix}</span>
                 <span className="relative inline-flex items-baseline whitespace-normal text-[#F08A24]">
                   <span>{home.headlineAccent}</span>
@@ -175,9 +163,6 @@ export function RoleSelectorScreen({
             <p className="text-[15.5px] sm:text-[16.5px] leading-[1.6] text-[#45564D] max-w-[440px] mb-7 font-normal">
               {home.description}
             </p>
-
-            {/* CTA Buttons */}
-           
           </div>
 
           {/* Right Hero Image Container — Bleeds to right edge with soft feathered fade */}
@@ -196,7 +181,7 @@ export function RoleSelectorScreen({
               {/* Traditional Banana Leaf Meal Photo */}
               <img
                 src={heroMealImage}
-                alt={translate("Traditional meal served on a fresh green banana leaf")}
+                alt={translate('Traditional meal served on a fresh green banana leaf')}
                 className="w-full h-full object-cover object-[35%_55%]"
               />
 
@@ -205,7 +190,7 @@ export function RoleSelectorScreen({
 
               {/* Handwritten Overlay Badge (Top Right) */}
               <div
-                className=" absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
+                className="absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
                 style={{ fontFamily: "'Caveat', cursive" }}
               >
                 <p className="text-white text-[22px] sm:text-[26px] leading-[1.05] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
@@ -271,8 +256,8 @@ export function RoleSelectorScreen({
               {(id !== 'donor' || taskCounts[id] > 0) && (
                 <span
                   className="absolute right-4 top-4 z-10 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/80 bg-white px-2 text-[12px] font-extrabold tabular-nums text-[#172B21] shadow-sm"
-                  title={`${taskCounts[id]} ${translate("available tasks")}`}
-                  aria-label={`${taskCounts[id]} ${translate("available tasks")}`}
+                  title={`${taskCounts[id]} ${translate('available tasks')}`}
+                  aria-label={`${taskCounts[id]} ${translate('available tasks')}`}
                 >
                   {taskCounts[id]}
                 </span>
