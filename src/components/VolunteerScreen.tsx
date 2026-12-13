@@ -890,7 +890,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isAtOrPastHub && !(outsiderStatus === 'requested' || outsiderStatus === 'picked_up') && (
+      {isAtOrPastHub && !(outsiderStatus === 'requested' || outsiderStatus === 'accepted' || outsiderStatus === 'picked_up') && (
         <div className="w-full rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-8 text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-[#15693b]/10 text-[#15693b] flex items-center justify-center mx-auto">
             <CheckCircle className="w-7 h-7" weight="fill" aria-hidden="true" />
