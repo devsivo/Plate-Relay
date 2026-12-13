@@ -1205,7 +1205,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       hubCheckIn: "මධ්‍යස්ථාන පරීක්ෂාව",
       waitingOutsider: "අනෙක් අය බලා සිටී",
       pendingHub: "මධ්‍යස්ථානයේ අනුමැතිය බලාපොරොත්තුවෙන්",
-      waitingVolunteer: "ස්වේච්ඡා සේවකයෙකු දැනට නොමැත. බෙදාහැරීමේ ඉල්ලීම තවමත් විවෘතයි.",
+      waitingVolunteer: "ස්වේච්ඡා සේවකයා බලාපොරොත්තුවෙන්",
       noVolunteersNote: "දැනට ස්වේච්ඡා සේවකයන් නොමැත. බෙදාහැරීමේ ඉල්ලීම තවමත් විවෘතයි.",
       onTheWay: "ගමන් කරමින්",
       atHub: "මධ්‍යස්ථානයේ",
