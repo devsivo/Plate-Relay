@@ -3273,6 +3273,10 @@ export function App() {
         highContrast={highContrast}
         lowDataMode={lowDataMode}
         onClose={() => setSettingsModalOpen(false)}
+        onOpenLocation={() => {
+          setSettingsModalOpen(false);
+          setLocationModalOpen(true);
+        }}
         onChangeLanguage={handleChangeLanguage}
         onChangeTheme={(mode) => {
           setThemeMode(mode);
