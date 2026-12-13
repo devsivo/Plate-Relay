@@ -2209,7 +2209,7 @@ export function App() {
     updateActiveDonation((d) => {
       const latestPass = getReceiverPlatePass(d, currentUser.id);
       if (latestPass?.code !== pass.code ||
-        ((d.outsiderDeliveryStatus === 'requested' || d.outsiderDeliveryStatus === 'picked_up') &&
+        (['requested', 'accepted', 'picked_up'].includes(d.outsiderDeliveryStatus || 'none') &&
           getDispatchableHomeDeliveryPass(d, now)) ||
         !getDispatchableHomeDeliveryPass({ ...d, outsiderDeliveryPassCode: pass.code }, now)) return d;
       return {
