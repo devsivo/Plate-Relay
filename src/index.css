@@ -5114,12 +5114,12 @@ body:has(.pr-app-root) {
     overflow: hidden !important;
   }
 
-  .pr-role-screen--volunteer .pr-volunteer-offer-details-card > .bg-\\[\\#123f2d\\] {
+  .pr-role-screen--volunteer .pr-volunteer-offer-details-card > div:first-child {
     padding: 10px 14px !important;
     gap: 8px !important;
   }
 
-  .pr-role-screen--volunteer .pr-volunteer-offer-details-card > .bg-\\[\\#123f2d\\] p:first-child {
+  .pr-role-screen--volunteer .pr-volunteer-offer-details-card > div:first-child p:first-child {
     font-size: 14px !important;
     line-height: 1.25 !important;
   }
@@ -5161,7 +5161,7 @@ body:has(.pr-app-root) {
     padding: 8px 10px !important;
   }
 
-  .pr-role-screen--volunteer .pr-volunteer-offer-details-card .px-3.py-2\\.5 {
+  .pr-role-screen--volunteer .pr-volunteer-offer-details-card [class~="px-3"][class~="py-2.5"] {
     padding: 7px 10px !important;
   }
 
@@ -5169,7 +5169,7 @@ body:has(.pr-app-root) {
     margin-top: 6px !important;
   }
 
-  .pr-role-screen--volunteer .pr-volunteer-offer-details-card .mt-2\\.5 {
+  .pr-role-screen--volunteer .pr-volunteer-offer-details-card [class~="mt-2.5"] {
     margin-top: 6px !important;
   }
 
