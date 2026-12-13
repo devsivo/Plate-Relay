@@ -7,6 +7,7 @@ type NearbyDispatchMapProps = {
   anchor: { lat: number; lng: number };
   placeLabel: string;
   donationTitle: string;
+  hasVolunteers?: boolean;
 };
 
 type MapMarker = {
@@ -33,6 +34,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   mode,
   anchor,
   placeLabel,
+  hasVolunteers = true,
 }) => {
   const { translate } = useLanguageCopy();
   const isHubMode = mode === 'hubs';
@@ -47,7 +49,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   ];
   const markers = isHubMode
     ? showSamplePoints ? JAFFNA_SAMPLE_POINTS : []
-    : volunteerDemoPoints;
+    : hasVolunteers ? volunteerDemoPoints : [];
 
   // Fit the pickup point and all sample landmarks into one map view.
   const bounds = [
