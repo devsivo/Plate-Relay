@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
   Monitor,
@@ -9,6 +9,7 @@ import {
   WifiSlash,
   Translate,
   MapPin,
+  WarningCircle,
 } from '@phosphor-icons/react';
 import type { Language } from '../types';
 import { useLanguageCopy } from '../logic/languageContext';
@@ -23,6 +24,8 @@ interface SettingsModalProps {
   largeText: boolean;
   highContrast: boolean;
   lowDataMode: boolean;
+  activeDeliveryCount: number;
+  onCancelAllDeliveries: () => void;
   onClose: () => void;
   onOpenLocation: () => void;
   onChangeLanguage: (lang: Language) => void;
@@ -40,6 +43,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   largeText,
   highContrast,
   lowDataMode,
+  activeDeliveryCount,
+  onCancelAllDeliveries,
   onClose,
   onOpenLocation,
   onChangeLanguage,
@@ -50,6 +55,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const { copy, translate } = useLanguageCopy();
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const [confirmCancelAll, setConfirmCancelAll] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -68,6 +74,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       prev?.focus();
     };
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) setConfirmCancelAll(false);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -181,6 +191,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Delivery reset */}
+        <div className="pr-settings-section space-y-2 border-t border-[#e8dfcf] pt-4">
+          <span className="text-xs font-medium text-[#8b4b36] flex items-center gap-1.5">
+            <WarningCircle className="w-4 h-4" weight="regular" aria-hidden="true" />
+            <span>{translate('Delivery controls')}</span>
+          </span>
+          <p className="text-xs leading-relaxed text-[#718071]">
+            {translate('Cancel every in-progress delivery and return to the role selection screen. Completed and rejected records are kept.')}
+          </p>
+          {!confirmCancelAll ? (
+            <button
+              type="button"
+              disabled={activeDeliveryCount === 0}
+              onClick={() => setConfirmCancelAll(true)}
+              className="w-full min-h-12 rounded-xl border border-[#c86b52]/35 bg-[#fff4ef] px-4 py-3 text-sm font-bold text-[#9b3f2d] transition-colors hover:bg-[#fde8df] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {translate('Cancel all current deliveries')} · {activeDeliveryCount}
+            </button>
+          ) : (
+            <div className="rounded-xl border border-[#c86b52]/35 bg-[#fff4ef] p-3 space-y-3">
+              <p className="text-sm font-semibold text-[#813b2c]">{translate('Are you sure? This will stop all in-progress deliveries.')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setConfirmCancelAll(false)} className="min-h-11 rounded-lg border border-[#d8c9bd] bg-white px-3 text-sm font-semibold text-[#51483f] hover:bg-[#f7f1eb]">
+                  {translate('Keep deliveries')}
+                </button>
+                <button type="button" onClick={() => { onCancelAllDeliveries(); setConfirmCancelAll(false); }} className="min-h-11 rounded-lg bg-[#a84432] px-3 text-sm font-bold text-white hover:bg-[#8e3527]">
+                  {translate('Confirm cancellation')}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Accessibility toggles */}
