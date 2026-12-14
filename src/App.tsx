@@ -3025,11 +3025,12 @@ export function App() {
       ...prev,
       activeDonationId: null,
       donations: prev.donations.map((donation) => {
-        if (!activeStages.has(donation.stage)) return donation;
+        const hasActiveOutsiderDelivery = ['requested', 'accepted', 'picked_up'].includes(donation.outsiderDeliveryStatus || 'none');
+        if (!activeStages.has(donation.stage) && !hasActiveOutsiderDelivery) return donation;
         return {
           ...donation,
-          stage: 'cancelled_expired',
-          rejectionReason: 'Cancelled by the user from Settings.',
+          stage: donation.stage === 'collected' ? 'collected' : 'cancelled_expired',
+          rejectionReason: donation.stage === 'collected' ? donation.rejectionReason : 'Cancelled by the user from Settings.',
           volunteerAccepted: false,
           volunteerPickedUp: false,
           volunteerHandedOff: false,
@@ -3474,7 +3475,7 @@ export function App() {
           'searching_matches', 'awaiting_hub_allocation', 'awaiting_receiver',
           'offered_to_volunteer', 'escalated_to_hub', 'picked_up',
           'arrived_at_hub', 'ready_for_neighbour',
-        ].includes(donation.stage)).length}
+        ].includes(donation.stage) || ['requested', 'accepted', 'picked_up'].includes(donation.outsiderDeliveryStatus || 'none')).length}
         onCancelAllDeliveries={handleCancelAllCurrentDeliveries}
         isOpen={settingsModalOpen}
         language={language}
