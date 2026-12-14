@@ -21,6 +21,15 @@ export const LanguageProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ language, children }) => {
   const inline: Record<string, { si: string; ta: string }> = {
+    'Delivery controls': { si: 'බෙදාහැරීමේ පාලන', ta: 'விநியோகக் கட்டுப்பாடுகள்' },
+    'Cancel every in-progress delivery and return to the role selection screen. Completed and rejected records are kept.': { si: 'දැනට ක්‍රියාත්මක සියලු බෙදාහැරීම් අවලංගු කර භූමිකා තේරීමේ තිරයට යන්න. සම්පූර්ණ කළ සහ ප්‍රතික්ෂේප කළ වාර්තා තබා ගනී.', ta: 'நடைபெற்றுக்கொண்டிருக்கும் அனைத்து விநியோகங்களையும் ரத்து செய்து பங்கு தேர்வு திரைக்குத் திரும்பவும். முடிக்கப்பட்ட மற்றும் நிராகரிக்கப்பட்ட பதிவுகள் பாதுகாக்கப்படும்.' },
+    'Cancel all current deliveries': { si: 'දැනට ඇති සියලු බෙදාහැරීම් අවලංගු කරන්න', ta: 'தற்போதைய அனைத்து விநியோகங்களையும் ரத்து செய்' },
+    'Are you sure? This will stop all in-progress deliveries.': { si: 'ඔබට විශ්වාසද? මෙය ක්‍රියාත්මක සියලු බෙදාහැරීම් නවත්වයි.', ta: 'உறுதியாக உள்ளீர்களா? இது நடைபெறும் அனைத்து விநியோகங்களையும் நிறுத்தும்.' },
+    'Keep deliveries': { si: 'බෙදාහැරීම් තබාගන්න', ta: 'விநியோகங்களைத் தொடரவும்' },
+    'Confirm cancellation': { si: 'අවලංගු කිරීම තහවුරු කරන්න', ta: 'ரத்துசெய்தலை உறுதிப்படுத்து' },
+    'All in-progress deliveries have been cancelled. Returned to the role selection screen.': { si: 'ක්‍රියාත්මක සියලු බෙදාහැරීම් අවලංගු කර ඇත. භූමිකා තේරීමේ තිරයට ආපසු ගියා.', ta: 'நடைபெற்றுக்கொண்டிருந்த அனைத்து விநியோகங்களும் ரத்து செய்யப்பட்டன. பங்கு தேர்வு திரைக்குத் திரும்பிவிட்டீர்கள்.' },
+    'Deliveries cancelled': { si: 'බෙදාහැරීම් අවලංගු කරන ලදී', ta: 'விநியோகங்கள் ரத்து செய்யப்பட்டன' },
+    'In-progress deliveries were stopped. Completed records were kept.': { si: 'ක්‍රියාත්මක බෙදාහැරීම් නවතා ඇත. සම්පූර්ණ කළ වාර්තා තබා ඇත.', ta: 'நடைபெற்ற விநியோகங்கள் நிறுத்தப்பட்டன. முடிக்கப்பட்ட பதிவுகள் பாதுகாக்கப்பட்டன.' },
     'Food Expired': { si: 'ආහාර කල් ඉකුත් වී ඇත', ta: 'உணவு காலாவதியாகிவிட்டது' },
     'Helper delivering food': { si: 'ආහාර බෙදාහරින සහායකයා', ta: 'உணவை வழங்கும் உதவியாளர்' },
     'Live GPS location shared': { si: 'සජීවී GPS ස්ථානය බෙදාගෙන ඇත', ta: 'நேரடி GPS இடம் பகிரப்பட்டது' },
