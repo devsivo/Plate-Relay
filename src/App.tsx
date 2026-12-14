@@ -3008,6 +3008,66 @@ export function App() {
     announceStatus(`Opened ${roleDisplayName(role)} workspace.`);
   };
 
+  const handleCancelAllCurrentDeliveries = () => {
+    const now = Date.now();
+    const activeStages = new Set([
+      'searching_matches',
+      'awaiting_hub_allocation',
+      'awaiting_receiver',
+      'offered_to_volunteer',
+      'escalated_to_hub',
+      'picked_up',
+      'arrived_at_hub',
+      'ready_for_neighbour',
+    ]);
+
+    setWorkingState((prev) => ({
+      ...prev,
+      activeDonationId: null,
+      donations: prev.donations.map((donation) => {
+        if (!activeStages.has(donation.stage)) return donation;
+        return {
+          ...donation,
+          stage: 'cancelled_expired',
+          rejectionReason: 'Cancelled by the user from Settings.',
+          volunteerAccepted: false,
+          volunteerPickedUp: false,
+          volunteerHandedOff: false,
+          donorHandedOver: false,
+          liveTracking: donation.liveTracking
+            ? { ...donation.liveTracking, active: false }
+            : donation.liveTracking,
+          outsiderDeliveryStatus: 'none',
+          outsiderDeliveryTracking: donation.outsiderDeliveryTracking
+            ? { ...donation.outsiderDeliveryTracking, active: false }
+            : donation.outsiderDeliveryTracking,
+          outsiderDeliveryVolunteerId: null,
+          outsiderDeliveryVolunteerUserId: undefined,
+          handoverLog: [
+            ...donation.handoverLog,
+            {
+              id: `settings-cancel-${now}-${donation.id}`,
+              timestamp: new Date(now).toISOString(),
+              actorRole: 'System Rule',
+              actorName: currentUser.displayName,
+              action: 'Delivery cancelled from Settings',
+              detail: 'The in-progress delivery was stopped using the Settings reset control.',
+            },
+          ],
+        };
+      }),
+    }));
+
+    setHasPostedCurrent(false);
+    setSelectedUserRole(null);
+    setActiveRole('donor');
+    setSettingsModalOpen(false);
+    announceStatus('All in-progress deliveries have been cancelled. Returned to the role selection screen.');
+    toast.success('Deliveries cancelled', {
+      description: 'In-progress deliveries were stopped. Completed records were kept.',
+    });
+  };
+
   const handleReturnToRoleSelector = () => {
     if (selectedUserRole) focusMainAfterNavigation.current = true;
     setSelectedUserRole(null);
@@ -3410,6 +3470,12 @@ export function App() {
       />
 
       <SettingsModal
+        activeDeliveryCount={workingState.donations.filter((donation) => [
+          'searching_matches', 'awaiting_hub_allocation', 'awaiting_receiver',
+          'offered_to_volunteer', 'escalated_to_hub', 'picked_up',
+          'arrived_at_hub', 'ready_for_neighbour',
+        ].includes(donation.stage)).length}
+        onCancelAllDeliveries={handleCancelAllCurrentDeliveries}
         isOpen={settingsModalOpen}
         language={language}
         themeMode={themeMode}
