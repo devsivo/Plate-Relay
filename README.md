@@ -42,16 +42,6 @@ The prototype also demonstrates a recipient home-delivery request, where a volun
 - AI photo analysis, map content, live location updates and cross-device changes require an internet connection. AI analysis is not bypassed when offline.
 - Reconnection does not guarantee that every remote update will succeed. Check the current status before relying on a handover.
 
-## Important prototype disclosures
-
-Plate Relay is a **demonstration prototype, not a live food-rescue service**. People, hubs, donations, quantities, locations, scores and activity displayed in the demo are synthetic. Do not use it to arrange real donations or make real food-safety decisions.
-
-- **AI is advisory only.** Photo analysis can estimate visible attributes; it cannot determine bacterial contamination, allergens, internal temperature or food-handling history. It does not certify that food is safe.
-- **Matching is rule-based**, not a trained machine-learning model or a live dispatch network.
-- **Forecasts and example activity are simulated.** Displayed volunteer hours are estimates, not verified attendance.
-- **No real SMS gateway, partner-hub network, donor integration or recipient notification service is connected.** Some map and route elements use illustrative demo locations.
-- **Accounts and data handling are prototype-grade.** Do not enter real names, contact details, addresses, passwords or other sensitive information.
-
 ## Run locally
 
 **Requirements:** Node.js 22 and npm.
