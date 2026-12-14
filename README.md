@@ -4,50 +4,83 @@
 **Team:** TEAM NEXORA  
 **Organised by:** Rotaract Club of University of Moratuwa
 
-Plate Relay is a food-redistribution prototype that connects surplus-food donors, community hubs, volunteers and neighbours. It explores how a coordinated, trackable handover can help surplus food reach people who need it.
+Plate Relay is a food-redistribution prototype that connects surplus-food donors, community hubs, volunteers and neighbours. It demonstrates a coordinated journey for listing surplus food, checking a donation, arranging handovers and making portions available to the community.
 
 ## Open the prototype
 
 **[Launch Plate Relay](https://plate-relay.vercel.app/)**
 
-- Opens in a browser; no installation is required.
+- Runs in a browser; no installation is required.
 - A guest/demo session is available. Account creation is optional.
-- Please use fictional details only.
+- Use fictional details only.
 
-## Core experience
+## Core journey
 
-1. **Donor:** List surplus food and provide preparation and portion details.
-2. **Volunteer:** Accept a collection task and transport the donation to a hub.
-3. **Hub steward:** Check the arriving donation, confirm portions and allocate meals.
-4. **Neighbour:** Reserve a portion and collect it using a private Plate Pass.
-5. **Community:** Review confirmed handovers, activity and impact summaries.
+1. **Donor:** Add surplus food, upload a photo and provide preparation and portion details.
+2. **Volunteer:** Accept a collection task and transport the donation to its assigned hub.
+3. **Hub steward:** Review the arriving donation, confirm portions and record the handover.
+4. **Neighbour:** Browse available portions, reserve one and use the private Plate Pass collection flow.
+5. **Community:** Review activity, missions and impact summaries.
 
-The prototype also demonstrates a recipient home-delivery request, where a volunteer collects from the hub and continues to the recipient.
+The prototype also demonstrates a recipient home-delivery request, where a volunteer collects an allocated meal from the hub and continues to the recipient.
 
-## Key features
+## Main capabilities
 
-- **Food-check assistance:** AI-assisted photo analysis, supported by rule-based food-safety checks and a Safe-Until Clock.
-- **Matching:** Rule-based volunteer eligibility and candidate ranking.
-- **Hub coordination:** Arrival checks, portion reconciliation, handover records and a printable backup list.
-- **Gamification:** Missions, points, badges, streaks and impact summaries.
-- **Inclusive experience:** English, Sinhala and Tamil; responsive layouts, large-text, high-contrast and low-data settings.
-- **Recipient dignity:** Private Plate Pass codes and recipient aliases rather than public identity displays.
+- **Food-check assistance:** Server-side AI photo analysis, supporting rule-based checks and a Safe-Until Clock.
+- **Coordinated handovers:** Donation stages, volunteer pickup and hub handoff records.
+- **Consistent demo locations:** Donor pickup and hub coordinates are saved with each donation so the same donation keeps its locations across role screens. Volunteer location updates are shown only when tracking is active.
+- **Hub operations:** Arrival review, portion reconciliation, handover records and a printable backup list.
+- **Delivery controls:** Settings includes a confirmation step to cancel active deliveries and return the demo to its normal starting state. Completed and rejected records are retained.
+- **Community engagement:** Missions, points, badges, streaks and impact summaries.
+- **Inclusive interface:** English, Sinhala and Tamil, responsive layouts, large-text, high-contrast and low-data settings.
+
+## Connectivity and offline behaviour
+
+- The app detects when the browser goes offline and displays a connection-status notice.
+- In-progress donor form details are saved locally so a draft can be restored after a reload on the same device.
+- Local state is retained while offline; when the connection returns, the app attempts to reconcile and sync shared state.
+- AI photo analysis, map content, live location updates and cross-device changes require an internet connection. AI analysis is not bypassed when offline.
+- Reconnection does not guarantee that every remote update will succeed. Check the current status before relying on a handover.
 
 ## Important prototype disclosures
 
-Plate Relay is a demonstration prototype, **not a live food-rescue service**. All people, hubs, donations, quantities, locations, scores and activity shown in the demo are synthetic. Do not use it to arrange real donations or make real food-safety decisions.
+Plate Relay is a **demonstration prototype, not a live food-rescue service**. People, hubs, donations, quantities, locations, scores and activity displayed in the demo are synthetic. Do not use it to arrange real donations or make real food-safety decisions.
 
 - **AI is advisory only.** Photo analysis can estimate visible attributes; it cannot determine bacterial contamination, allergens, internal temperature or food-handling history. It does not certify that food is safe.
-- **Matching is rule-based**, not a trained machine-learning model or live dispatch network.
+- **Matching is rule-based**, not a trained machine-learning model or a live dispatch network.
 - **Forecasts and example activity are simulated.** Displayed volunteer hours are estimates, not verified attendance.
-- **No real SMS gateway, partner hubs, donor integrations or recipient notification service is connected.** Some map, route and tracking elements use illustrative demo locations.
+- **No real SMS gateway, partner-hub network, donor integration or recipient notification service is connected.** Some map and route elements use illustrative demo locations.
 - **Accounts and data handling are prototype-grade.** Do not enter real names, contact details, addresses, passwords or other sensitive information.
 
-## Technology and credits
+## Run locally
 
-Built with **React, TypeScript, Vite and Tailwind CSS**. The prototype uses Google Gemini for optional server-side photo analysis, Google Maps for map and direction views, and third-party icon, animation and font libraries.
+**Requirements:** Node.js 22 and npm.
 
-The technical report contains the project’s fuller implementation notes, testing evidence, limitations, team contributions and third-party asset/tool references.
+```bash
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+Useful verification commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+The CI workflow runs dependency installation, TypeScript/Vite build verification and the test suite on pushes and pull requests targeting `main`.
+
+## Technology
+
+- **Frontend:** React, TypeScript, Vite and Tailwind CSS.
+- **AI photo analysis:** Google Gemini through the server-side `/api/analyze-food` endpoint.
+- **Maps:** Google Maps for map and direction views.
+- **Motion and interface assets:** GSAP, icon libraries and third-party font assets.
+
+The deployed AI endpoint requires the `GEMINI_API_KEY` environment variable to be configured on the server host. Keep the key out of client-side code and source control. A static frontend host alone cannot run the server API endpoint.
 
 ---
 
