@@ -185,7 +185,6 @@ export function loadSharedNetworkState(
       };
     }
   } catch {
-    // ignore storage errors
   }
   return {
     version: 0,
@@ -202,7 +201,6 @@ export function saveSharedNetworkLocal(state: SharedNetworkState): void {
   try {
     localStorage.setItem(SHARED_NETWORK_KEY, JSON.stringify(state));
   } catch {
-    // ignore quota errors
   }
   try {
     if (typeof BroadcastChannel !== 'undefined') {
@@ -211,7 +209,6 @@ export function saveSharedNetworkLocal(state: SharedNetworkState): void {
       ch.close();
     }
   } catch {
-    // ignore BroadcastChannel failures
   }
 }
 
@@ -229,7 +226,6 @@ export function subscribeSharedNetwork(
       };
     }
   } catch {
-    // ignore
   }
 
   const onStorage = (ev: StorageEvent) => {
@@ -240,7 +236,6 @@ export function subscribeSharedNetwork(
           onUpdate(parsed);
         }
       } catch {
-        // ignore
       }
     }
   };
@@ -251,14 +246,11 @@ export function subscribeSharedNetwork(
     try {
       channel?.close();
     } catch {
-      // ignore
     }
   };
 }
 
 export async function fetchServerRelayState(): Promise<SharedNetworkState | null> {
-  // The production Vercel prototype has no durable /api/relay-state function.
-  // Keep cross-tab/local persistence active without issuing a guaranteed 404.
   if (!import.meta.env.DEV && import.meta.env.VITE_RELAY_STATE_API !== 'true') return null;
   try {
     const res = await fetch('/api/relay-state', { cache: 'no-store' });
@@ -373,7 +365,6 @@ export function saveUserProfileState(userId: string, profile: IndividualProfileS
   try {
     localStorage.setItem(`${PROFILE_PREFIX}${userId}`, JSON.stringify(profile));
   } catch {
-    // ignore storage errors
   }
 }
 

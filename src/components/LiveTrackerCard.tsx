@@ -51,7 +51,6 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
     lng: tracking?.dropoffLng ?? hubCoords.lng,
   };
 
-  // Stabilize iframe src/key across tiny GPS ticks so the embed doesn't reload or shift.
   const stableOriginLat = tracking ? Number(tracking.lat.toFixed(2)) : 0;
   const stableOriginLng = tracking ? Number(tracking.lng.toFixed(2)) : 0;
   const stableDestLat = Number(mapDestination.lat.toFixed(2));

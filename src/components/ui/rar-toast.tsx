@@ -16,8 +16,6 @@ const getToastText = (value: ReactNode): string => {
 };
 
 const emit = (type: ToastType, title: ReactNode, description?: ReactNode, duration = 4200) => {
-  // React StrictMode may evaluate state updater callbacks more than once in development.
-  // Suppress an identical notification emitted again during that same interaction.
   const now = Date.now();
   const emissionKey = [type, getToastText(title), getToastText(description)].join('|');
   if (emissionKey === lastEmissionKey && now - lastEmissionAt < 1200) {

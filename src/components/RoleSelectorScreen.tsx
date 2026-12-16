@@ -30,9 +30,6 @@ export interface RoleSelectorScreenProps {
   };
 }
 
-/* ============================================================================
-   MAIN COMPONENT (Named + Default Export)
-   ============================================================================ */
 
 export function RoleSelectorScreen({
   onSelectRole,
@@ -103,30 +100,26 @@ export function RoleSelectorScreen({
       className="w-full overflow-x-hidden text-[#172B21] selection:bg-[#F08A24] selection:text-[#172B21]"
       style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
-      {/* =====================================================================
-          MAIN CONTENT CONTAINER
-         ===================================================================== */}
+      
       <div id="home-about" className="pr-home-content w-full max-w-[1380px] mx-auto flex flex-col gap-6">
-        {/* -------------------------------------------------------------------
-            HERO SECTION (2-Column Split — Full-Bleed Right)
-           ------------------------------------------------------------------- */}
+        
         <section className="pr-home-hero-section grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
-          {/* Left Copy Column (5 cols on lg) */}
+          
           <div className="pr-home-copy lg:col-span-5 flex flex-col items-start">
-            {/* Pill Badge */}
+            
             <div className="inline-flex items-center gap-2 bg-[#E6F2E2] text-[#195E38] px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold mb-5">
               <Leaf className="w-3.5 h-3.5 fill-[#4CAF50] text-[#195E38]" />
               <span>{home.eyebrow}</span>
             </div>
 
-            {/* Hero Headline */}
+            
             <h1 className="pr-home-headline w-full max-w-full text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
               <span className="block">{home.headlineLine1}</span>
               <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
                 <span>{home.headlineLine2Prefix}</span>
                 <span className="relative inline-flex items-baseline whitespace-normal text-[#F08A24]">
                   <span>{home.headlineAccent}</span>
-                  {/* Hand-drawn orange underline */}
+                  
                   <svg
                     viewBox="0 0 180 14"
                     fill="none"
@@ -141,7 +134,7 @@ export function RoleSelectorScreen({
                       strokeLinecap="round"
                     />
                   </svg>
-                  {/* Decorative rays sit beside the word, never over the headline */}
+                  
                   <svg
                     viewBox="0 0 36 32"
                     fill="none"
@@ -159,13 +152,13 @@ export function RoleSelectorScreen({
               </span>
             </h1>
 
-            {/* Hero Subtext */}
+            
             <p className="text-[15.5px] sm:text-[16.5px] leading-[1.6] text-[#45564D] max-w-[440px] mb-7 font-normal">
               {home.description}
             </p>
           </div>
 
-          {/* Right Hero Image Container — Bleeds to right edge with soft feathered fade */}
+          
           <div className="pr-home-hero-photo lg:col-span-7 relative lg:-mr-[max(1.5rem,calc((100vw-1380px)/2+1.5rem))] lg:-mt-6">
             <div
               className="relative w-full h-[290px] sm:h-[350px] lg:h-[390px] overflow-hidden"
@@ -178,7 +171,7 @@ export function RoleSelectorScreen({
                 maskComposite: 'intersect',
               }}
             >
-              {/* Traditional Banana Leaf Meal Photo */}
+              
               <img
                 src={heroMealImage}
                 alt={translate('Traditional meal served on a fresh green banana leaf')}
@@ -187,10 +180,10 @@ export function RoleSelectorScreen({
                 className="w-full h-full object-cover object-[35%_55%]"
               />
 
-              {/* Subtle top-right vignette for handwritten overlay readability */}
+              
               <div className="absolute inset-0 bg-gradient-to-bl from-black/45 via-transparent to-transparent pointer-events-none" />
 
-              {/* Handwritten Overlay Badge (Top Right) */}
+              
               <div
                 className="absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
                 style={{ fontFamily: "'Caveat', cursive" }}
@@ -202,7 +195,7 @@ export function RoleSelectorScreen({
                   <br />
                   {home.community}
                 </p>
-                {/* Curved white underline */}
+                
                 <svg
                   viewBox="0 0 110 12"
                   fill="none"
@@ -215,7 +208,7 @@ export function RoleSelectorScreen({
                     strokeLinecap="round"
                   />
                 </svg>
-                {/* Hand-drawn white heart */}
+                
                 <svg
                   viewBox="0 0 36 34"
                   fill="none"
@@ -234,9 +227,7 @@ export function RoleSelectorScreen({
           </div>
         </section>
 
-        {/* -------------------------------------------------------------------
-            4-CARD ROLE SELECTION GRID
-           ------------------------------------------------------------------- */}
+        
         <section
           aria-label={home.chooseRole}
           className="pr-home-role-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
@@ -265,7 +256,7 @@ export function RoleSelectorScreen({
                 </span>
               )}
 
-              {/* Role artwork from the repository's img folder */}
+              
               <div className="pr-home-role-image flex h-[148px] items-center justify-center px-1 pt-1 pb-3 sm:h-[156px]">
                 <img
                   src={image}
@@ -277,7 +268,7 @@ export function RoleSelectorScreen({
                 />
               </div>
 
-              {/* Bottom Text + Circular Action Button */}
+              
               <div className="pr-home-role-copy flex items-end justify-between gap-3 pt-1">
                 <div>
                   <h2 className="text-[19px] font-extrabold text-[#172B21] leading-snug">
@@ -298,13 +289,11 @@ export function RoleSelectorScreen({
           ))}
         </section>
 
-        {/* -------------------------------------------------------------------
-            BOTTOM COMMUNITY IMPACT & STATS BAR
-           ------------------------------------------------------------------- */}
+        
         <section className="pr-home-impact bg-white border border-[#ECE8DE] rounded-[24px] px-6 py-4 sm:px-8 sm:py-5 shadow-[0_4px_20px_rgba(23,43,33,0.03)] flex flex-col lg:flex-row items-center justify-between gap-6">
-          {/* 3 Metric Blocks */}
+          
           <div className="pr-home-stats-grid w-full lg:w-auto grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10 lg:gap-12">
-            {/* Stat 1: Meals Shared */}
+            
             <div className="flex items-center gap-3.5 sm:pr-8 sm:border-r sm:border-[#ECE8DE]">
               <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
                 <Leaf className="w-6 h-6 fill-[#195E38] text-[#195E38]" />
@@ -319,7 +308,7 @@ export function RoleSelectorScreen({
               </div>
             </div>
 
-            {/* Stat 2: People Helped */}
+            
             <div className="flex items-center gap-3.5 sm:pr-8 sm:border-r sm:border-[#ECE8DE]">
               <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
                 <Users className="w-6 h-6 fill-[#195E38] text-[#195E38]" />
@@ -334,7 +323,7 @@ export function RoleSelectorScreen({
               </div>
             </div>
 
-            {/* Stat 3: Volunteer Hours */}
+            
             <div className="flex items-center gap-3.5">
               <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
                 <Globe className="w-6 h-6 text-[#195E38] stroke-[2.2]" />
@@ -350,7 +339,7 @@ export function RoleSelectorScreen({
             </div>
           </div>
 
-          {/* Right: Handwritten Tagline + CTA Button */}
+          
           <div className="w-full lg:w-auto flex flex-col sm:flex-row items-center justify-between lg:justify-end gap-5 sm:gap-7 pt-4 lg:pt-0 border-t lg:border-t-0 border-[#ECE8DE]">
             <div
               className="text-center sm:text-right select-none transform -rotate-2"

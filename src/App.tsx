@@ -99,7 +99,6 @@ import {
 } from './logic/networkState';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
-  // Demo donor pickup: Jaffna Fort. The receiving hub is intentionally separate.
   areaLabel: 'Jaffna Town · Fort',
   hubName: 'Nallur Community Hub',
   distanceMeters: 2650,
@@ -301,7 +300,6 @@ function loadSavedLocation(): ResolvedLocation | null {
     const parsed = JSON.parse(raw) as ResolvedLocation;
     if (parsed?.areaLabel && parsed?.hubName) return parsed;
   } catch {
-    // ignore storage errors
   }
   return null;
 }
@@ -440,13 +438,10 @@ export function App() {
   });
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
-  // Network state is separate from GPS state: offline actions remain on-device
-  // and are synchronized when connectivity returns.
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine
   );
 
-  // Location state
   const [userLocation, setUserLocation] = useState<ResolvedLocation>(
     () => loadSavedLocation() || DEFAULT_LOCATION
   );
@@ -456,12 +451,10 @@ export function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
-  // Guest / Signed-in user session (automatically creates a Guest account on check-in)
   const [currentUser, setCurrentUser] = useState<UserAccount>(() =>
     getInitialSessionUser()
   );
 
-  // Persisted working model state scoped to current user
   const [workingState, setWorkingState] = useState<WorkingState>(() =>
     loadWorkingStateForUser(currentUser)
   );
@@ -479,7 +472,6 @@ export function App() {
 
   const t = TRANSLATIONS[language];
 
-  // Keep the address bar in sync with the active screen and support browser history.
   useEffect(() => {
     const handlePopState = () => {
       const route = getAppRouteFromPath(window.location.pathname);
@@ -522,7 +514,6 @@ export function App() {
     }
   }, [selectedUserRole, activeRole]);
 
-  // Animate every route change, including navbar clicks and browser Back/Forward.
   useEffect(() => {
     const routeKey = `${selectedUserRole ?? 'home'}:${activeRole}`;
     if (previousRouteKey.current === routeKey) return;
@@ -532,14 +523,12 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [selectedUserRole, activeRole]);
 
-  // Every screen transition starts at the top, including Back/Forward navigation.
   useEffect(() => {
     focusMainAfterNavigation.current = false;
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     mainRef.current?.focus({ preventScroll: true });
   }, [selectedUserRole, activeRole]);
 
-  // React to real connectivity changes. Force a fresh sync attempt on reconnect.
   useEffect(() => {
     const handleOnline = () => {
       lastRemoteSigRef.current = '';
@@ -555,13 +544,11 @@ export function App() {
     };
   }, []);
 
-  // Live clock ticker every 15s
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 15000);
     return () => window.clearInterval(timer);
   }, []);
 
-  // Auto-detect OS/system theme changes in real time
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -588,8 +575,6 @@ export function App() {
       'info'
     );
 
-    // Keep routine UI updates available to screen readers without showing a toast.
-    // Toast only actionable problems and meaningful delivery/reward milestones.
     const isImportantSuccess = resolvedType === 'success' &&
       /food handover confirmed|picked up!|delivered|received|handed over|earned|unlocked|badge|reward|streak/i.test(message);
     if (!suppressToast && (resolvedType === 'error' || resolvedType === 'warning' || isImportantSuccess)) {
@@ -618,7 +603,6 @@ export function App() {
     toast.celebrate(event.title, details || 'Your kindness made a difference!');
   };
 
-  // Sync root document accessibility & theme attributes (lang, dark, root font scaling, high contrast)
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.classList.toggle('dark', resolvedDark);
@@ -631,7 +615,6 @@ export function App() {
       localStorage.setItem('plate_relay_high_contrast', String(highContrast));
       localStorage.setItem('plate_relay_low_data', String(lowDataMode));
     } catch {
-      // ignore storage errors
     }
   }, [language, themeMode, resolvedDark, largeText, highContrast, lowDataMode]);
 
@@ -639,16 +622,13 @@ export function App() {
   const lastRemoteSigRef = useRef<string>('');
   const networkHydratedRef = useRef<boolean>(false);
 
-  // Keep an in-progress donor form available after refreshes or temporary outages.
   useEffect(() => {
     try {
       localStorage.setItem(`plate_relay_donor_draft_v1_${currentUser.id}`, JSON.stringify(draft));
     } catch {
-      // The form remains usable in memory if browser storage is full or disabled.
     }
   }, [draft, currentUser.id]);
 
-  // Persist individual private profile + sync shared multi-user relay network
   useEffect(() => {
     saveUserProfileState(currentUser.id, {
       pledgedForecastIds: workingState.pledgedForecastIds,
@@ -665,7 +645,6 @@ export function App() {
       activeDonationId: workingState.activeDonationId,
     });
 
-    // Wait until initial server/local network hydration completes so a new guest tab never overwrites existing donations/leaderboard
     if (!networkHydratedRef.current) return;
 
     const myEntry = buildLeaderboardEntryForUser(
@@ -700,7 +679,6 @@ export function App() {
     }
   }, [workingState, currentUser]);
 
-  // Listen for live multi-tab (BroadcastChannel/storage) & cross-browser (/api/relay-state) updates
   useEffect(() => {
     const applyIncomingNetwork = (incoming: SharedNetworkState) => {
       const areaShort =
@@ -765,8 +743,6 @@ export function App() {
 
     const syncWithServer = async () => {
       if (!navigator.onLine) {
-        // If the app starts offline, allow the normal persistence effect to
-        // save local changes instead of waiting forever for server hydration.
         if (!networkHydratedRef.current) {
           networkHydratedRef.current = true;
           setWorkingState((prev) => ({ ...prev }));
@@ -777,9 +753,6 @@ export function App() {
       networkHydratedRef.current = true;
       if (!snapshot) return;
 
-      // Merge the server snapshot with the durable local snapshot before syncing.
-      // This is the retry queue: changes made offline are not lost when the app
-      // reconnects, and unchanged data is not uploaded on every poll.
       const localSnapshot = loadSharedNetworkState([]);
       const merged = mergeSharedNetworkStates(snapshot, localSnapshot);
       const signature = (state: SharedNetworkState) => JSON.stringify({
@@ -840,7 +813,6 @@ export function App() {
     try {
       localStorage.setItem('plate_relay_location', JSON.stringify(loc));
     } catch {
-      // ignore storage errors
     }
   };
 
@@ -868,16 +840,10 @@ export function App() {
   };
 
   useEffect(() => {
-    // Refresh the device location on every app launch. A saved location is
-    // shown immediately as a fallback, then replaced when the user grants GPS.
-    // If permission is denied or GPS is unavailable, keep the saved/default
-    // location and let the user choose manually from the location dialog.
     void handleAutoDetectLocation(false);
-    // Run once on initial mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Live-computed active donation with real wall-clock countdown
   const liveDonations = useMemo(() => {
     return workingState.donations.map((d) => {
       const locked = d.stage === 'blocked_unsafe' || d.stage === 'hub_rejected';
@@ -893,8 +859,6 @@ export function App() {
   const activeDonation = useMemo(() => {
     if (liveDonations.length === 0) return null;
 
-    // The Hub role must display a donation assigned to this hub, not the
-    // globally active donation (which may belong to another role or hub).
     if (selectedUserRole === 'hub') {
       const hubStages = new Set([
         'searching_matches',
@@ -923,8 +887,6 @@ export function App() {
     );
   }, [liveDonations, workingState.activeDonationId, selectedUserRole, userLocation.hubName]);
 
-  // Automatically cancel any in-progress donation as soon as its safe time expires.
-  // Completed/previously rejected donations remain unchanged.
   useEffect(() => {
     const expiredIds = liveDonations
       .filter((d) =>
@@ -964,7 +926,6 @@ export function App() {
     );
   }, [activeDonation, workingState.volunteers]);
 
-  // Auto-advance "searching_matches" into "awaiting_hub_allocation" (Hub allocates own portions before notifying outsiders)
   useEffect(() => {
     const searchingBatches = workingState.donations.filter(
       (d) => d.stage === 'searching_matches'
@@ -996,7 +957,6 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [workingState.donations]);
 
-  // Live route telemetry progression while volunteer is in transit (unless real device GPS is active)
   useEffect(() => {
     const leg1Active = Boolean(
       activeDonation &&
@@ -1149,7 +1109,6 @@ export function App() {
     currentUser.id,
   ]);
 
-  // Real device GPS watcher when volunteer enables "Share Live GPS"
   useEffect(() => {
     if (
       !activeDonation ||
@@ -1233,7 +1192,6 @@ export function App() {
     activeDonation?.liveTracking?.usingRealGps,
   ]);
 
-  // Clear post-checkout tracker on Food Provider view once food is delivered
   useEffect(() => {
     if (
       hasPostedCurrent &&
@@ -1251,7 +1209,6 @@ export function App() {
     }
   }, [hasPostedCurrent, activeDonation?.id, activeDonation?.stage]);
 
-  // Live task counts shown on the home role cards.
   const homeTaskCounts = useMemo(() => {
     const myVolunteer = workingState.volunteers.find(
       (v) => v.userId === currentUser.id || v.isUserProfile
@@ -1335,7 +1292,6 @@ export function App() {
     };
   }, [liveDonations, workingState.volunteers, currentUser.id, userLocation.hubName]);
 
-  // Dynamically computed community & gamification metrics from actual batches
   const gamification: GamificationState = useMemo(() => {
     const confirmedBatches = liveDonations.filter(
       (d) => d.stage === 'ready_for_neighbour' || d.stage === 'collected'
@@ -1481,7 +1437,6 @@ export function App() {
     },
   ];
 
-  // Donor Actions
   const handleConfirmDonorHandover = () => {
     if (!activeDonation || !activeDonation.volunteerAccepted || activeDonation.donorHandedOver) return;
     updateActiveDonation((d) => ({ ...d, donorHandedOver: true, handoverLog: appendLog(d.handoverLog, 'Donor', d.donorName, 'Handed over', `Donor physically handed ${d.title} to the assigned volunteer.`) }));
@@ -1561,8 +1516,6 @@ export function App() {
     const receiverAlias = `Neighbour #N-${11 + workingState.donations.length}`;
     const receiverDistance = Math.max(250, Math.round(userLocation.distanceMeters * 0.75));
     const nowTimeLabel = formatClockTime(now);
-    // Snapshot both endpoints when this donation is created. Later profile/location
-    // changes must not move an already active donation on another role screen.
     const donorCoords = typeof userLocation.lat === 'number' && typeof userLocation.lng === 'number'
       ? { lat: userLocation.lat, lng: userLocation.lng }
       : getPickupCoordinates(draft.donorName.trim(), userLocation.hubName);
@@ -1697,7 +1650,6 @@ export function App() {
     );
   };
 
-  // Helper to update the active donation in state
   const updateActiveDonation = (updater: (current: RelayDonation) => RelayDonation) => {
     if (!activeDonation) return;
     setWorkingState((prev) => ({
@@ -1706,7 +1658,6 @@ export function App() {
     }));
   };
 
-  // Volunteer Actions
   const handleTogglePickupChecklist = (
     key: keyof RelayDonation['pickupChecklist'],
     checked: boolean
@@ -1886,7 +1837,6 @@ export function App() {
       ) || null;
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
 
-    // Whenever Hub accepts, immediately notify nearby Volunteers to deliver the batch to the Hub
     const alreadyHasRideMsg = (activeDonation.volunteerMessages || []).length > 0;
     const hubDeliveryRideMsg =
       !alreadyHasRideMsg && !activeDonation.volunteerAccepted
@@ -2112,7 +2062,6 @@ export function App() {
     const pickupCoords = getDonationPickupCoordinates(activeDonation);
     updateActiveDonation((d) => ({
       ...d,
-      // Pressing Start Drive confirms the volunteer has physically collected the food.
       donorHandedOver: true,
       volunteerPickedUp: true,
       stage: 'picked_up',
@@ -2655,7 +2604,6 @@ export function App() {
     });
   };
 
-  // Hub Actions
   const handleToggleHubChecklist = (key: keyof RelayDonation['hubChecklist'], checked: boolean) => {
     updateActiveDonation((d) => ({
       ...d,
@@ -2679,7 +2627,6 @@ export function App() {
     updateActiveDonation((d) => ({
       ...d,
       stage: 'arrived_at_hub',
-      // Hub's explicit arrival confirmation is also the volunteer handoff confirmation.
       volunteerHandedOff: true,
       hubReceived: true,
       liveTracking: d.liveTracking
@@ -2884,7 +2831,6 @@ export function App() {
     };
   };
 
-  // Neighbour Actions
   const handleMarkOnMyWay = () => {
     if (!activeDonation || activeDonation.stage !== 'ready_for_neighbour' ||
       Date.now() >= activeDonation.safeUntilMs) return;
@@ -2986,7 +2932,6 @@ export function App() {
     return ui.roles.names[role];
   };
 
-  // Keep the browser tab title aligned with the visible screen and language.
   useEffect(() => {
     const screenName = !selectedUserRole
       ? ui.header.home
@@ -3112,8 +3057,6 @@ export function App() {
         setLanguage(lang);
         setLanguageTransitioning(false);
       } else {
-        // Bring a full-screen branded curtain over the current layout, swap
-        // the language while covered, then lift the curtain to reveal it.
         setLanguageTransitioning(true);
         languageTransitionTimer.current = window.setTimeout(() => {
           setLanguage(lang);
@@ -3169,7 +3112,7 @@ export function App() {
         </div>
       )}
 
-      {/* Shared Plate Relay navigation — one header across landing and workspaces */}
+      
       <header className="pr-site-header sticky top-0 z-40 mx-auto mt-3 w-[calc(100%-24px)] max-w-[1380px] rounded-[26px] border border-white/85 bg-[#fffdf6]/90 shadow-[0_10px_32px_-20px_rgba(52,65,42,.34)] backdrop-blur-xl no-print">
         <div className="pr-site-header-inner mx-auto flex min-h-[76px] flex-wrap items-center justify-between gap-3 px-3 py-2.5 sm:px-5 lg:flex-nowrap lg:px-7">
           <div className="pr-site-header-brand flex min-w-0 items-center">
@@ -3262,7 +3205,7 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content Container */}
+      
       <main
         id="main-content"
         ref={mainRef}

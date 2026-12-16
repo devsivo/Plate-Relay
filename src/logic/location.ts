@@ -6,8 +6,6 @@ export interface NeighbourhoodHubOption {
   defaultDistanceMeters: number;
 }
 
-// Jaffna demo hub anchors. Coordinates identify nearby mapped areas/landmarks;
-// the named community hubs are illustrative app locations, not verified facilities.
 export const JAFFNA_HUB_AREAS: NeighbourhoodHubOption[] = [
   { area: 'Jaffna Town · Fort', hubName: 'Jaffna Town Community Hub', lat: 9.66212, lng: 80.00830, defaultDistanceMeters: 600 },
   { area: 'Jaffna Town · Library', hubName: 'Jaffna Library Area Hub', lat: 9.6648, lng: 80.0102, defaultDistanceMeters: 520 },
@@ -32,10 +30,6 @@ export function getHubCoordinates(hubName: string): { lat: number; lng: number }
   return found ? { lat: found.lat, lng: found.lng } : { lat: 9.66212, lng: 80.00830 };
 }
 
-/**
- * Computes a deterministic demo pickup point near a hub.
- * This is a placeholder for demo data, not a real donor GPS position.
- */
 export function getPickupCoordinates(donorName: string, hubName: string): { lat: number; lng: number } {
   const hub = getHubCoordinates(hubName);
   let hash = 0;
@@ -79,11 +73,8 @@ export interface ResolvedLocation {
   hubName: string;
   distanceMeters: number;
   source: 'gps' | 'manual';
-  /** Exact latitude returned by the browser's geolocation provider. */
   lat?: number;
-  /** Exact longitude returned by the browser's geolocation provider. */
   lng?: number;
-  /** Browser-reported horizontal accuracy radius, in metres. */
   accuracyMeters?: number;
 }
 
@@ -139,14 +130,9 @@ export function resolveNearestHub(lat: number, lng: number): NeighbourhoodHubOpt
     const d = haversineMeters(lat, lng, item.lat, item.lng);
     if (d < bestDist) { bestDist = d; best = item; }
   }
-  // Keep the real straight-line distance; do not add an artificial minimum offset.
   return { ...best, distanceMeters: Math.round(bestDist) };
 }
 
-/**
- * Requests a fresh, high-accuracy browser GPS fix. Accuracy is the browser's
- * reported horizontal radius; it is not a guarantee of Google Maps precision.
- */
 export async function detectBrowserLocation(lowDataMode: boolean): Promise<ResolvedLocation> {
   if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
     throw new Error('Location detection is not supported on this browser.');
@@ -169,9 +155,6 @@ export async function detectBrowserLocation(lowDataMode: boolean): Promise<Resol
   }
 
   const nearest = resolveNearestHub(latitude, longitude);
-  // Always try to turn GPS coordinates into a readable place name. Coordinates
-  // remain available internally for maps and distance calculations, not as the
-  // primary location label shown to the user.
   let areaLabel = nearest.distanceMeters <= 25000 ? nearest.area : 'Detected location';
   let hubName = nearest.distanceMeters <= 25000 ? nearest.hubName : 'Nearest Local Community Hub';
 
@@ -213,7 +196,6 @@ export async function detectBrowserLocation(lowDataMode: boolean): Promise<Resol
         if (placeName) areaLabel = placeName;
       }
     } catch {
-      // Keep the nearest known area label if reverse geocoding is unavailable.
     } finally {
       window.clearTimeout(timer);
     }

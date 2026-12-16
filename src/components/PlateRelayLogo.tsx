@@ -6,9 +6,6 @@ interface PlateRelayLogoProps {
   className?: string;
 }
 
-/**
- * Plate Relay glossy squircle app emblem.
- */
 export const PlateRelayLogo: React.FC<PlateRelayLogoProps> = ({
   size = 36,
   className = '',

@@ -4,11 +4,6 @@ import type { RefObject } from 'react';
 
 gsap.registerPlugin(useGSAP);
 
-/**
- * Animates top-level cards inside a screen container with a staggered GSAP
- * entrance whenever the screen mounts or key structural layout dependencies change.
- * Honors `prefers-reduced-motion` and `.low-data-mode`.
- */
 export function useScreenCardEffects(
   containerRef: RefObject<HTMLElement | HTMLDivElement | null>,
   deps: unknown[] = []
@@ -27,7 +22,6 @@ export function useScreenCardEffects(
           )
         );
 
-        // Deduplicate while preserving DOM order
         const seen = new Set<HTMLElement>();
         const targets: HTMLElement[] = [];
         for (const el of rawTargets) {

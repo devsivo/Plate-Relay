@@ -40,7 +40,6 @@ export function getHomeDeliveryPass(donation: RelayDonation): PlatePass | undefi
     return donation.platePasses.find((pass) => pass.code === donation.outsiderDeliveryPassCode);
   }
 
-  // Older requests did not store a pass code. Only infer an unambiguous reservation.
   if ((donation.receiverClaims?.length ?? 0) > 1) return undefined;
   return getReceiverPlatePass(donation, donation.acceptedReceiverUserId);
 }

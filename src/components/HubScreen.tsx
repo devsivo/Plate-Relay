@@ -220,7 +220,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       ref={screenRef}
       className="pr-role-screen pr-role-screen--hub w-full max-w-full overflow-x-hidden space-y-2.5"
     >
-      {/* Compact Header */}
+      
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-2xl lg:text-[26px] font-medium tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
@@ -371,7 +371,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           {copy.hubExtra.blockedNotice}
         </div>
       ) : isPreArrival ? (
-        /* Two-column Pre-Arrival / Live Tracking Layout */
         <div
           className={
             showPreArrivalLeftMap
@@ -628,7 +627,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           </div>
         </div>
       ) : (
-        /* Two-column Desktop Layout for Check-In (Step 1) & Handout (Step 2) */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
           <div className="lg:col-span-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden min-w-0 flex flex-col">
             <div className="bg-[#1c1a18] text-[#efe9de] px-4 py-3 flex items-start justify-between gap-3 shrink-0">

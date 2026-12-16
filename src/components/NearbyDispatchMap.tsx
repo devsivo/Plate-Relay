@@ -39,9 +39,6 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   const { translate } = useLanguageCopy();
   const isHubMode = mode === 'hubs';
   const showSamplePoints = isHubMode && isNearJaffnaSamples(anchor);
-  // Clearly-labelled demo-only volunteer pins are positioned around the selected
-  // hub so the helper desk map is populated during demonstrations. They are not
-  // real people, live GPS positions, or dispatchable volunteers.
   const volunteerDemoPoints: MapMarker[] = [
     { label: 'Demo volunteer 1', lat: anchor.lat + 0.0021, lng: anchor.lng + 0.0017 },
     { label: 'Demo volunteer 2', lat: anchor.lat - 0.0018, lng: anchor.lng + 0.0025 },
@@ -51,7 +48,6 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
     ? showSamplePoints ? JAFFNA_SAMPLE_POINTS : []
     : hasVolunteers ? volunteerDemoPoints : [];
 
-  // Fit the pickup point and all sample landmarks into one map view.
   const bounds = [
     { lat: anchor.lat, lng: anchor.lng },
     ...markers.map(({ lat, lng }) => ({ lat, lng })),
@@ -65,8 +61,6 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   const mapUrl = `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=${isHubMode ? 13 : 15}&output=embed`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${anchor.lat},${anchor.lng}`;
 
-  // Place pins using their actual latitude/longitude within the fitted area.
-  // Padding keeps edge markers and labels inside the map viewport.
   const latRange = Math.max(maxLat - minLat, 0.012);
   const lngRange = Math.max(maxLng - minLng, 0.012);
   const positionedMarkers = markers.map((marker) => ({

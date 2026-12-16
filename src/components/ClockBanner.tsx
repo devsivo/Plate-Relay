@@ -73,7 +73,6 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
     },
   };
 
-  // Treat unexpected runtime values as unsafe rather than crashing the screen.
   const resolvedClockState: ClockState =
     clockState === 'GREEN' || clockState === 'AMBER' || clockState === 'RED'
       ? clockState

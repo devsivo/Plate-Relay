@@ -1,4 +1,3 @@
-// A continuation includes every event in the previous snapshot in the same order.
 export function compareHandoverHistory(current: unknown, incoming: unknown): number {
   if (!Array.isArray(current) || !Array.isArray(incoming)) return 0;
   if (current.length === incoming.length) return 0;

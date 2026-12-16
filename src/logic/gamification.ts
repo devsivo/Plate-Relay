@@ -157,8 +157,6 @@ export function computeRewardUpdate(params: {
   const rawGain = params.carePointsFrozenReason
     ? 0
     : Math.max(0, params.basePoints + streakBonus);
-  // Apply the daily cap to the actual reward, not just the displayed counter.
-  // Streak bonuses count toward the same 100-point daily allowance.
   const remainingDailyAllowance = Math.max(0, 100 - dailyResetToday);
   const actualAdded = Math.min(rawGain, remainingDailyAllowance);
   const nextDailyCare = dailyResetToday + actualAdded;

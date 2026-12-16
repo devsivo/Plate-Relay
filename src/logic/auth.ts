@@ -30,7 +30,6 @@ async function hashPassword(password: string): Promise<string> {
         .join('');
     }
   } catch {
-    // fallback for non-secure contexts
   }
   let hash = 0;
   for (let i = 0; i < password.length; i += 1) {
@@ -55,7 +54,6 @@ function saveAccounts(accounts: UserAccount[]): void {
   try {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
   } catch {
-    // ignore storage errors
   }
 }
 
@@ -74,17 +72,14 @@ function loadGuests(): UserAccount[] {
       }
     }
   } catch {
-    // ignore
   }
   return [];
 }
 
 function saveGuests(guests: UserAccount[]): void {
   try {
-    // Keep up to 20 most recent individual guest profiles locally
     localStorage.setItem(GUEST_PROFILES_KEY, JSON.stringify(guests.slice(0, 20)));
   } catch {
-    // ignore
   }
 }
 
@@ -92,7 +87,6 @@ function setTabActiveUserId(id: string): void {
   try {
     sessionStorage.setItem(TAB_SESSION_USER_KEY, id);
   } catch {
-    // ignore sessionStorage failure
   }
 }
 
@@ -135,7 +129,6 @@ export function getInitialSessionUser(): UserAccount {
     const guest = loadGuests().find((g) => g.id === tabId);
     if (guest) return guest;
   }
-  // Every new tab/browser window receives its own unique individual Guest identity
   return createNewGuestSession();
 }
 
@@ -213,7 +206,6 @@ export async function signUpAccount(input: {
       return { ok: true, user: finalUser };
     }
   } catch {
-    // Offline/static fallback — continue saving locally
   }
 
   saveAccounts([newUser, ...accounts]);
@@ -259,7 +251,6 @@ export async function signInAccount(
       return { ok: false, error: 'Incorrect password. Please try again.' };
     }
   } catch {
-    // offline fallback
   }
 
   return { ok: false, error: 'No account found with that email or phone.' };
