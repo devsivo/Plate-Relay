@@ -3532,6 +3532,27 @@ html.dark .pr-home-impact {
   color: #eee9df !important;
 }
 
+/* Keep the home impact metrics readable against the dark panel. */
+html.dark .pr-home-impact .pr-home-stats-grid > div > div:last-child > div:first-child {
+  color: #f3f7f2 !important;
+}
+html.dark .pr-home-impact .pr-home-stats-grid > div > div:last-child > div:last-child {
+  color: #bdc9bf !important;
+}
+html.dark .pr-home-impact .pr-home-stats-grid > div > div:first-child {
+  background: #294332 !important;
+}
+html.dark .pr-home-impact .pr-home-stats-grid > div > div:first-child svg {
+  color: #7cdda0 !important;
+  fill: #7cdda0 !important;
+}
+html.dark .pr-home-impact .pr-home-stats-grid > div {
+  border-color: #465247 !important;
+}
+html.dark .pr-home-impact > div:last-child {
+  border-color: #465247 !important;
+}
+
 html.dark .pr-site-header :is(button, a) {
   color: #e8e2d7;
 }
