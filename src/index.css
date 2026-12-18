@@ -3674,6 +3674,8 @@ html.dark [class~="text-[#7f1d1d]"] {
 .pr-rare-toaster--top-right{top:calc(env(safe-area-inset-top) + 18px);right:14px}
 .pr-rare-toaster--bottom-right{bottom:calc(env(safe-area-inset-bottom) + 18px);right:14px}
 .pr-rare-toast{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;border-radius:21px;background:#fff;color:#171717;box-shadow:0 8px 28px #00000018,0 1px 3px #00000012;outline:1px solid #0000000d;pointer-events:auto;overflow:visible;animation:prRareToastIn .42s cubic-bezier(.2,1.25,.35,1) both}
+ .pr-rare-toast--exit{pointer-events:none!important}
+.pr-rare-toast--exit>button{pointer-events:none!important}
 .dark .pr-rare-toast{background:#1c1c1e;color:#fff;outline-color:#ffffff18;box-shadow:0 8px 28px #00000055}
 .pr-rare-toast-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:#f1f1f5;color:#6b7280;font-size:20px;font-weight:800}
 .pr-rare-toast--success .pr-rare-toast-icon{background:#34c759;color:white}.pr-rare-toast--error .pr-rare-toast-icon{background:#ff453a;color:white}.pr-rare-toast--warning .pr-rare-toast-icon{background:#ff9f0a;color:white}.pr-rare-toast--info .pr-rare-toast-icon{background:#0a84ff;color:white}.pr-rare-toast--loading .pr-rare-toast-icon{animation:prRareSpin 1s linear infinite}.pr-rare-toast--celebration .pr-rare-toast-icon{background:#e9a92e;color:#fff;animation:prBadgePulse .8s ease-in-out infinite}
@@ -6220,3 +6222,12 @@ html.dark .pr-site-header-home-link .font-brand span:last-child {
 html.dark .pr-site-header-home-link > span:last-child > span:last-child {
   color: #b9c8bd !important;
 }
+
+/* Prevent modal controls and embedded map chrome from overflowing their cards. */
+.pr-settings-panel,.pr-settings-content,.pr-settings-section{box-sizing:border-box;min-width:0;max-width:100%;}
+.pr-settings-panel{overflow-x:hidden;}
+.pr-settings-content{width:100%;}
+.pr-settings-theme-choice{min-width:0;padding-inline:6px;white-space:nowrap;}
+.pr-settings-theme-choice span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.pr-role-screen--hub .leaflet-control-container,.pr-role-screen--volunteer .leaflet-control-container{z-index:4!important;}
+.pr-role-screen--hub .leaflet-top,.pr-role-screen--hub .leaflet-bottom,.pr-role-screen--volunteer .leaflet-top,.pr-role-screen--volunteer .leaflet-bottom{z-index:4!important;}
