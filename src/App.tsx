@@ -213,12 +213,10 @@ function computeBadgesForState(
     );
   const hasAnyReceive = donations.some(
     (d) =>
-      (!currentUserId ||
-        !d.acceptedReceiverUserId ||
-        d.acceptedReceiverUserId === currentUserId) &&
+      Boolean(currentUserId) &&
+      d.acceptedReceiverUserId === currentUserId &&
       (d.receiverDecision === 'accepted_full' ||
         d.receiverDecision === 'accepted_small' ||
-        d.stage === 'collected' ||
         d.neighbourStatus === 'collected' ||
         d.neighbourStatus === 'on_the_way')
   );
@@ -620,7 +618,7 @@ export function App() {
       event.streakDays > 0 ? event.streakDays + '-day streak' : '',
       event.unlockedBadge ? '🏅 ' + event.unlockedBadge : '',
       event.unlockedGift ? '🎁 ' + event.unlockedGift : '',
-      event.unlockedReward || '',
+      event.unlockedReward && !/bonus pts/i.test(event.unlockedReward) ? event.unlockedReward : '',
     ].filter(Boolean).join(' · ');
     toast.celebrate(event.title, details || 'Your kindness made a difference!');
   };
@@ -3181,7 +3179,7 @@ export function App() {
             stats={{
               mealsShared: gamification.neighbourhoodConfirmedPlates,
               peopleHelped: new Set(liveDonations.filter((d) => d.acceptedReceiverUserId && (d.stage === 'ready_for_neighbour' || d.stage === 'collected')).map((d) => d.acceptedReceiverUserId)).size,
-              volunteerHours: Math.round(gamification.verifiedHours),
+              volunteerHours: Number(gamification.verifiedHours.toFixed(1)),
             }}
           />
         ) : (

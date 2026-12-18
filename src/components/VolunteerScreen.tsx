@@ -765,7 +765,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <div className="min-w-0">
                       <span className="text-[#5e554a] block">{translate('GPS status')}</span>
                       <strong className="text-base text-[#15693b]">
-                        {donation.liveTracking?.usingRealGps ? translate('Live phone GPS on') : translate('Route tracker active')}
+                        {donation.liveTracking?.usingRealGps ? translate('Live phone GPS on') : gpsError ? translate('Route estimate only') : translate('Route tracker active')}
                       </strong>
                     </div>
                   </div>

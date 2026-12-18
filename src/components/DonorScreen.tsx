@@ -518,7 +518,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             {hasLiveTrackerMap && (
               <p className="text-xs text-[#5e554a]">
                 {activeDonation.liveTracking?.usingRealGps && activeDonation.liveTracking.locationLabel?.startsWith('Live GPS')
-                  ? translate('Live GPS location shared') : translate('Route tracker active')}
+                  ? translate('Live GPS location shared') : translate('Route estimate only')}
               </p>
             )}
           </div>

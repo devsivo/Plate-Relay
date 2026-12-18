@@ -183,7 +183,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               </span>
               <span className="font-mono text-[#5e554a] shrink-0">
                 {nextTier
-                  ? `${gamification.totalPoints} / ${nextTier.minPoints} ${copy.communityExtra.pts}`
+                  ? `${Math.max(0, gamification.totalPoints - currentTier.minPoints)} / ${nextTier.minPoints - currentTier.minPoints} ${copy.communityExtra.pts}`
                   : `${gamification.totalPoints} ${copy.communityExtra.pts}`}
               </span>
             </div>
