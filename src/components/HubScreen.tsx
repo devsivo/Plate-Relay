@@ -85,7 +85,6 @@ interface HubScreenProps {
   accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
   userAreaLabel?: string;
   userHubName?: string;
-  onOpenLocationModal?: () => void;
   onToggleHubCheck: (key: keyof RelayDonation['hubChecklist'], checked: boolean) => void;
   onMarkArrivedAtHub: () => void;
   onHubAcceptDonation?: (hubOwnNeeded: number) => void;
@@ -103,7 +102,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   accessibleInfo,
   userAreaLabel,
   userHubName,
-  onOpenLocationModal,
   onToggleHubCheck,
   onMarkArrivedAtHub,
   onHubAcceptDonation,
@@ -195,13 +193,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <p className="text-base sm:text-lg leading-relaxed text-[#5e554a] max-w-lg mx-auto">{copy.hubExtra.emptyBody}</p>
           )}
           <div className="pt-1 flex flex-wrap justify-center gap-2.5">
-            {!allMealsHandedOut && (
-              <button
-                type="button"
-                onClick={onOpenLocationModal}
-                className="pr-btn min-h-10 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#f7f4ee] text-sm font-semibold text-[#1f1b16] hover:bg-[#efe9df]"
-              >{userHubName} · {copy.neighbourExtra.changeArea}</button>
-            )}
             <button
               type="button"
               onClick={onGoToCommunity}
@@ -420,15 +411,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             {userHubName || userAreaLabel || ''}
             {accessibleInfo.distanceKm !== null ? ` (${accessibleInfo.distanceKm} km)` : ''}
           </p>
-          {onOpenLocationModal && (
-            <button
-              type="button"
-              onClick={onOpenLocationModal}
-              className="pr-btn h-9 px-3.5 rounded-xl border border-[#b45309]/30 bg-[#fdfbf7] text-xs font-medium text-[#78350f] hover:bg-[#fef3c7]"
-            >
-              {copy.hubExtra.switchLocationBtn}
-            </button>
-          )}
         </div>
       ) : isBlocked ? (
         <div className="rounded-2xl border border-[#dc2626]/20 bg-[#fef2f2] p-4 text-sm text-[#7f1d1d]">
