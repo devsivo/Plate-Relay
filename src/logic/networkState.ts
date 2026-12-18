@@ -31,6 +31,7 @@ export interface IndividualProfileState {
   lastActivityDateKey: string | null;
   carePointsFrozenReason: string | null;
   foodHandlingLessonDone: boolean;
+  foodHandlingLessonCompletedAtMs: number | null;
   earnedBadgeIds: string[];
   activeDonationId: string | null;
 }
@@ -315,8 +316,9 @@ export function createCleanUserProfile(user: UserAccount): IndividualProfileStat
     streakDays: 0,
     lastActivityDateKey: null,
     carePointsFrozenReason: null,
-    foodHandlingLessonDone: true,
-    earnedBadgeIds: ['food-handling'],
+    foodHandlingLessonDone: false,
+    foodHandlingLessonCompletedAtMs: null,
+    earnedBadgeIds: [],
     activeDonationId: null,
   };
 }
@@ -347,13 +349,16 @@ export function loadUserProfileState(user: UserAccount): IndividualProfileState 
       streakDays: typeof parsed.streakDays === 'number' ? parsed.streakDays : 0,
       lastActivityDateKey: parsed.lastActivityDateKey ?? null,
       carePointsFrozenReason: parsed.carePointsFrozenReason ?? null,
-      foodHandlingLessonDone:
-        typeof parsed.foodHandlingLessonDone === 'boolean'
-          ? parsed.foodHandlingLessonDone
-          : true,
+      // Only a timestamp written by an explicit lesson completion counts.
+      // Older profiles may contain the previous auto-completed default.
+      foodHandlingLessonDone: typeof parsed.foodHandlingLessonCompletedAtMs === 'number',
+      foodHandlingLessonCompletedAtMs:
+        typeof parsed.foodHandlingLessonCompletedAtMs === 'number'
+          ? parsed.foodHandlingLessonCompletedAtMs
+          : null,
       earnedBadgeIds: Array.isArray(parsed.earnedBadgeIds)
-        ? parsed.earnedBadgeIds
-        : ['food-handling'],
+        ? parsed.earnedBadgeIds.filter((id) => id !== 'food-handling' || typeof parsed.foodHandlingLessonCompletedAtMs === 'number')
+        : [],
       activeDonationId: parsed.activeDonationId ?? null,
     };
   } catch {

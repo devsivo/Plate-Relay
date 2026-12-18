@@ -156,6 +156,7 @@ interface WorkingState {
   lastActivityDateKey: string | null;
   carePointsFrozenReason: string | null;
   foodHandlingLessonDone: boolean;
+  foodHandlingLessonCompletedAtMs: number | null;
   earnedBadgeIds?: string[];
   leaderboard: LeaderboardEntry[];
   pendingCelebration?: CelebrationEvent;
@@ -282,6 +283,7 @@ function loadWorkingStateForUser(user: UserAccount, areaLabel = 'Jaffna Town'): 
     lastActivityDateKey: profile.lastActivityDateKey,
     carePointsFrozenReason: profile.carePointsFrozenReason,
     foodHandlingLessonDone: profile.foodHandlingLessonDone,
+    foodHandlingLessonCompletedAtMs: profile.foodHandlingLessonCompletedAtMs,
     earnedBadgeIds: profile.earnedBadgeIds,
     leaderboard,
   };
@@ -340,6 +342,16 @@ function getAppRouteFromPath(pathname: string): AppRoute {
     return { selectedUserRole: null, activeRole: 'donor' };
   }
 
+  if (segments.length === 1 && segments[0] === 'impact') {
+    return { selectedUserRole: 'donor', activeRole: 'community' };
+  }
+  if (segments.length === 1 && segments[0] === 'leaderboard') {
+    return { selectedUserRole: 'donor', activeRole: 'leaderboard' };
+  }
+  if (segments.length === 1 && segments[0] === 'community') {
+    return { selectedUserRole: 'donor', activeRole: 'community' };
+  }
+
   const role = getOperationalRoleFromPath(segments[0]);
   if (!role) {
     return { selectedUserRole: null, activeRole: 'donor' };
@@ -365,6 +377,7 @@ function getAppRouteFromPath(pathname: string): AppRoute {
 function isSupportedAppPath(pathname: string): boolean {
   const segments = pathname.split('/').filter(Boolean);
   if (segments.length === 0) return true;
+  if (segments.length === 1 && ['impact', 'community', 'leaderboard'].includes(segments[0])) return true;
 
   const role = getOperationalRoleFromPath(segments[0]);
   if (!role) return false;
@@ -381,6 +394,8 @@ function getPathForAppRoute(
   activeRole: RoleTab
 ): string {
   if (!selectedUserRole) return '/';
+  if (selectedUserRole === 'donor' && activeRole === 'community') return '/impact';
+  if (selectedUserRole === 'donor' && activeRole === 'leaderboard') return '/leaderboard';
   const rolePath = getRouteSegmentForRole(selectedUserRole);
   if (activeRole === selectedUserRole) return `/${rolePath}`;
   return `/${rolePath}/${activeRole}`;
@@ -648,7 +663,8 @@ export function App() {
       lastActivityDateKey: workingState.lastActivityDateKey,
       carePointsFrozenReason: workingState.carePointsFrozenReason,
       foodHandlingLessonDone: workingState.foodHandlingLessonDone,
-      earnedBadgeIds: workingState.earnedBadgeIds || ['food-handling'],
+      foodHandlingLessonCompletedAtMs: workingState.foodHandlingLessonCompletedAtMs,
+      earnedBadgeIds: workingState.earnedBadgeIds || [],
       activeDonationId: workingState.activeDonationId,
     });
 
@@ -658,7 +674,7 @@ export function App() {
       currentUser,
       workingState.totalPoints,
       workingState.streakDays,
-      (workingState.earnedBadgeIds || ['food-handling']).length
+      (workingState.earnedBadgeIds || []).length
     );
     const nextLeaderboard = upsertLeaderboardEntry(workingState.leaderboard, myEntry);
     const localSnapshot = loadSharedNetworkState([]);
@@ -695,7 +711,7 @@ export function App() {
           currentUser,
           prev.totalPoints,
           prev.streakDays,
-          (prev.earnedBadgeIds || ['food-handling']).length
+          (prev.earnedBadgeIds || []).length
         );
         const currentNetwork = {
           version: 1,
@@ -1267,7 +1283,7 @@ export function App() {
       const override = typeof stateOverride === 'function' ? stateOverride(prev) : stateOverride;
       if (override === null) return prev;
       const merged = override ? { ...prev, ...override } : prev;
-      const previouslyEarned = new Set(merged.earnedBadgeIds || ['food-handling']);
+      const previouslyEarned = new Set(merged.earnedBadgeIds || []);
       const preStreakEstimate =
         merged.lastActivityDateKey === getDateKey()
           ? Math.max(1, merged.streakDays)
@@ -3070,11 +3086,11 @@ export function App() {
           </div>
           <nav aria-label={ui.header.primaryNavigation} className="pr-site-header-nav order-3 flex w-full items-center justify-center gap-0.5 overflow-x-auto pb-1 lg:order-none lg:w-auto lg:gap-1 lg:pb-0">
             <button type="button" onClick={handleReturnToRoleSelector} aria-current={!selectedUserRole ? "page" : undefined} className={!selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-md" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><House size={16} weight="fill" aria-hidden="true" /> {ui.header.home}</button>
-            <button type="button" onClick={() => selectedUserRole ? setActiveRole("leaderboard") : openHomeSection("leaderboard")} aria-current={activeRole === "leaderboard" && selectedUserRole ? "page" : undefined} className={activeRole === "leaderboard" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><Trophy size={16} aria-hidden="true" /> {ui.header.leaderboard}</button>
-            <button type="button" onClick={() => selectedUserRole ? setActiveRole("community") : openHomeSection("community")} aria-current={activeRole === "community" && selectedUserRole ? "page" : undefined} className={activeRole === "community" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><ChartBar size={16} aria-hidden="true" /> {ui.header.impact}</button>
+            <button type="button" onClick={() => openHomeSection("leaderboard")} aria-current={activeRole === "leaderboard" && selectedUserRole ? "page" : undefined} className={activeRole === "leaderboard" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><Trophy size={16} aria-hidden="true" /> {ui.header.leaderboard}</button>
+            <button type="button" onClick={() => openHomeSection("community")} aria-current={activeRole === "community" && selectedUserRole ? "page" : undefined} className={activeRole === "community" && selectedUserRole ? "inline-flex h-11 items-center gap-2 rounded-full bg-[#075b38] px-4 text-[13px] font-semibold text-white shadow-sm" : "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#405348] transition-colors hover:bg-[#edf2e7]"}><ChartBar size={16} aria-hidden="true" /> {ui.header.impact}</button>
           </nav>
           <div className="pr-site-header-utilities ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button type="button" onClick={() => { if (!selectedUserRole) setSelectedUserRole("donor"); setActiveRole("community"); }} title={ui.header.pointsAndStreakRewards} className="hidden h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-[#f7f3e8] px-3 text-xs font-semibold text-[#315540] xl:inline-flex"><Flame size={15} weight="fill" className="text-[#b85b16]" aria-hidden="true" /><span>{workingState.streakDays}{ui.header.dayShort}</span><span className="text-[#a6a092]">·</span><span className="text-[#17613d]">{workingState.totalPoints} {ui.header.pts}</span></button>
+            <button type="button" onClick={() => openHomeSection("community")} title={ui.header.pointsAndStreakRewards} className="hidden h-10 items-center gap-1.5 rounded-full border border-[#e8dfcf] bg-[#f7f3e8] px-3 text-xs font-semibold text-[#315540] xl:inline-flex"><Flame size={15} weight="fill" className="text-[#b85b16]" aria-hidden="true" /><span>{workingState.streakDays}{ui.header.dayShort}</span><span className="text-[#a6a092]">·</span><span className="text-[#17613d]">{workingState.totalPoints} {ui.header.pts}</span></button>
             <div ref={languageMenuRef} className="pr-site-header-language relative shrink-0">
               <button
                 type="button"
@@ -3295,10 +3311,12 @@ export function App() {
                     : activeVolunteer?.name || currentUser.displayName
                 }
                 areaLabel={shortArea}
+                initialTab={selectedUserRole === 'hub' || selectedUserRole === 'neighbour' ? 'activity' : 'badges'}
                 onCompleteLesson={() =>
                   setWorkingState((prev) => ({
                     ...prev,
                     foodHandlingLessonDone: true,
+                    foodHandlingLessonCompletedAtMs: Date.now(),
                     volunteers: rankVolunteerCandidates(
                       prev.volunteers.map((v) =>
                         v.isUserProfile ? { ...v, hasFoodHandlingBadge: true } : v

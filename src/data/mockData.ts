@@ -147,7 +147,7 @@ export const INITIAL_BADGES: GamificationState['badges'] = [
     id: 'food-handling',
     name: 'Food Safety',
     description: 'Required before carrying cooked food',
-    earned: true,
+    earned: false,
     requiredForCooked: true,
     category: 'safety',
   },

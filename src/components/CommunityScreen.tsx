@@ -27,6 +27,7 @@ interface CommunityScreenProps {
   volunteerName: string;
   areaLabel: string;
   onCompleteLesson: () => void;
+  initialTab?: 'badges' | 'activity';
   onResetLesson?: () => void;
 }
 
@@ -48,10 +49,11 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   volunteerName,
   areaLabel,
   onCompleteLesson,
+  initialTab = 'badges',
 }) => {
   const { copy, translate } = useLanguageCopy();
   const screenRef = useRef<HTMLDivElement | null>(null);
-  const [activeTab, setActiveTab] = useState<CommunityTab>('badges');
+  const [activeTab, setActiveTab] = useState<CommunityTab>(initialTab);
   const [badgeFilter, setBadgeFilter] = useState<BadgeFilter>('all');
   const [showCvLetter, setShowCvLetter] = useState(false);
   const [showDonorCsr, setShowDonorCsr] = useState(false);
@@ -80,7 +82,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   const nextTier = REWARD_TIERS[myTierIndex + 1] || null;
   const tierProgressPct = nextTier
     ? Math.max(
-        6,
+        0,
         Math.min(
           100,
           Math.round(

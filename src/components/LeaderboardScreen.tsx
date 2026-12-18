@@ -27,7 +27,9 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   const screenRef = useRef<HTMLDivElement | null>(null);
 
   const myIndex = leaderboard.findIndex((e) => e.userId === currentUserId);
-  const myRank = myIndex >= 0 ? myIndex + 1 : leaderboard.length + 1;
+  const myRank = myIndex >= 0
+    ? leaderboard.filter((entry) => entry.totalPoints > leaderboard[myIndex].totalPoints).length + 1
+    : leaderboard.length + 1;
   const me = myIndex >= 0 ? leaderboard[myIndex] : null;
   const topScore = Math.max(1, leaderboard[0]?.totalPoints || 1);
 
@@ -132,12 +134,9 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
               </p>
             ) : (
               filtered.map((entry) => {
-                const globalRank = leaderboard.findIndex((e) => e.userId === entry.userId) + 1;
+                const globalRank = leaderboard.filter((candidate) => candidate.totalPoints > entry.totalPoints).length + 1;
                 const isMe = entry.userId === currentUserId;
-                const barPct = Math.max(
-                  4,
-                  Math.min(100, Math.round((entry.totalPoints / topScore) * 100))
-                );
+                const barPct = Math.min(100, Math.max(0, Math.round((entry.totalPoints / topScore) * 100)));
                 return (
                   <div
                     key={entry.userId}
