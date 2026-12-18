@@ -152,7 +152,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
   const safetyReasons = [
     ...(safety.blockReason ? [safety.blockReason] : []),
-    ...safety.detectedFlags.map((flag) => flag.message),
+    ...safety.detectedFlags
+      .filter((flag) => flag.code !== 'open_lid')
+      .map((flag) => flag.message),
   ].filter((reason, index, all) => all.indexOf(reason) === index);
   const suggestedDietaryTags = Array.isArray(draft.aiAnalysis?.suggestedDietaryTags)
     ? draft.aiAnalysis.suggestedDietaryTags
@@ -687,7 +689,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       ) : (
         <Square className="w-4 h-4 text-[#5c5347] shrink-0" />
       )}
-      <span>{translate('Container sealed or packed cleanly')}</span>
+      <span>
+        {draft.containerSealedConfirmed
+          ? translate('Container marked sealed')
+          : translate('Seal container before pickup')}
+      </span>
     </button>
 
     {!aiError && !analyzingAi && draft.aiAnalysis && (
