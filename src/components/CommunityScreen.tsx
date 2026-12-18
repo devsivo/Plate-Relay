@@ -215,7 +215,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             </div>
             <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2 py-1.5 text-center">
               <span className="block font-mono text-sm font-bold text-[#17452f]">
-                {gamification.verifiedHours} h
+                {gamification.verifiedHours}
               </span>
               <span className="block text-[10px] text-[#5e554a] truncate">
                 {t.community.verifiedHours}
@@ -450,7 +450,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                         <p className="text-xs text-[#5e554a]">
                           {sr.unlocked
                             ? `${sr.days}${copy.header.dayShort} · ${copy.communityExtra.unlockedLabel}`
-                            : `${daysRemaining} ${copy.communityExtra.daysNeededSuffix}`}
+                            : `${daysRemaining} ${daysRemaining === 1 ? 'more day needed' : copy.communityExtra.daysNeededSuffix}`}
                         </p>
                         <div className="h-1.5 w-full rounded-full bg-[#efe9df] overflow-hidden">
                           <div
@@ -550,7 +550,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                       </div>
                       <p className="text-[#1f1b16] leading-relaxed">
                         <span className="font-medium">{volunteerName}</span> —{' '}
-                        <span className="font-medium">{gamification.verifiedHours} {t.community.verifiedHours}</span>{' '}
+                        <span className="font-medium">{gamification.verifiedHours} {gamification.verifiedHours === 1 ? 'hour' : t.community.verifiedHours}</span>{' '}
                         ({areaLabel}) · {t.common.volunteerRecordedNote}
                       </p>
                     </div>
