@@ -215,7 +215,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             </div>
             <div className="rounded-xl border border-[#e9e1d2] bg-[#fffefa] px-2 py-1.5 text-center">
               <span className="block font-mono text-sm font-bold text-[#17452f]">
-                {gamification.verifiedHours}h
+                {gamification.verifiedHours} h
               </span>
               <span className="block text-[10px] text-[#5e554a] truncate">
                 {t.community.verifiedHours}
@@ -519,7 +519,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                         <span className="truncate">{t.community.volunteerPassport}</span>
                       </p>
                       <p className="font-mono text-xl font-semibold text-[#15693b] mt-0.5">
-                        {gamification.verifiedHours} {t.community.verifiedHours}
+                        {gamification.verifiedHours} {gamification.verifiedHours === 1 ? 'hour' : t.community.verifiedHours}
                       </p>
                       <p className="text-[11px] text-[#78350f] mt-0.5">{t.common.volunteerRecordedNote}</p>
                     </div>
