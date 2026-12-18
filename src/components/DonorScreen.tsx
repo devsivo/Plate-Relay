@@ -105,6 +105,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [aiStatusMsg, setAiStatusMsg] = useState<string>('Checking your photo with AI…');
   const [aiError, setAiError] = useState(false);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
+  const [foodDetailsConfirmed, setFoodDetailsConfirmed] = useState(false);
   const [expiredNoticeDismissed, setExpiredNoticeDismissed] = useState(false);
   const [isNewPostMode, setIsNewPostMode] = useState(false);
   const [validateNumbers, setValidateNumbers] = useState(false);
@@ -166,6 +167,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const runPhotoAiAnalysis = async (photoDataUrl: string) => {
     const requestId = ++aiRequestIdRef.current;
     setAnalyzingAi(true);
+    setFoodDetailsConfirmed(false);
     setValidationMsg(null);
     setAiStatusMsg('Looking at your food photo…');
     setAiError(false);
@@ -211,6 +213,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setValidationMsg(null);
+    setFoodDetailsConfirmed(false);
     const uploadRequestId = ++aiRequestIdRef.current;
     setAnalyzingAi(true);
     setAiStatusMsg('Preparing your photo…');
@@ -271,7 +274,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   };
 
   const isSamplePreset = draft.presetId !== 'custom_upload';
-  const showSafetyClock = Boolean(timing && !analyzingAi && (draft.aiAnalysis || isSamplePreset));
+  const showSafetyClock = Boolean(foodDetailsConfirmed && timing && !analyzingAi && (draft.aiAnalysis || isSamplePreset));
   const aiFoodDetailsBlocked = Boolean(
     draft.aiAnalysis &&
       (!draft.aiAnalysis.isFood || draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked')
@@ -333,6 +336,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     setAiError(false);
     setAnalyzingAi(false);
     setShowMoreDetails(false);
+    setFoodDetailsConfirmed(false);
     setValidateNumbers(false);
     onStartNewPost();
   };
@@ -1023,7 +1027,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     <button
                       key={cat.id}
                       type="button"
-                      onClick={() => onUpdateDraft({ foodCategory: cat.id })}
+                      onClick={() => { setFoodDetailsConfirmed(false); onUpdateDraft({ foodCategory: cat.id }); }}
                       aria-pressed={selected}
                       className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
                         selected
@@ -1047,7 +1051,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     <button
                       key={src.id}
                       type="button"
-                      onClick={() => onUpdateDraft({ donorSource: src.id })}
+                      onClick={() => { setFoodDetailsConfirmed(false); onUpdateDraft({ donorSource: src.id }); }}
                       aria-pressed={selected}
                       className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
                         selected
@@ -1075,7 +1079,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     <button
                       key={tag}
                       type="button"
-                      onClick={() => onToggleDietaryTag(tag)}
+                      onClick={() => { setFoodDetailsConfirmed(false); onToggleDietaryTag(tag); }}
                       aria-pressed={active}
                       className={`min-h-9 px-2 rounded-lg border font-medium transition-colors ${
                         active
@@ -1094,7 +1098,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <button
                 type="button"
                 aria-pressed={draft.keptTempControlled}
-                onClick={() => onUpdateDraft({ keptTempControlled: !draft.keptTempControlled })}
+                onClick={() => { setFoodDetailsConfirmed(false); onUpdateDraft({ keptTempControlled: !draft.keptTempControlled }); }}
                 className="w-full flex items-center gap-2 text-left text-[#1f1b16]"
               >
                 {draft.keptTempControlled ? (
@@ -1114,7 +1118,15 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
             <button
               type="button"
-              onClick={() => setShowMoreDetails(false)}
+              onClick={() => {
+                if (draft.foodCategory === 'unselected' || draft.donorSource === 'unselected') {
+                  setValidationMsg('Please confirm the food type and source before continuing.');
+                  return;
+                }
+                setFoodDetailsConfirmed(true);
+                setShowMoreDetails(false);
+                setValidationMsg(null);
+              }}
               className="w-full min-h-11 rounded-xl bg-[#15693b] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#115430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15693b]"
             >
               {translate('Everything looks correct')}
