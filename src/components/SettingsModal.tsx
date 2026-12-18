@@ -183,7 +183,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="button"
                 aria-pressed={themeMode === id}
                 onClick={() => onChangeTheme(id)}
-                className={`h-11 rounded-[10px] text-xs font-medium border inline-flex items-center justify-center gap-1.5 transition-colors ${
+                className={`pr-settings-theme-choice h-11 rounded-[10px] text-xs font-medium border inline-flex items-center justify-center gap-1.5 transition-colors ${
                   themeMode === id
                     ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
                     : 'bg-[#efe9df] text-[#1f1b16] border-transparent hover:border-[#1f1b16]/15'
