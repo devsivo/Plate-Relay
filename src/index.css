@@ -6652,7 +6652,6 @@ html.a11y-high-contrast [aria-disabled="true"] {
   opacity: 1 !important;
   text-decoration: line-through;
 }
-html.a11y-high-contrast img,
 html.a11y-high-contrast video,
 html.a11y-high-contrast canvas {
   outline: 1px solid currentColor;
