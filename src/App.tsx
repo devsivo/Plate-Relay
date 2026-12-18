@@ -637,7 +637,7 @@ export function App() {
           volunteerAccepted: false,
           volunteerUserId: undefined,
           volunteerPickedUp: false,
-          deliveryPhase: 'to_pickup',
+          deliveryPhase: 'to_pickup' as const,
           stage: nextVolunteer ? ('offered_to_volunteer' as const) : ('escalated_to_hub' as const),
           legEtaMinutes: nextVolunteer?.etaMinutes ?? donation.legEtaMinutes,
           legDistanceKm: nextVolunteer?.distanceKm ?? donation.legDistanceKm,
