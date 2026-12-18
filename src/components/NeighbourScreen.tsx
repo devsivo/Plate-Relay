@@ -508,7 +508,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             </ul>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+          <div className={`grid gap-3 ${remainingOutsiderMeals > 1 || count === null ? 'sm:grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1'} sm:items-end`}>
             {(remainingOutsiderMeals > 1 || count === null) && (
               <div>
                 <label htmlFor="reserve-quantity" className="block text-sm font-medium mb-1">
@@ -536,7 +536,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 focusAfterReservation.current = donation.id;
                 onAcceptPortion(count === remainingOutsiderMeals ? 'accepted_full' : 'accepted_small', count);
               }}
-              className="pr-btn min-h-12 rounded-xl bg-[#15693b] px-4 text-base font-semibold text-[#fdfbf7] hover:bg-[#115530] disabled:opacity-50"
+              className="pr-btn min-h-12 w-full sm:w-auto whitespace-nowrap rounded-xl bg-[#15693b] px-4 text-base font-semibold text-[#fdfbf7] hover:bg-[#115530] disabled:opacity-50"
             >
               {count === null
                 ? copy.neighbourExtra.reserveBtn
