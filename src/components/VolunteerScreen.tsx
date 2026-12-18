@@ -97,7 +97,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const [volVehicle, setVolVehicle] = useState<VolunteerCandidate['vehicle']>('Scooter');
   const [etaInput, setEtaInput] = useState('10');
   const volEta = wholeNumber(etaInput, 1, 45);
-  const [volBadge, setVolBadge] = useState(true);
+  const [volBadge, setVolBadge] = useState(false);
   const handleCreateVolunteer = (e: React.FormEvent) => {
     e.preventDefault();
     if (!volName.trim() || volEta === null) return;
