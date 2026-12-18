@@ -134,6 +134,18 @@ export function evaluateSafetyRules(params: {
     aiFlags,
   } = params;
 
+  if (foodCategory === 'unselected' || donorSource === 'unselected') {
+    return {
+      minutesRemaining: 0,
+      clockState: 'RED',
+      isBlocked: true,
+      blockReason: 'Select the food type and source before sharing this batch.',
+      requiresStewardReview: false,
+      ruleExplanation: 'Food type and source have not been selected.',
+      detectedFlags: aiFlags,
+    };
+  }
+
   const windowSpec = FIXED_MAX_WINDOW_MINUTES[foodCategory];
   const ruleMaxMinutes = keptTempControlled ? windowSpec.tempControlled : windowSpec.ambient;
   // Photo-model estimates must never shorten, extend, or certify a food-safety clock.
