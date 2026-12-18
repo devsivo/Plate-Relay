@@ -56,7 +56,7 @@ export function HandoverExplorer({ donations, activeDonation }: HandoverExplorer
     <section aria-labelledby="handover-log-title" className="overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7]">
       <div className="space-y-4 bg-gradient-to-br from-[#172520] to-[#234639] p-5 text-[#fdfbf7]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="handover-log-title" className="flex items-center gap-2 text-base font-semibold text-[#fdfbf7]">
+          <h2 id="handover-log-title" className="flex items-center gap-2 text-base font-semibold !text-[#fdfbf7]">
             <ClockCounterClockwise className="size-5 text-emerald-300" aria-hidden="true" />
             {labels.handoverLogTitle}
           </h2>
