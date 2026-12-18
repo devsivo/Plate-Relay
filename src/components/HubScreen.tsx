@@ -662,26 +662,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
             <div className="p-4 sm:p-5 space-y-3.5 flex-1 flex flex-col justify-between">
               <div className="space-y-3">
-                <section aria-label={translate('Food details and safety information')} className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-[#78350f]">{translate('Food details for check-in')}</p>
-                    <span className="text-xs font-medium text-[#78350f]">{translate('Cooked at')}: {donation.cookedAtLabel}</span>
-                  </div>
-                  {donation.dietaryTags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {donation.dietaryTags.map((tag) => (
-                        <span key={tag} className="rounded-md bg-white/80 border border-[#b45309]/15 px-2 py-1 text-xs text-[#78350f]">{copy.donorExtra.dietary[tag]}</span>
-                      ))}
-                    </div>
-                  )}
-                  {donation.aiSummary && <p className="text-xs text-[#78350f]"><span className="font-semibold">{translate('AI photo check')}:</span> {donation.aiSummary}</p>}
-                  {donation.aiFlags.length > 0 && (
-                    <ul className="list-disc pl-5 text-xs text-[#78350f]">
-                      {donation.aiFlags.map((flag, index) => <li key={'flag-' + index}>{translate(flag.message)}</li>)}
-                    </ul>
-                  )}
-                  <p className="text-xs text-[#78350f]">{translate('AI photo screening is guidance only and cannot guarantee food safety. Verify the food condition, storage, and safe-until time in person.')}</p>
-                </section>
                 {!isRejected && (
                   <div className="space-y-2" role="group" aria-label={copy.hubExtra.arrivalCheckTitle}>
                     <p className="text-xs sm:text-sm font-medium text-[#1f1b16]">
