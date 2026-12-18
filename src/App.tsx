@@ -1205,7 +1205,6 @@ export function App() {
       setDraft((prev) => ({
         ...EMPTY_DRAFT,
         donorName: prev.donorName,
-        donorSource: prev.donorSource,
       }));
     }
   }, [hasPostedCurrent, currentUser.id, activeDonation?.donorUserId, activeDonation?.stage]);
@@ -3189,7 +3188,6 @@ export function App() {
                   setDraft((prev) => ({
                     ...EMPTY_DRAFT,
                     donorName: prev.donorName,
-                    donorSource: prev.donorSource,
                   }));
                   setHasPostedCurrent(false);
                   focusNextStep();
