@@ -969,7 +969,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         <div
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#171b17]/65 p-3 sm:p-6"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setShowMoreDetails(false);
+            if (event.target === event.currentTarget && draft.containerSealedConfirmed) setShowMoreDetails(false);
           }}
         >
           <section
@@ -977,7 +977,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             aria-modal="true"
             aria-labelledby="more-food-details-title"
             onKeyDown={(event) => {
-              if (event.key === 'Escape') setShowMoreDetails(false);
+              if (event.key === 'Escape' && draft.containerSealedConfirmed) setShowMoreDetails(false);
             }}
             className="w-full max-w-xl max-h-[min(88dvh,720px)] overflow-y-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 shadow-2xl space-y-4"
           >
@@ -992,7 +992,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setShowMoreDetails(false)}
+                onClick={() => {
+                  if (!draft.containerSealedConfirmed) return;
+                  setShowMoreDetails(false);
+                }}
                 aria-label={translate('Close food details')}
                 className="shrink-0 grid place-items-center w-10 h-10 rounded-full border border-[#1f1b16]/10 bg-white text-[#1f1b16] hover:bg-[#efe9df]"
               >
@@ -1116,9 +1119,19 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </p>
             </div>
 
+            {!draft.containerSealedConfirmed && (
+              <p role="alert" className="rounded-lg bg-[#fffbeb] px-3 py-2 text-xs font-medium text-[#92400e]">
+                {translate('Please confirm that the food container is sealed before closing this window.')}
+              </p>
+            )}
+
             <button
               type="button"
               onClick={() => {
+                if (!draft.containerSealedConfirmed) {
+                  setValidationMsg('Please confirm that the food container is sealed before continuing.');
+                  return;
+                }
                 if (draft.foodCategory === 'unselected' || draft.donorSource === 'unselected') {
                   setValidationMsg('Please confirm the food type and source before continuing.');
                   return;
