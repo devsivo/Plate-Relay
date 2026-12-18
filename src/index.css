@@ -6235,3 +6235,38 @@ html.dark .pr-site-header-home-link > span:last-child > span:last-child {
 .pr-settings-theme-choice span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
 .pr-role-screen--hub .leaflet-control-container,.pr-role-screen--volunteer .leaflet-control-container{z-index:4!important;}
 .pr-role-screen--hub .leaflet-top,.pr-role-screen--hub .leaflet-bottom,.pr-role-screen--volunteer .leaflet-top,.pr-role-screen--volunteer .leaflet-bottom{z-index:4!important;}
+
+
+/* Home page layout guard: keep the hero copy in its own row so it cannot
+   collide with the role selector on desktop or tablet-sized screens. */
+.pr-app-root--home .pr-home-content {
+  height: auto !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+  gap: clamp(18px, 2.2vh, 28px) !important;
+}
+.pr-app-root--home .pr-home-hero-section {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+.pr-app-root--home .pr-home-copy {
+  align-self: center !important;
+  min-height: min-content !important;
+  overflow: visible !important;
+}
+.pr-app-root--home .pr-home-copy > p {
+  margin-bottom: 0 !important;
+}
+.pr-app-root--home .pr-home-role-grid {
+  margin-top: 0 !important;
+}
+@media (min-width: 1024px) {
+  .pr-app-root--home .pr-home-hero-photo > div {
+    height: clamp(260px, 32vh, 320px) !important;
+  }
+  .pr-app-root--home .pr-home-hero-section {
+    gap: clamp(28px, 3vw, 48px) !important;
+  }
+}
