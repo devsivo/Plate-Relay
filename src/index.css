@@ -6729,3 +6729,92 @@ html.a11y-high-contrast canvas {
     line-height: 1.25 !important;
   }
 }
+
+
+/* Mobile home layout recovery: prevent flex/grid shrinkage and keep the
+   four role choices in a stable two-column grid on narrow phones. */
+@media (max-width: 767px) {
+  html:has(.pr-app-root--home),
+  body:has(.pr-app-root--home),
+  body:has(.pr-app-root--home) #root {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .pr-app-root--home {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100svh !important;
+    height: auto !important;
+    max-height: none !important;
+    flex-direction: column !important;
+    overflow: visible !important;
+  }
+
+  .pr-app-root--home > .pr-site-header,
+  .pr-app-root--home > #main-content {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .pr-app-root--home > #main-content {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 16px 12px 28px !important;
+  }
+
+  .pr-app-root--home .pr-home-content,
+  .pr-app-root--home .pr-home-hero-section,
+  .pr-app-root--home .pr-home-role-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex-shrink: 0 !important;
+  }
+
+  .pr-app-root--home .pr-home-role-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    gap: 10px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-card {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 126px !important;
+    height: auto !important;
+    padding: 9px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-image {
+    width: 100% !important;
+    height: clamp(58px, 19vw, 78px) !important;
+    min-height: 0 !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy {
+    min-width: 0 !important;
+    width: 100% !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy h2 {
+    overflow-wrap: anywhere !important;
+    font-size: clamp(11px, 3.2vw, 14px) !important;
+  }
+}
