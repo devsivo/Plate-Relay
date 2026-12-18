@@ -285,9 +285,9 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           } min-h-0 min-w-0 flex flex-col gap-2.5 overflow-hidden`}
         >
           {/* Tab Switcher */}
-          <div className="pr-community-tabs shrink-0 flex flex-wrap items-center justify-between gap-2">
+          <div className="pr-community-tabs shrink-0 flex flex-nowrap items-center justify-between gap-1 min-w-0">
             <div
-              className="inline-flex p-1 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] gap-1"
+              className="inline-flex min-w-0 flex-1 p-1 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] gap-1 overflow-x-auto"
               role="tablist"
               aria-label={translate('Badges and streaks sections')}
             >
@@ -306,7 +306,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(id)}
-                    className={`h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                    className={`h-8 min-w-0 flex-1 justify-center whitespace-nowrap px-2 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 transition-colors ${
                       active
                         ? 'bg-[#15693b] text-[#fdfbf7]'
                         : 'text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]'
