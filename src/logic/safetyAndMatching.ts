@@ -25,6 +25,7 @@ export const FIXED_MAX_WINDOW_MINUTES: Record<
   FoodCategory,
   { ambient: number; tempControlled: number; label: string }
 > = {
+  unselected: { ambient: 0, tempControlled: 0, label: 'Food type not selected.' },
   cooked: {
     ambient: 120,
     tempControlled: 120,
