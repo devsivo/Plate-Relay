@@ -880,6 +880,9 @@ export function App() {
         ...d,
         minutesRemaining: live.minutesRemaining,
         clockState: live.clockState,
+        // Always derive the displayed deadline from the canonical timestamp.
+        // Stored labels can become stale and diverge between role screens.
+        safeUntilLabel: formatClockTime(d.safeUntilMs),
       };
     });
   }, [workingState.donations, nowMs]);
