@@ -428,11 +428,11 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       )}
 
       {donation.photoDataUrl && (
-        <figure className="overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7]">
+        <figure className="w-full max-w-md overflow-hidden rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7]">
           <img
             src={donation.photoDataUrl}
             alt={`Photo of ${donation.title}`}
-            className="block max-h-[180px] w-full object-contain sm:max-h-[300px]"
+            className="block max-h-[150px] w-full object-contain sm:max-h-[220px]"
             loading="lazy"
           />
           <figcaption className="px-4 py-2.5 text-xs font-medium text-[#5e554a]">
