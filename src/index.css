@@ -497,13 +497,12 @@ html:not(.dark):not(.a11y-high-contrast) body {
 
 .pr-app-root--home {
   width: min(1376px, calc(100% - 48px));
-  height: 100dvh;
-  min-height: 100dvh;
-  max-height: 100dvh;
-  overflow: clip;
-
+  min-height: calc(100dvh - 6px);
+  height: auto;
+  max-height: none;
+  overflow-x: clip;
+  overflow-y: visible;
   margin: 3px auto;
-  overflow: hidden;
   border: 1px solid #eee8d9;
   border-radius: 32px;
   background:
@@ -520,10 +519,11 @@ html:not(.dark):not(.a11y-high-contrast) body {
   width: 100%;
 }
 
-/* Keep the landing screen inside the viewport from its first painted frame. */
+/* Let the landing page grow naturally; clipping the main area hid lower home sections. */
 .pr-app-root--home > #main-content {
   min-height: 0;
-  overflow-y: clip;
+  overflow-x: hidden;
+  overflow-y: visible;
 }
 
 .pr-home {
@@ -662,6 +662,10 @@ html:not(.dark) .pr-workspace [class~="text-[#7b7266]"] {
   .pr-app-root--home {
     width: calc(100% - 16px);
     min-height: calc(100dvh - 16px);
+    height: auto;
+    max-height: none;
+    overflow-x: clip;
+    overflow-y: visible;
     margin: 8px auto;
     border-radius: 20px;
   }
