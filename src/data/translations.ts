@@ -1048,7 +1048,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       filterUnlocked: 'Unlocked',
       noBadgesYet: 'No badges unlocked yet — share, deliver, check in, or collect a meal to earn one!',
       completeLessonBtn: 'Complete safety lesson',
-      unlockedLabel: 'unlocked',
+      unlockedLabel: 'Unlocked',
       daysNeededSuffix: 'more days needed',
       rankMilestones: 'Rank Milestones',
       hubsServed: 'hubs served',
