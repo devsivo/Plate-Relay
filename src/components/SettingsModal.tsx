@@ -89,6 +89,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       className="pr-settings-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       aria-labelledby="settings-modal-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
