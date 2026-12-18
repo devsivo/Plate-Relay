@@ -26,8 +26,10 @@ The prototype also demonstrates a recipient home-delivery request, where a volun
 
 ## Main capabilities
 
-- **Food-check assistance:** Server-side AI photo analysis, supporting rule-based checks and a Safe-Until Clock.
+- **Food-check assistance:** Server-side AI photo analysis, supporting rule-based checks and a Safe-Until Clock. AI-generated food details and dietary labels must be reviewed and confirmed by the donor.
+- **Donation confirmation:** Food details must be confirmed before the safety-time card is shown, and the sealed-container check is part of the required safety-check flow.
 - **Coordinated handovers:** Donation stages, volunteer pickup and hub handoff records.
+- **Volunteer inactivity handling:** Before pickup or donor handover, the app monitors volunteer location updates and movement. If an accepted volunteer has no location update or meaningful movement for 15 minutes, the prototype attempts to offer the task to another eligible volunteer. It does not automatically reassign a task after the food has been picked up or handed over.
 - **Consistent demo locations:** Donor pickup and hub coordinates are saved with each donation so the same donation keeps its locations across role screens. Volunteer location updates are shown only when tracking is active.
 - **Hub operations:** Arrival review, portion reconciliation, handover records and a printable backup list.
 - **Delivery controls:** Settings includes a confirmation step to cancel active deliveries and return the demo to its normal starting state. Completed and rejected records are retained.
@@ -40,6 +42,7 @@ The prototype also demonstrates a recipient home-delivery request, where a volun
 - In-progress donor form details are saved locally so a draft can be restored after a reload on the same device.
 - Local state is retained while offline; when the connection returns, the app attempts to reconcile and sync shared state.
 - AI photo analysis, map content, live location updates and cross-device changes require an internet connection. AI analysis is not bypassed when offline.
+- The 15-minute inactivity check is client-side prototype logic. Reliable automatic reassignment across different devices or when a volunteer's browser is closed requires a central shared backend and server-side monitoring; it should not be treated as a guaranteed production dispatch service.
 - Reconnection does not guarantee that every remote update will succeed. Check the current status before relying on a handover.
 
 ## Run locally
