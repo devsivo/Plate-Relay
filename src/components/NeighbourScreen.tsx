@@ -64,6 +64,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const screenRef = useRef<HTMLDivElement | null>(null);
   const focusAfterReservation = useRef<string | null>(null);
   const [showDietFilter, setShowDietFilter] = useState(false);
+  const [showPickupRoute, setShowPickupRoute] = useState(false);
   const [mealQuantity, setMealQuantity] = useState({ donationId: '', input: '1' });
   const [outsiderCoords, setOutsiderCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [deliveryAreaNote, setDeliveryAreaNote] = useState('');
@@ -224,20 +225,51 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const pickupOptions = (
     <div className="space-y-4">
       {!withCourier && (
-        <details className="rounded-xl border border-[#1f1b16]/15 px-4">
-          <summary className="cursor-pointer py-3 text-sm font-medium">
-            {copy.neighbourExtra.previewMap}
-          </summary>
-          <div className="space-y-3 pb-4">
-            <iframe
-              title={copy.neighbourExtra.mapRouteToHub}
-              src={hubEmbedUrl}
-              className="h-52 w-full rounded-lg border-0"
-              loading="lazy"
-            />
-            {locationButton}
-          </div>
-        </details>
+        <>
+          <button
+            type="button"
+            onClick={() => setShowPickupRoute(true)}
+            className="pr-btn min-h-11 w-full rounded-xl border border-[#1f1b16]/15 px-4 py-3 text-sm font-semibold text-left hover:bg-[#efe9df] flex items-center justify-between gap-3"
+          >
+            <span>{copy.neighbourExtra.previewMap}</span>
+            <NavigationArrow className="size-4 shrink-0 text-[#15693b]" weight="fill" aria-hidden="true" />
+          </button>
+          {showPickupRoute && (
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-3 sm:p-6"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="pickup-route-title"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) setShowPickupRoute(false);
+              }}
+            >
+              <section className="w-full max-w-4xl overflow-hidden rounded-2xl bg-[#fdfbf7] shadow-2xl">
+                <div className="flex items-center justify-between gap-3 border-b border-[#1f1b16]/10 px-4 py-3 sm:px-6">
+                  <h2 id="pickup-route-title" className="text-base font-semibold text-[#1f1b16]">
+                    {copy.neighbourExtra.mapRouteToHub}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowPickupRoute(false)}
+                    className="pr-btn min-h-10 rounded-lg border border-[#1f1b16]/15 px-3 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                  >
+                    {translate('Close')}
+                  </button>
+                </div>
+                <div className="space-y-3 p-3 sm:p-5">
+                  <iframe
+                    title={copy.neighbourExtra.mapRouteToHub}
+                    src={hubEmbedUrl}
+                    className="h-[55vh] min-h-[300px] w-full rounded-xl border-0 bg-[#e7ece8]"
+                    loading="lazy"
+                  />
+                  {locationButton}
+                </div>
+              </section>
+            </div>
+          )}
+        </>
       )}
       {(ownDeliveryStatus || canRequestDelivery) && (
         <div className="pt-3 border-t border-[#1f1b16]/15 space-y-3">
