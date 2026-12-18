@@ -880,7 +880,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   required
                   aria-invalid={showTimeError}
                   aria-describedby={showTimeError ? 'time-unit time-error' : 'time-unit'}
-                  value={timing?.display ?? draft.elapsedMinutesInput}
+                  value={draft.elapsedMinutesInput}
                   onChange={(e) => updateMinutes(e.target.value)}
                   className="w-20 flex-1 min-w-16 min-h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base font-mono text-[#1f1b16]"
                 />
