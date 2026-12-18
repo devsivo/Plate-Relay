@@ -207,7 +207,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   const checklist =
     donation.stage === 'arrived_at_hub'
-      ? { ...donation.hubChecklist, ...checklistEdits }
+      ? {
+          ...donation.hubChecklist,
+          ...checklistEdits,
+          // The time check is derived from the live food-safety clock.
+          clockGreenOrAcceptable: donation.clockState !== 'RED',
+        }
       : donation.hubChecklist;
 
   const handleToggleCheckItem = (key: keyof RelayDonation['hubChecklist']) => {
@@ -672,7 +677,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       ] as const
                     ).map((item) => {
                       const checked = checklist[item.key];
-                      const disabled = isConfirmedReady || isExpired;
+                      const disabled =
+                        isConfirmedReady || isExpired || item.key === 'clockGreenOrAcceptable';
                       return (
                         <button
                           key={item.key}
