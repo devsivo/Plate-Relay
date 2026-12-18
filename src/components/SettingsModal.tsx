@@ -89,13 +89,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       className="pr-settings-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       aria-labelledby="settings-modal-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="pr-settings-panel pr-modal-enter box-border w-full min-w-0 sm:max-w-md max-h-[88dvh] overflow-hidden rounded-t-[24px] sm:rounded-[24px] p-4 sm:p-5 space-y-3">
+      <div className="pr-settings-panel pr-modal-enter box-border w-full min-w-0 sm:max-w-[360px] max-h-[88dvh] overflow-hidden rounded-t-[24px] sm:rounded-[24px] p-4 sm:p-5 space-y-3">
         <div className="pr-settings-header flex items-center justify-between">
           <div>
             <h2 id="settings-modal-title" className="text-xl font-extrabold tracking-tight text-[#174b31]">
