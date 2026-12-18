@@ -1,7 +1,6 @@
-import { ArrowRight } from 'lucide-react';
 import { relayGuide } from '../data/relayGuide';
 import { useLanguageCopy } from '../logic/languageContext';
-import type { MealOption, nextStep } from '../logic/relayTasks';
+import type { MealOption } from '../logic/relayTasks';
 
 export function MealSwitcher({ options, value, onSelect }: {
   options: MealOption[];
