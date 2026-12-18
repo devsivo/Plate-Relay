@@ -116,7 +116,7 @@ export function RoleSelectorScreen({
             <h1 className="pr-home-headline w-full max-w-full text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
               <span className="block">{home.headlineLine1}</span>
               <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
-                <span>{home.headlineLine2Prefix}</span>
+                <span>{home.headlineLine2Prefix}</span>{' '}
                 <span className="relative inline-flex items-baseline whitespace-normal text-[#F08A24]">
                   <span>{home.headlineAccent}</span>
                   
@@ -228,8 +228,9 @@ export function RoleSelectorScreen({
         </section>
 
         
+        <h2 id="choose-role-title" className="shrink-0 text-lg font-bold text-[#164a31]">{home.chooseRole}</h2>
         <section
-          aria-label={home.chooseRole}
+          aria-labelledby="choose-role-title"
           className="pr-home-role-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
         >
           {roleCards.map(({ id, title, subtitle, bgClass, hoverBgClass, btnBgClass, image, imageAlt }) => (
@@ -246,7 +247,7 @@ export function RoleSelectorScreen({
               }}
               className={`pr-home-role-card relative ${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
             >
-              {(id !== 'donor' || taskCounts[id] > 0) && (
+              {taskCounts[id] > 0 && (
                 <span
                   className="absolute right-4 top-4 z-10 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/80 bg-white px-2 text-[12px] font-extrabold tabular-nums text-[#172B21] shadow-sm"
                   title={`${taskCounts[id]} ${translate('available tasks')}`}
@@ -261,8 +262,6 @@ export function RoleSelectorScreen({
                 <img
                   src={image}
                   alt={imageAlt}
-                  loading="lazy"
-                  decoding="async"
                   draggable={false}
                   className="h-full w-full max-w-[190px] select-none object-contain transition-transform duration-300 ease-out group-hover:scale-[1.045]"
                 />

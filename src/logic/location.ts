@@ -215,7 +215,13 @@ export async function detectBrowserLocation(lowDataMode: boolean): Promise<Resol
 export function resolveManualLocation(input: string): ResolvedLocation {
   const cleaned = input.trim();
   const lower = cleaned.toLowerCase();
-  const matched = JAFFNA_HUB_AREAS.find((h) => h.area.toLowerCase().includes(lower) || h.hubName.toLowerCase().includes(lower) || lower.includes(h.area.split('·')[1]?.trim().toLowerCase() || ''));
+  // An empty suffix would match every address after the first two areas.
+  const matched = JAFFNA_HUB_AREAS.find(h => h.area.toLowerCase() === lower || h.hubName.toLowerCase() === lower)
+    ?? JAFFNA_HUB_AREAS.find(h => {
+      const suffix = h.area.split('·')[1]?.trim().toLowerCase();
+      return lower && (h.area.toLowerCase().includes(lower) || h.hubName.toLowerCase().includes(lower) ||
+        (suffix && lower.includes(suffix)));
+    });
   if (matched) return { areaLabel: matched.area, hubName: matched.hubName, distanceMeters: matched.defaultDistanceMeters, source: 'manual', lat: matched.lat, lng: matched.lng };
   return { areaLabel: cleaned, hubName: `${cleaned} Community Hub`, distanceMeters: 650, source: 'manual' };
 }

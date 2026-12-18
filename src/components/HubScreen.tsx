@@ -1,3 +1,5 @@
+import { RelayGuide } from './RelayGuide';
+import { relayGuide } from '../data/relayGuide';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckSquare,
@@ -14,7 +16,7 @@ import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
 import { buildGoogleMapsEmbedUrl, getHubCoordinates, hasLocationArrived } from '../logic/location';
-import { getHomeDeliveryPass, getReservedHubPortions, getUnreservedHubPortions } from '../logic/platePass';
+import { getHomeDeliveryPass, getReservedHubPortions, getUnreservedHubPortions, isReservedPlatePass, isWithCourier } from '../logic/platePass';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 import { MAX_MEALS, wholeNumber } from '../logic/numberInputs';
@@ -90,7 +92,7 @@ interface HubScreenProps {
   onConfirmCheckIn: (checklist: RelayDonation['hubChecklist'], received: number) => void;
   onRejectCheckIn: (reason: string) => void;
   onHandOutMeal: (reservationId?: string, directPortionsCount?: number) => { ok: boolean; message: string };
-  onGoToNeighbour: () => void;
+  onShareFood: () => void;
   onGoToCommunity: () => void;
 }
 
@@ -108,10 +110,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onConfirmCheckIn,
   onRejectCheckIn,
   onHandOutMeal,
-  onGoToNeighbour,
+  onShareFood,
   onGoToCommunity,
 }) => {
-  const { copy, translate } = useLanguageCopy();
+  const { copy, translate, language } = useLanguageCopy();
+  const guide = relayGuide[language];
   const screenRef = useRef<HTMLDivElement | null>(null);
   const [handoutFeedback, setHandoutFeedback] = useState<{ ok: boolean; message: string } | null>(
     null
@@ -187,15 +190,17 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         </div>
 
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 text-center space-y-3">
-          <p className="text-lg sm:text-xl font-semibold text-[#1f1b16]">{copy.hubExtra.emptyTitle}</p>
-          <p className="text-base sm:text-lg leading-relaxed text-[#5e554a] max-w-lg mx-auto">{copy.hubExtra.emptyBody}</p>
+          <p className="text-lg sm:text-xl font-semibold text-[#1f1b16]">{allMealsHandedOut ? guide.done : copy.hubExtra.emptyTitle}</p>
+          {!allMealsHandedOut && (
+            <p className="text-base sm:text-lg leading-relaxed text-[#5e554a] max-w-lg mx-auto">{copy.hubExtra.emptyBody}</p>
+          )}
           <div className="pt-1 flex flex-wrap justify-center gap-2.5">
             {!allMealsHandedOut && (
               <button
                 type="button"
-                onClick={onGoToNeighbour}
+                onClick={onOpenLocationModal}
                 className="pr-btn min-h-10 px-4 rounded-xl border border-[#1f1b16]/15 bg-[#f7f4ee] text-sm font-semibold text-[#1f1b16] hover:bg-[#efe9df]"
-              >{translate('Neighbour view')}</button>
+              >{userHubName} · {copy.neighbourExtra.changeArea}</button>
             )}
             <button
               type="button"
@@ -204,6 +209,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             >{translate('Community board')}</button>
           </div>
         </div>
+        <RelayGuide step={{ target: 'donor', message: 'start' }} onOpen={onShareFood} />
       </div>
     );
   }
@@ -261,6 +267,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
   const remainingSupply = Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut);
   const unreservedSupply = getUnreservedHubPortions(donation);
+  const reservations = donation.platePasses.filter(pass =>
+    pass.status !== 'passed_on' && isReservedPlatePass(donation, pass)
+  );
   const reservedPortions = getReservedHubPortions(donation);
   const willAdjustReservations = received !== null && received < reservedPortions;
   const hasReservationShortage = reservedPortions > remainingSupply;
@@ -308,8 +317,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               {copy.hubExtra.printBtn}
             </button>
           </div>
-          {donation.platePasses.length === 0 ? (
-            <p className="text-xs text-[#5e554a]">{copy.hubExtra.approveFirstNote}</p>
+          {reservations.length === 0 ? (
+            <p className="text-xs text-[#5e554a]">{isConfirmedReady ? guide.noReservations : copy.hubExtra.approveFirstNote}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse border border-[#1f1b16]/15 font-mono tabular-nums">
@@ -328,7 +337,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {donation.platePasses.map((pass) => (
+                  {reservations.map((pass) => (
                     <tr key={pass.code}>
                       <td className="border border-[#1f1b16]/15 p-2 font-medium">
                         {pass.neighbourAlias}
@@ -488,7 +497,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       <span>
                         {donation.stage === 'picked_up'
                           ? translate('Live tracker active')
-                          : translate('Outsiders notified · Waiting for delivery')}
+                          : guide.accept}
                       </span>
                     </span>
                   )}
@@ -606,7 +615,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       disabled={isExpired || parsedHubOwn === null}
                       className="pr-btn h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs sm:text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
                     >
-                      {copy.hubExtra.confirmHubAllocationBtn} ({outsiderRemaining})
+                      {copy.hubExtra.confirmHubAllocationBtn}
                     </button>
                     <button
                       type="button"
@@ -669,6 +678,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     <p className="text-xs sm:text-sm font-medium text-[#1f1b16]">
                       {copy.hubExtra.arrivalCheckTitle}
                     </p>
+                    {!isConfirmedReady && !allChecked && <p className="text-sm">{guide.hubChecks}</p>}
                     {(
                       [
                         { key: 'sealedIntact', label: t.volunteer.checkSealed },
@@ -847,33 +857,37 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </p>
               )}
 
-              {donation.platePasses.length > 0 && (
+              {!isRejected && reservations.length > 0 && (
                 <div className="space-y-1.5 pt-1">
                   <p className="text-xs font-medium text-[#5e554a]">{translate('Meal reservations')}</p>
+                  {!isConfirmedReady ? <p className="text-sm">{copy.hubExtra.approveFirstNote}</p> :
+                    reservations.some(p => p.status !== 'collected' && !isWithCourier(donation, p)) &&
+                      <p className="text-sm">{guide.matchPass}</p>}
                   <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
-                    {donation.platePasses.map((pass) => {
+                    {reservations.map((pass) => {
                       const done = pass.status === 'collected';
+                      const assigned = isWithCourier(donation, pass);
                       return (
                         <div
                           key={pass.code}
-                          className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                          className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
                         >
-                          <div className="min-w-0">
+                          <div className="min-w-0 break-words">
                             <span className="font-semibold text-[#1f1b16]">{pass.neighbourAlias}</span>
-                            
+                            {isConfirmedReady && !done && !assigned && <span className="ml-2">••{pass.code.slice(-2)}</span>}
                             <span className="ml-2 text-[#5e554a]">· {pass.portions} {translate('Meals').toLowerCase()}</span>
                           </div>
                           <button
                             type="button"
-                            disabled={!isConfirmedReady || isExpired || done}
+                            disabled={!isConfirmedReady || isExpired || done || assigned}
                             onClick={() => handleDirectHandOut(pass.code, pass.portions)}
-                            className={`h-8 px-3 rounded-lg text-xs font-medium shrink-0 ${
+                            className={`min-h-11 px-3 rounded-lg text-xs font-medium ${
                               done
                                 ? 'bg-[#15693b]/15 text-[#15693b] cursor-default'
                                 : 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530] disabled:opacity-40'
                             }`}
                           >
-                            {done ? `${translate('Collected')} ✓` : translate('Give meal')}
+                            {assigned ? guide.courier : done ? `${translate('Collected')} ✓` : translate('Give meal')}
                           </button>
                         </div>
                       );

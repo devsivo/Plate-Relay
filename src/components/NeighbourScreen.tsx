@@ -1,3 +1,4 @@
+import { relayGuide } from '../data/relayGuide';
 import React, { useRef, useState } from 'react';
 import {
   MapPin,
@@ -22,7 +23,8 @@ import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { NumberRangeError } from './NumberRangeError';
 import { wholeNumber } from '../logic/numberInputs';
 import { useLanguageCopy } from '../logic/languageContext';
-import { getAvailableReceiverPortions, getHomeDeliveryPass, getReceiverPlatePass, isOpenPlatePass } from '../logic/platePass';
+import { canReserve } from '../logic/relayTasks';
+import { getAvailableReceiverPortions, getHomeDeliveryPass, getReceiverPlatePass, isOpenPlatePass, isWithCourier } from '../logic/platePass';
 
 interface NeighbourScreenProps {
   t: TranslationPack;
@@ -33,6 +35,7 @@ interface NeighbourScreenProps {
   onOpenLocationModal?: () => void;
   assignedVolunteer: VolunteerCandidate | null;
   neighbourDietaryPrefs: DietaryTag[];
+  onClearDietaryPrefs: () => void;
   onToggleDietaryPref: (tag: DietaryTag) => void;
   onMarkOnMyWay: () => void;
   onAcceptPortion?: (decision: 'accepted_full' | 'accepted_small', customSmallPortions?: number) => void;
@@ -51,13 +54,15 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onOpenLocationModal,
   assignedVolunteer,
   neighbourDietaryPrefs,
+  onClearDietaryPrefs,
   onToggleDietaryPref,
   onMarkOnMyWay,
   onAcceptPortion,
   onRequestOutsiderDelivery,
   onPassItOn,
 }) => {
-  const { copy, translate } = useLanguageCopy();
+  const { copy, translate, language } = useLanguageCopy();
+  const guide = relayGuide[language];
   const screenRef = useRef<HTMLDivElement | null>(null);
   const focusAfterReservation = useRef<string | null>(null);
   const [showDietFilter, setShowDietFilter] = useState(false);
@@ -145,22 +150,13 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       donation.stage !== 'collected'
   );
   const remainingOutsiderMeals = getAvailableReceiverPortions(donation);
+  const myPass = getReceiverPlatePass(donation, currentUserId);
   const claimedByOther =
     legacyClaimedByOther ||
-    (!myClaim && claims.length > 0 && remainingOutsiderMeals <= 0 && donation.stage !== 'collected');
-  const isReceiverPending =
-    !isWaitingForHubAllocation &&
-    !isAllReservedForHub &&
-    !claimedByOther &&
-    !myClaim &&
-    remainingOutsiderMeals > 0 &&
-    (claims.length > 0 || donation.stage === 'ready_for_neighbour' || donation.stage === 'awaiting_receiver' ||
-      (donation.hubAccepted === true && donation.receiverDecision === 'pending')) &&
-    donation.stage !== 'blocked_unsafe' &&
-    donation.stage !== 'hub_rejected';
+    (!myClaim && !myPass && remainingOutsiderMeals <= 0 && donation.stage !== 'collected');
+  const isReceiverPending = currentUserId && canReserve(donation, currentUserId);
   const countInput = mealQuantity.donationId === donation.id ? mealQuantity.input : '1';
   const count = wholeNumber(countInput, 1, remainingOutsiderMeals);
-  const myPass = getReceiverPlatePass(donation, currentUserId);
   const legacyReservation =
     claims.length === 0 &&
     donation.neighbourStatus !== 'passed_on' &&
@@ -176,6 +172,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     donation.outsiderDeliveryStatus === 'delivered'
   );
   const ownDeliveryStatus = deliveryIsOpen && deliveryPass.code === myPass?.code ? donation.outsiderDeliveryStatus : undefined;
+  const withCourier = myPass && isWithCourier(donation, myPass);
   const canRequestDelivery = myPass && isOpenPlatePass(myPass) && !deliveryIsOpen;
   const reservationAdjustment = donation.hubReservationAdjustments?.find(
     (item) => item.userId === currentUserId && (item.approvedPortions === 0 ? !hasReservation : myPass?.portions === item.approvedPortions)
@@ -237,20 +234,22 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
 
   const pickupOptions = (
     <div className="space-y-4">
-      <details className="rounded-xl border border-[#1f1b16]/15 px-4">
-        <summary className="cursor-pointer py-3 text-sm font-medium">
-          {copy.neighbourExtra.previewMap}
-        </summary>
-        <div className="space-y-3 pb-4">
-          <iframe
-            title={copy.neighbourExtra.mapRouteToHub}
-            src={hubEmbedUrl}
-            className="h-52 w-full rounded-lg border-0"
-            loading="lazy"
-          />
-          {locationButton}
-        </div>
-      </details>
+      {!withCourier && (
+        <details className="rounded-xl border border-[#1f1b16]/15 px-4">
+          <summary className="cursor-pointer py-3 text-sm font-medium">
+            {copy.neighbourExtra.previewMap}
+          </summary>
+          <div className="space-y-3 pb-4">
+            <iframe
+              title={copy.neighbourExtra.mapRouteToHub}
+              src={hubEmbedUrl}
+              className="h-52 w-full rounded-lg border-0"
+              loading="lazy"
+            />
+            {locationButton}
+          </div>
+        </details>
+      )}
       {(ownDeliveryStatus || canRequestDelivery) && (
         <div className="pt-3 border-t border-[#1f1b16]/15 space-y-3">
           {!ownDeliveryStatus ? (
@@ -410,7 +409,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           <img
             src={donation.photoDataUrl}
             alt={`Photo of ${donation.title}`}
-            className="block max-h-[320px] w-full object-cover sm:max-h-[380px]"
+            className="block max-h-[180px] w-full object-contain sm:max-h-[300px]"
             loading="lazy"
           />
           <figcaption className="px-4 py-2.5 text-xs font-medium text-[#5e554a]">
@@ -489,8 +488,12 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2">
           <p className="text-base font-medium text-[#1f1b16]">{translate('This meal does not match your food preferences')}</p>
           <p className="text-sm text-[#5e554a]">
-            Contains: {donation.dietaryTags.map((tag) => copy.donorExtra.dietary[tag]).join(', ')}.
+            {guide.missingTags} · {neighbourDietaryPrefs.filter(tag => !donation.dietaryTags.includes(tag))
+              .map(tag => copy.donorExtra.dietary[tag]).join(', ')}
           </p>
+          <button type="button" onClick={onClearDietaryPrefs} className="min-h-11 font-semibold underline underline-offset-4">
+            {guide.clear}
+          </button>
         </div>
       ) : isReceiverPending && !hasReservation && onAcceptPortion ? (
         <section aria-labelledby="reserve-meal-title" className="rounded-2xl border border-[#1f1b16]/15 bg-[#fdfbf7] p-5 sm:p-6 space-y-4">
@@ -594,10 +597,10 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
               ref={focusMealStatus}
               className="text-xl font-semibold text-[#15693b]"
             >
-              {copy.neighbourExtra.readyForPickup}
+              {withCourier ? guide.courier : copy.neighbourExtra.readyForPickup}
             </h2>
             <p className="text-2xl font-semibold leading-tight">{donation.title}</p>
-            {reservedPortions && <p className="text-sm">{reservedPortions} {copy.donorExtra.mealsWord}</p>}
+            {reservedPortions && <p className="text-sm">{reservedPortions} {language === 'en' && reservedPortions === 1 ? 'meal' : copy.donorExtra.mealsWord}</p>}
             <p className="flex items-start gap-2 text-sm text-[#5e554a]">
               <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span>{donation.hubName} · {donation.hubDistanceMeters} m</span>
@@ -608,18 +611,24 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             </p>
           </div>
 
-          <a
-            href={hubDirectionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pr-btn flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#15693b] px-4 text-base font-semibold text-[#fdfbf7] hover:bg-[#115530]"
-          >
-            <NavigationArrow className="size-5" aria-hidden="true" />
-            {copy.neighbourExtra.getDirections}
-          </a>
-
-
-          {hasReservation && ownDeliveryStatus !== 'picked_up' && (
+          {myPass && isOpenPlatePass(myPass) && !withCourier && (
+            <details className="rounded-xl border border-[#15693b]/30 bg-[#eff7ed] px-4">
+              <summary className="cursor-pointer py-3 font-semibold">{guide.showPass}</summary>
+              <p className="pb-3 text-2xl font-bold tracking-widest tabular-nums">{myPass.code}</p>
+            </details>
+          )}
+          {!withCourier && (
+            <a
+              href={hubDirectionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pr-btn flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#15693b] px-4 text-base font-semibold text-[#fdfbf7] hover:bg-[#115530]"
+            >
+              <NavigationArrow className="size-5" aria-hidden="true" />
+              {copy.neighbourExtra.getDirections}
+            </a>
+          )}
+          {hasReservation && !withCourier && (
             <div className="flex flex-wrap items-center gap-2">
               {onMyWay ? (
                 <p role="status" className="flex items-center gap-2 px-3 py-2 text-sm text-[#15693b]">

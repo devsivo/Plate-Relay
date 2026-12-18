@@ -1252,7 +1252,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 
   .pr-app-root--home .pr-home-headline > span {
-    gap: 3px !important;
+    gap: 4px !important;
   }
 
   .pr-app-root--home .pr-home-headline svg {
@@ -1261,7 +1261,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
 
   .pr-app-root--home .pr-home-copy > p {
     margin: 0 0 8px !important;
-    font-size: 10px !important;
+    font-size: 12px !important;
     line-height: 1.3 !important;
   }
 
@@ -1837,7 +1837,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   .pr-app-root--home .pr-home-role-grid {
     position: relative;
     z-index: 2;
-    margin-top: clamp(-58px, -6vh, -38px) !important;
     gap: 14px !important;
   }
 
@@ -1929,7 +1928,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 
   .pr-app-root--home .pr-home-role-grid {
-    margin-top: clamp(-42px, -4.6vh, -28px) !important;
     gap: 16px !important;
   }
 
@@ -1998,11 +1996,6 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
 
   .pr-app-root--home .pr-home-hero-photo > div {
     height: clamp(300px, 39vh, 370px) !important;
-  }
-
-  .pr-app-root--home .pr-home-role-grid {
-    margin-top: clamp(-44px, -4.8vh, -30px) !important;
-    gap: 16px !important;
   }
 
   .pr-app-root--home .pr-home-role-card {
@@ -2699,7 +2692,7 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
 @media (min-width: 768px) {
   .pr-site-header-inner {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr) !important;
     align-items: center !important;
   }
   .pr-site-header-brand {
@@ -3128,13 +3121,13 @@ html:not(.dark):not(.a11y-high-contrast) .pr-workspace h3 {
   }
 
   .pr-app-root--home .pr-home-role-copy h2 {
-    font-size: clamp(12px, 3.2vw, 14px) !important;
+    font-size: clamp(14px, 3.8vw, 16px) !important;
     line-height: 1.2 !important;
   }
 
   .pr-app-root--home .pr-home-role-copy p {
     display: block !important;
-    font-size: clamp(9px, 2.5vw, 11px) !important;
+    font-size: 12px !important;
     line-height: 1.25 !important;
   }
 
@@ -3508,6 +3501,24 @@ html.dark .pr-home :is(h1,h2,h3,p,span) {
   text-shadow: none;
 }
 
+html.dark #main-content .pr-home-copy > div:first-child {
+  color: #a4edbb !important;
+}
+
+html.dark .pr-site-header-language > button {
+  background: #252821 !important;
+  border-color: #596453 !important;
+}
+
+html.dark .pr-site-header-brand [class*="text-[#586357]"],
+html.dark #main-content .pr-home-copy > p {
+  color: #e4e7df !important;
+}
+
+html.dark #main-content .pr-home-hero-photo p {
+  color: white !important;
+}
+
 html.dark .pr-home-role-card {
   background-color: #20251e !important;
   border-color: #3a4435 !important;
@@ -3631,7 +3642,7 @@ html.dark [class~="text-[#7f1d1d]"] {
 .pr-rare-toast-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:#f1f1f5;color:#6b7280;font-size:20px;font-weight:800}
 .pr-rare-toast--success .pr-rare-toast-icon{background:#34c759;color:white}.pr-rare-toast--error .pr-rare-toast-icon{background:#ff453a;color:white}.pr-rare-toast--warning .pr-rare-toast-icon{background:#ff9f0a;color:white}.pr-rare-toast--info .pr-rare-toast-icon{background:#0a84ff;color:white}.pr-rare-toast--loading .pr-rare-toast-icon{animation:prRareSpin 1s linear infinite}.pr-rare-toast--celebration .pr-rare-toast-icon{background:#e9a92e;color:#fff;animation:prBadgePulse .8s ease-in-out infinite}
 .pr-rare-toast-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.pr-rare-toast-copy p{margin:0;font-size:13px;font-weight:750;line-height:19px;letter-spacing:-.01em}.pr-rare-toast-copy span{font-size:12px;line-height:17px;color:#777}.dark .pr-rare-toast-copy span{color:#aaa}
-.pr-rare-toast>button{flex:0 0 25px;width:25px;height:25px;border:0;border-radius:50%;background:#f3f3f5;color:#777;font-size:18px;line-height:1;cursor:pointer}.dark .pr-rare-toast>button{background:#343438;color:#ddd}
+.pr-rare-toast>button{flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:#f3f3f5;color:#777;font-size:18px;line-height:1;cursor:pointer}.dark .pr-rare-toast>button{background:#343438;color:#ddd}
 @keyframes prRareToastIn{from{opacity:0;transform:translateY(-12px) scale(.94)}65%{opacity:1;transform:translateY(2px) scale(1.01)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes prRareSpin{to{transform:rotate(360deg)}}
 .pr-rare-burst{position:absolute;z-index:-1;left:29px;top:28px;width:1px;height:1px;pointer-events:none}
@@ -3921,7 +3932,7 @@ body:has(.pr-app-root) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
-  .pr-role-screen--hub .md\\:grid-cols-12 {
+  .pr-role-screen--hub .md\:grid-cols-12 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
@@ -4295,13 +4306,13 @@ body:has(.pr-app-root) {
 }
 
 @media (min-width: 1100px) {
-  .pr-role-screen--donor > .grid.grid-cols-1.lg\\:grid-cols-2 {
+  .pr-role-screen--donor > .grid.grid-cols-1.lg\:grid-cols-2 {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
     align-items: stretch !important;
     gap: 16px !important;
   }
-  .pr-role-screen--donor > .grid.grid-cols-1.lg\\:grid-cols-2 > * {
+  .pr-role-screen--donor > .grid.grid-cols-1.lg\:grid-cols-2 > * {
     min-width: 0;
     height: 100%;
   }
@@ -4324,10 +4335,10 @@ body:has(.pr-app-root) {
     height: clamp(360px, 58vh, 620px) !important;
     min-height: 360px;
   }
-  .pr-role-screen--donor .pr-live-tracker-card--donor > .grid.grid-cols-1.sm\\:grid-cols-2 {
+  .pr-role-screen--donor .pr-live-tracker-card--donor > .grid.grid-cols-1.sm\:grid-cols-2 {
     gap: 10px !important;
   }
-  .pr-role-screen--donor .pr-live-tracker-card--donor > .grid.grid-cols-1.sm\\:grid-cols-2 > div {
+  .pr-role-screen--donor .pr-live-tracker-card--donor > .grid.grid-cols-1.sm\:grid-cols-2 > div {
     min-width: 0;
     padding: 12px !important;
     overflow-wrap: anywhere;
@@ -4343,7 +4354,7 @@ body:has(.pr-app-root) {
 }
 
 @media (min-width: 1100px) {
-  .pr-role-screen--donor > .grid.grid-cols-1.lg\\:grid-cols-12 {
+  .pr-role-screen--donor > .grid.grid-cols-1.lg\:grid-cols-12 {
     grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
     align-items: stretch !important;
   }
@@ -4382,7 +4393,7 @@ body:has(.pr-app-root) {
     flex-direction: column;
     gap: 5px;
   }
-  .pr-role-screen--donor .pr-donor-tracking-details > .space-y-1\\.5 {
+  .pr-role-screen--donor .pr-donor-tracking-details > .space-y-1\.5 {
     margin-top: auto;
     padding-top: 14px !important;
   }
@@ -4413,7 +4424,7 @@ body:has(.pr-app-root) {
     width: 100%;
     height: 100%;
   }
-  .pr-role-screen--hub .pr-live-tracker-card--hub > .grid.grid-cols-1.sm\\:grid-cols-3 {
+  .pr-role-screen--hub .pr-live-tracker-card--hub > .grid.grid-cols-1.sm\:grid-cols-3 {
     gap: 12px !important;
   }
 }

@@ -23,6 +23,9 @@ import type {
   VolunteerCandidate,
 } from './types';
 import { MAX_MEALS, MINUTE_MS, readDonorInputs } from './logic/numberInputs';
+import { getRoleMeals, isTask, nextStep, canReserve } from './logic/relayTasks';
+import { relayGuide } from './data/relayGuide';
+import { MealSwitcher, RelayGuide } from './components/RelayGuide';
 import { TRANSLATIONS } from './data/translations';
 import { INITIAL_BADGES } from './data/mockData';
 import {
@@ -44,6 +47,7 @@ import {
   getUnreservedHubPortions,
   isOpenPlatePass,
   isReservedPlatePass,
+  isWithCourier,
   reconcileHubReservations,
   trimUnreservedPlatePasses,
 } from './logic/platePass';
@@ -79,6 +83,7 @@ import {
   detectBrowserLocation,
   getHubCoordinates,
   getPickupCoordinates,
+  JAFFNA_HUB_AREAS,
   hasLocationArrived,
   haversineMeters,
   resolveManualLocation,
@@ -402,7 +407,7 @@ export function App() {
     () => getAppRouteFromPath(window.location.pathname).activeRole
   );
   const previousRouteKey = useRef(`${selectedUserRole ?? 'home'}:${activeRole}`);
-    const mainRef = useRef<HTMLElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const focusMainAfterNavigation = useRef(false);
 
   const [largeText, setLargeText] = useState<boolean>(() => {
@@ -818,13 +823,16 @@ export function App() {
     }
   };
 
+  const locationRequest = useRef(0);
   const handleAutoDetectLocation = async (openPromptOnFail = true) => {
+    const request = ++locationRequest.current;
     setDetectingLocation(true);
     setLocationError(null);
     try {
       const detected = await detectBrowserLocation(lowDataMode);
-      applyLocation(detected);
+      if (request === locationRequest.current) applyLocation(detected);
     } catch {
+      if (request !== locationRequest.current) return;
       setLocationError(
         'Could not get GPS automatically. Enter your area below or choose one.'
       );
@@ -832,17 +840,19 @@ export function App() {
         setLocationModalOpen(true);
       }
     } finally {
-      setDetectingLocation(false);
+      if (request === locationRequest.current) setDetectingLocation(false);
     }
   };
 
   const handleSelectManualLocation = (input: string) => {
+    locationRequest.current++;
+    setDetectingLocation(false);
     const resolved = resolveManualLocation(input);
     applyLocation(resolved);
   };
 
   useEffect(() => {
-    void handleAutoDetectLocation(false);
+    if (loadSavedLocation()?.source !== 'manual') void handleAutoDetectLocation(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -858,36 +868,21 @@ export function App() {
     });
   }, [workingState.donations, nowMs]);
 
-  const activeDonation = useMemo(() => {
-    if (liveDonations.length === 0) return null;
+  const roleMeals = useMemo(() => getRoleMeals(
+    liveDonations, currentUser.id, userLocation, workingState.neighbourDietaryPrefs,
+    nowMs, workingState.activeDonationId
+  ), [liveDonations, currentUser.id, userLocation, workingState.neighbourDietaryPrefs, nowMs, workingState.activeDonationId]);
 
-    if (selectedUserRole === 'hub') {
-      const hubStages = new Set([
-        'searching_matches',
-        'awaiting_hub_allocation',
-        'awaiting_receiver',
-        'offered_to_volunteer',
-        'picked_up',
-        'arrived_at_hub',
-        'ready_for_neighbour',
-      ]);
-      const hubDonations = liveDonations.filter((d) =>
-        d.hubName === userLocation.hubName &&
-        hubStages.has(d.stage) &&
-        d.clockState !== 'RED'
-      );
-      return (
-        hubDonations.find((d) => d.id === workingState.activeDonationId) ||
-        hubDonations[0] ||
-        null
-      );
-    }
-
-    return (
-      liveDonations.find((d) => d.id === workingState.activeDonationId) ||
-      liveDonations[0]
-    );
-  }, [liveDonations, workingState.activeDonationId, selectedUserRole, userLocation.hubName]);
+  const homeTaskCounts = {
+    donor: roleMeals.donor.filter(isTask).length,
+    volunteer: roleMeals.volunteer.filter(isTask).length,
+    hub: roleMeals.hub.filter(isTask).length,
+    neighbour: roleMeals.neighbour.filter(isTask).length,
+  };
+  const options = selectedUserRole ? roleMeals[selectedUserRole] : [];
+  const activeDonation = selectedUserRole
+    ? (options.find(item => item.donation.id === workingState.activeDonationId) ?? options[0])?.donation ?? null
+    : liveDonations.find(d => d.id === workingState.activeDonationId) ?? null;
 
   useEffect(() => {
     const expiredIds = liveDonations
@@ -1114,6 +1109,7 @@ export function App() {
   useEffect(() => {
     if (
       !activeDonation ||
+      activeDonation.volunteerUserId !== currentUser.id ||
       (!activeDonation.volunteerAccepted && activeDonation.stage !== 'picked_up') ||
       !activeDonation.liveTracking?.usingRealGps
     ) {
@@ -1191,13 +1187,16 @@ export function App() {
     activeDonation?.stage,
     activeDonation?.hubName,
     activeDonation?.legDistanceKm,
+    activeDonation?.deliveryPhase,
+    activeDonation?.volunteerUserId,
+    currentUser.id,
     activeDonation?.liveTracking?.usingRealGps,
   ]);
 
   useEffect(() => {
     if (
       hasPostedCurrent &&
-      activeDonation &&
+      activeDonation?.donorUserId === currentUser.id &&
       (activeDonation.stage === 'arrived_at_hub' ||
         activeDonation.stage === 'ready_for_neighbour' ||
         activeDonation.stage === 'collected')
@@ -1209,90 +1208,7 @@ export function App() {
         donorSource: prev.donorSource,
       }));
     }
-  }, [hasPostedCurrent, activeDonation?.id, activeDonation?.stage]);
-
-  const homeTaskCounts = useMemo(() => {
-    const myVolunteer = workingState.volunteers.find(
-      (v) => v.userId === currentUser.id || v.isUserProfile
-    );
-    const activeStages = new Set([
-      'searching_matches',
-      'awaiting_hub_allocation',
-      'awaiting_receiver',
-      'offered_to_volunteer',
-      'picked_up',
-      'arrived_at_hub',
-      'ready_for_neighbour',
-    ]);
-    const unavailableStages = new Set([
-      'draft',
-      'blocked_unsafe',
-      'hub_rejected',
-      'cancelled_expired',
-      'collected',
-    ]);
-
-    const donorTasks = liveDonations.filter((d) =>
-      d.donorUserId === currentUser.id &&
-      d.volunteerAccepted === true &&
-      !d.donorHandedOver &&
-      activeStages.has(d.stage) &&
-      d.clockState !== 'RED'
-    );
-
-    const volunteerTasks = liveDonations.filter((d) => {
-      const hasPickupOffer =
-        d.stage === 'offered_to_volunteer' &&
-        d.volunteerAccepted !== true &&
-        (!d.assignedVolunteerId || d.assignedVolunteerId === myVolunteer?.id) &&
-        !d.declinedVolunteerIds?.includes(`vol-user-${currentUser.id}`);
-      const hasHomeDeliveryOffer =
-        (d.outsiderDeliveryStatus === 'requested' || d.outsiderDeliveryStatus === 'accepted' || d.outsiderDeliveryStatus === 'picked_up') &&
-        d.stage === 'ready_for_neighbour' &&
-        d.clockState !== 'RED' &&
-        Boolean(getHomeDeliveryPass(d)) &&
-        (!d.outsiderDeliveryVolunteerId ||
-          d.outsiderDeliveryVolunteerUserId === currentUser.id);
-      return hasPickupOffer || hasHomeDeliveryOffer;
-    });
-
-    const hubTasks = liveDonations.filter((d) =>
-      d.hubName === userLocation.hubName &&
-      activeStages.has(d.stage) &&
-      !unavailableStages.has(d.stage) &&
-      d.clockState !== 'RED' &&
-      (
-        !d.hubAccepted ||
-        d.stage === 'picked_up' ||
-        d.stage === 'arrived_at_hub' ||
-        d.stage === 'ready_for_neighbour'
-      )
-    );
-
-    const neighbourTasks = liveDonations.filter((d) => {
-      if (
-        d.hubAccepted !== true ||
-        d.clockState === 'RED' ||
-        unavailableStages.has(d.stage) ||
-        getAvailableReceiverPortions(d) <= 0
-      ) return false;
-
-      const claims = d.receiverClaims || [];
-      const alreadyClaimedByMe = claims.some((claim) => claim.userId === currentUser.id);
-      const hasReceiverOffer =
-        d.stage === 'ready_for_neighbour' ||
-        d.stage === 'awaiting_receiver' ||
-        claims.length > 0;
-      return hasReceiverOffer && !alreadyClaimedByMe;
-    });
-
-    return {
-      donor: donorTasks.length,
-      volunteer: volunteerTasks.length,
-      hub: hubTasks.length,
-      neighbour: neighbourTasks.length,
-    };
-  }, [liveDonations, workingState.volunteers, currentUser.id, userLocation.hubName]);
+  }, [hasPostedCurrent, currentUser.id, activeDonation?.donorUserId, activeDonation?.stage]);
 
   const gamification: GamificationState = useMemo(() => {
     const confirmedBatches = liveDonations.filter(
@@ -1476,6 +1392,17 @@ export function App() {
     });
   };
 
+  // Move focus only after a local action replaces its controls, never on a network refresh.
+  const focusNextStep = () => {
+    window.requestAnimationFrame(() => {
+      const main = mainRef.current;
+      if (!main) return;
+      main.scrollTop = 0;
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      (main.querySelector<HTMLElement>('[data-relay-guide]') ?? main).focus({ preventScroll: true });
+    });
+  };
+
   const handleSubmitPost = () => {
     const now = Date.now();
     const { portions, timing } = readDonorInputs(draft, now);
@@ -1538,7 +1465,7 @@ export function App() {
       donorLng: donorCoords.lng,
       donorSource: draft.donorSource,
       hubName: userLocation.hubName,
-      hubArea: 'Nallur',
+      hubArea: JAFFNA_HUB_AREAS.find(h => h.hubName === userLocation.hubName)?.area ?? userLocation.areaLabel,
       hubLat: hubCoords.lat,
       hubLng: hubCoords.lng,
       hubDistanceMeters: userLocation.distanceMeters,
@@ -1631,7 +1558,7 @@ export function App() {
       triggerReward(
         10,
         'Food shared!',
-        `Posted ${portions} meals. ${userLocation.hubName} will allocate portions for outsiders next.`,
+        `${newDonation.title} · ${userLocation.hubName}`,
         {
           donations: [newDonation, ...workingState.donations],
           activeDonationId: newDonation.id,
@@ -1649,6 +1576,7 @@ export function App() {
       }));
     }
     setHasPostedCurrent(true);
+    if (!safety.isBlocked) focusNextStep();
     announceStatus(
       safety.isBlocked
         ? `Batch blocked by safety rule: ${safety.blockReason}`
@@ -1683,14 +1611,8 @@ export function App() {
   ) => {
     if (!activeDonation) return;
     const now = Date.now();
-    if (activeDonation.clockState === 'RED' || now >= activeDonation.safeUntilMs ||
-      activeDonation.stage === 'collected' || getReceiverPlatePass(activeDonation, currentUser.id)) return;
-    if (activeDonation.hubAccepted === false) {
-      announceStatus('Please wait for the Hub to finish checking in its own portions first.');
-      return;
-    }
+    if (now >= activeDonation.safeUntilMs || !canReserve(activeDonation, currentUser.id)) return;
     const existingClaims = activeDonation.receiverClaims || [];
-    if (existingClaims.some((claim) => claim.userId === currentUser.id)) return;
     const remainingAvailable = getAvailableReceiverPortions(activeDonation);
     if (remainingAvailable <= 0) {
       announceStatus('All outsider meals in this batch have already been claimed by neighbours.');
@@ -1945,11 +1867,10 @@ export function App() {
 
     triggerReward(
       5,
-      outsiderLeft > 0 ? 'Volunteers & outsiders notified!' : 'Hub allocation saved!',
-      outsiderLeft > 0
-        ? `Volunteer dispatched for Hub · ${outsiderLeft} meals opened for Food Receivers.`
-        : `Reserved all ${safeHubOwn} meals for ${activeDonation.hubName}.`
+      'Hub allocation saved!',
+      `${safeHubOwn} · ${ui.hubExtra.mealsForHubLabel} · ${outsiderLeft} · ${ui.hubExtra.forOutsidersLabel}`
     );
+    focusNextStep();
     announceStatus(
       outsiderLeft > 0
         ? `Hub reserved ${safeHubOwn} meals. Volunteer notified to deliver to Hub, and outsiders notified (${outsiderLeft} meals available).`
@@ -2042,10 +1963,10 @@ export function App() {
         'Volunteer',
         vol ? vol.name : 'Volunteer',
         'Arrived at pickup point',
-        `At ${d.donorName}. Completing AI photo check & 3-point inspection.`
+        relayGuide[language].pickupChecks
       ),
     }));
-    announceStatus(`Arrived at pickup (${activeDonation.donorName}). Complete AI food photo check before leaving.`);
+    announceStatus(relayGuide[language].pickupChecks);
   };
 
   const handleVolunteerStartDropoffDrive = () => {
@@ -2059,7 +1980,7 @@ export function App() {
       activeDonation.clockState === 'RED' ||
       Date.now() >= activeDonation.safeUntilMs
     ) {
-      announceStatus('Complete the two food checks and confirm the food is still within its safe time window.');
+      announceStatus(relayGuide[language].pickupChecks);
       return;
     }
     const now = Date.now();
@@ -2513,33 +2434,14 @@ export function App() {
           }
         : d
     );
-    const nextPendingDelivery = updatedDonations.find(
-      (d) =>
-        d.id !== activeDonation.id &&
-        (d.stage === 'searching_matches' ||
-          d.stage === 'offered_to_volunteer' ||
-          d.stage === 'picked_up')
-    );
-
     triggerReward(
       15,
       'Delivered to Hub!',
-      nextPendingDelivery
-        ? `Great job delivering ${activeDonation.title}! Switching to next delivery: ${nextPendingDelivery.title}.`
-        : `Great job bringing ${activeDonation.title} safely.`,
-      {
-        donations: updatedDonations,
-        activeDonationId: nextPendingDelivery ? nextPendingDelivery.id : workingState.activeDonationId,
-      }
+      relayGuide[language].inspect,
+      { donations: updatedDonations, activeDonationId: activeDonation.id }
     );
-    setHasPostedCurrent(false);
-    announceStatus(
-      nextPendingDelivery
-        ? `Delivered to Hub. Next delivery loaded: ${nextPendingDelivery.title}.`
-        : `Delivered to Hub. Ready for next delivery.`,
-      undefined,
-      true
-    );
+    focusNextStep();
+    announceStatus(relayGuide[language].inspect, undefined, true);
   };
 
   const handleAddVolunteer = (input: {
@@ -2564,6 +2466,9 @@ export function App() {
       isUserProfile: true,
     };
 
+    toast.success(relayGuide[language].helperAdded, {
+      description: input.etaMinutes > 20 ? ui.volunteerExtra.etaHint : input.name,
+    });
     const category = activeDonation?.foodCategory || 'cooked';
     const nextVolunteers = rankVolunteerCandidates(
       [newVol, ...workingState.volunteers],
@@ -2661,6 +2566,7 @@ export function App() {
     const now = Date.now();
     if (now >= activeDonation.safeUntilMs || !checklist.sealedIntact ||
       !checklist.looksSmellsNormal || !checklist.clockGreenOrAcceptable) return;
+    focusNextStep();
     const reconciled = reconcileHubReservations({ ...activeDonation, portionsConfirmed: received });
     const existingCodes = new Set(
       workingState.donations.flatMap((d) => d.platePasses.map((p) => p.code))
@@ -2672,7 +2578,7 @@ export function App() {
         ? generatePlatePasses(unclaimedPortions, now, existingCodes)
         : [];
     const passes = [...existingClaimedPasses, ...extraPasses];
-    const firstPass = passes[0];
+    const firstPass = existingClaimedPasses[0];
 
     triggerReward(
       15,
@@ -2716,7 +2622,7 @@ export function App() {
                   'Hub Steward',
                   d.hubName,
                   'Received',
-                  `${d.hubName} physically received and checked ${received} portions. Created ${passes.length} meal reservations.${reconciled.hubReservationAdjustments?.length ? ` Adjusted ${reconciled.hubReservationAdjustments.length} reservations in booking order.` : ''}`,
+                  `${d.hubName} physically received and checked ${received} portions. Confirmed ${existingClaimedPasses.length} meal reservations.${reconciled.hubReservationAdjustments?.length ? ` Adjusted ${reconciled.hubReservationAdjustments.length} reservations in booking order.` : ''}`,
                   formatClockTime(now)
                 ),
               }
@@ -2736,6 +2642,7 @@ export function App() {
           ? {
               ...d,
               stage: 'hub_rejected',
+              hubUserId: currentUser.id,
               rejectionReason: reason,
               handoverLog: appendLog(
                 d.handoverLog,
@@ -2780,7 +2687,7 @@ export function App() {
     }
     const deliveryPass = getHomeDeliveryPass(activeDonation);
     const isDeliveryPass = matchedPass && matchedPass.code === deliveryPass?.code;
-    if (isDeliveryPass && (activeDonation.outsiderDeliveryStatus === 'accepted' || activeDonation.outsiderDeliveryStatus === 'picked_up')) {
+    if (matchedPass && isWithCourier(activeDonation, matchedPass)) {
       return { ok: false, message: 'This reservation is assigned to a volunteer for home delivery.' };
     }
     const cancelDelivery = isDeliveryPass && activeDonation.outsiderDeliveryStatus === 'requested';
@@ -2843,7 +2750,7 @@ export function App() {
     if (!activeDonation || activeDonation.stage !== 'ready_for_neighbour' ||
       Date.now() >= activeDonation.safeUntilMs) return;
     const myPass = getReceiverPlatePass(activeDonation, currentUser.id);
-    if (myPass?.status !== 'active') return;
+    if (myPass?.status !== 'active' || isWithCourier(activeDonation, myPass)) return;
     const code = myPass.code;
     const nowLabel = formatClockTime(Date.now());
 
@@ -2893,7 +2800,7 @@ export function App() {
       );
       const deliveryPass = getHomeDeliveryPass(donation);
       const isDeliveryPass = pass && pass.code === deliveryPass?.code;
-      if (isDeliveryPass && (donation.outsiderDeliveryStatus === 'accepted' || donation.outsiderDeliveryStatus === 'picked_up')) return donation;
+      if (pass && isWithCourier(donation, pass)) return donation;
       const cancelDelivery = isDeliveryPass && donation.outsiderDeliveryStatus === 'requested';
       if ((!claim && !pass && !isLegacyReservation) ||
         (claim && donation.platePasses.some((item) => item.code === claim.passCode && item.status === 'collected'))
@@ -2954,7 +2861,17 @@ export function App() {
       : 'Plate Relay';
   }, [selectedUserRole, activeRole, language, ui]);
 
+  const selectMeal = (id: string) => {
+    setWorkingState(prev => ({ ...prev, activeDonationId: id }));
+  };
+
   const handleSelectUserRole = (role: OperationalRole) => {
+    const meals = roleMeals[role];
+    const current = meals.find(item => item.donation.id === workingState.activeDonationId);
+    const preferred = meals[0];
+    if (preferred && preferred.status !== current?.status) {
+      selectMeal(preferred.donation.id);
+    }
     focusMainAfterNavigation.current = true;
     setSelectedUserRole(role);
     setActiveRole(role);
@@ -3086,6 +3003,16 @@ export function App() {
     }
   };
 
+  const step = selectedUserRole && activeDonation
+    ? nextStep(selectedUserRole, activeDonation, roleMeals, currentUser.id)
+    : undefined;
+  const guide = step && activeDonation ? (
+    <RelayGuide step={step} onOpen={() => {
+      selectMeal(activeDonation.id);
+      navigateToRole(step.target);
+    }} />
+  ) : null;
+
   const activeVolunteer =
     workingState.volunteers.find((v) => v.isUserProfile) || workingState.volunteers[0];
 
@@ -3102,7 +3029,7 @@ export function App() {
 
   return (
     <LanguageProvider language={language}>
-    <Toaster position="top-center" />
+    <Toaster position="bottom-right" />
     <div
       lang={language}
       className={`pr-app-root ${screenTransitioning ? 'pr-screen-transition' : ''} ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
@@ -3240,8 +3167,15 @@ export function App() {
         ) : (
           <Suspense fallback={<div role="status" aria-live="polite" className="mx-auto flex min-h-[240px] max-w-3xl items-center justify-center rounded-3xl border border-[#e8e2d4] bg-white/75 px-6 py-10 text-sm font-semibold text-[#526657]">Loading your workspace…</div>}>
           <>
+            {activeRole === selectedUserRole && activeDonation && (
+              <MealSwitcher options={options} value={activeDonation.id} onSelect={selectMeal} />
+            )}
+            {activeRole === selectedUserRole && activeRole !== 'donor' && guide}
             {activeRole === 'donor' && (
               <DonorScreen
+                guide={guide}
+                area={userLocation.areaLabel}
+                onChangeArea={() => setLocationModalOpen(true)}
                 t={t}
                 draft={draft}
                 activeDonation={activeDonation}
@@ -3260,12 +3194,14 @@ export function App() {
                     donorSource: prev.donorSource,
                   }));
                   setHasPostedCurrent(false);
+                  focusNextStep();
                 }}
               />
             )}
 
             {activeRole === 'volunteer' && (
               <VolunteerScreen
+                key={activeDonation?.id}
                 t={t}
                 donation={activeDonation}
                 currentUserId={currentUser.id}
@@ -3292,11 +3228,13 @@ export function App() {
                 onAddForecast={handleAddForecast}
                 onAddVolunteer={handleAddVolunteer}
                 onGoToHub={() => navigateToRole('hub')}
+                onShareFood={() => handleSelectUserRole('donor')}
               />
             )}
 
             {activeRole === 'hub' && (
               <HubScreen
+                key={activeDonation?.id}
                 t={t}
                 donation={activeDonation}
                 assignedVolunteer={assignedVolunteerForActive}
@@ -3310,13 +3248,14 @@ export function App() {
                 onConfirmCheckIn={handleConfirmCheckIn}
                 onRejectCheckIn={handleRejectCheckIn}
                 onHandOutMeal={handleHandOutMeal}
-                onGoToNeighbour={() => navigateToRole('neighbour')}
+                onShareFood={() => handleSelectUserRole('donor')}
                 onGoToCommunity={() => navigateToRole('community')}
               />
             )}
 
             {activeRole === 'neighbour' && (
               <NeighbourScreen
+                key={activeDonation?.id}
                 t={t}
                 donation={activeDonation}
                 currentUserId={currentUser.id}
@@ -3325,6 +3264,7 @@ export function App() {
                 onOpenLocationModal={() => setLocationModalOpen(true)}
                 assignedVolunteer={assignedVolunteerForActive}
                 neighbourDietaryPrefs={workingState.neighbourDietaryPrefs}
+                onClearDietaryPrefs={() => setWorkingState(prev => ({ ...prev, neighbourDietaryPrefs: [] }))}
                 onToggleDietaryPref={(tag) =>
                   setWorkingState((prev) => ({
                     ...prev,
