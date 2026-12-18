@@ -304,8 +304,8 @@ export function RoleSelectorScreen({
     </div>
   </div>
 
-  {/* keep the "Small gestures / Big impact" + View Impact button block below as-is */}
-          
+  
+
           <div className="w-full lg:w-auto flex flex-col sm:flex-row items-center justify-between lg:justify-end gap-3 sm:gap-7 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#ECE8DE]">
             <div
               className="text-center sm:text-right select-none transform -rotate-2"
