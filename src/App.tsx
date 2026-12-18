@@ -22,6 +22,7 @@ import type {
   SurplusForecast,
   VolunteerCandidate,
 } from './types';
+import { MAX_MEALS, MINUTE_MS, readDonorInputs } from './logic/numberInputs';
 import { TRANSLATIONS } from './data/translations';
 import { INITIAL_BADGES } from './data/mockData';
 import {
@@ -126,8 +127,7 @@ const EMPTY_DRAFT: DonorDraft = {
   title: '',
   foodCategory: 'cooked',
   donorSource: 'cafe',
-  portions: 10,
-  minutesSinceCooked: 15,
+  elapsedMinutesInput: '',
   keptTempControlled: false,
   dietaryTags: [],
   photoDataUrl: undefined,
@@ -287,6 +287,8 @@ function loadSavedDonorDraft(userId: string, fallback: DonorDraft): DonorDraft {
     const raw = localStorage.getItem(`plate_relay_donor_draft_v1_${userId}`);
     if (!raw) return fallback;
     const saved = JSON.parse(raw) as Partial<DonorDraft>;
+    // Older drafts may carry a temperature history guessed from the photo.
+    if (!('elapsedMinutesInput' in saved)) saved.keptTempControlled = false;
     return { ...fallback, ...saved };
   } catch {
     return fallback;
@@ -1452,7 +1454,9 @@ export function App() {
     if (!workingState.lastPostedDraft) return;
     setDraft({
       ...workingState.lastPostedDraft,
-      minutesSinceCooked: 10,
+      elapsedMinutesInput: '',
+      timeEnteredAtMs: undefined,
+      keptTempControlled: false,
     });
     setHasPostedCurrent(false);
   };
@@ -1474,6 +1478,8 @@ export function App() {
 
   const handleSubmitPost = () => {
     const now = Date.now();
+    const { portions, timing } = readDonorInputs(draft, now);
+    if (portions === null || !timing) return;
     const baseFlags = deriveSafetyFlags({
       title: draft.title,
       containerSealedConfirmed: draft.containerSealedConfirmed,
@@ -1488,7 +1494,7 @@ export function App() {
     const safety = evaluateSafetyRules({
       foodCategory: draft.foodCategory,
       donorSource: draft.donorSource,
-      minutesSinceCooked: draft.minutesSinceCooked,
+      minutesSinceCooked: timing.elapsed,
       keptTempControlled: draft.keptTempControlled,
       aiFlags: flags,
     });
@@ -1503,9 +1509,9 @@ export function App() {
     );
     const firstEligible = resetVolunteers.find((v) => v.eligible) || null;
 
-    const cookedAtMs = now - draft.minutesSinceCooked * 60000;
-    const safeUntilMs = now + safety.minutesRemaining * 60000;
-    const deliverByMs = now + Math.min(safety.minutesRemaining, 45) * 60000;
+    const cookedAtMs = timing.preparedAtMs;
+    const safeUntilMs = timing.minuteStartMs + safety.minutesRemaining * MINUTE_MS;
+    const deliverByMs = Math.min(safeUntilMs, now + 45 * MINUTE_MS);
     const cookedAtLabel = formatClockTime(cookedAtMs);
     const safeUntilLabel = formatClockTime(safeUntilMs);
     const batchId = `PR-${new Date(now).toISOString().slice(0, 10).replace(/-/g, '')}-${String(
@@ -1538,8 +1544,8 @@ export function App() {
       hubDistanceMeters: userLocation.distanceMeters,
       title: draft.title.trim(),
       foodCategory: draft.foodCategory,
-      portionsPosted: draft.portions,
-      portionsConfirmed: draft.portions,
+      portionsPosted: portions,
+      portionsConfirmed: portions,
       portionsHandedOut: 0,
       cookedAtLabel,
       safeUntilLabel,
@@ -1604,7 +1610,7 @@ export function App() {
           actorRole: 'Donor',
           actorName: draft.donorName.trim(),
           action: 'Surplus posted',
-          detail: `${draft.portions} portions (${draft.title.trim()}).`,
+          detail: `${portions} portions (${draft.title.trim()}).`,
         },
         {
           id: `log-post-2-${now}`,
@@ -1625,7 +1631,7 @@ export function App() {
       triggerReward(
         10,
         'Food shared!',
-        `Posted ${draft.portions} safe meals. ${userLocation.hubName} will allocate portions for outsiders next.`,
+        `Posted ${portions} meals. ${userLocation.hubName} will allocate portions for outsiders next.`,
         {
           donations: [newDonation, ...workingState.donations],
           activeDonationId: newDonation.id,
@@ -2649,12 +2655,13 @@ export function App() {
     }));
   };
 
-  const handleConfirmCheckIn = (checklist: RelayDonation['hubChecklist']) => {
+  const handleConfirmCheckIn = (checklist: RelayDonation['hubChecklist'], received: number) => {
+    if (!Number.isInteger(received) || received < 1 || received > MAX_MEALS) return;
     if (!activeDonation || activeDonation.stage !== 'arrived_at_hub') return;
     const now = Date.now();
     if (now >= activeDonation.safeUntilMs || !checklist.sealedIntact ||
       !checklist.looksSmellsNormal || !checklist.clockGreenOrAcceptable) return;
-    const reconciled = reconcileHubReservations(activeDonation);
+    const reconciled = reconcileHubReservations({ ...activeDonation, portionsConfirmed: received });
     const existingCodes = new Set(
       workingState.donations.flatMap((d) => d.platePasses.map((p) => p.code))
     );
@@ -2670,7 +2677,7 @@ export function App() {
     triggerReward(
       15,
       'Food approved!',
-      `${activeDonation.portionsConfirmed} meals checked & ready for pickup.`,
+      `${received} meals checked & ready for pickup.`,
       {
         carePointsFrozenReason: null,
         volunteers: workingState.volunteers.map((v) =>
@@ -2685,6 +2692,7 @@ export function App() {
                 stage: 'ready_for_neighbour',
                 hubReceived: true,
                 hubChecklist: checklist,
+                portionsConfirmed: received,
                 receiverClaims: reconciled.receiverClaims,
                 requestedPortions: reconciled.requestedPortions,
                 acceptedReceiverUserId: reconciled.acceptedReceiverUserId,
@@ -2708,7 +2716,7 @@ export function App() {
                   'Hub Steward',
                   d.hubName,
                   'Received',
-                  `${d.hubName} physically received and checked ${d.portionsConfirmed} portions. Created ${passes.length} meal reservations.${reconciled.hubReservationAdjustments?.length ? ` Adjusted ${reconciled.hubReservationAdjustments.length} reservations in booking order.` : ''}`,
+                  `${d.hubName} physically received and checked ${received} portions. Created ${passes.length} meal reservations.${reconciled.hubReservationAdjustments?.length ? ` Adjusted ${reconciled.hubReservationAdjustments.length} reservations in booking order.` : ''}`,
                   formatClockTime(now)
                 ),
               }
@@ -3297,9 +3305,6 @@ export function App() {
                 userHubName={userLocation.hubName}
                 onOpenLocationModal={() => setLocationModalOpen(true)}
                 onToggleHubCheck={handleToggleHubChecklist}
-                onChangeReceivedPortions={(n) =>
-                  updateActiveDonation((d) => ({ ...d, portionsConfirmed: n }))
-                }
                 onMarkArrivedAtHub={handleMarkArrivedAtHub}
                 onHubAcceptDonation={handleHubAcceptDonation}
                 onConfirmCheckIn={handleConfirmCheckIn}

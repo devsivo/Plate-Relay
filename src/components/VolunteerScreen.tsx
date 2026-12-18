@@ -25,6 +25,8 @@ import {
   getPickupCoordinates,
 } from '../logic/location';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
+import { NumberRangeError } from './NumberRangeError';
+import { wholeNumber } from '../logic/numberInputs';
 import { useLanguageCopy } from '../logic/languageContext';
 import { getDispatchableHomeDeliveryPass, getHomeDeliveryPass } from '../logic/platePass';
 
@@ -90,11 +92,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const [showAddVol, setShowAddVol] = useState(false);
   const [volName, setVolName] = useState('');
   const [volVehicle, setVolVehicle] = useState<VolunteerCandidate['vehicle']>('Scooter');
-  const [volEta, setVolEta] = useState(10);
+  const [etaInput, setEtaInput] = useState('10');
+  const volEta = wholeNumber(etaInput, 1, 45);
   const [volBadge, setVolBadge] = useState(true);
   const handleCreateVolunteer = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!volName.trim()) return;
+    if (!volName.trim() || volEta === null) return;
     onAddVolunteer({
       name: volName.trim(),
       vehicle: volVehicle,
@@ -311,7 +314,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       {showAddVol && (
         <form
           onSubmit={handleCreateVolunteer}
-          className="pr-card-reveal w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+          className="pr-card-reveal w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
         >
           <div className="sm:col-span-2 lg:col-span-2">
             <label htmlFor="add-vol-name" className="block text-sm font-medium text-[#5e554a] mb-1">
@@ -319,6 +322,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </label>
             <input
               id="add-vol-name"
+              required
               type="text"
               value={volName}
               onChange={(e) => setVolName(e.target.value)}
@@ -343,18 +347,27 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="add-vol-eta" className="block text-sm font-medium text-[#5e554a] mb-1">{translate('Minutes away')}</label>
+            <label htmlFor="add-vol-eta" className="block text-sm font-medium text-[#5e554a] mb-1">
+              {copy.volunteerExtra.etaLabel} (1–45)
+            </label>
             <input
               id="add-vol-eta"
-              type="number"
-              min={1}
-              max={45}
-              value={volEta}
-              onChange={(e) => setVolEta(Number(e.target.value))}
+              type="text"
+              inputMode="numeric"
+              required
+              aria-invalid={volEta === null}
+              aria-describedby={volEta === null ? 'eta-error' : volEta > 20 ? 'eta-hint' : undefined}
+              value={etaInput}
+              onChange={(e) => setEtaInput(e.target.value)}
               className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base font-mono"
             />
+            {volEta === null ? (
+              <NumberRangeError id="eta-error" min={1} max={45} />
+            ) : volEta > 20 && (
+              <p id="eta-hint" role="status" className="mt-1 text-sm text-[#78350f]">{copy.volunteerExtra.etaHint}</p>
+            )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
             <label className="flex items-center gap-1.5 text-sm text-[#1f1b16] min-h-[44px]">
               <input
                 type="checkbox"
@@ -366,7 +379,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             </label>
             <button
               type="submit"
-              className="pr-btn h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium ml-auto"
+              disabled={volEta === null}
+              className="pr-btn disabled:opacity-50 h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium ml-auto"
             >
               {copy.volunteerExtra.saveHelperBtn}
             </button>

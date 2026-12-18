@@ -17,6 +17,64 @@ import { buildGoogleMapsEmbedUrl, getHubCoordinates, hasLocationArrived } from '
 import { getHomeDeliveryPass, getReservedHubPortions, getUnreservedHubPortions } from '../logic/platePass';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
+import { MAX_MEALS, wholeNumber } from '../logic/numberInputs';
+import { NumberRangeError } from './NumberRangeError';
+
+interface MealCountProps {
+  id: string;
+  label: string;
+  decrease: string;
+  increase: string;
+  min: number;
+  max: number;
+  value: string;
+  onChange: (text: string) => void;
+  disabled?: boolean;
+}
+
+function MealCount({ id, label, decrease, increase, min, max, value, onChange, disabled }: MealCountProps) {
+  const count = wholeNumber(value, min, max);
+  return (
+    <div className="space-y-1">
+      <label htmlFor={id} className="block text-sm font-medium text-[#1f1b16]">
+        {label} ({min}–{max})
+      </label>
+      <div className="inline-flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df]">
+        <button
+          type="button"
+          aria-label={decrease}
+          disabled={disabled || count === null || count <= min}
+          onClick={() => count !== null && onChange(String(count - 1))}
+          className="w-11 h-11 text-lg font-medium disabled:opacity-40"
+        >
+          −
+        </button>
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          required
+          disabled={disabled}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={count === null}
+          aria-describedby={count === null ? `${id}-error` : undefined}
+          className="w-16 h-10 rounded-lg bg-[#fdfbf7] text-center font-mono tabular-nums text-base text-[#1f1b16]"
+        />
+        <button
+          type="button"
+          aria-label={increase}
+          disabled={disabled || count === null || count >= max}
+          onClick={() => count !== null && onChange(String(count + 1))}
+          className="w-11 h-11 text-lg font-medium disabled:opacity-40"
+        >
+          +
+        </button>
+      </div>
+      {count === null && <NumberRangeError id={`${id}-error`} min={min} max={max} />}
+    </div>
+  );
+}
 
 interface HubScreenProps {
   t: TranslationPack;
@@ -27,10 +85,9 @@ interface HubScreenProps {
   userHubName?: string;
   onOpenLocationModal?: () => void;
   onToggleHubCheck: (key: keyof RelayDonation['hubChecklist'], checked: boolean) => void;
-  onChangeReceivedPortions: (n: number) => void;
   onMarkArrivedAtHub: () => void;
   onHubAcceptDonation?: (hubOwnNeeded: number) => void;
-  onConfirmCheckIn: (checklist: RelayDonation['hubChecklist']) => void;
+  onConfirmCheckIn: (checklist: RelayDonation['hubChecklist'], received: number) => void;
   onRejectCheckIn: (reason: string) => void;
   onHandOutMeal: (reservationId?: string, directPortionsCount?: number) => { ok: boolean; message: string };
   onGoToNeighbour: () => void;
@@ -46,7 +103,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   userHubName,
   onOpenLocationModal,
   onToggleHubCheck,
-  onChangeReceivedPortions,
   onMarkArrivedAtHub,
   onHubAcceptDonation,
   onConfirmCheckIn,
@@ -184,11 +240,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     isPreArrival && isHubAccepted && !donation.volunteerAccepted;
   const showPreArrivalLeftMap = isPreArrival && (hasLiveMap || showNearbyVolunteers);
 
-  const parsedHubOwn = Math.max(
-    0,
-    Math.min(donation.portionsPosted, Math.round(Number(hubOwnInput) || 0))
-  );
-  const outsiderRemaining = Math.max(0, donation.portionsPosted - parsedHubOwn);
+  const parsedHubOwn = wholeNumber(hubOwnInput, 0, donation.portionsPosted);
+  const outsiderRemaining = parsedHubOwn === null ? '—' : donation.portionsPosted - parsedHubOwn;
+  const received = wholeNumber(receivedInput, 1, MAX_MEALS);
   const isEnRoute = donation.stage === 'picked_up' && isHubAccepted;
   const locationArrived = hasLocationArrived(donation);
   const outsiderDispatchActive = ['requested', 'accepted', 'picked_up'].includes(donation.outsiderDeliveryStatus || 'none');
@@ -208,6 +262,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const remainingSupply = Math.max(0, donation.portionsConfirmed - donation.portionsHandedOut);
   const unreservedSupply = getUnreservedHubPortions(donation);
   const reservedPortions = getReservedHubPortions(donation);
+  const willAdjustReservations = received !== null && received < reservedPortions;
   const hasReservationShortage = reservedPortions > remainingSupply;
 
   const handleDirectHandOut = (reservationId?: string, count = 1) => {
@@ -523,55 +578,17 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             {!isHubAccepted && onHubAcceptDonation && (
               <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 space-y-3">
                 <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div className="space-y-1">
-                    <label
-                      htmlFor="hub-own-portions-input"
-                      className="block text-xs font-medium text-[#1f1b16]"
-                    >
-                      {copy.hubExtra.mealsForHubLabel} (0–{donation.portionsPosted})
-                    </label>
-                    <div className="inline-flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-10 overflow-hidden">
-                      <button
-                        type="button"
-                        aria-label={translate('Decrease Hub own meals')}
-                        onClick={() => setHubOwnInput(String(Math.max(0, parsedHubOwn - 1)))}
-                        className="w-10 h-10 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5"
-                      >
-                        −
-                      </button>
-                      <input
-                        id="hub-own-portions-input"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        value={hubOwnInput}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, '');
-                          if (digits === '') {
-                            setHubOwnInput('');
-                          } else {
-                            setHubOwnInput(
-                              String(Math.max(0, Math.min(donation.portionsPosted, Number(digits))))
-                            );
-                          }
-                        }}
-                        onBlur={() => setHubOwnInput(String(parsedHubOwn))}
-                        className="w-14 h-8 mx-1 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-sm font-medium text-[#1f1b16]"
-                      />
-                      <button
-                        type="button"
-                        aria-label={translate('Increase Hub own meals')}
-                        onClick={() =>
-                          setHubOwnInput(
-                            String(Math.min(donation.portionsPosted, parsedHubOwn + 1))
-                          )
-                        }
-                        className="w-10 h-10 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
+                  <MealCount
+                    id="hub-own-portions-input"
+                    label={copy.hubExtra.mealsForHubLabel}
+                    decrease={translate('Decrease Hub own meals')}
+                    increase={translate('Increase Hub own meals')}
+                    min={0}
+                    max={donation.portionsPosted}
+                    value={hubOwnInput}
+                    onChange={setHubOwnInput}
+                    disabled={isExpired}
+                  />
 
                   <div>
                     <span className="block text-xs text-[#5e554a]">
@@ -585,8 +602,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => onHubAcceptDonation(parsedHubOwn)}
-                      disabled={isExpired}
+                      onClick={() => parsedHubOwn !== null && onHubAcceptDonation(parsedHubOwn)}
+                      disabled={isExpired || parsedHubOwn === null}
                       className="pr-btn h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs sm:text-sm font-medium hover:bg-[#115530] disabled:opacity-50"
                     >
                       {copy.hubExtra.confirmHubAllocationBtn} ({outsiderRemaining})
@@ -701,62 +718,25 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 )}
 
                 {!isRejected && !isConfirmedReady && (
-                  <div className="flex items-center justify-between gap-3 pt-1">
-                    <label
-                      htmlFor="hub-portions-input"
-                      className="text-xs sm:text-sm font-medium text-[#1f1b16]"
-                    >
-                      {copy.hubExtra.mealsReceivedLabel}
-                    </label>
-                    <div className="flex items-center border border-[#1f1b16]/10 rounded-[10px] bg-[#efe9df] h-10 overflow-hidden">
-                      <button
-                        type="button"
-                        aria-label={translate('Decrease received meals')}
-                        disabled={isExpired || donation.portionsConfirmed <= 1}
-                        onClick={() =>
-                          onChangeReceivedPortions(Math.max(1, donation.portionsConfirmed - 1))
-                        }
-                        className="w-10 h-10 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 disabled:opacity-40 shrink-0"
-                      >
-                        −
-                      </button>
-                      <input
-                        id="hub-portions-input"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        disabled={isExpired}
-                        value={receivedInput}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, '');
-                          setReceivedInput(digits);
-                          if (digits !== '') {
-                            const clamped = Math.max(1, Math.min(500, Number(digits)));
-                            onChangeReceivedPortions(clamped);
-                          }
-                        }}
-                        onBlur={() => {
-                          if (receivedInput === '' || Number(receivedInput) < 1) {
-                            onChangeReceivedPortions(1);
-                            setReceivedInput('1');
-                          } else {
-                            const clamped = Math.max(1, Math.min(500, Number(receivedInput)));
-                            onChangeReceivedPortions(clamped);
-                            setReceivedInput(String(clamped));
-                          }
-                        }}
-                        className="w-14 h-8 mx-1 rounded-md bg-[#fdfbf7]/80 border border-[#1f1b16]/15 text-center font-mono tabular-nums text-sm font-medium text-[#1f1b16]"
-                      />
-                      <button
-                        type="button"
-                        aria-label={translate('Increase received meals')}
-                        disabled={isExpired}
-                        onClick={() => onChangeReceivedPortions(donation.portionsConfirmed + 1)}
-                        className="w-10 h-10 text-base font-medium text-[#1f1b16] hover:bg-[#1f1b16]/5 disabled:opacity-40 shrink-0"
-                      >
-                        +
-                      </button>
-                    </div>
+                  <div>
+                    <MealCount
+                      id="hub-portions-input"
+                      label={copy.hubExtra.mealsReceivedLabel}
+                      decrease={translate('Decrease received meals')}
+                      increase={translate('Increase received meals')}
+                      min={1}
+                      max={MAX_MEALS}
+                      value={receivedInput}
+                      onChange={setReceivedInput}
+                      disabled={isExpired}
+                    />
+                    {willAdjustReservations && (
+                      <p role="status" className="mt-2 text-sm text-[#78350f]">
+                        {copy.hubExtra.reservationShortage
+                          .replace('{received}', String(received))
+                          .replace('{reserved}', String(reservedPortions))}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -766,11 +746,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      disabled={!allChecked || isExpired}
-                      onClick={() => onConfirmCheckIn(checklist)}
-                      className="pr-btn h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs sm:text-sm font-medium hover:bg-[#115530] disabled:opacity-40 disabled:cursor-not-allowed"
+                      disabled={!allChecked || isExpired || received === null}
+                      onClick={() => received !== null && onConfirmCheckIn(checklist, received)}
+                      className="pr-btn min-h-11 py-2 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-xs sm:text-sm font-medium hover:bg-[#115530] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      {copy.hubExtra.confirmArrivalBtn}
+                      {willAdjustReservations ? copy.hubExtra.approveAdjusted : copy.hubExtra.confirmArrivalBtn}
                     </button>
                     <button
                       type="button"
@@ -903,10 +883,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               )}
             </div>
 
-            {isConfirmedReady && !isExpired && remainingSupply > 0 && (
+            {isConfirmedReady && !isExpired && unreservedSupply > 0 && (
               <div className="pt-2 border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs text-[#5e554a]">
-                  {translate('Walk-in or unreserved meals left:')} <strong>{remainingSupply}</strong>
+                  {translate('Walk-in or unreserved meals left:')} <strong>{unreservedSupply}</strong>
                 </span>
                 <button
                   type="button"

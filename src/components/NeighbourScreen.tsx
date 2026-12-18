@@ -19,6 +19,8 @@ import {
 } from '../logic/location';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
+import { NumberRangeError } from './NumberRangeError';
+import { wholeNumber } from '../logic/numberInputs';
 import { useLanguageCopy } from '../logic/languageContext';
 import { getAvailableReceiverPortions, getHomeDeliveryPass, getReceiverPlatePass, isOpenPlatePass } from '../logic/platePass';
 
@@ -59,7 +61,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   const screenRef = useRef<HTMLDivElement | null>(null);
   const focusAfterReservation = useRef<string | null>(null);
   const [showDietFilter, setShowDietFilter] = useState(false);
-  const [mealQuantity, setMealQuantity] = useState({ donationId: '', count: 1 });
+  const [mealQuantity, setMealQuantity] = useState({ donationId: '', input: '1' });
   const [outsiderCoords, setOutsiderCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [deliveryAreaNote, setDeliveryAreaNote] = useState('');
   const [showDeliveryForm, setShowDeliveryForm] = useState(false);
@@ -156,10 +158,8 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
       (donation.hubAccepted === true && donation.receiverDecision === 'pending')) &&
     donation.stage !== 'blocked_unsafe' &&
     donation.stage !== 'hub_rejected';
-  const count = Math.min(
-    Math.max(1, remainingOutsiderMeals),
-    mealQuantity.donationId === donation.id ? mealQuantity.count : 1
-  );
+  const countInput = mealQuantity.donationId === donation.id ? mealQuantity.input : '1';
+  const count = wholeNumber(countInput, 1, remainingOutsiderMeals);
   const myPass = getReceiverPlatePass(donation, currentUserId);
   const legacyReservation =
     claims.length === 0 &&
@@ -515,35 +515,41 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             </ul>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
-            {remainingOutsiderMeals > 1 && (
-              <label className="flex items-center justify-between gap-3 text-sm font-medium sm:block sm:space-y-1">
-                <span>{copy.neighbourExtra.howManyMeals}</span>
+          <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+            {(remainingOutsiderMeals > 1 || count === null) && (
+              <div>
+                <label htmlFor="reserve-quantity" className="block text-sm font-medium mb-1">
+                  {copy.neighbourExtra.howManyMeals} (1–{remainingOutsiderMeals})
+                </label>
                 <input
-                  type="number"
+                  id="reserve-quantity"
+                  type="text"
                   inputMode="numeric"
-                  min={1}
-                  max={remainingOutsiderMeals}
-                  value={count}
-                  onChange={(event) => setMealQuantity({
-                    donationId: donation.id,
-                    count: Math.max(1, Math.floor(Number(event.target.value)) || 1),
-                  })}
+                  required
+                  aria-invalid={count === null}
+                  aria-describedby={count === null ? 'reserve-quantity-error' : undefined}
+                  value={countInput}
+                  onChange={(event) => setMealQuantity({ donationId: donation.id, input: event.target.value })}
                   className="block min-h-11 w-24 rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] px-3 text-base"
                 />
-              </label>
+                {count === null && <NumberRangeError id="reserve-quantity-error" min={1} max={remainingOutsiderMeals} />}
+              </div>
             )}
             <button
               type="button"
+              disabled={count === null}
               onClick={() => {
+                if (count === null) return;
                 focusAfterReservation.current = donation.id;
                 onAcceptPortion(count === remainingOutsiderMeals ? 'accepted_full' : 'accepted_small', count);
               }}
-              className="pr-btn min-h-12 rounded-xl bg-[#15693b] px-4 text-base font-semibold text-[#fdfbf7] hover:bg-[#115530]"
+              className="pr-btn min-h-12 rounded-xl bg-[#15693b] px-4 text-base font-semibold text-[#fdfbf7] hover:bg-[#115530] disabled:opacity-50"
             >
-              {count === 1
-                ? copy.neighbourExtra.claimMealsBtn
-                : copy.neighbourExtra.reserveMultiple.replace('{count}', String(count))}
+              {count === null
+                ? copy.neighbourExtra.reserveBtn
+                : count === 1
+                  ? copy.neighbourExtra.claimMealsBtn
+                  : copy.neighbourExtra.reserveMultiple.replace('{count}', String(count))}
             </button>
           </div>
           {donation.aiSummary && <p className="text-sm text-[#5e554a]">{donation.aiSummary}</p>}

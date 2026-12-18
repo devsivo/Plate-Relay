@@ -1,37 +1,27 @@
 import type {
   DietaryTag,
-  DonorSource,
   FoodCategory,
   FoodQualityAnalysis,
   SafetyFlag,
   Language,
 } from '../types';
-import {
-  FIXED_MAX_WINDOW_MINUTES,
-  evaluateSafetyRules,
-  formatClockTime,
-} from './safetyAndMatching';
 
-function finalizeBoundedAnalysis(params: {
+function finalizePhotoAnalysis(params: {
   provider: FoodQualityAnalysis['provider'];
   modelLabel: string;
   isFood: boolean;
   detectedFoodTitle: string;
   detectedCategory: FoodCategory;
-  estimatedPortions: number;
-  estimatedMinutesSinceCooked: number;
-  estimatedTempControlled: boolean;
+  estimatedPortions?: number;
   suggestedDietaryTags: DietaryTag[];
   qualityScore: number;
   confidence: number;
   topLabels: { label: string; probability: number }[];
   visualChecks: FoodQualityAnalysis['visualChecks'];
-  rawSafeMinutes: number;
   containerSealedLikely: boolean;
   isRawProhibited: boolean;
   isPartlyEaten: boolean;
   summary: string;
-  donorSource: DonorSource;
 }): FoodQualityAnalysis {
   const now = Date.now();
   const flags: SafetyFlag[] = [];
@@ -88,17 +78,11 @@ function finalizeBoundedAnalysis(params: {
     });
   }
 
-  const safety = evaluateSafetyRules({
-    foodCategory: params.detectedCategory,
-    donorSource: params.donorSource,
-    minutesSinceCooked: params.estimatedMinutesSinceCooked,
-    keptTempControlled: params.estimatedTempControlled,
-    aiFlags: flags,
-  });
-
-  const qualityGrade: FoodQualityAnalysis['qualityGrade'] = safety.isBlocked
+  // The photo can flag visual concerns. Only the donor's entries and
+  // the current rules determine the sharing window.
+  const qualityGrade: FoodQualityAnalysis['qualityGrade'] = flags.some((flag) => flag.severity === 'block')
     ? 'Unsafe / Blocked'
-    : safety.requiresStewardReview || params.qualityScore < 72
+    : flags.some((flag) => flag.severity === 'review') || params.qualityScore < 72
     ? 'Needs Check'
     : 'Visual Check: No Obvious Issue';
 
@@ -109,18 +93,12 @@ function finalizeBoundedAnalysis(params: {
     detectedFoodTitle: params.detectedFoodTitle,
     detectedCategory: params.detectedCategory,
     estimatedPortions: params.estimatedPortions,
-    estimatedMinutesSinceCooked: params.estimatedMinutesSinceCooked,
-    estimatedTempControlled: params.estimatedTempControlled,
     suggestedDietaryTags: params.suggestedDietaryTags,
     qualityGrade,
     qualityScore: params.isFood ? params.qualityScore : 0,
     confidence: params.confidence,
     topLabels: params.topLabels,
     visualChecks: params.visualChecks,
-    aiSafeMinutes: params.isFood ? params.rawSafeMinutes : 0,
-    boundedSafeMinutes: safety.minutesRemaining,
-    safeUntilLabel: formatClockTime(now + safety.minutesRemaining * 60000),
-    clockState: safety.clockState,
     containerSealedLikely: params.containerSealedLikely,
     flags,
     summary: params.summary,
@@ -133,8 +111,6 @@ interface CloudVisionJson {
   detectedFoodTitle?: string;
   detectedCategory?: FoodCategory;
   estimatedPortions?: number;
-  estimatedMinutesSinceCooked?: number;
-  keptTempControlled?: boolean;
   suggestedDietaryTags?: DietaryTag[];
   qualityScore?: number;
   spoilageRisk?: 'low' | 'moderate' | 'high';
@@ -143,7 +119,6 @@ interface CloudVisionJson {
   containerSealedLikely?: boolean;
   lightingOk?: boolean;
   sharpnessOk?: boolean;
-  recommendedSafeMinutes?: number;
   summary?: string;
 }
 
@@ -170,15 +145,12 @@ function normalizeSuggestedDietaryTags(tags: DietaryTag[], preferNonVeg = false)
   return DIETARY_ORDER.filter((tag) => unique.has(tag));
 }
 
-
-
-function buildAnalysisFromCloudJson(params: {
+export function buildAnalysisFromCloudJson(params: {
   parsed: CloudVisionJson;
   providerId: FoodQualityAnalysis['provider'];
   modelLabel: string;
-  donorSource: DonorSource;
 }): FoodQualityAnalysis {
-  const { parsed, providerId, modelLabel, donorSource } = params;
+  const { parsed, providerId, modelLabel } = params;
   const isFood = parsed.isFood !== false;
   const category: FoodCategory =
     parsed.detectedCategory &&
@@ -197,35 +169,17 @@ function buildAnalysisFromCloudJson(params: {
   const normalizedTags = isFood
     ? normalizeSuggestedDietaryTags(validSuggestedTags, titleLooksNonVeg || validSuggestedTags.includes('Non-Veg'))
     : [];
-  const estimatedPortions = Math.max(1, Math.min(80, Math.round(parsed.estimatedPortions ?? 8)));
-  const estimatedMinutesSinceCooked = Math.max(
-    0,
-    Math.min(
-      240,
-      Math.round(
-        parsed.estimatedMinutesSinceCooked ??
-          (category === 'produce' || category === 'packaged' ? 0 : 15)
-      )
-    )
-  );
-  const estimatedTempControlled = Boolean(parsed.keptTempControlled);
+  const estimate = parsed.estimatedPortions;
+  const estimatedPortions = typeof estimate === 'number' && Number.isInteger(estimate) &&
+    estimate >= 1 && estimate <= 60 ? estimate : undefined;
 
-  const spec = FIXED_MAX_WINDOW_MINUTES[category];
-  const ceiling = estimatedTempControlled ? spec.tempControlled : spec.ambient;
-  const rawSafeMinutes =
-    !isFood || parsed.isRawProhibited || parsed.isPartlyEaten || parsed.spoilageRisk === 'high'
-      ? 0
-      : Math.min(ceiling, Math.max(0, Math.round(parsed.recommendedSafeMinutes ?? ceiling)));
-
-  return finalizeBoundedAnalysis({
+  return finalizePhotoAnalysis({
     provider: providerId,
     modelLabel,
     isFood,
     detectedFoodTitle: parsed.detectedFoodTitle || (isFood ? 'Food batch' : 'Non-food image'),
     detectedCategory: category,
     estimatedPortions,
-    estimatedMinutesSinceCooked,
-    estimatedTempControlled,
     suggestedDietaryTags: normalizedTags,
     qualityScore: isFood ? Math.max(0, Math.min(100, Math.round(parsed.qualityScore ?? 80))) : 0,
     confidence: 0.92,
@@ -236,12 +190,10 @@ function buildAnalysisFromCloudJson(params: {
       spoilageRisk: parsed.spoilageRisk ?? 'low',
       note: parsed.summary || 'Multimodal vision inspection complete.',
     },
-    rawSafeMinutes,
     containerSealedLikely: Boolean(parsed.containerSealedLikely),
     isRawProhibited: Boolean(parsed.isRawProhibited),
     isPartlyEaten: Boolean(parsed.isPartlyEaten),
     summary: parsed.summary || 'Completed multimodal food quality analysis.',
-    donorSource,
   });
 }
 
@@ -274,10 +226,6 @@ export async function compressImageToDataUrl(file: File): Promise<string> {
 
 export async function analyzeFoodPhotoQuality(params: {
   photoDataUrl: string;
-  donorSource: DonorSource;
-  minutesSinceCooked: number;
-  keptTempControlled: boolean;
-  containerSealedConfirmed: boolean;
   language: Language;
   onStatus?: (msg: string) => void;
 }): Promise<FoodQualityAnalysis> {
@@ -301,7 +249,6 @@ export async function analyzeFoodPhotoQuality(params: {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           photoDataUrl: params.photoDataUrl,
-          keptTempControlled: params.keptTempControlled,
           language: params.language,
         }),
         signal: controller.signal,
@@ -328,7 +275,6 @@ export async function analyzeFoodPhotoQuality(params: {
           parsed: payload.result,
           providerId: 'gemini-free',
           modelLabel: payload.modelLabel || 'Gemini 3.5 Flash Lite Vision',
-          donorSource: params.donorSource,
         });
       }
     } catch (error) {

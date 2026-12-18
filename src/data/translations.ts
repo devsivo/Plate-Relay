@@ -87,6 +87,7 @@ export interface TranslationPack {
 }
 
 export interface UiCopyPack {
+  wholeNumberRange: string;
   header: {
     home: string;
     homeLinkLabel: string;
@@ -187,6 +188,7 @@ export interface UiCopyPack {
     takePhotoBtn: string;
     orPickSample: string;
     checkingPhoto: string;
+    photoHint: string;
     aiResultOk: string;
     aiResultNeedsCheck: string;
     aiResultBlocked: string;
@@ -195,7 +197,9 @@ export interface UiCopyPack {
     dishTitleLabel: string;
     dishPlaceholder: string;
     howManyMeals: string;
-    cookedWhenLabel: string;
+    timeLabel: Record<FoodCategory, string>;
+    minutesAgo: string;
+    elapsedError: string;
     foodLabels: string;
     moreDetailsBtn: string;
     lessDetailsBtn: string;
@@ -205,7 +209,7 @@ export interface UiCopyPack {
     blockedReasonNote: string;
     categories: Record<FoodCategory, string>;
     dietary: Record<DietaryTag, string>;
-    cookedTimes: { now: string; oneHr: string; twoHr: string; overTwo: string };
+    oneHour: string;
   };
   volunteerExtra: {
     title: string;
@@ -218,6 +222,8 @@ export interface UiCopyPack {
     yourNameLabel: string;
     yourNamePlaceholder: string;
     travelByLabel: string;
+    etaLabel: string;
+    etaHint: string;
     saveHelperBtn: string;
     outsideAreaTitle: string;
     switchLocationBtn: string;
@@ -313,6 +319,7 @@ export interface UiCopyPack {
     takeAllBtn: string;
     takeSmallBtn: string;
     howManyMeals: string;
+    reserveBtn: string;
     claimMealsBtn: string;
     reserveMultiple: string;
     secretCodeTitle: string;
@@ -391,6 +398,8 @@ export interface UiCopyPack {
     safeClock: string;
     expiredDoNotShare: string;
     minutesLeft: string;
+    timeLeft: string;
+    expiredLabel: string;
     trackerPending: string;
     startsAfterAccept: string;
     liveToPickup: string;
@@ -484,7 +493,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       foodType: 'Type of food',
       sourceType: 'Where it comes from',
       portionsLabel: 'Meals',
-      cookedAt: 'Cooked ago',
+      cookedAt: 'Time since cooking',
       keptHotOrChilled: 'Kept hot (>60°C) or chilled (<5°C)',
       postBtn: 'Share food now',
       blockedBtn: 'Cannot share safely',
@@ -713,6 +722,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
 
 export const UI_COPY: Record<Language, UiCopyPack> = {
   en: {
+    wholeNumberRange: 'Enter a whole number from {min} to {max}.',
     header: {
       home: "Home",
       homeLinkLabel: "Plate Relay home — return to role selection",
@@ -848,6 +858,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takePhotoBtn: 'Take or upload food photo',
       orPickSample: 'Or tap a quick example photo:',
       checkingPhoto: 'Checking food photo with AI…',
+      photoHint: 'Take a clear photo of the whole batch.',
       aiResultOk: 'No obvious visual issue detected — not a safety clearance',
       aiResultNeedsCheck: 'Needs an in-person food-safety review before sharing',
       aiResultBlocked: 'Visual warning: do not share without an in-person review',
@@ -856,9 +867,16 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       dishTitleLabel: 'What food is it?',
       dishPlaceholder: 'e.g. Chicken fried rice',
       howManyMeals: 'How many meals?',
-      cookedWhenLabel: 'When was it cooked?',
+      timeLabel: {
+        cooked: 'How long ago was it cooked?',
+        bakery: 'How long ago was it baked?',
+        packaged: 'How long ago was it packed?',
+        produce: 'How long ago was it set aside?',
+      },
+      minutesAgo: 'minutes ago',
+      elapsedError: 'Enter whole minutes. Use 0 for just now.',
       foodLabels: 'Food labels',
-      moreDetailsBtn: 'More options (kitchen & hub)',
+      moreDetailsBtn: 'More food details and storage',
       lessDetailsBtn: 'Hide extra options',
       kitchenLabel: 'Your name or kitchen',
       areaHubLabel: 'Drop-off Hub',
@@ -878,12 +896,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
         'No Pork': 'No Pork',
         'Dairy-Free': 'Dairy-Free',
       },
-      cookedTimes: {
-        now: 'Just now (0m)',
-        oneHr: 'About 1 hour ago',
-        twoHr: 'About 2 hours ago',
-        overTwo: 'Over 2 hours (unrefrigerated)',
-      },
+      oneHour: '1 hour',
     },
     volunteerExtra: {
       title: 'Deliver food nearby',
@@ -896,6 +909,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       yourNameLabel: 'Your name',
       yourNamePlaceholder: 'e.g. Dilshan',
       travelByLabel: 'How you travel',
+      etaLabel: 'Trip time in minutes',
+      etaHint: 'Only trips of 20 minutes or less qualify for matching.',
       saveHelperBtn: 'Add helper',
       outsideAreaTitle: 'Ride alert is outside your nearby area',
       switchLocationBtn: 'Switch neighbourhood',
@@ -941,7 +956,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       confirmHubAllocationBtn: 'Confirm Hub meals',
       arrivalCheckTitle: 'Check food on arrival',
       mealsReceivedLabel: 'Meals received',
-      reservationShortage: '{received} meals are available for {reserved} reserved meals. Approval adjusts reservations in booking order.',
+      reservationShortage: 'The hub received {received} of {reserved} reserved meals. Approval adjusts reservations in booking order.',
       approveAdjusted: 'Approve and adjust reservations',
       confirmArrivalBtn: 'Approve arrival',
       readyPrefix: 'Food accepted ·',
@@ -996,6 +1011,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takeAllBtn: 'Claim all available',
       takeSmallBtn: 'Claim fewer meals',
       howManyMeals: 'How many meals?',
+      reserveBtn: 'Reserve meals',
       claimMealsBtn: 'Reserve 1 meal',
       reserveMultiple: 'Reserve {count} meals',
       secretCodeTitle: 'Reserved meal pass',
@@ -1074,6 +1090,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       safeClock: 'Safe Time',
       expiredDoNotShare: 'Time expired — do not share',
       minutesLeft: 'm left',
+      timeLeft: '{time} left',
+      expiredLabel: 'Expired',
       trackerPending: 'Live Tracker Waiting',
       startsAfterAccept: 'Starts after Hub & helper accept',
       liveToPickup: 'Live · Going to pickup point',
@@ -1188,6 +1206,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
     },
   },
   si: {
+    wholeNumberRange: '{min} සිට {max} දක්වා පූර්ණ සංඛ්‍යාවක් ඇතුළත් කරන්න.',
     header: {
       home: "මුල් පිටුව",
       homeLinkLabel: "Plate Relay මුල් පිටුව — භූමිකා තේරීමට ආපසු යන්න",
@@ -1323,6 +1342,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takePhotoBtn: 'ආහාර ඡායාරූපය ගන්න / උඩුගත කරන්න',
       orPickSample: 'නැතිනම් උදාහරණ ඡායාරූපයක් තෝරන්න:',
       checkingPhoto: 'AI මගින් ආහාර ඡායාරූපය පරීක්ෂා කරමින්…',
+      photoHint: 'සියලුම ආහාර පෙනෙන සේ පැහැදිලි ඡායාරූපයක් ගන්න.',
       aiResultOk: 'ඡායාරූපයේ පැහැදිලි දෘශ්‍ය ගැටලුවක් නොපෙනේ — මෙය ආරක්ෂිත බව තහවුරු කිරීමක් නොවේ',
       aiResultNeedsCheck: 'බෙදාගැනීමට පෙර ආහාරය සජීවීව පරීක්ෂා කළ යුතුය',
       aiResultBlocked: 'දෘශ්‍ය අනතුරු ඇඟවීමක්: සජීවී පරීක්ෂාවකින් තොරව බෙදා නොගන්න',
@@ -1331,9 +1351,16 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       dishTitleLabel: 'ආහාරයේ නම කුමක්ද?',
       dishPlaceholder: 'උදා: චිකන් ෆ්‍රයිඩ් රයිස්',
       howManyMeals: 'ආහාර වේල් කීයක්ද?',
-      cookedWhenLabel: 'පිසුවේ කවදාද?',
+      timeLabel: {
+        cooked: 'පිස අවසන් කර මිනිත්තු කීයක් ගත වීද?',
+        bakery: 'බේක් කර මිනිත්තු කීයක් ගත වීද?',
+        packaged: 'ඇසුරුම් කර මිනිත්තු කීයක් ගත වීද?',
+        produce: 'වෙන් කර තබා මිනිත්තු කීයක් ගත වීද?',
+      },
+      minutesAgo: 'මිනිත්තු',
+      elapsedError: 'ගත වූ මිනිත්තු ගණන පූර්ණ සංඛ්‍යාවකින් ඇතුළත් කරන්න. දැන් නම් 0 යොදන්න.',
       foodLabels: 'ආහාර ලේබල',
-      moreDetailsBtn: 'වැඩි විස්තර (මුළුතැන්ගෙය හා මධ්‍යස්ථානය)',
+      moreDetailsBtn: 'ආහාර හා ගබඩා කිරීම පිළිබඳ වැඩි විස්තර',
       lessDetailsBtn: 'වැඩි විස්තර සඟවන්න',
       kitchenLabel: 'ඔබේ නම හෝ ස්ථානය',
       areaHubLabel: 'භාරදෙන මධ්‍යස්ථානය',
@@ -1353,12 +1380,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
         'No Pork': 'ඌරු මස් නැත',
         'Dairy-Free': 'කිරි නැත',
       },
-      cookedTimes: {
-        now: 'දැන්ම (මිනිත්තු 0)',
-        oneHr: 'පැය 1කට පමණ පෙර',
-        twoHr: 'පැය 2කට පමණ පෙර',
-        overTwo: 'පැය 2ට වැඩි (ශීතකරණයේ නැතිව)',
-      },
+      oneHour: 'පැය 1',
     },
     volunteerExtra: {
       title: 'අසල ආහාර ගෙන යන්න',
@@ -1371,6 +1393,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       yourNameLabel: 'ඔබේ නම',
       yourNamePlaceholder: 'උදා: දිල්ෂාන්',
       travelByLabel: 'ගමන් කරන වාහනය',
+      etaLabel: 'ගමන් කාලය (මිනිත්තු)',
+      etaHint: 'ගැළපීම සඳහා සලකා බලන්නේ මිනිත්තු 20ක් හෝ ඊට අඩු ගමන් පමණි.',
       saveHelperBtn: 'එක් කරන්න',
       outsideAreaTitle: 'මෙම ගමන ඔබේ අසල ප්‍රදේශයෙන් පිටතයි',
       switchLocationBtn: 'ප්‍රදේශය මාරු කරන්න',
@@ -1471,6 +1495,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takeAllBtn: 'සියල්ලම වෙන් කරන්න',
       takeSmallBtn: 'සුළු ප්‍රමාණයක් ගන්න',
       howManyMeals: 'වේල් කීයක්ද?',
+      reserveBtn: 'ආහාර වෙන් කරන්න',
       claimMealsBtn: 'ආහාර වේලක් වෙන් කරන්න',
       reserveMultiple: 'ආහාර වේල් {count}ක් වෙන් කරන්න',
       secretCodeTitle: 'වෙන් කළ ආහාර පත්‍රය',
@@ -1549,6 +1574,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       safeClock: 'ආරක්ෂිත කාලය',
       expiredDoNotShare: 'කාලය අවසන් — බෙදන්න එපා',
       minutesLeft: 'මිනි. ඉතිරි',
+      timeLeft: '{time} ඉතිරි',
+      expiredLabel: 'කාලය අවසන්',
       trackerPending: 'සජීවී සිතියම රැඳී සිටී',
       startsAfterAccept: 'මධ්‍යස්ථානය හා සහායකයා පිළිගත් පසු අරඹයි',
       liveToPickup: 'සජීවී · ආහාර ගන්නා තැනට යමින්',
@@ -1663,6 +1690,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
     },
   },
   ta: {
+    wholeNumberRange: '{min} முதல் {max} வரை ஒரு முழு எண்ணை உள்ளிடவும்.',
     header: {
       home: "முகப்பு",
       homeLinkLabel: "Plate Relay முகப்பு — பங்கு தேர்வுக்குத் திரும்பு",
@@ -1798,6 +1826,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takePhotoBtn: 'உணவுப் படம் எடு / பதிவேற்று',
       orPickSample: 'அல்லது ஒரு மாதிரிப் படத்தைத் தட்டவும்:',
       checkingPhoto: 'AI மூலம் உணவுப் படம் சோதிக்கப்படுகிறது…',
+      photoHint: 'உணவு முழுவதும் தெரியும்படி தெளிவான படம் எடுக்கவும்.',
       aiResultOk: 'படத்தில் வெளிப்படையான காட்சி குறைபாடு தெரியவில்லை — இது பாதுகாப்புச் சான்று அல்ல',
       aiResultNeedsCheck: 'பகிர்வதற்கு முன் உணவை நேரில் பரிசோதிக்க வேண்டும்',
       aiResultBlocked: 'காட்சி எச்சரிக்கை: நேரடி ஆய்வின்றி பகிர வேண்டாம்',
@@ -1806,9 +1835,16 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       dishTitleLabel: 'இது என்ன உணவு?',
       dishPlaceholder: 'எ.கா. சிக்கன் பிரைட் ரைஸ்',
       howManyMeals: 'எத்தனை உணவுகள்?',
-      cookedWhenLabel: 'எப்போது சமைக்கப்பட்டது?',
+      timeLabel: {
+        cooked: 'சமைத்து எவ்வளவு நேரம் ஆனது?',
+        bakery: 'சுட்டு எவ்வளவு நேரம் ஆனது?',
+        packaged: 'பொதி செய்து எவ்வளவு நேரம் ஆனது?',
+        produce: 'தனியாக எடுத்து வைத்து எவ்வளவு நேரம் ஆனது?',
+      },
+      minutesAgo: 'நிமிடங்களுக்கு முன்',
+      elapsedError: 'நிமிடங்களை முழு எண்ணாக உள்ளிடவும். இப்போதுதான் என்றால் 0 என உள்ளிடவும்.',
       foodLabels: 'உணவுக் குறிப்புகள்',
-      moreDetailsBtn: 'கூடுதல் விவரங்கள் (சமையலறை & மையம்)',
+      moreDetailsBtn: 'உணவு மற்றும் சேமிப்பு விவரங்கள்',
       lessDetailsBtn: 'கூடுதல் விவரங்களை மறை',
       kitchenLabel: 'உங்கள் பெயர் அல்லது சமையலறை',
       areaHubLabel: 'சேர்க்கும் மையம்',
@@ -1828,12 +1864,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
         'No Pork': 'பன்றி இறைச்சி இல்லை',
         'Dairy-Free': 'பால் பொருட்கள் இல்லை',
       },
-      cookedTimes: {
-        now: 'இப்போது (0 நிமி.)',
-        oneHr: 'சுமார் 1 மணி முன்',
-        twoHr: 'சுமார் 2 மணி முன்',
-        overTwo: '2 மணி நேரத்திற்கு மேல் (குளிரூட்டாமல்)',
-      },
+      oneHour: '1 மணி நேரம்',
     },
     volunteerExtra: {
       title: 'அருகில் உணவு கொண்டு செல்லுங்கள்',
@@ -1846,6 +1877,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       yourNameLabel: 'உங்கள் பெயர்',
       yourNamePlaceholder: 'எ.கா. தில்ஷான்',
       travelByLabel: 'பயண வாகனம்',
+      etaLabel: 'பயண நேரம் (நிமிடங்கள்)',
+      etaHint: '20 நிமிடங்கள் அல்லது அதற்குக் குறைவான பயணங்கள் மட்டுமே பொருத்தப்படும்.',
       saveHelperBtn: 'சேர்',
       outsideAreaTitle: 'இந்த உணவு உங்கள் அருகிலுள்ள பகுதிக்கு வெளியே உள்ளது',
       switchLocationBtn: 'பகுதியை மாற்று',
@@ -1946,6 +1979,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       takeAllBtn: 'கிடைக்கும் அனைத்தையும் கேள்',
       takeSmallBtn: 'குறைந்த பங்கு கேள்',
       howManyMeals: 'எத்தனை உணவுகள்?',
+      reserveBtn: 'உணவை முன்பதிவு செய்யுங்கள்',
       claimMealsBtn: 'ஒரு உணவை முன்பதிவு செய்யுங்கள்',
       reserveMultiple: '{count} உணவுகளை முன்பதிவு செய்யுங்கள்',
       secretCodeTitle: 'உங்கள் உணவுப் பதிவு',
@@ -2024,6 +2058,8 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       safeClock: 'பாதுகாப்பு நேரம்',
       expiredDoNotShare: 'நேரம் முடிந்தது — பகிர வேண்டாம்',
       minutesLeft: 'நிமி. மீதம்',
+      timeLeft: 'மீதம் {time}',
+      expiredLabel: 'நேரம் முடிந்தது',
       trackerPending: 'நேரலை கண்காணிப்பு காத்திருக்கிறது',
       startsAfterAccept: 'மையமும் உதவியாளரும் ஏற்ற பின் தொடங்கும்',
       liveToPickup: 'நேரலை · உணவு எடுக்கும் இடத்திற்குச் செல்கிறது',

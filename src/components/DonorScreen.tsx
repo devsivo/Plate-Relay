@@ -37,6 +37,8 @@ import {
   analyzeFoodPhotoQuality,
   compressImageToDataUrl,
 } from '../logic/foodQualityAi';
+import { MAX_MEALS, readDonorInputs } from '../logic/numberInputs';
+import { NumberRangeError } from './NumberRangeError';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
@@ -101,11 +103,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [expiredNoticeDismissed, setExpiredNoticeDismissed] = useState(false);
   const [isNewPostMode, setIsNewPostMode] = useState(false);
-  const [portionsInput, setPortionsInput] = useState<string>(String(draft.portions ?? 1));
-
-  useEffect(() => {
-    setPortionsInput(String(draft.portions ?? 1));
-  }, [draft.portions]);
+  const [validateNumbers, setValidateNumbers] = useState(false);
+  const { portionsInput, portions, timing } = readDonorInputs(draft, Date.now());
+  const showPortionError = portions === null && (validateNumbers || draft.portions !== undefined);
+  const showTimeError = !timing && (validateNumbers || draft.timeEnteredAtMs !== undefined);
+  const timeLabel = copy.donorExtra.timeLabel[draft.foodCategory];
+  const updateMinutes = (value: string) => {
+    onUpdateDraft({ elapsedMinutesInput: value, timeEnteredAtMs: Date.now() });
+  };
 
   useEffect(() => {
     setExpiredNoticeDismissed(false);
@@ -137,7 +142,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const safety = evaluateSafetyRules({
     foodCategory: draft.foodCategory,
     donorSource: draft.donorSource,
-    minutesSinceCooked: draft.minutesSinceCooked ?? 0,
+    minutesSinceCooked: timing?.elapsed ?? 0,
     keptTempControlled: Boolean(draft.keptTempControlled),
     aiFlags: mergedFlags,
   });
@@ -150,11 +155,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     ? draft.aiAnalysis.suggestedDietaryTags
     : [];
 
-  const safeUntilLabel = formatTimeOffsetFromNow(safety.minutesRemaining);
-  const aiSummary = draft.aiAnalysis?.summary.replace(
-    /\b\d+\s*minutes?\b/gi,
-    `${safety.minutesRemaining} minutes`
-  );
+  const safeUntilLabel = formatTimeOffsetFromNow(safety.minutesRemaining, timing?.minuteStartMs);
 
   const runPhotoAiAnalysis = async (photoDataUrl: string) => {
     const requestId = ++aiRequestIdRef.current;
@@ -164,10 +165,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     try {
       const analysis = await analyzeFoodPhotoQuality({
         photoDataUrl,
-        donorSource: draft.donorSource,
-        minutesSinceCooked: draft.minutesSinceCooked ?? 0,
-        keptTempControlled: Boolean(draft.keptTempControlled),
-        containerSealedConfirmed: Boolean(draft.containerSealedConfirmed),
         language,
         onStatus: (msg) => {
           if (requestId === aiRequestIdRef.current) setAiStatusMsg(msg);
@@ -183,9 +180,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           ? {
               title: analysis.detectedFoodTitle,
               foodCategory: analysis.detectedCategory,
-              portions: analysis.estimatedPortions,
-              minutesSinceCooked: analysis.estimatedMinutesSinceCooked,
-              keptTempControlled: analysis.estimatedTempControlled,
               dietaryTags: Array.isArray(analysis.suggestedDietaryTags)
                 ? analysis.suggestedDietaryTags
                 : [],
@@ -232,7 +226,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   };
 
   const isSamplePreset = draft.presetId !== 'custom_upload';
-  const showSafetyClock = !analyzingAi && Boolean(draft.aiAnalysis || isSamplePreset);
+  const showSafetyClock = Boolean(timing && !analyzingAi && (draft.aiAnalysis || isSamplePreset));
   const aiFoodDetailsBlocked = Boolean(
     draft.aiAnalysis &&
       (!draft.aiAnalysis.isFood || draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked')
@@ -264,6 +258,13 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       return;
     }
     setValidationMsg(null);
+    if (portions === null || !timing) {
+      setValidateNumbers(true);
+      const field = portions === null ? '#portions-input' : '#cooked-mins-input';
+      screenRef.current?.querySelector<HTMLInputElement>(field)?.focus();
+      return;
+    }
+    setValidateNumbers(false);
     setExpiredNoticeDismissed(true);
     onSubmitPost();
   };
@@ -277,6 +278,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     setAiError(null);
     setAnalyzingAi(false);
     setShowMoreDetails(false);
+    setValidateNumbers(false);
     onStartNewPost();
   };
 
@@ -540,12 +542,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
  {/* STEP 1: Photo + AI Auto-Fill */}
 <section className="pr-donor-step1 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-3.5 sm:p-4 min-w-0 flex flex-col justify-between gap-3">
   <div className="space-y-2.5 flex-1 flex flex-col">
-    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#1f1b16]/10">
+    <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#1f1b16]/10">
       <h2 className="text-base sm:text-lg font-medium text-[#1f1b16] flex items-center gap-2 min-w-0">
-        <span className="w-6 h-6 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
+        <span className="w-6 h-6 shrink-0 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
           1
         </span>
-        <span className="truncate">{copy.donorExtra.step1Title}</span>
+        <span className="break-words">{copy.donorExtra.step1Title}</span>
       </h2>
       {!isSamplePreset && !donorPhotoAiPassed && (
         <span className="px-2.5 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f] text-xs font-medium shrink-0">
@@ -573,7 +575,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           />
           <div className="min-w-0 flex-1 flex flex-col justify-between gap-2.5">
             <span className="text-sm font-medium text-[#15693b]">
-              {analyzingAi ? 'AI is checking your photo…' : 'Photo ready'}
+              {analyzingAi ? copy.donorExtra.checkingPhoto : translate('Photo ready')}
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -624,7 +626,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               {copy.donorExtra.takePhotoBtn}
             </p>
             <p className="text-xs sm:text-sm text-[#5e554a]">
-              {copy.donorExtra.checkingPhoto}
+              {copy.donorExtra.photoHint}
             </p>
           </div>
         </button>
@@ -676,13 +678,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   : copy.donorExtra.aiResultOk}
               </span>
             </span>
-            <span className="font-mono tabular-nums font-semibold text-xs sm:text-sm shrink-0">
-              {draft.aiAnalysis.isFood
-                ? `Rule estimate ${safety.minutesRemaining}m`
-                : 'Not food'}
-            </span>
           </div>
-          <p className="leading-relaxed text-[#4b5563]">{aiSummary}</p>
+          <p className="leading-relaxed text-[#4b5563]">{draft.aiAnalysis.summary}</p>
           <p className="text-xs sm:text-sm leading-snug font-medium text-[#78350f]">
             {copy.donorExtra.aiSafetyDisclaimer}
           </p>
@@ -713,7 +710,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#1f1b16]/10">
         <h2 className="text-base sm:text-lg font-medium text-[#1f1b16] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
+          <span className="w-6 h-6 shrink-0 rounded-full bg-[#15693b] text-[#fdfbf7] text-xs font-mono font-semibold inline-flex items-center justify-center shrink-0">
             2
           </span>
           <span>{copy.donorExtra.step2Title}</span>
@@ -759,49 +756,67 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       </div>
 
       {!aiFoodDetailsBlocked && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
-          <div className="min-w-0">
-            <label htmlFor="portions-input" className="block text-xs sm:text-sm font-medium text-[#5e554a] mb-1">
-              {copy.donorExtra.howManyMeals}
-            </label>
-            <input
-              id="portions-input"
-              type="number"
-              min={1}
-              value={portionsInput}
-              onChange={(e) => {
-                setPortionsInput(e.target.value);
-                const parsed = parseInt(e.target.value, 10);
-                if (Number.isFinite(parsed) && parsed >= 1) {
-                  onUpdateDraft({ portions: parsed });
-                }
-              }}
-              onBlur={() => {
-                const parsed = parseInt(portionsInput, 10);
-                const safeVal = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
-                setPortionsInput(String(safeVal));
-                onUpdateDraft({ portions: safeVal });
-              }}
-              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm font-mono text-[#1f1b16]"
-            />
+        <div className="space-y-2.5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_1.4fr] sm:items-end">
+            <div className="min-w-0">
+              <label htmlFor="portions-input" className="block text-xs sm:text-sm font-medium text-[#5e554a] mb-1">
+                {copy.donorExtra.howManyMeals} (1–{MAX_MEALS})
+              </label>
+              <input
+                id="portions-input"
+                type="text"
+                inputMode="numeric"
+                required
+                aria-invalid={showPortionError}
+                aria-describedby={showPortionError ? 'portions-error' : undefined}
+                value={portionsInput}
+                onChange={(e) => onUpdateDraft({ portions: e.target.value })}
+                className="w-full min-h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base font-mono text-[#1f1b16]"
+              />
+            </div>
+            <div className="min-w-0">
+              <label htmlFor="cooked-mins-input" className="block text-xs sm:text-sm font-medium text-[#5e554a] mb-1">
+                {timeLabel}
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="cooked-mins-input"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  aria-invalid={showTimeError}
+                  aria-describedby={showTimeError ? 'time-unit time-error' : 'time-unit'}
+                  value={timing?.display ?? draft.elapsedMinutesInput}
+                  onChange={(e) => updateMinutes(e.target.value)}
+                  className="w-20 flex-1 min-w-16 min-h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base font-mono text-[#1f1b16]"
+                />
+                <span id="time-unit" className="text-sm text-[#5e554a]">{copy.donorExtra.minutesAgo}</span>
+              </div>
+            </div>
           </div>
-
-          <div className="min-w-0">
-            <label htmlFor="cooked-mins-input" className="block text-xs sm:text-sm font-medium text-[#5e554a] mb-1">
-              {copy.donorExtra.cookedWhenLabel}
-            </label>
-            <input
-              id="cooked-mins-input"
-              type="number"
-              min={0}
-              value={draft.minutesSinceCooked ?? 0}
-              onChange={(e) => {
-                const parsed = Math.max(0, parseInt(e.target.value, 10) || 0);
-                onUpdateDraft({ minutesSinceCooked: parsed });
-              }}
-              className="w-full h-10 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-sm font-mono text-[#1f1b16]"
-            />
+          <div role="group" aria-label={timeLabel} className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            {[0, 15, 30, 60].map((minutes) => (
+              <button
+                key={minutes}
+                type="button"
+                aria-pressed={timing?.elapsed === minutes}
+                onClick={() => updateMinutes(String(minutes))}
+                className={`min-h-11 px-1 py-1 rounded-xl border border-[#15693b]/30 text-sm font-medium ${
+                  timing?.elapsed === minutes
+                    ? 'bg-[#15693b] text-white'
+                    : 'text-[#15693b] hover:bg-[#15693b]/10'
+                }`}
+              >
+                {minutes === 0 ? translate('Just now') : minutes === 60 ? copy.donorExtra.oneHour : `${minutes} ${translate('min')}`}
+              </button>
+            ))}
           </div>
+          {showPortionError && <NumberRangeError id="portions-error" min={1} max={MAX_MEALS} />}
+          {showTimeError && (
+            <p id="time-error" role="alert" className="text-sm text-[#b91c1c] dark:text-red-300">
+              {copy.donorExtra.elapsedError}
+            </p>
+          )}
         </div>
       )}
 
@@ -847,9 +862,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         type="button"
         aria-expanded={showMoreDetails}
         onClick={() => setShowMoreDetails((prev) => !prev)}
-        className="w-full h-9 px-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-xs sm:text-sm font-medium text-[#1f1b16] flex items-center justify-between transition-colors"
+        className="w-full min-h-11 py-2 px-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-xs sm:text-sm font-medium text-[#1f1b16] flex items-center justify-between transition-colors"
       >
-        <span>{translate('More food details (category, source, dietary & container)')}</span>
+        <span>{copy.donorExtra.moreDetailsBtn}</span>
         {showMoreDetails ? (
           <CaretUp className="w-4 h-4 text-[#5c5347]" />
         ) : (
@@ -860,7 +875,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       {showMoreDetails && (
         <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee]/70 p-2.5 space-y-2 text-xs">
           <div>
-            <p className="font-medium text-[#5e554a] mb-1">{translate('Food category')}</p>
+            <p className="font-medium text-[#5e554a] mb-1">{t.donor.foodType}</p>
             <div className="flex flex-wrap gap-1.5">
               {ALL_CATEGORIES.map((cat) => {
                 const selected = draft.foodCategory === cat.id;
@@ -869,7 +884,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     key={cat.id}
                     type="button"
                     onClick={() => onUpdateDraft({ foodCategory: cat.id })}
-                    className={`h-7 px-2.5 rounded-lg border font-medium transition-colors ${
+                    aria-pressed={selected}
+                    className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
                       selected
                         ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
                         : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
@@ -883,7 +899,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
 
           <div>
-            <p className="font-medium text-[#5e554a] mb-1">{translate('Kitchen source')}</p>
+            <p className="font-medium text-[#5e554a] mb-1">{t.donor.sourceType}</p>
             <div className="flex flex-wrap gap-1.5">
               {ALL_SOURCES.map((src) => {
                 const selected = draft.donorSource === src.id;
@@ -892,7 +908,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     key={src.id}
                     type="button"
                     onClick={() => onUpdateDraft({ donorSource: src.id })}
-                    className={`h-7 px-2.5 rounded-lg border font-medium transition-colors ${
+                    aria-pressed={selected}
+                    className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
                       selected
                         ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
                         : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
@@ -906,7 +923,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
 
           <div>
-            <p className="font-medium text-[#5e554a] mb-1">{translate('Dietary tags')}</p>
+            <p className="font-medium text-[#5e554a] mb-1">{copy.donorExtra.foodLabels}</p>
             <div className="flex flex-wrap gap-1.5">
               {ALL_DIETARY.map((tag) => {
                 const active = safeDietaryTags.includes(tag);
@@ -915,7 +932,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => onToggleDietaryTag(tag)}
-                    className={`h-7 px-2 rounded-lg border font-medium transition-colors ${
+                    aria-pressed={active}
+                    className={`min-h-9 px-2 rounded-lg border font-medium transition-colors ${
                       active
                         ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
                         : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/15 hover:bg-[#efe9df]'
@@ -931,6 +949,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           <div className="space-y-1.5 pt-1 border-t border-[#1f1b16]/10">
             <button
               type="button"
+              aria-pressed={draft.keptTempControlled}
               onClick={() =>
                 onUpdateDraft({ keptTempControlled: !draft.keptTempControlled })
               }
@@ -949,6 +968,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
             <button
               type="button"
+              aria-pressed={draft.containerSealedConfirmed}
               onClick={() =>
                 onUpdateDraft({
                   containerSealedConfirmed: !draft.containerSealedConfirmed,

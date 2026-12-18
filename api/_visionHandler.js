@@ -7,8 +7,6 @@ export const CLOUD_VISION_PROMPT = [
   '  "detectedFoodTitle": string (e.g. "Vegetable Rice & Curry" or "Screenshot / Certificate (Not Food)"),',
   '  "detectedCategory": "cooked" | "bakery" | "packaged" | "produce",',
   '  "estimatedPortions": number (1 to 60, estimated servings visible in image),',
-  '  "estimatedMinutesSinceCooked": number (0 for produce/packaged, 15-60 for fresh cooked/bakery),',
-  '  "keptTempControlled": boolean (true if hot warmer, insulated box, or chilled display visible),',
   '  "suggestedDietaryTags": array including either "Veg" or "Non-Veg", plus applicable labels from ["Veg", "Non-Veg", "Halal", "No Beef", "No Pork", "Dairy-Free"],',
   '  "qualityScore": number (0 if not food or spoiled, 1-100 if food),',
   '  "spoilageRisk": "low" | "moderate" | "high",',
@@ -17,8 +15,7 @@ export const CLOUD_VISION_PROMPT = [
   '  "containerSealedLikely": boolean,',
   '  "lightingOk": boolean,',
   '  "sharpnessOk": boolean,',
-  '  "recommendedSafeMinutes": number (0 if not food, raw, or spoiled; max 120 ambient cooked, 180 temp-controlled cooked, 240 bakery, 360 produce/packaged),',
-  '  "summary": string (1 clear sentence explaining what is in the image, quality, and safe time)',
+  '  "summary": string (one sentence about visible food and visual concerns only. Do not infer preparation time, storage history or a safe time limit.)',
   '}',
 ].join('\n');
 
