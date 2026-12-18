@@ -490,11 +490,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             </div>
           </div>
 
-          <div role="note" className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-sm text-[#78350f] space-y-1">
-            <p className="font-semibold">{translate('Food safety reminder')}</p>
-            <p>{translate('Check the food condition before eating. The app timer and AI photo screening are guidance only and cannot guarantee food safety.')}</p>
-          </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-[#5e554a]">
             <p><span className="font-semibold text-[#1f1b16]">{translate('Cooked at')}:</span> {donation.cookedAtLabel}</p>
             <p><span className="font-semibold text-[#1f1b16]">{translate('Safe until')}:</span> {donation.safeUntilLabel}</p>
@@ -604,9 +599,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
                 {donation.dietaryTags.map((tag) => <li key={tag} className="rounded-md bg-[#efe9df] px-2 py-1">{copy.donorExtra.dietary[tag]}</li>)}
               </ul>
             )}
-            <p role="note" className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-3 text-xs text-[#78350f]">
-              {translate('Food safety reminder')}: {translate('The app timer and AI photo screening are guidance only and cannot guarantee food safety. Check the food condition before eating.')}
-            </p>
           </div>
 
           {myPass && isOpenPlatePass(myPass) && !withCourier && (
