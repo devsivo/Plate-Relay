@@ -1,4 +1,3 @@
-import { RelayGuide } from './RelayGuide';
 import { relayGuide } from '../data/relayGuide';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -91,7 +90,6 @@ interface HubScreenProps {
   onConfirmCheckIn: (checklist: RelayDonation['hubChecklist'], received: number) => void;
   onRejectCheckIn: (reason: string) => void;
   onHandOutMeal: (reservationId?: string, directPortionsCount?: number) => { ok: boolean; message: string };
-  onShareFood: () => void;
   onGoToCommunity: () => void;
 }
 
@@ -108,7 +106,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onConfirmCheckIn,
   onRejectCheckIn,
   onHandOutMeal,
-  onShareFood,
   onGoToCommunity,
 }) => {
   const { copy, translate, language } = useLanguageCopy();
@@ -202,7 +199,6 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             >{translate('Community board')}</button>
           </div>
         </div>
-        <RelayGuide step={{ target: 'donor', message: 'start' }} onOpen={onShareFood} />
       </div>
     );
   }
