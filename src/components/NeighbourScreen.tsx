@@ -32,7 +32,6 @@ interface NeighbourScreenProps {
   currentUserId?: string;
   accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
   userAreaLabel?: string;
-  onOpenLocationModal?: () => void;
   assignedVolunteer: VolunteerCandidate | null;
   neighbourDietaryPrefs: DietaryTag[];
   onClearDietaryPrefs: () => void;
@@ -51,7 +50,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   currentUserId,
   accessibleInfo,
   userAreaLabel,
-  onOpenLocationModal,
   assignedVolunteer,
   neighbourDietaryPrefs,
   onClearDietaryPrefs,
@@ -85,15 +83,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
             {copy.neighbourExtra.emptyBody}
           </p>
-          {onOpenLocationModal && (
-            <button
-              type="button"
-              onClick={onOpenLocationModal}
-              className="pr-btn min-h-11 rounded-xl border border-[#1f1b16]/15 px-4 text-sm font-medium hover:bg-[#efe9df]"
-            >
-              {copy.neighbourExtra.changeArea}
-            </button>
-          )}
         </div>
       </div>
     );
@@ -442,15 +431,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             {accessibleInfo.distanceKm !== null ? ` is ${accessibleInfo.distanceKm} km from ` : ' is far from '}
             {userAreaLabel || 'your area'}. You can choose another meal or change your area.
           </p>
-          {onOpenLocationModal && (
-            <button
-              type="button"
-              onClick={onOpenLocationModal}
-              className="pr-btn h-11 px-4 rounded-[10px] border border-[#b45309]/30 bg-[#fdfbf7] text-[#78350f] text-sm font-medium hover:bg-[#fef3c7]"
-            >
-              {copy.neighbourExtra.changeArea}
-            </button>
-          )}
         </div>
       ) : isUnavailable ? (
         <div className="rounded-2xl border border-[#b45309]/20 bg-[#fffbeb] p-6 text-sm text-[#78350f] space-y-1">
