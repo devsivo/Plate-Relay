@@ -676,6 +676,20 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       </div>
     )}
 
+    <button
+      type="button"
+      aria-pressed={draft.containerSealedConfirmed}
+      onClick={() => onUpdateDraft({ containerSealedConfirmed: !draft.containerSealedConfirmed })}
+      className="w-full min-h-10 flex items-center gap-2 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 px-3 py-2 text-left text-sm font-medium text-[#1f1b16] hover:bg-[#15693b]/10 transition-colors"
+    >
+      {draft.containerSealedConfirmed ? (
+        <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" />
+      ) : (
+        <Square className="w-4 h-4 text-[#5c5347] shrink-0" />
+      )}
+      <span>{translate('Container sealed or packed cleanly')}</span>
+    </button>
+
     {!aiError && !analyzingAi && draft.aiAnalysis && (
       <div
         role="status"
@@ -988,23 +1002,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </span>
             </button>
 
-            <button
-              type="button"
-              aria-pressed={draft.containerSealedConfirmed}
-              onClick={() =>
-                onUpdateDraft({
-                  containerSealedConfirmed: !draft.containerSealedConfirmed,
-                })
-              }
-              className="w-full flex items-center gap-2 text-left text-[#1f1b16]"
-            >
-              {draft.containerSealedConfirmed ? (
-                <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" />
-              ) : (
-                <Square className="w-4 h-4 text-[#5c5347] shrink-0" />
-              )}
-              <span>{translate('Container sealed or packed cleanly')}</span>
-            </button>
           </div>
         </div>
       )}
