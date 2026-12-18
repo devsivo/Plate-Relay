@@ -832,6 +832,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <ArrowRight className="w-5 h-5" weight="bold" aria-hidden="true" />
                   </button>
                   </>
+                )}
 
                 {activePhase === 'to_dropoff' && (
                   <button
