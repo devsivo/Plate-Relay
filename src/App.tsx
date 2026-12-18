@@ -30,16 +30,19 @@ import { TRANSLATIONS } from './data/translations';
 import { INITIAL_BADGES } from './data/mockData';
 import {
   computeLiveClockState,
+  isWithinSafetyWindow,
   deriveSafetyFlags,
   evaluateSafetyRules,
   formatClockTime,
-  generatePlatePasses,
+  createDonationId,
   generateUniquePassCode,
   getActivePlatePass,
   rankVolunteerCandidates,
 } from './logic/safetyAndMatching';
 import {
+  canRequestHomeDelivery,
   collectHomeDelivery,
+  hasHomeDeliveryOffer,
   getAvailableReceiverPortions,
   getDispatchableHomeDeliveryPass,
   getHomeDeliveryPass,
@@ -83,6 +86,8 @@ import {
   detectBrowserLocation,
   getHubCoordinates,
   getPickupCoordinates,
+  getDonationPickupCoordinates,
+  getDonationHubCoordinates,
   JAFFNA_HUB_AREAS,
   hasLocationArrived,
   haversineMeters,
@@ -94,6 +99,7 @@ import {
   loadSharedNetworkState,
   loadUserProfileState,
   mergeSharedNetworkStates,
+  relayContentSignature,
   pushServerRelayState,
   saveSharedNetworkLocal,
   saveUserProfileState,
@@ -112,20 +118,6 @@ const DEFAULT_LOCATION: ResolvedLocation = {
   lat: 9.66212,
   lng: 80.00830,
 };
-
-function getDonationPickupCoordinates(donation: Pick<RelayDonation, 'donorName' | 'hubName' | 'donorLat' | 'donorLng'>) {
-  if (typeof donation.donorLat === 'number' && typeof donation.donorLng === 'number') {
-    return { lat: donation.donorLat, lng: donation.donorLng };
-  }
-  return getPickupCoordinates(donation.donorName, donation.hubName);
-}
-
-function getDonationHubCoordinates(donation: Pick<RelayDonation, 'hubName' | 'hubLat' | 'hubLng'>) {
-  if (typeof donation.hubLat === 'number' && typeof donation.hubLng === 'number') {
-    return { lat: donation.hubLat, lng: donation.hubLng };
-  }
-  return getHubCoordinates(donation.hubName);
-}
 
 const EMPTY_DRAFT: DonorDraft = {
   donorName: '',
@@ -686,22 +678,19 @@ export function App() {
       leaderboard: nextLeaderboard,
     };
     const mergedPayload = mergeSharedNetworkStates(localSnapshot, localCandidate);
-    const sig = JSON.stringify({
-      donations: mergedPayload.donations,
-      deletedDonationIds: mergedPayload.deletedDonationIds,
-      volunteers: mergedPayload.volunteers,
-      forecasts: mergedPayload.forecasts,
-      leaderboard: mergedPayload.leaderboard,
-    });
+    const sig = relayContentSignature(mergedPayload);
     if (sig !== lastRemoteSigRef.current) {
       lastRemoteSigRef.current = sig;
+      if (sig === relayContentSignature(localSnapshot)) return;
       saveSharedNetworkLocal(mergedPayload);
       void pushServerRelayState(mergedPayload);
     }
   }, [workingState, currentUser]);
 
   useEffect(() => {
+    let disposed = false;
     const applyIncomingNetwork = (incoming: SharedNetworkState) => {
+      if (disposed) return;
       const areaShort =
         userLocation.areaLabel.split('·').pop()?.trim() || userLocation.areaLabel;
       setWorkingState((prev) => {
@@ -739,15 +728,10 @@ export function App() {
             ? prev.activeDonationId
             : merged.donations[0]?.id || null;
 
-        const sig = JSON.stringify({
-          donations: merged.donations,
-          deletedDonationIds: merged.deletedDonationIds,
-          volunteers: mergedVolunteers,
-          forecasts: merged.forecasts,
-          leaderboard: mergedLeaderboard,
-        });
         if (merged.deletedDonationIds.length === prev.deletedDonationIds.length) {
-          lastRemoteSigRef.current = sig;
+          lastRemoteSigRef.current = relayContentSignature({
+            ...merged, volunteers: mergedVolunteers, leaderboard: mergedLeaderboard,
+          });
         }
 
         return {
@@ -771,19 +755,13 @@ export function App() {
         return;
       }
       const snapshot = await fetchServerRelayState();
+      if (disposed) return;
       networkHydratedRef.current = true;
       if (!snapshot) return;
 
       const localSnapshot = loadSharedNetworkState([]);
       const merged = mergeSharedNetworkStates(snapshot, localSnapshot);
-      const signature = (state: SharedNetworkState) => JSON.stringify({
-        donations: state.donations,
-        deletedDonationIds: state.deletedDonationIds,
-        volunteers: state.volunteers,
-        forecasts: state.forecasts,
-        leaderboard: state.leaderboard,
-      });
-      if (signature(merged) !== signature(snapshot)) {
+      if (relayContentSignature(merged) !== relayContentSignature(snapshot)) {
         const synced = await pushServerRelayState(merged);
         applyIncomingNetwork(synced ?? merged);
       } else {
@@ -796,6 +774,7 @@ export function App() {
     const poll = window.setInterval(() => void syncWithServer(), 15000);
 
     return () => {
+      disposed = true;
       unsub();
       window.clearInterval(poll);
     };
@@ -812,10 +791,13 @@ export function App() {
 
     const nextState = loadWorkingStateForUser(nextUser, areaShort);
     setWorkingState(nextState);
-    setDraft((prev) => ({
-      ...prev,
-      donorName: nextUser.kitchenName || nextUser.displayName,
-    }));
+    const name = nextUser.kitchenName || nextUser.displayName;
+    if (nextUser.id !== currentUser.id) {
+      setDraft(loadSavedDonorDraft(nextUser.id, { ...EMPTY_DRAFT, donorName: name }));
+      setGpsError(null);
+    } else {
+      setDraft(prev => ({ ...prev, donorName: name }));
+    }
 
     void fetchServerRelayState().then(() => {
       networkHydratedRef.current = true;
@@ -872,7 +854,7 @@ export function App() {
 
   const liveDonations = useMemo(() => {
     return workingState.donations.map((d) => {
-      const locked = d.stage === 'blocked_unsafe' || d.stage === 'hub_rejected';
+      const locked = d.stage === 'blocked_unsafe' || d.stage === 'hub_rejected' || d.stage === 'cancelled_expired';
       const live = computeLiveClockState(d.safeUntilMs, nowMs, locked);
       return {
         ...d,
@@ -904,8 +886,7 @@ export function App() {
   useEffect(() => {
     const expiredIds = liveDonations
       .filter((d) =>
-        Number.isFinite(d.safeUntilMs) &&
-        nowMs >= d.safeUntilMs &&
+        (!Number.isFinite(d.safeUntilMs) || nowMs >= d.safeUntilMs) &&
         !['blocked_unsafe', 'hub_rejected', 'collected', 'cancelled_expired'].includes(d.stage)
       )
       .map((d) => d.id);
@@ -919,6 +900,7 @@ export function App() {
               ...d,
               stage: 'cancelled_expired',
               volunteerAccepted: false,
+              outsiderDeliveryStatus: 'none',
               liveTracking: d.liveTracking ? { ...d.liveTracking, active: false } : d.liveTracking,
               outsiderDeliveryTracking: d.outsiderDeliveryTracking
                 ? { ...d.outsiderDeliveryTracking, active: false }
@@ -1372,7 +1354,7 @@ export function App() {
   ];
 
   const handleConfirmDonorHandover = () => {
-    if (!activeDonation || !activeDonation.volunteerAccepted || activeDonation.donorHandedOver) return;
+    if (!activeDonation || !isWithinSafetyWindow(activeDonation) || !activeDonation.volunteerAccepted || activeDonation.donorHandedOver) return;
     updateActiveDonation((d) => ({ ...d, donorHandedOver: true, handoverLog: appendLog(d.handoverLog, 'Donor', d.donorName, 'Handed over', `Donor physically handed ${d.title} to the assigned volunteer.`) }));
     announceStatus('Food handover confirmed. The volunteer can now confirm pickup.');
   };
@@ -1457,9 +1439,7 @@ export function App() {
     const deliverByMs = Math.min(safeUntilMs, now + 45 * MINUTE_MS);
     const cookedAtLabel = formatClockTime(cookedAtMs);
     const safeUntilLabel = formatClockTime(safeUntilMs);
-    const batchId = `PR-${new Date(now).toISOString().slice(0, 10).replace(/-/g, '')}-${String(
-      workingState.donations.length + 1
-    ).padStart(2, '0')}`;
+    const batchId = createDonationId(now);
 
     const matchedDietary = draft.dietaryTags;
     const receiverAlias = `Neighbour #N-${11 + workingState.donations.length}`;
@@ -1627,7 +1607,7 @@ export function App() {
   ) => {
     if (!activeDonation) return;
     const now = Date.now();
-    if (now >= activeDonation.safeUntilMs || !canReserve(activeDonation, currentUser.id)) return;
+    if (!isWithinSafetyWindow(activeDonation, now) || !canReserve(activeDonation, currentUser.id)) return;
     const existingClaims = activeDonation.receiverClaims || [];
     const remainingAvailable = getAvailableReceiverPortions(activeDonation);
     if (remainingAvailable <= 0) {
@@ -1757,7 +1737,7 @@ export function App() {
   };
 
   const handleHubAcceptDonation = (hubOwnNeeded = 0) => {
-    if (!activeDonation) return;
+    if (!activeDonation || !isWithinSafetyWindow(activeDonation)) return;
     const now = Date.now();
     const nowLabel = formatClockTime(now);
     const safeHubOwn = Math.max(
@@ -1895,7 +1875,7 @@ export function App() {
   };
 
   const handleAcceptLeg = () => {
-    if (!activeDonation) return;
+    if (!activeDonation || !isWithinSafetyWindow(activeDonation)) return;
     const now = Date.now();
     const myVol =
       workingState.volunteers.find((v) => v.userId === currentUser.id) ||
@@ -1954,7 +1934,7 @@ export function App() {
   };
 
   const handleVolunteerArrivedAtPickup = () => {
-    if (!activeDonation) return;
+    if (!activeDonation || !isWithinSafetyWindow(activeDonation)) return;
     const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
     const pickupCoords = getDonationPickupCoordinates(activeDonation);
@@ -1994,8 +1974,7 @@ export function App() {
       !activeDonation.donorHandedOver ||
       !activeDonation.pickupChecklist.containerSealed ||
       !activeDonation.pickupChecklist.looksSmellsNormal ||
-      activeDonation.clockState === 'RED' ||
-      Date.now() >= activeDonation.safeUntilMs
+      !isWithinSafetyWindow(activeDonation)
     ) {
       announceStatus(!activeDonation.donorHandedOver
         ? 'Wait for the donor to confirm Handed over before starting pickup.'
@@ -2070,11 +2049,8 @@ export function App() {
   }) => {
     if (!activeDonation || activeDonation.stage !== 'ready_for_neighbour') return;
     const now = Date.now();
-    if (now >= activeDonation.safeUntilMs) return;
     const pass = getReceiverPlatePass(activeDonation, currentUser.id);
-    if (!pass || !isOpenPlatePass(pass) || pass.portions > activeDonation.portionsConfirmed - activeDonation.portionsHandedOut) return;
-    if (['requested', 'accepted', 'picked_up'].includes(activeDonation.outsiderDeliveryStatus || 'none') &&
-      getDispatchableHomeDeliveryPass(activeDonation, now)) return;
+    if (!pass || !canRequestHomeDelivery(activeDonation, currentUser.id, now)) return;
     const nowLabel = formatClockTime(now);
     const fallbackCoords = getPickupCoordinates(
       `outsider-${currentUser.id}`,
@@ -2102,14 +2078,12 @@ export function App() {
 
     updateActiveDonation((d) => {
       const latestPass = getReceiverPlatePass(d, currentUser.id);
-      if (latestPass?.code !== pass.code ||
-        (['requested', 'accepted', 'picked_up'].includes(d.outsiderDeliveryStatus || 'none') &&
-          getDispatchableHomeDeliveryPass(d, now)) ||
-        !getDispatchableHomeDeliveryPass({ ...d, outsiderDeliveryPassCode: pass.code }, now)) return d;
+      if (latestPass?.code !== pass.code || !canRequestHomeDelivery(d, currentUser.id, now)) return d;
       return {
         ...d,
         outsiderPickupUnable: true,
         outsiderDeliveryStatus: 'requested',
+        declinedHomeDeliveryUserIds: [],
         outsiderDeliveryPassCode: pass.code,
         outsiderDeliveryVolunteerId: undefined,
         outsiderDeliveryVolunteerUserId: undefined,
@@ -2133,8 +2107,8 @@ export function App() {
   };
 
   const handleAcceptOutsiderDelivery = () => {
-    if (!activeDonation || activeDonation.outsiderDeliveryStatus !== 'requested') return;
     const now = Date.now();
+    if (!activeDonation || !hasHomeDeliveryOffer(activeDonation, currentUser.id, now)) return;
     const pass = getDispatchableHomeDeliveryPass(activeDonation, now);
     if (!pass) return;
     const nowLabel = formatClockTime(now);
@@ -2175,7 +2149,7 @@ export function App() {
       `Deliver ${activeDonation.title} from ${activeDonation.hubName} to outsider.`,
       (prev) => {
         const donation = prev.donations.find((item) => item.id === activeDonation.id);
-        if (!donation || donation.outsiderDeliveryStatus !== 'requested' ||
+        if (!donation || !hasHomeDeliveryOffer(donation, currentUser.id, now) ||
           getDispatchableHomeDeliveryPass(donation, now)?.code !== pass.code) return null;
         const accepted = {
           ...donation,
@@ -2251,45 +2225,21 @@ export function App() {
   };
 
   const handleDeclineOutsiderDelivery = () => {
-    const donationId = activeDonation?.id;
-    if (!donationId) {
-      announceStatus('There is no active home delivery request to decline.');
-      return;
-    }
     const now = Date.now();
-    const myVolunteer = workingState.volunteers.find((v) => v.userId === currentUser.id);
-    const requestWasOpen = activeDonation?.outsiderDeliveryStatus === 'requested';
-    setWorkingState((prev) => ({
-      ...prev,
-      donations: prev.donations.map((d) => {
-        if (d.id !== donationId || d.outsiderDeliveryStatus !== 'requested') return d;
-        return {
-          ...d,
-          outsiderDeliveryStatus: 'none',
-          outsiderDeliveryPassCode: undefined,
-          outsiderDeliveryVolunteerId: undefined,
-          outsiderDeliveryVolunteerUserId: undefined,
-          outsiderDeliveryTracking: undefined,
-          outsiderDeliveryMessages: (d.outsiderDeliveryMessages || []).map((m) => ({
-            ...m,
-            read: true,
-          })),
-          handoverLog: appendLog(
-            d.handoverLog,
-            'Volunteer',
-            myVolunteer?.name || currentUser.displayName,
-            'Declined outsider home delivery',
-            'This volunteer declined the request. The receiver can request delivery again.',
-            formatClockTime(now)
-          ),
-        };
-      }),
-    }));
-    announceStatus(
-      requestWasOpen
-        ? 'Home delivery declined. The request is closed and can be sent again if needed.'
-        : 'This home delivery request is no longer available.'
-    );
+    if (!activeDonation || !hasHomeDeliveryOffer(activeDonation, currentUser.id, now)) return;
+    updateActiveDonation(d => {
+      if (!hasHomeDeliveryOffer(d, currentUser.id, now) ||
+          d.outsiderDeliveryPassCode !== activeDonation.outsiderDeliveryPassCode) return d;
+      return {
+        ...d,
+        declinedHomeDeliveryUserIds: [...(d.declinedHomeDeliveryUserIds ?? []), currentUser.id],
+        handoverLog: appendLog(
+          d.handoverLog, 'Volunteer', currentUser.displayName, 'Declined home delivery',
+          'The request remains open for other volunteers.', formatClockTime(now)
+        ),
+      };
+    });
+    announceStatus('You declined this delivery. It is now available to other nearby helpers, and there is no penalty.');
   };
 
   const handleCompleteOutsiderDelivery = () => {
@@ -2417,7 +2367,8 @@ export function App() {
   };
 
   const handleCompleteDropoff = () => {
-    if (!activeDonation || !activeDonation.donorHandedOver || !activeDonation.volunteerPickedUp) return;
+    if (!activeDonation || activeDonation.stage !== 'picked_up' || !isWithinSafetyWindow(activeDonation) ||
+      !activeDonation.donorHandedOver || !activeDonation.volunteerPickedUp) return;
     const now = Date.now();
     const vol = workingState.volunteers.find((v) => v.id === activeDonation.assignedVolunteerId);
     const hubCoords = getDonationHubCoordinates(activeDonation);
@@ -2544,7 +2495,7 @@ export function App() {
   };
 
   const handleMarkArrivedAtHub = () => {
-    if (!activeDonation || activeDonation.stage !== 'picked_up') return;
+    if (!activeDonation || !isWithinSafetyWindow(activeDonation) || activeDonation.stage !== 'picked_up') return;
     if (!hasLocationArrived(activeDonation)) {
       announceStatus(
         `Cannot mark as arrived yet — delivery is still ${
@@ -2582,21 +2533,14 @@ export function App() {
     if (!Number.isInteger(received) || received < 1 || received > MAX_MEALS) return;
     if (!activeDonation || activeDonation.stage !== 'arrived_at_hub') return;
     const now = Date.now();
-    if (now >= activeDonation.safeUntilMs || !checklist.sealedIntact ||
+    if (!isWithinSafetyWindow(activeDonation, now) || !checklist.sealedIntact ||
       !checklist.looksSmellsNormal || !checklist.clockGreenOrAcceptable) return;
     focusNextStep();
     const reconciled = reconcileHubReservations({ ...activeDonation, portionsConfirmed: received });
-    const existingCodes = new Set(
-      workingState.donations.flatMap((d) => d.platePasses.map((p) => p.code))
-    );
-    const existingClaimedPasses = reconciled.platePasses.filter((p) => isReservedPlatePass(reconciled, p));
-    const unclaimedPortions = getUnreservedHubPortions(reconciled);
-    const extraPasses =
-      unclaimedPortions > 0
-        ? generatePlatePasses(unclaimedPortions, now, existingCodes)
-        : [];
-    const passes = [...existingClaimedPasses, ...extraPasses];
-    const firstPass = existingClaimedPasses[0];
+    // Open portions are already derived from received minus reserved and given.
+    // Only actual reservations need a pass and a code.
+    const passes = reconciled.platePasses.filter(p => isReservedPlatePass(reconciled, p));
+    const firstPass = passes[0];
 
     triggerReward(
       15,
@@ -2640,7 +2584,7 @@ export function App() {
                   'Hub Steward',
                   d.hubName,
                   'Received',
-                  `${d.hubName} physically received and checked ${received} portions. Confirmed ${existingClaimedPasses.length} meal reservations.${reconciled.hubReservationAdjustments?.length ? ` Adjusted ${reconciled.hubReservationAdjustments.length} reservations in booking order.` : ''}`,
+                  `${d.hubName} physically received and checked ${received} portions. Confirmed ${passes.length} meal reservations.${reconciled.hubReservationAdjustments?.length ? ` Adjusted ${reconciled.hubReservationAdjustments.length} reservations in booking order.` : ''}`,
                   formatClockTime(now)
                 ),
               }
@@ -2683,7 +2627,7 @@ export function App() {
       return { ok: false, message: 'No active batch.' };
     }
     const now = Date.now();
-    if (activeDonation.clockState === 'RED' || now >= activeDonation.safeUntilMs) {
+    if (!isWithinSafetyWindow(activeDonation, now)) {
       return { ok: false, message: 'Safe-Until Clock expired. Cannot hand out.' };
     }
     if (activeDonation.stage !== 'ready_for_neighbour') {
@@ -2766,7 +2710,7 @@ export function App() {
 
   const handleMarkOnMyWay = () => {
     if (!activeDonation || activeDonation.stage !== 'ready_for_neighbour' ||
-      Date.now() >= activeDonation.safeUntilMs) return;
+      !isWithinSafetyWindow(activeDonation)) return;
     const myPass = getReceiverPlatePass(activeDonation, currentUser.id);
     if (myPass?.status !== 'active' || isWithCourier(activeDonation, myPass)) return;
     const code = myPass.code;
@@ -2800,7 +2744,7 @@ export function App() {
 
   const handlePassItOn = () => {
     if (!activeDonation || activeDonation.stage !== 'ready_for_neighbour' ||
-      Date.now() >= activeDonation.safeUntilMs) return;
+      !isWithinSafetyWindow(activeDonation)) return;
     const nowLabel = formatClockTime(Date.now());
 
     updateActiveDonation((donation) => {
@@ -3031,9 +2975,6 @@ export function App() {
     }} />
   ) : null;
 
-  const activeVolunteer =
-    workingState.volunteers.find((v) => v.isUserProfile) || workingState.volunteers[0];
-
   const getAccessibility = (d: RelayDonation) =>
     checkPlacesAccessible(
       { hubName: d.hubName, areaLabel: d.donorArea },
@@ -3163,7 +3104,7 @@ export function App() {
         id="main-content"
         ref={mainRef}
         tabIndex={-1}
-        key={selectedUserRole ? `${selectedUserRole}-${activeRole}` : 'role-picker'}
+        key={`${currentUser.id}-${selectedUserRole ?? 'home'}-${activeRole}`}
         className={`flex-1 overflow-x-hidden w-full mx-auto px-3 sm:px-6 pr-enter focus:outline-none ${
           !selectedUserRole
             ? 'pr-home-main max-w-[1336px] px-4 py-6 sm:px-6 sm:py-7'

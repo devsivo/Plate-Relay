@@ -171,7 +171,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <span className="text-xs font-medium text-[#5e554a]">
             {copy.modals.themeLabel} ({themeMode === 'system' ? `${copy.modals.themeAuto} · ${resolvedDark ? copy.modals.themeDark : copy.modals.themeLight}` : themeMode === 'dark' ? copy.modals.themeDark : copy.modals.themeLight})
           </span>
-          <div className="grid min-w-0 grid-cols-3 gap-2" role="group" aria-label={copy.modals.themeLabel}>
+          <div className="grid min-w-0 grid-cols-1 min-[440px]:grid-cols-3 gap-2" role="group" aria-label={copy.modals.themeLabel}>
             {(
               [
                 { id: 'system', label: copy.modals.themeAuto, Icon: Monitor },
@@ -184,7 +184,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="button"
                 aria-pressed={themeMode === id}
                 onClick={() => onChangeTheme(id)}
-                className={`pr-settings-theme-choice h-11 rounded-[10px] text-xs font-medium border inline-flex items-center justify-center gap-1.5 transition-colors ${
+                className={`pr-settings-theme-choice min-h-11 py-2 rounded-[10px] text-xs font-medium border inline-flex items-center justify-center gap-1.5 transition-colors ${
                   themeMode === id
                     ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
                     : 'bg-[#efe9df] text-[#1f1b16] border-transparent hover:border-[#1f1b16]/15'

@@ -23,7 +23,8 @@ import { NearbyDispatchMap } from './NearbyDispatchMap';
 import {
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsEmbedUrl,
-  getHubCoordinates,
+  getDonationHubCoordinates,
+  getDonationPickupCoordinates,
   getPickupCoordinates,
 } from '../logic/location';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
@@ -303,6 +304,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     donation.stage === 'collected';
 
   const outsiderStatus = donation.outsiderDeliveryStatus;
+  const declinedHomeDelivery = outsiderStatus === 'requested' && currentUserId &&
+    donation.declinedHomeDeliveryUserIds?.includes(currentUserId);
   const deliveryPass = outsiderStatus === 'delivered'
     ? getHomeDeliveryPass(donation)
     : getDispatchableHomeDeliveryPass(donation, Date.now());
@@ -311,8 +314,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       (outsiderStatus === 'accepted' || outsiderStatus === 'picked_up') &&
       donation.outsiderDeliveryVolunteerUserId !== currentUserId
   );
-  const pickupPointCoords = getPickupCoordinates(donation.donorName, donation.hubName);
-  const hubPointCoords = getHubCoordinates(donation.hubName);
+  const pickupPointCoords = getDonationPickupCoordinates(donation);
+  const hubPointCoords = getDonationHubCoordinates(donation);
   const pickupToHubMapUrl = buildGoogleMapsEmbedUrl({
     originLat: pickupPointCoords.lat,
     originLng: pickupPointCoords.lng,
@@ -347,7 +350,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     destLng: activeDestCoords.lng,
   });
 
-  const outsiderHubCoords = getHubCoordinates(donation.hubName);
+  const outsiderHubCoords = getDonationHubCoordinates(donation);
   const outsiderDestFallback = getPickupCoordinates('outsider-home', donation.hubName);
   const outsiderDestLat = donation.outsiderDeliveryLat ?? outsiderDestFallback.lat;
   const outsiderDestLng = donation.outsiderDeliveryLng ?? outsiderDestFallback.lng;
@@ -425,7 +428,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isPlaceAccessible && deliveryPass && outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
+      {isPlaceAccessible && !declinedHomeDelivery && deliveryPass && outsiderStatus && outsiderStatus !== 'none' && !isExpired && (
         <section className="pr-card-reveal w-full rounded-2xl border border-[#b45309]/30 bg-[#fdfbf7] overflow-hidden">
           <div className="lg:col-span-2 bg-[#1c1a18] text-[#efe9de] px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -603,19 +606,19 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           <div className="pr-volunteer-drive-right lg:col-span-7 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden flex flex-col justify-between h-full">
             <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-3 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
               <div className="min-w-0">
-                <p className="text-base font-semibold text-[#68d5a0] truncate">
+                <p className="text-base font-semibold text-[#68d5a0] [overflow-wrap:anywhere]">
                   {activePhase === 'to_pickup'
                     ? 'Live · Going to pickup point'
                     : activePhase === 'pickup_check'
                     ? 'Step 2 · Pickup & Safety Verification'
                     : translate('Step 3 · Driving to Hub Drop-off')}
                 </p>
-                <p className="text-sm text-white/80 truncate mt-0.5">
+                <p className="text-sm text-white/80 [overflow-wrap:anywhere] mt-0.5">
                   {donation.portionsPosted} {translate('meals')} · {donation.title}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium shrink-0">
+              <div className="flex max-w-full flex-wrap items-center gap-1.5 text-xs font-medium">
                 <span
                   className={`rounded-full px-2.5 py-1 ${
                     activePhase === 'to_pickup'
@@ -735,18 +738,18 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                         <MapPin className="w-4 h-4 shrink-0" />
                         <span>{translate('Pickup point')}</span>
                       </p>
-                      <p className="mt-1 text-base font-semibold text-[#1f1b16] truncate">
+                      <p className="mt-1 text-base font-semibold text-[#1f1b16] [overflow-wrap:anywhere]">
                         {donation.donorName}
                       </p>
-                      <p className="text-sm text-[#5e554a] truncate">{donation.donorArea}</p>
+                      <p className="text-sm text-[#5e554a] [overflow-wrap:anywhere]">{donation.donorArea}</p>
                     </div>
 
                     <div className="min-w-0 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
                       <p className="text-xs font-semibold uppercase tracking-wider text-[#123f2d]">{translate('Destination hub')}</p>
-                      <p className="mt-1 text-base font-semibold text-[#1f1b16] truncate">
+                      <p className="mt-1 text-base font-semibold text-[#1f1b16] [overflow-wrap:anywhere]">
                         {donation.hubName}
                       </p>
-                      <p className="text-sm text-[#5e554a] truncate">{donation.hubArea}</p>
+                      <p className="text-sm text-[#5e554a] [overflow-wrap:anywhere]">{donation.hubArea}</p>
                     </div>
                   </div>
 
@@ -822,7 +825,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       if (!allThreeChecked) return;
                       onStartDropoffDrive?.();
                     }}
-                    className={`pr-btn pointer-events-auto w-full h-11 px-5 rounded-xl text-base font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    className={`pr-btn pointer-events-auto w-full min-h-11 py-2 px-5 rounded-xl text-base font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                       allThreeChecked && donation.donorHandedOver
                         ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                         : 'bg-[#1f1b16]/10 text-[#5e554a] cursor-not-allowed'
@@ -865,8 +868,8 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             mode={donation.hubAccepted === true ? 'volunteers' : 'hubs'}
             anchor={
               donation.hubAccepted === true
-                ? getHubCoordinates(donation.hubName)
-                : getPickupCoordinates(donation.donorName, donation.hubName)
+                ? getDonationHubCoordinates(donation)
+                : getDonationPickupCoordinates(donation)
             }
             placeLabel={donation.hubAccepted === true ? donation.hubArea : donation.donorArea}
             donationTitle={donation.title}
@@ -893,12 +896,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="min-w-0">
                   <p className="text-xs text-[#746b60]">{translate('Pickup area')}</p>
-                  <p className="mt-1 truncate text-base font-semibold text-[#1f1b16]">{donation.donorArea}</p>
+                  <p className="mt-1 [overflow-wrap:anywhere] text-base font-semibold text-[#1f1b16]">{donation.donorArea}</p>
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-[#746b60]">{translate('Destination hub')}</p>
-                  <p className="mt-1 truncate text-base font-semibold text-[#1f1b16]">{donation.hubName}</p>
-                  <p className="truncate text-sm text-[#746b60]">{donation.hubArea}</p>
+                  <p className="mt-1 [overflow-wrap:anywhere] text-base font-semibold text-[#1f1b16]">{donation.hubName}</p>
+                  <p className="[overflow-wrap:anywhere] text-sm text-[#746b60]">{donation.hubArea}</p>
                 </div>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-[#5e554a]">
@@ -953,7 +956,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {declinedByMe && !isAtOrPastHub && (
+      {((declinedByMe && !isAtOrPastHub) || declinedHomeDelivery) && (
         <div
           role="status"
           className="w-full rounded-2xl border border-[#b45309]/25 bg-[#fff8e7] px-5 py-4 text-[#76520b]"
@@ -988,12 +991,12 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
           {/* Right column: All other details in a full-height matching card */}
           <div className="pr-volunteer-offer-details-card lg:col-span-7 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] overflow-hidden flex flex-col justify-between h-full">
-            <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-3 flex items-center justify-between gap-3 shrink-0">
+            <div className="bg-[#123f2d] text-[#f5f2e9] px-5 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <p className="text-lg sm:text-xl font-semibold text-[#68d5a0] truncate">
+                <p className="text-lg sm:text-xl font-semibold text-[#68d5a0] [overflow-wrap:anywhere]">
                   {donation.portionsPosted} meals · {donation.title}
                 </p>
-                <p className="text-sm text-white/80 mt-0.5 truncate">{translate('Pickup and hub drop-off details')}</p>
+                <p className="text-sm text-white/80 mt-0.5 [overflow-wrap:anywhere]">{translate('Pickup and hub drop-off details')}</p>
               </div>
               <span className="rounded-full bg-white/15 px-3.5 py-1 text-sm font-medium text-white shrink-0">
                 {donation.foodCategory}
@@ -1008,10 +1011,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#15693b]">{translate('Pickup point')}</p>
-                    <p className="mt-0.5 truncate text-base font-semibold text-[#1f1b16]">
+                    <p className="mt-0.5 [overflow-wrap:anywhere] text-base font-semibold text-[#1f1b16]">
                       {donation.donorName}
                     </p>
-                    <p className="truncate text-sm text-[#5e554a]">{donation.donorArea}</p>
+                    <p className="[overflow-wrap:anywhere] text-sm text-[#5e554a]">{donation.donorArea}</p>
                   </div>
                 </div>
 
@@ -1021,10 +1024,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#15693b]">{translate('Hub drop-off')}</p>
-                    <p className="mt-0.5 truncate text-base font-semibold text-[#1f1b16]">
+                    <p className="mt-0.5 [overflow-wrap:anywhere] text-base font-semibold text-[#1f1b16]">
                       {donation.hubName}
                     </p>
-                    <p className="truncate text-sm text-[#5e554a]">{donation.hubArea}</p>
+                    <p className="[overflow-wrap:anywhere] text-sm text-[#5e554a]">{donation.hubArea}</p>
                   </div>
                 </div>
               </div>

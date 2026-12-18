@@ -1,8 +1,9 @@
+import { isWithinSafetyWindow } from './safetyAndMatching.ts';
 import type { DietaryTag, RelayDonation, RoleTab } from '../types';
 import { checkPlacesAccessible, hasLocationArrived, type ResolvedLocation } from './location.ts';
 import {
   getAvailableReceiverPortions, getDispatchableHomeDeliveryPass, getHomeDeliveryPass, getReceiverPlatePass,
-  getUnreservedHubPortions, isOpenPlatePass, isReservedPlatePass, isWithCourier,
+  getUnreservedHubPortions, hasHomeDeliveryOffer, isOpenPlatePass, isReservedPlatePass, isWithCourier,
 } from './platePass.ts';
 
 type Role = Exclude<RoleTab, 'community' | 'leaderboard'>;
@@ -37,7 +38,7 @@ export function getRoleMeals(
   for (const d of meals) {
     if (d.stage === 'draft') continue;
     const selected = d.id === selectedId;
-    const closed = d.clockState === 'RED' || now >= d.safeUntilMs ||
+    const closed = !isWithinSafetyWindow(d, now) ||
       ['cancelled_expired', 'blocked_unsafe', 'hub_rejected', 'collected'].includes(d.stage);
     const mine = d.volunteerUserId === userId;
     const courier = d.outsiderDeliveryVolunteerUserId === userId;
@@ -72,7 +73,7 @@ export function getRoleMeals(
     const offer = nearby && (
       (d.stage === 'offered_to_volunteer' && d.hubAccepted !== false &&
         !d.volunteerAccepted && !d.declinedVolunteerIds?.includes('vol-user-' + userId)) ||
-      (delivery && d.outsiderDeliveryStatus === 'requested')
+      hasHomeDeliveryOffer(d, userId, now)
     );
     if (myTrip || offer || (nearby && allocating) || (selected && (mine || courier || nearby))) {
       roles.volunteer.push({ donation: d, status: myTrip ? 'mine' : offer ? 'available' : 'waiting' });

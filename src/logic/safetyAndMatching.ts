@@ -207,6 +207,10 @@ export function evaluateSafetyRules(params: {
   };
 }
 
+export function isWithinSafetyWindow(donation: RelayDonation, now = Date.now()): boolean {
+  return donation.clockState !== 'RED' && Number.isFinite(donation.safeUntilMs) && now < donation.safeUntilMs;
+}
+
 /**
  * Computes live remaining minutes and clock state from an absolute epoch timestamp.
  */
@@ -215,7 +219,7 @@ export function computeLiveClockState(
   nowMs: number,
   isBlockedOrRejected = false
 ): { minutesRemaining: number; clockState: ClockState } {
-  if (isBlockedOrRejected) {
+  if (isBlockedOrRejected || !Number.isFinite(safeUntilMs)) {
     return { minutesRemaining: 0, clockState: 'RED' };
   }
   const diffMs = safeUntilMs - nowMs;
@@ -298,44 +302,24 @@ export function formatTimeOffsetFromNow(addMinutes: number, nowMs = Date.now()):
   return formatClockTime(nowMs + addMinutes * 60000);
 }
 
-export function generatePlatePasses(
-  totalPortions: number,
-  nowMs: number,
-  existingCodes: Set<string> = new Set()
-): PlatePass[] {
-  const passes: PlatePass[] = [];
-  let remaining = Math.max(1, totalPortions);
-  let index = 1;
-
-  while (remaining > 0) {
-    const chunk = remaining >= 4 ? 3 : remaining;
-    remaining -= chunk;
-
-    let code = String(Math.floor(1000 + Math.random() * 8999));
-    while (existingCodes.has(code)) {
-      code = String(Math.floor(1000 + Math.random() * 8999));
-    }
-    existingCodes.add(code);
-
-    passes.push({
-      code,
-      portions: chunk,
-      status: 'active',
-      neighbourAlias: `Neighbour #N-${10 + index}`,
-      issuedAtMs: nowMs,
-    });
-    index += 1;
-  }
-
-  return passes;
+// A date and the local number of donations collide when two browsers post
+// before syncing. Keep a short, readable suffix for the meal picker.
+export function createDonationId(now: number): string {
+  const date = new Date(now).toISOString().slice(0, 10).replace(/-/g, '');
+  const [a, b] = crypto.getRandomValues(new Uint32Array(2));
+  return `PR-${date}-${a.toString(36)}-${b.toString(36).padStart(6, '0')}`;
 }
 
 export function generateUniquePassCode(existingCodes: Set<string>): string {
-  let code = String(Math.floor(1000 + Math.random() * 8999));
-  while (existingCodes.has(code)) {
-    code = String(Math.floor(1000 + Math.random() * 8999));
+  // A full four-digit range or repeated random values must never hang the UI.
+  const start = Math.floor(Math.random() * 9000);
+  for (let i = 0; i < 9000; i++) {
+    const code = String(1000 + (start + i) % 9000);
+    if (!existingCodes.has(code)) return code;
   }
-  return code;
+  let next = 10000;
+  while (existingCodes.has(String(next))) next++;
+  return String(next);
 }
 
 export function getActivePlatePass(donation: RelayDonation): PlatePass | null {

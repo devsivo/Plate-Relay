@@ -1,3 +1,5 @@
+import type { RelayDonation } from '../types';
+
 export interface NeighbourhoodHubOption {
   area: string;
   hubName: string;
@@ -37,6 +39,20 @@ export function getPickupCoordinates(donorName: string, hubName: string): { lat:
   const latOffset = ((Math.abs(hash) % 7) + 4) * 0.0014 * (hash % 2 === 0 ? 1 : -1);
   const lngOffset = (((Math.abs(hash >> 3) % 7) + 4) * 0.0014) * ((hash >> 1) % 2 === 0 ? -1 : 1);
   return { lat: Number((hub.lat + latOffset).toFixed(5)), lng: Number((hub.lng + lngOffset).toFixed(5)) };
+}
+
+export function getDonationPickupCoordinates(donation: Pick<RelayDonation, 'donorName' | 'hubName' | 'donorLat' | 'donorLng'>) {
+  if (typeof donation.donorLat === 'number' && typeof donation.donorLng === 'number') {
+    return { lat: donation.donorLat, lng: donation.donorLng };
+  }
+  return getPickupCoordinates(donation.donorName, donation.hubName);
+}
+
+export function getDonationHubCoordinates(donation: Pick<RelayDonation, 'hubName' | 'hubLat' | 'hubLng'>) {
+  if (typeof donation.hubLat === 'number' && typeof donation.hubLng === 'number') {
+    return { lat: donation.hubLat, lng: donation.hubLng };
+  }
+  return getHubCoordinates(donation.hubName);
 }
 
 export function buildGoogleMapsLocationUrl(lat: number, lng: number): string {

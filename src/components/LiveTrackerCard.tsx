@@ -10,7 +10,7 @@ import {
 import type { RelayDonation, VolunteerCandidate } from '../types';
 import { formatTimeOffsetFromNow } from '../logic/safetyAndMatching';
 import { useLanguageCopy } from '../logic/languageContext';
-import { buildGoogleMapsEmbedUrl, getHubCoordinates } from '../logic/location';
+import { buildGoogleMapsEmbedUrl, buildGoogleMapsDirectionsUrl, getDonationHubCoordinates, getDonationPickupCoordinates } from '../logic/location';
 
 interface LiveTrackerCardProps {
   donation: RelayDonation;
@@ -45,26 +45,21 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
     donation.stage === 'ready_for_neighbour' ||
     donation.stage === 'collected';
 
-  const hubCoords = getHubCoordinates(donation.hubName);
-  const mapDestination = {
-    lat: tracking?.dropoffLat ?? hubCoords.lat,
-    lng: tracking?.dropoffLng ?? hubCoords.lng,
-  };
-
-  const stableOriginLat = tracking ? Number(tracking.lat.toFixed(2)) : 0;
-  const stableOriginLng = tracking ? Number(tracking.lng.toFixed(2)) : 0;
-  const stableDestLat = Number(mapDestination.lat.toFixed(2));
-  const stableDestLng = Number(mapDestination.lng.toFixed(2));
+  const hubCoords = getDonationHubCoordinates(donation);
+  const mapDestination = viewerRole !== 'neighbour' &&
+    (donation.deliveryPhase === 'to_pickup' || donation.deliveryPhase === 'pickup_check')
+    ? getDonationPickupCoordinates(donation)
+    : hubCoords;
 
   const liveRouteMapUrl = useMemo(() => {
     if (!tracking) return '';
     return buildGoogleMapsEmbedUrl({
-      originLat: stableOriginLat,
-      originLng: stableOriginLng,
-      destLat: stableDestLat,
-      destLng: stableDestLng,
+      originLat: Number(tracking.lat.toFixed(2)),
+      originLng: Number(tracking.lng.toFixed(2)),
+      destLat: mapDestination.lat,
+      destLng: mapDestination.lng,
     });
-  }, [tracking, stableOriginLat, stableOriginLng, stableDestLat, stableDestLng]);
+  }, [tracking, mapDestination.lat, mapDestination.lng]);
 
   if (donation.stage === 'blocked_unsafe' || donation.stage === 'hub_rejected') {
     return null;
@@ -153,23 +148,27 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
   const liveLocationMapsUrl = tracking?.usingRealGps
     ? `https://www.google.com/maps/search/?api=1&query=${tracking.lat},${tracking.lng}`
     : null;
-  const hubDirectionsMapsUrl =
-    tracking?.usingRealGps &&
-    typeof tracking.dropoffLat === 'number' &&
-    typeof tracking.dropoffLng === 'number'
-      ? `https://www.google.com/maps/dir/?api=1&origin=${tracking.lat},${tracking.lng}&destination=${tracking.dropoffLat},${tracking.dropoffLng}&travelmode=driving`
-      : null;
+  const hubDirectionsMapsUrl = buildGoogleMapsDirectionsUrl({
+    originLat: tracking?.usingRealGps ? tracking.lat : undefined,
+    originLng: tracking?.usingRealGps ? tracking.lng : undefined,
+    destLat: hubCoords.lat,
+    destLng: hubCoords.lng,
+  });
+  const routeUrl = liveLocationMapsUrl || buildGoogleMapsDirectionsUrl({
+    destLat: mapDestination.lat,
+    destLng: mapDestination.lng,
+  });
 
   if (mapOnly && isVolunteerEnRoute && !isArrivedOrReady && tracking) {
     return (
-      <div className="pr-donor-live-map h-full min-h-[420px] w-full max-w-full min-w-0 flex flex-col rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] overflow-hidden">
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[#efe9de]/10 shrink-0 min-w-0">
+      <div className="pr-donor-live-map lg:h-full min-h-[420px] w-full max-w-full min-w-0 flex flex-col rounded-2xl border border-[#1f1b16]/15 bg-[#1c1a18] text-[#efe9de] overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[#efe9de]/10 shrink-0 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <Broadcast
               className={`w-4 h-4 shrink-0 ${isPickedUp ? 'text-[#4cc38a] animate-pulse' : 'text-[#4cc38a]'}`}
               weight="regular"
             />
-            <span className="text-xs font-medium text-[#4cc38a] truncate">
+            <span className="text-xs font-medium text-[#4cc38a] break-words">
               {isPickedUp
                 ? donation.deliveryPhase === 'to_pickup'
                   ? copy.widgets.liveToPickup
@@ -188,7 +187,6 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
 
         <div className="pr-donor-live-map__viewport relative flex-1 min-h-[320px] w-full max-w-full min-w-0 overflow-hidden bg-[#e8ece8]">
           <iframe
-            key={`${stableOriginLat},${stableOriginLng}-${stableDestLat},${stableDestLng}`}
             title={translate(`Volunteer route to ${donation.hubName}`)}
             src={liveRouteMapUrl}
             className="absolute inset-0 w-full h-full border-0"
@@ -204,11 +202,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
             {tracking.usingRealGps ? translate('Volunteer live location') : translate('Estimated route · GPS not shared')}
           </div>
           <a
-            href={
-              tracking.usingRealGps && liveLocationMapsUrl
-                ? liveLocationMapsUrl
-                : hubDirectionsMapsUrl || '#'
-            }
+            href={routeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="absolute bottom-3 right-3 z-10 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#1f1b16] shadow-lg"
@@ -277,7 +271,6 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         <div className={`pr-live-tracker-map overflow-hidden rounded-xl border border-[#efe9de]/15 bg-[#262421] ${viewerRole === 'donor' ? 'pr-live-tracker-map--donor' : viewerRole === 'hub' ? 'pr-live-tracker-map--hub' : ''}`}>
           <div className="pr-live-tracker-map__viewport relative h-[220px] sm:h-[280px] bg-[#e8ece8]">
             <iframe
-              key={`${stableOriginLat},${stableOriginLng}-${stableDestLat},${stableDestLng}`}
               title={translate(`Volunteer route to ${donation.hubName}`)}
               src={liveRouteMapUrl}
               className="absolute inset-0 w-full h-full border-0"
@@ -293,11 +286,7 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
               {tracking.usingRealGps ? translate('Volunteer live location') : translate('Estimated route · GPS not shared')}
             </div>
             <a
-              href={
-                tracking.usingRealGps && liveLocationMapsUrl
-                  ? liveLocationMapsUrl
-                  : hubDirectionsMapsUrl || '#'
-              }
+              href={routeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="absolute bottom-3 right-3 z-10 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#1f1b16] shadow-lg"
