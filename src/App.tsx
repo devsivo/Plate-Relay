@@ -3174,8 +3174,6 @@ export function App() {
             {activeRole === 'donor' && (
               <DonorScreen
                 guide={guide}
-                area={userLocation.areaLabel}
-                onChangeArea={() => setLocationModalOpen(true)}
                 t={t}
                 draft={draft}
                 activeDonation={activeDonation}
@@ -3207,7 +3205,6 @@ export function App() {
                 currentUserId={currentUser.id}
                 accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
                 userAreaLabel={userLocation.areaLabel}
-                onOpenLocationModal={() => setLocationModalOpen(true)}
                 volunteers={workingState.volunteers}
                 forecasts={workingState.forecasts}
                 pledgedForecastIds={workingState.pledgedForecastIds}
