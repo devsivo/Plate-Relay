@@ -868,6 +868,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       dishPlaceholder: 'e.g. Chicken fried rice',
       howManyMeals: 'How many meals?',
       timeLabel: {
+        unselected: 'Select a food type first.',
         cooked: 'How long ago was it cooked?',
         bakery: 'How long ago was it baked?',
         packaged: 'How long ago was it packed?',
@@ -883,6 +884,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       submitShareBtn: 'Share food now',
       blockedReasonNote: 'Check safety boxes or wait for photo check first.',
       categories: {
+        unselected: 'Select food type',
         cooked: 'Cooked meal',
         bakery: 'Bread & buns',
         packaged: 'Packed / Dry',
@@ -1352,6 +1354,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       dishPlaceholder: 'උදා: චිකන් ෆ්‍රයිඩ් රයිස්',
       howManyMeals: 'ආහාර වේල් කීයක්ද?',
       timeLabel: {
+        unselected: 'පළමුව ආහාර වර්ගය තෝරන්න.',
         cooked: 'පිස අවසන් කර මිනිත්තු කීයක් ගත වීද?',
         bakery: 'බේක් කර මිනිත්තු කීයක් ගත වීද?',
         packaged: 'ඇසුරුම් කර මිනිත්තු කීයක් ගත වීද?',
@@ -1367,6 +1370,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       submitShareBtn: 'දැන් ආහාර බෙදාගන්න',
       blockedReasonNote: 'පළමුව ඡායාරූප පරීක්ෂාව සහ ආරක්ෂිත කොටු සම්පූර්ණ කරන්න.',
       categories: {
+        unselected: 'ආහාර වර්ගය තෝරන්න',
         cooked: 'පිසූ ආහාර',
         bakery: 'පාන් සහ බනිස්',
         packaged: 'ඇසුරුම් කළ ආහාර',
@@ -1836,6 +1840,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       dishPlaceholder: 'எ.கா. சிக்கன் பிரைட் ரைஸ்',
       howManyMeals: 'எத்தனை உணவுகள்?',
       timeLabel: {
+        unselected: 'முதலில் உணவு வகையைத் தேர்ந்தெடுக்கவும்.',
         cooked: 'சமைத்து எவ்வளவு நேரம் ஆனது?',
         bakery: 'சுட்டு எவ்வளவு நேரம் ஆனது?',
         packaged: 'பொதி செய்து எவ்வளவு நேரம் ஆனது?',
@@ -1851,6 +1856,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       submitShareBtn: 'இப்போது உணவைப் பகிரவும்',
       blockedReasonNote: 'முதலில் படச் சோதனையையும் பாதுகாப்பு பெட்டிகளையும் முடிக்கவும்.',
       categories: {
+        unselected: 'உணவு வகையைத் தேர்ந்தெடுக்கவும்',
         cooked: 'சமைத்த உணவு',
         bakery: 'ரொட்டி & பன்',
         packaged: 'அடைத்த உணவு',
