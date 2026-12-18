@@ -25,7 +25,7 @@ import type {
 import { MAX_MEALS, MINUTE_MS, readDonorInputs } from './logic/numberInputs';
 import { getRoleMeals, isTask, nextStep, canReserve } from './logic/relayTasks';
 import { relayGuide } from './data/relayGuide';
-import { MealSwitcher, RelayGuide, WorkspaceRoleSwitcher } from './components/RelayGuide';
+import { MealSwitcher, RelayGuide } from './components/RelayGuide';
 import { TRANSLATIONS } from './data/translations';
 import { INITIAL_BADGES } from './data/mockData';
 import {
@@ -3031,6 +3031,9 @@ export function App() {
     }} />
   ) : null;
 
+  const activeVolunteer =
+    workingState.volunteers.find((v) => v.isUserProfile) || workingState.volunteers[0];
+
   const getAccessibility = (d: RelayDonation) =>
     checkPlacesAccessible(
       { hubName: d.hubName, areaLabel: d.donorArea },
@@ -3182,14 +3185,6 @@ export function App() {
         ) : (
           <Suspense fallback={<div role="status" aria-live="polite" className="mx-auto flex min-h-[240px] max-w-3xl items-center justify-center rounded-3xl border border-[#e8e2d4] bg-white/75 px-6 py-10 text-sm font-semibold text-[#526657]">Loading your workspace…</div>}>
           <>
-            {activeRole === selectedUserRole && (
-              <WorkspaceRoleSwitcher
-                currentRole={selectedUserRole}
-                taskCounts={homeTaskCounts}
-                nextTarget={step?.target}
-                onSelectRole={handleSelectUserRole}
-              />
-            )}
             {activeRole === selectedUserRole && activeDonation && (
               <MealSwitcher options={options} value={activeDonation.id} onSelect={selectMeal} />
             )}
@@ -3294,7 +3289,6 @@ export function App() {
                 onAcceptPortion={handleReceiverAcceptPortion}
                 onRequestOutsiderDelivery={handleRequestOutsiderDelivery}
                 onPassItOn={handlePassItOn}
-                onShareFood={() => handleSelectUserRole('donor')}
               />
             )}
 

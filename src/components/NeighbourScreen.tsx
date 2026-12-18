@@ -1,4 +1,3 @@
-import { ActionStatusBanner, RelayGuide } from './RelayGuide';
 import { relayGuide } from '../data/relayGuide';
 import React, { useRef, useState } from 'react';
 import {
@@ -41,7 +40,6 @@ interface NeighbourScreenProps {
   onAcceptPortion?: (decision: 'accepted_full' | 'accepted_small', customSmallPortions?: number) => void;
   onRequestOutsiderDelivery?: (coords?: { lat?: number; lng?: number; areaNote?: string }) => void;
   onPassItOn: () => void;
-  onShareFood?: () => void;
 }
 
 const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
@@ -60,7 +58,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   onAcceptPortion,
   onRequestOutsiderDelivery,
   onPassItOn,
-  onShareFood,
 }) => {
   const { copy, translate, language } = useLanguageCopy();
   const guide = relayGuide[language];
@@ -82,26 +79,11 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           {copy.neighbourExtra.title}
         </h1>
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-4">
-          <p className="text-lg font-semibold text-[#1f1b16]">{copy.neighbourExtra.emptyTitle}</p>
+          <p className="text-base font-medium text-[#1f1b16]">{copy.neighbourExtra.emptyTitle}</p>
           <p className="text-sm text-[#5e554a] max-w-md mx-auto">
             {copy.neighbourExtra.emptyBody}
           </p>
-          <p className="text-xs text-[#6d6255] max-w-md mx-auto">
-            {translate('Meals appear here as soon as a donor shares food and a local hub confirms arrival.')}
-          </p>
-          {onShareFood && (
-            <div className="pt-1 flex justify-center">
-              <button
-                type="button"
-                onClick={onShareFood}
-                className="pr-btn min-h-10 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115530] cursor-pointer"
-              >
-                {translate('Share surplus food')}
-              </button>
-            </div>
-          )}
         </div>
-        {onShareFood && <RelayGuide step={{ target: 'donor', message: 'start' }} onOpen={onShareFood} />}
       </div>
     );
   }
@@ -381,44 +363,6 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           )}
         </button>
       </div>
-
-      {!isUnavailable && !pickupComplete && (() => {
-        if (hasReservation) {
-          return (
-            <ActionStatusBanner
-              tone="done"
-              badge={translate('Reserved')}
-              title={
-                withCourier
-                  ? translate('Your meal is on the way with a volunteer!')
-                  : translate('Your Plate Pass is ready — show it at the hub to collect')
-              }
-              subtitle={`${donation.title} · ${donation.hubName}`}
-            />
-          );
-        }
-        if (isReceiverPending && !isWaitingForHubAllocation) {
-          return (
-            <ActionStatusBanner
-              tone="action"
-              badge={translate('Available')}
-              title={translate('Meals available near you — choose portions below and tap Reserve')}
-              subtitle={`${remainingOutsiderMeals} ${translate('meals left')} · ${donation.hubName}`}
-            />
-          );
-        }
-        if (isAwaitingHub || isWaitingForHubAllocation) {
-          return (
-            <ActionStatusBanner
-              tone="waiting"
-              badge={translate('Preparing')}
-              title={translate('Food is on its way to the hub — check back in a few minutes')}
-              subtitle={`${donation.title} · ${donation.hubName}`}
-            />
-          );
-        }
-        return null;
-      })()}
 
       {showDietFilter && (
         <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">

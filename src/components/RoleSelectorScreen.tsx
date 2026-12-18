@@ -43,12 +43,10 @@ export function RoleSelectorScreen({
 }: RoleSelectorScreenProps) {
   const { copy, translate } = useLanguageCopy();
   const home = copy.home;
-  const hasAnyActiveTask = Object.values(taskCounts).some((c) => c > 0);
   const roleCards: Array<{
     id: UserRole;
     title: string;
     subtitle: string;
-    actionHint: string;
     bgClass: string;
     hoverBgClass: string;
     btnBgClass: string;
@@ -59,7 +57,6 @@ export function RoleSelectorScreen({
       id: 'donor',
       title: home.cards.donor.title,
       subtitle: home.cards.donor.subtitle,
-      actionHint: translate('Take a photo & post surplus food'),
       bgClass: 'bg-[#E3F3DF]',
       hoverBgClass: 'hover:bg-[#d8eed2]',
       btnBgClass: 'bg-[#195E38] hover:bg-[#13492b]',
@@ -70,7 +67,6 @@ export function RoleSelectorScreen({
       id: 'volunteer',
       title: home.cards.volunteer.title,
       subtitle: home.cards.volunteer.subtitle,
-      actionHint: translate('Accept pickup & deliver to a hub'),
       bgClass: 'bg-[#FBEAD8]',
       hoverBgClass: 'hover:bg-[#f7e0c7]',
       btnBgClass: 'bg-[#F08A24] hover:bg-[#d97716]',
@@ -81,7 +77,6 @@ export function RoleSelectorScreen({
       id: 'hub',
       title: home.cards.hub.title,
       subtitle: home.cards.hub.subtitle,
-      actionHint: translate('Check arriving food & hand out meals'),
       bgClass: 'bg-[#E6ECFB]',
       hoverBgClass: 'hover:bg-[#d8e2f8]',
       btnBgClass: 'bg-[#5B45F8] hover:bg-[#4934e0]',
@@ -92,7 +87,6 @@ export function RoleSelectorScreen({
       id: 'neighbour',
       title: home.cards.neighbour.title,
       subtitle: home.cards.neighbour.subtitle,
-      actionHint: translate('Reserve a free meal & collect nearby'),
       bgClass: 'bg-[#EEF6D8]',
       hoverBgClass: 'hover:bg-[#e4f0c5]',
       btnBgClass: 'bg-[#7FB414] hover:bg-[#6c9b0f]',
@@ -234,29 +228,12 @@ export function RoleSelectorScreen({
         </section>
 
         
-        <section aria-labelledby="choose-role-title" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 id="choose-role-title" className="text-xl sm:text-2xl font-extrabold text-[#164a31] tracking-tight">
-                {translate('What would you like to do today?')}
-              </h2>
-              <p className="text-[13px] text-[#53645B] mt-0.5">
-                {translate('1. Share food → 2. Deliver to hub → 3. Hub checks → 4. Neighbour collects')}
-              </p>
-            </div>
-            {!hasAnyActiveTask && (
-              <button
-                type="button"
-                onClick={() => onSelectRole?.('donor')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#195E38] hover:bg-[#13492b] px-4 py-2 text-[13px] font-semibold text-white shadow-xs transition-colors cursor-pointer"
-              >
-                <span>{translate('New? Start with Share Food')}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-          <div className="pr-home-role-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {roleCards.map(({ id, title, subtitle, actionHint, bgClass, hoverBgClass, btnBgClass, image, imageAlt }, index) => (
+        <h2 id="choose-role-title" className="shrink-0 text-lg font-bold text-[#164a31]">{home.chooseRole}</h2>
+        <section
+          aria-labelledby="choose-role-title"
+          className="pr-home-role-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        >
+          {roleCards.map(({ id, title, subtitle, bgClass, hoverBgClass, btnBgClass, image, imageAlt }) => (
             <div
               key={id}
               onClick={() => onSelectRole?.(id)}
@@ -270,24 +247,14 @@ export function RoleSelectorScreen({
               }}
               className={`pr-home-role-card relative ${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
             >
-              <span className="absolute left-4 top-4 z-10 inline-flex items-center rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold text-[#315540] border border-white">
-                {translate('Step')} {index + 1}
-              </span>
-              {taskCounts[id] > 0 ? (
+              {taskCounts[id] > 0 && (
                 <span
-                  className="absolute right-4 top-4 z-10 inline-flex h-7 items-center justify-center gap-1.5 rounded-full border border-[#195E38]/20 bg-white px-2.5 text-[11.5px] font-extrabold tabular-nums text-[#195E38] shadow-sm"
+                  className="absolute right-4 top-4 z-10 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/80 bg-white px-2 text-[12px] font-extrabold tabular-nums text-[#172B21] shadow-sm"
                   title={`${taskCounts[id]} ${translate('available tasks')}`}
                   aria-label={`${taskCounts[id]} ${translate('available tasks')}`}
                 >
-                  <span className="h-2 w-2 rounded-full bg-[#F08A24]" aria-hidden="true" />
-                  {taskCounts[id]} {translate('ready')}
+                  {taskCounts[id]}
                 </span>
-              ) : (
-                id === 'donor' && !hasAnyActiveTask && (
-                  <span className="absolute right-4 top-4 z-10 inline-flex h-7 items-center rounded-full bg-[#195E38] px-2.5 text-[11px] font-bold text-white shadow-sm">
-                    {translate('Start here')}
-                  </span>
-                )
               )}
 
               
@@ -306,8 +273,8 @@ export function RoleSelectorScreen({
                   <h2 className="text-[19px] font-extrabold text-[#172B21] leading-snug">
                     {title}
                   </h2>
-                  <p className="text-[12.5px] font-medium text-[#3C4E45] mt-0.5 leading-snug">
-                    {actionHint || subtitle}
+                  <p className="text-[13px] font-medium text-[#4B5B53] mt-0.5">
+                    {subtitle}
                   </p>
                 </div>
 
@@ -319,7 +286,6 @@ export function RoleSelectorScreen({
               </div>
             </div>
           ))}
-          </div>
         </section>
 
         
