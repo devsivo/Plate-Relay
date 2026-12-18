@@ -223,8 +223,9 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   );
 
   const pickupOptions = (
-    <div className="space-y-4">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
       {!withCourier && (
+        <div className="order-2 min-w-0">
         <>
           <button
             type="button"
@@ -270,9 +271,10 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
             </div>
           )}
         </>
+        </div>
       )}
       {(ownDeliveryStatus || canRequestDelivery) && (
-        <div className="pt-3 border-t border-[#1f1b16]/15 space-y-3">
+        <div className="order-1 min-w-0 rounded-xl border border-[#b45309]/25 bg-[#fffbeb] p-4 space-y-3">
           {!ownDeliveryStatus ? (
             <>
               {onRequestOutsiderDelivery && !showDeliveryForm && (
