@@ -135,9 +135,6 @@ function normalizeSuggestedDietaryTags(tags: DietaryTag[], preferNonVeg = false)
     if (preferNonVeg) unique.delete('Veg');
     else unique.delete('Non-Veg');
   }
-  if (!unique.has('Veg') && !unique.has('Non-Veg')) {
-    unique.add(preferNonVeg ? 'Non-Veg' : 'Veg');
-  }
   if (unique.has('Veg')) {
     unique.add('No Beef');
     unique.add('No Pork');
