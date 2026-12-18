@@ -332,7 +332,7 @@ export function RoleSelectorScreen({
                   {stats.volunteerHours}
                 </div>
                 <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
-                  {home.volunteerHours}
+                  {stats.volunteerHours === 1 ? 'Volunteer Hour' : home.volunteerHours}
                 </div>
               </div>
             </div>
