@@ -23,9 +23,9 @@ import type {
   VolunteerCandidate,
 } from './types';
 import { MAX_MEALS, MINUTE_MS, readDonorInputs } from './logic/numberInputs';
-import { getRoleMeals, isTask, nextStep, canReserve } from './logic/relayTasks';
+import { getRoleMeals, isTask, canReserve } from './logic/relayTasks';
 import { relayGuide } from './data/relayGuide';
-import { MealSwitcher, RelayGuide } from './components/RelayGuide';
+import { MealSwitcher } from './components/RelayGuide';
 import { TRANSLATIONS } from './data/translations';
 import { INITIAL_BADGES } from './data/mockData';
 import {
@@ -2965,16 +2965,6 @@ export function App() {
     }
   };
 
-  const step = selectedUserRole && activeDonation
-    ? nextStep(selectedUserRole, activeDonation, roleMeals, currentUser.id)
-    : undefined;
-  const guide = step && activeDonation ? (
-    <RelayGuide step={step} onOpen={() => {
-      selectMeal(activeDonation.id);
-      navigateToRole(step.target);
-    }} />
-  ) : null;
-
   const getAccessibility = (d: RelayDonation) =>
     checkPlacesAccessible(
       { hubName: d.hubName, areaLabel: d.donorArea },
@@ -3129,10 +3119,8 @@ export function App() {
             {activeRole === selectedUserRole && activeDonation && (
               <MealSwitcher options={options} value={activeDonation.id} onSelect={selectMeal} />
             )}
-            {activeRole === selectedUserRole && activeRole !== 'donor' && guide}
             {activeRole === 'donor' && (
               <DonorScreen
-                guide={guide}
                 t={t}
                 draft={draft}
                 activeDonation={activeDonation}
