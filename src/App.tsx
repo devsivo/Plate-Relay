@@ -3044,7 +3044,7 @@ export function App() {
 
   return (
     <LanguageProvider language={language}>
-    <Toaster position="bottom-right" />
+    <Toaster position="top-center" />
     <div
       lang={language}
       className={`pr-app-root ${screenTransitioning ? 'pr-screen-transition' : ''} ${!selectedUserRole ? 'pr-app-root--home' : 'pr-app-root--workspace'} min-h-[100dvh] bg-[#fbf7ee] text-[#173c2b] flex flex-col ${
