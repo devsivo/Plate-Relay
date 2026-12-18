@@ -1,4 +1,5 @@
 import { relayGuide } from '../data/relayGuide';
+import { ActionStatusBanner } from './RelayGuide';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowsClockwise,
@@ -400,6 +401,41 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       </div>
 
       {!isNewPostMode && guide}
+      {!showTracker && !(isExpired || isDelivered) && (() => {
+        const step1Done = isSamplePreset || donorPhotoAiPassed;
+        const step2Done = Boolean(draft.donorName?.trim() && draft.title?.trim() && portions !== null && timing);
+        const step3Done = draft.foodCategory !== 'unselected' && draft.donorSource !== 'unselected';
+        const allReady = step1Done && step2Done && step3Done;
+        const bannerTitle = !step1Done
+          ? translate('Step 1: Add a food photo (or tap the demo photo)')
+          : !step2Done
+          ? translate('Step 2: Enter your name, food name, portions & cooked time')
+          : !step3Done
+          ? translate('Step 3: Choose food type & source below')
+          : translate('All set! Tap "Share food now" to post your meal');
+        return (
+          <ActionStatusBanner
+            tone={allReady ? 'done' : 'action'}
+            badge={allReady ? translate('Ready') : translate('To do')}
+            title={bannerTitle}
+            subtitle={`${step1Done ? '✓' : '1.'} ${translate('Photo')}  ·  ${step2Done ? '✓' : '2.'} ${translate('Details')}  ·  ${step3Done ? '✓' : '3.'} ${translate('Type & source')}`}
+          />
+        );
+      })()}
+      {showTracker && activeDonation && (
+        <ActionStatusBanner
+          tone={activeDonation.volunteerAccepted ? 'done' : 'waiting'}
+          badge={activeDonation.volunteerAccepted ? translate('On the way') : translate('Waiting')}
+          title={
+            activeDonation.volunteerAccepted
+              ? translate('A volunteer is coming to pick up your food')
+              : activeDonation.hubAccepted
+              ? translate('Hub accepted! Waiting for a volunteer to accept pickup')
+              : translate('Sent! Waiting for the local hub to confirm meal count')
+          }
+          subtitle={translate('Use the Relay steps bar above to follow or test the next role.')}
+        />
+      )}
       {!isNewPostMode && activeDonation?.stage === 'hub_rejected' && (
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">{relayGuide[language].rejected}</p>
       )}

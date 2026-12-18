@@ -1,4 +1,4 @@
-import { RelayGuide } from './RelayGuide';
+import { ActionStatusBanner, RelayGuide } from './RelayGuide';
 import { relayGuide } from '../data/relayGuide';
 import React, { useRef, useState } from 'react';
 import {
@@ -381,6 +381,44 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
           )}
         </button>
       </div>
+
+      {!isUnavailable && !pickupComplete && (() => {
+        if (hasReservation) {
+          return (
+            <ActionStatusBanner
+              tone="done"
+              badge={translate('Reserved')}
+              title={
+                withCourier
+                  ? translate('Your meal is on the way with a volunteer!')
+                  : translate('Your Plate Pass is ready — show it at the hub to collect')
+              }
+              subtitle={`${donation.title} · ${donation.hubName}`}
+            />
+          );
+        }
+        if (isReceiverPending && !isWaitingForHubAllocation) {
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={translate('Available')}
+              title={translate('Meals available near you — choose portions below and tap Reserve')}
+              subtitle={`${remainingOutsiderMeals} ${translate('meals left')} · ${donation.hubName}`}
+            />
+          );
+        }
+        if (isAwaitingHub || isWaitingForHubAllocation) {
+          return (
+            <ActionStatusBanner
+              tone="waiting"
+              badge={translate('Preparing')}
+              title={translate('Food is on its way to the hub — check back in a few minutes')}
+              subtitle={`${donation.title} · ${donation.hubName}`}
+            />
+          );
+        }
+        return null;
+      })()}
 
       {showDietFilter && (
         <div className="pr-card-reveal rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-5 py-4 flex flex-wrap items-center justify-between gap-3">

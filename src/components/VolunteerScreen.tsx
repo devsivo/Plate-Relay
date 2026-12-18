@@ -1,4 +1,4 @@
-import { RelayGuide } from './RelayGuide';
+import { ActionStatusBanner, RelayGuide } from './RelayGuide';
 import { relayGuide } from '../data/relayGuide';
 import React, { useRef, useState } from 'react';
 import {
@@ -406,6 +406,59 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-2.5"
     >
       {header}
+
+      {isPlaceAccessible && !isBlocked && !isExpired && (() => {
+        if (showOfferSplitCard) {
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={translate('New offer')}
+              title={translate('Pickup request waiting — tap Accept pickup to start')}
+              subtitle={`${donation.donorArea} → ${donation.hubName} (${donation.portionsPosted} ${translate('meals')})`}
+            />
+          );
+        }
+        if (showActiveDriveSplitCard) {
+          const msg = isGoingToHub
+            ? translate('Drive to the hub and tap Complete drop-off when you arrive')
+            : activePhase === 'pickup_check'
+            ? translate('Check the sealed container & food condition, then tap Start delivery')
+            : translate('Head to the pickup spot and tap I arrived at pickup');
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={isGoingToHub ? translate('To Hub') : activePhase === 'pickup_check' ? translate('At pickup') : translate('To pickup')}
+              title={msg}
+              subtitle={`${donation.title} · ${donation.hubName}`}
+            />
+          );
+        }
+        if (outsiderStatus === 'requested') {
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={translate('Home delivery')}
+              title={translate('A neighbour requested home delivery — tap Accept below to deliver')}
+            />
+          );
+        }
+        if (isAtOrPastHub) {
+          return (
+            <ActionStatusBanner
+              tone="done"
+              badge={translate('Completed')}
+              title={translate('Food delivered to the hub!')}
+            />
+          );
+        }
+        return (
+          <ActionStatusBanner
+            tone="waiting"
+            badge={translate('Waiting')}
+            title={translate('Waiting for the hub to confirm meal count before pickup opens')}
+          />
+        );
+      })()}
 
       {!isAtOrPastHub && !showOfferSplitCard && !showActiveDriveSplitCard && (
         <div className="pr-volunteer-clock-wrap w-full">

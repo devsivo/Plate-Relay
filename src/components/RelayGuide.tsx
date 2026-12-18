@@ -7,6 +7,54 @@ type OperationalRole = 'donor' | 'volunteer' | 'hub' | 'neighbour';
 
 const ROLE_ORDER: OperationalRole[] = ['donor', 'volunteer', 'hub', 'neighbour'];
 
+export function ActionStatusBanner({
+  tone = 'action',
+  badge,
+  title,
+  subtitle,
+}: {
+  tone?: 'action' | 'waiting' | 'done';
+  badge?: string;
+  title: string;
+  subtitle?: string;
+}) {
+  const toneClasses =
+    tone === 'done'
+      ? 'border-[#15693b]/25 bg-[#eaf5ec] text-[#124b2b]'
+      : tone === 'waiting'
+      ? 'border-[#d6cfc2] bg-[#faf7f0] text-[#3a332b]'
+      : 'border-[#15693b]/30 bg-white text-[#172B21] shadow-[0_6px_20px_-10px_rgba(21,105,59,0.22)]';
+
+  const badgeClasses =
+    tone === 'done'
+      ? 'bg-[#15693b] text-white'
+      : tone === 'waiting'
+      ? 'bg-[#e7e0d3] text-[#4a4137]'
+      : 'bg-[#F08A24] text-white';
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${toneClasses}`}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          {badge && (
+            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${badgeClasses}`}>
+              {badge}
+            </span>
+          )}
+          <p className="text-sm sm:text-base font-bold leading-snug">{title}</p>
+        </div>
+        {subtitle && (
+          <p className="text-xs sm:text-sm opacity-85 mt-0.5 leading-snug">{subtitle}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function WorkspaceRoleSwitcher({
   currentRole,
   taskCounts,
