@@ -6022,3 +6022,165 @@ button:disabled {
     min-width: max-content !important;
   }
 }
+
+
+/* Theme-aware settings surfaces and controls. Keep these scoped so theme changes
+   never leave stale utility-class colours on modal buttons. */
+html:not(.dark) .pr-settings-panel {
+  background: linear-gradient(145deg, #fffdf7 0%, #f8f5eb 100%) !important;
+  border-color: #e9dfcc !important;
+  color: #214b34 !important;
+}
+html:not(.dark) .pr-settings-section {
+  background: rgba(255,255,255,.72) !important;
+  border-color: #eee5d5 !important;
+}
+html:not(.dark) .pr-settings-toggle,
+html:not(.dark) .pr-settings-choice:not([aria-pressed="true"]),
+html:not(.dark) .pr-settings-theme-choice:not([aria-pressed="true"]) {
+  background: #f5f1e7 !important;
+  color: #294b38 !important;
+  border-color: #e6dece !important;
+}
+html:not(.dark) .pr-settings-choice[aria-pressed="true"],
+html:not(.dark) .pr-settings-theme-choice[aria-pressed="true"] {
+  background: linear-gradient(135deg, #17633e, #0d5133) !important;
+  color: #ffffff !important;
+  border-color: #17633e !important;
+}
+html:not(.dark) .pr-settings-toggle[aria-checked="true"] {
+  background: linear-gradient(90deg, #e9f4e7, #f5f8ed) !important;
+  color: #205b39 !important;
+}
+html.dark .pr-settings-overlay {
+  background: rgba(0,0,0,.68) !important;
+}
+html.dark .pr-settings-panel {
+  background: linear-gradient(145deg, #202321 0%, #171a18 100%) !important;
+  border-color: rgba(220,235,224,.16) !important;
+  color: #f2f5f1 !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+html.dark .pr-settings-header {
+  border-bottom-color: rgba(220,235,224,.14) !important;
+}
+html.dark .pr-settings-header h2 {
+  color: #e9f6ed !important;
+}
+html.dark .pr-settings-header p,
+html.dark .pr-settings-panel p {
+  color: #b7c4ba !important;
+}
+html.dark .pr-settings-close {
+  background: #2a302c !important;
+  border-color: #46534a !important;
+  color: #e7f1e9 !important;
+}
+html.dark .pr-settings-section {
+  background: #242a26 !important;
+  border-color: #3b463e !important;
+  box-shadow: none !important;
+}
+html.dark .pr-settings-section > span,
+html.dark .pr-settings-panel > div > span {
+  color: #c4d4c8 !important;
+}
+html.dark .pr-settings-toggle,
+html.dark .pr-settings-choice:not([aria-pressed="true"]),
+html.dark .pr-settings-theme-choice:not([aria-pressed="true"]) {
+  background: #303833 !important;
+  color: #edf4ef !important;
+  border-color: #4b5950 !important;
+}
+html.dark .pr-settings-choice[aria-pressed="true"],
+html.dark .pr-settings-theme-choice[aria-pressed="true"] {
+  background: #17633e !important;
+  color: #ffffff !important;
+  border-color: #54b77d !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.24) !important;
+}
+html.dark .pr-settings-toggle[aria-checked="true"] {
+  background: #244b36 !important;
+  color: #f0fff4 !important;
+  border-color: #4d9869 !important;
+  box-shadow: inset 3px 0 0 #62d28e !important;
+}
+html.dark .pr-settings-panel .border-t {
+  border-top-color: #3b463e !important;
+}
+html.dark .pr-settings-panel button:disabled {
+  color: #9da9a0 !important;
+}
+html.dark .pr-settings-panel button[class*="bg-[#fff4ef]"],
+html.dark .pr-settings-panel div[class*="bg-[#fff4ef]"] {
+  background: #382522 !important;
+  color: #ffd9cf !important;
+  border-color: #75483e !important;
+}
+html.dark .pr-settings-panel button[class*="bg-white"] {
+  background: #303833 !important;
+  color: #edf4ef !important;
+  border-color: #4b5950 !important;
+}
+
+/* Dark leaderboard readability behind the settings overlay and on direct route loads. */
+html.dark .pr-leaderboard-screen,
+html.dark .pr-community-screen {
+  color: #e7eee8 !important;
+}
+html.dark .pr-leaderboard-screen > div:first-child h1,
+html.dark .pr-community-screen > div:first-child h1,
+html.dark .pr-leaderboard-personal,
+html.dark .pr-leaderboard-personal p,
+html.dark .pr-leaderboard-personal span,
+html.dark .pr-leaderboard-list-card h2,
+html.dark .pr-leaderboard-list-card span,
+html.dark .pr-leaderboard-list-card p {
+  color: #e7eee8 !important;
+}
+html.dark .pr-leaderboard-screen > div:first-child p,
+html.dark .pr-community-screen > div:first-child p {
+  color: #b7c4ba !important;
+}
+html.dark .pr-leaderboard-screen > div:first-child > div:first-child > span {
+  color: #70d69b !important;
+}
+html.dark .pr-leaderboard-personal,
+html.dark .pr-leaderboard-list-card {
+  background: #202723 !important;
+  border-color: #3e4c43 !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.22) !important;
+}
+html.dark .pr-leaderboard-stat {
+  background: #2b342e !important;
+  border-color: #435448 !important;
+}
+html.dark .pr-leaderboard-stat span:first-child {
+  color: #bac9be !important;
+}
+html.dark .pr-leaderboard-stat span:last-child {
+  color: #83dda5 !important;
+}
+html.dark .pr-leaderboard-list-scroll .pr-card {
+  background: #2a332d !important;
+  border-color: #46564a !important;
+}
+html.dark .pr-leaderboard-list-scroll .pr-card span,
+html.dark .pr-leaderboard-list-scroll .pr-card p {
+  color: #e7eee8 !important;
+}
+html.dark .pr-leaderboard-list-scroll .pr-card span[class*="text-[#15693b]"] {
+  color: #83dda5 !important;
+}
+html.dark .pr-leaderboard-list-scroll .h-2 {
+  background: #414b44 !important;
+}
+html.dark .pr-site-header-home-link .font-brand {
+  color: #e8f2eb !important;
+}
+html.dark .pr-site-header-home-link .font-brand span:last-child {
+  color: #ffad55 !important;
+}
+html.dark .pr-site-header-home-link > span:last-child > span:last-child {
+  color: #b9c8bd !important;
+}
