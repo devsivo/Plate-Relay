@@ -4,9 +4,9 @@ export type RoleTab = 'donor' | 'volunteer' | 'hub' | 'neighbour' | 'community' 
 
 export type ClockState = 'GREEN' | 'AMBER' | 'RED';
 
-export type FoodCategory = 'cooked' | 'bakery' | 'packaged' | 'produce';
+export type FoodCategory = 'unselected' | 'cooked' | 'bakery' | 'packaged' | 'produce';
 
-export type DonorSource = 'cafe' | 'bakery' | 'hotel' | 'household';
+export type DonorSource = 'unselected' | 'cafe' | 'bakery' | 'hotel' | 'household';
 
 export type DietaryTag = 'Veg' | 'Non-Veg' | 'Halal' | 'No Beef' | 'No Pork' | 'Dairy-Free';
 
