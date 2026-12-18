@@ -1,3 +1,5 @@
+import { RelayGuide } from './RelayGuide';
+import { relayGuide } from '../data/relayGuide';
 import React, { useRef, useState } from 'react';
 import {
   Clock,
@@ -62,6 +64,7 @@ interface VolunteerScreenProps {
     hasFoodHandlingBadge: boolean;
   }) => void;
   onGoToHub: () => void;
+  onShareFood: () => void;
 }
 
 export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
@@ -86,8 +89,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onToggleRealGps,
   onAddVolunteer,
   onGoToHub,
+  onShareFood,
 }) => {
-  const { copy, translate } = useLanguageCopy();
+  const { copy, translate, language } = useLanguageCopy();
+  const guide = relayGuide[language];
   const screenRef = useRef<HTMLDivElement | null>(null);
   const [showAddVol, setShowAddVol] = useState(false);
   const [volName, setVolName] = useState('');
@@ -110,22 +115,120 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
   useScreenCardEffects(screenRef, [Boolean(donation), donation?.id, donation?.stage]);
 
+  const header = (
+    <>
+      <div className="pr-volunteer-top-row w-full flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl lg:text-4xl font-semibold tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
+            {copy.volunteerExtra.title}
+          </h1>
+          <p className="text-sm lg:text-base text-[#5e554a] mt-0.5">{copy.volunteerExtra.subtitle}</p>
+        </div>
+
+        <button
+          type="button"
+          aria-expanded={showAddVol}
+          onClick={() => setShowAddVol((v) => !v)}
+          className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] shrink-0"
+        >
+          <UserPlus className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
+          <span>{copy.volunteerExtra.joinHelperBtn}</span>
+        </button>
+      </div>
+
+      {showAddVol && (
+        <form
+          onSubmit={handleCreateVolunteer}
+          className="pr-card-reveal w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
+        >
+          <div className="sm:col-span-2 lg:col-span-2">
+            <label htmlFor="add-vol-name" className="block text-sm font-medium text-[#5e554a] mb-1">
+              {copy.volunteerExtra.yourNameLabel}
+            </label>
+            <input
+              id="add-vol-name"
+              required
+              type="text"
+              value={volName}
+              onChange={(e) => setVolName(e.target.value)}
+              placeholder={copy.volunteerExtra.yourNamePlaceholder}
+              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base"
+            />
+          </div>
+          <div>
+            <label htmlFor="add-vol-vehicle" className="block text-sm font-medium text-[#5e554a] mb-1">
+              {copy.volunteerExtra.travelByLabel}
+            </label>
+            <select
+              id="add-vol-vehicle"
+              value={volVehicle}
+              onChange={(e) => setVolVehicle(e.target.value as VolunteerCandidate['vehicle'])}
+              className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base"
+            >
+              <option value="Scooter">{translate('Scooter')}</option>
+              <option value="Bicycle">{translate('Bicycle')}</option>
+              <option value="Car">{translate('Car')}</option>
+              <option value="Walking">{translate('Walking')}</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="add-vol-eta" className="block text-sm font-medium text-[#5e554a] mb-1">
+              {copy.volunteerExtra.etaLabel} (1–45)
+            </label>
+            <input
+              id="add-vol-eta"
+              type="text"
+              inputMode="numeric"
+              required
+              aria-invalid={volEta === null}
+              aria-describedby={volEta === null ? 'eta-error' : volEta > 20 ? 'eta-hint' : undefined}
+              value={etaInput}
+              onChange={(e) => setEtaInput(e.target.value)}
+              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base font-mono"
+            />
+            {volEta === null ? (
+              <NumberRangeError id="eta-error" min={1} max={45} />
+            ) : volEta > 20 && (
+              <p id="eta-hint" role="status" className="mt-1 text-sm text-[#78350f]">{copy.volunteerExtra.etaHint}</p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
+            <label className="flex items-center gap-1.5 text-sm text-[#1f1b16] min-h-[44px]">
+              <input
+                type="checkbox"
+                checked={volBadge}
+                onChange={(e) => setVolBadge(e.target.checked)}
+                className="w-4 h-4 accent-[#15693b]"
+              />
+              <span>{translate('Safety trained')}</span>
+            </label>
+            <button
+              type="submit"
+              disabled={!volName.trim() || volEta === null}
+              className="pr-btn disabled:opacity-50 h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium ml-auto"
+            >
+              {copy.volunteerExtra.saveHelperBtn}
+            </button>
+          </div>
+        </form>
+      )}
+    </>
+  );
+
   if (!donation) {
     return (
       <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-4">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            {copy.volunteerExtra.title}
-          </h1>
-          <p className="text-base text-[#5e554a] mt-1">{copy.volunteerExtra.subtitle}</p>
-        </div>
-
+        {header}
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-3">
           <p className="text-lg font-medium text-[#1f1b16]">{copy.volunteerExtra.emptyTitle}</p>
           <p className="text-base text-[#5e554a] max-w-md mx-auto">
             {copy.volunteerExtra.emptyBody}
           </p>
+          <button type="button" onClick={onOpenLocationModal} className="min-h-11 text-sm font-semibold underline">
+            {userAreaLabel} · {copy.neighbourExtra.changeArea}
+          </button>
         </div>
+        <RelayGuide step={{ target: 'donor', message: 'start' }} onOpen={onShareFood} />
       </div>
     );
   }
@@ -162,11 +265,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const freshChecked = Boolean(donation.pickupChecklist.looksSmellsNormal);
   const allThreeChecked = sealedChecked && freshChecked && withinSafeTimeWindow;
 
-  const canAcceptLeg = allThreeChecked;
-
   const isPlaceAccessible =
     accessibleInfo?.accessible !== false ||
-    Boolean(currentUserId && donation.volunteerUserId === currentUserId);
+    Boolean(currentUserId && (donation.volunteerUserId === currentUserId ||
+      donation.outsiderDeliveryVolunteerUserId === currentUserId));
 
   const isExpired = donation.clockState === 'RED';
   const isSearching = donation.stage === 'searching_matches';
@@ -193,7 +295,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const declinedByMe = Boolean(
     currentUserId &&
       !donation.volunteerAccepted &&
-      donation.declinedVolunteerIds.includes(`vol-user-${currentUserId}`)
+      donation.declinedVolunteerIds?.includes(`vol-user-${currentUserId}`)
   );
   const isAtOrPastHub =
     donation.stage === 'arrived_at_hub' ||
@@ -292,101 +394,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       ref={screenRef}
       className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-2.5"
     >
-      <div className="pr-volunteer-top-row w-full flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl lg:text-4xl font-semibold tracking-[-0.02em] leading-[1.15] text-[#1f1b16]">
-            {copy.volunteerExtra.title}
-          </h1>
-          <p className="text-sm lg:text-base text-[#5e554a] mt-0.5">{copy.volunteerExtra.subtitle}</p>
-        </div>
-
-        <button
-          type="button"
-          aria-expanded={showAddVol}
-          onClick={() => setShowAddVol((v) => !v)}
-          className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] shrink-0"
-        >
-          <UserPlus className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
-          <span>{copy.volunteerExtra.joinHelperBtn}</span>
-        </button>
-      </div>
-
-      {showAddVol && (
-        <form
-          onSubmit={handleCreateVolunteer}
-          className="pr-card-reveal w-full rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
-        >
-          <div className="sm:col-span-2 lg:col-span-2">
-            <label htmlFor="add-vol-name" className="block text-sm font-medium text-[#5e554a] mb-1">
-              {copy.volunteerExtra.yourNameLabel}
-            </label>
-            <input
-              id="add-vol-name"
-              required
-              type="text"
-              value={volName}
-              onChange={(e) => setVolName(e.target.value)}
-              placeholder={copy.volunteerExtra.yourNamePlaceholder}
-              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base"
-            />
-          </div>
-          <div>
-            <label htmlFor="add-vol-vehicle" className="block text-sm font-medium text-[#5e554a] mb-1">
-              {copy.volunteerExtra.travelByLabel}
-            </label>
-            <select
-              id="add-vol-vehicle"
-              value={volVehicle}
-              onChange={(e) => setVolVehicle(e.target.value as VolunteerCandidate['vehicle'])}
-              className="w-full h-11 px-2.5 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base"
-            >
-              <option value="Scooter">{translate('Scooter')}</option>
-              <option value="Bicycle">{translate('Bicycle')}</option>
-              <option value="Car">{translate('Car')}</option>
-              <option value="Walking">{translate('Walking')}</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="add-vol-eta" className="block text-sm font-medium text-[#5e554a] mb-1">
-              {copy.volunteerExtra.etaLabel} (1–45)
-            </label>
-            <input
-              id="add-vol-eta"
-              type="text"
-              inputMode="numeric"
-              required
-              aria-invalid={volEta === null}
-              aria-describedby={volEta === null ? 'eta-error' : volEta > 20 ? 'eta-hint' : undefined}
-              value={etaInput}
-              onChange={(e) => setEtaInput(e.target.value)}
-              className="w-full h-11 px-3 rounded-[10px] border border-[#1f1b16]/15 bg-[#efe9df] text-base font-mono"
-            />
-            {volEta === null ? (
-              <NumberRangeError id="eta-error" min={1} max={45} />
-            ) : volEta > 20 && (
-              <p id="eta-hint" role="status" className="mt-1 text-sm text-[#78350f]">{copy.volunteerExtra.etaHint}</p>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
-            <label className="flex items-center gap-1.5 text-sm text-[#1f1b16] min-h-[44px]">
-              <input
-                type="checkbox"
-                checked={volBadge}
-                onChange={(e) => setVolBadge(e.target.checked)}
-                className="w-4 h-4 accent-[#15693b]"
-              />
-              <span>{translate('Safety trained')}</span>
-            </label>
-            <button
-              type="submit"
-              disabled={volEta === null}
-              className="pr-btn disabled:opacity-50 h-11 px-4 rounded-[10px] bg-[#15693b] text-[#fdfbf7] text-sm font-medium ml-auto"
-            >
-              {copy.volunteerExtra.saveHelperBtn}
-            </button>
-          </div>
-        </form>
-      )}
+      {header}
 
       {!isAtOrPastHub && !showOfferSplitCard && !showActiveDriveSplitCard && (
         <div className="pr-volunteer-clock-wrap w-full">
@@ -666,7 +674,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       Confirm food condition at {donation.donorName}
                     </h2>
                     <p className="text-sm text-[#5e554a]">
-                      Verify all three safety checks before driving to {donation.hubName}.
+                      {guide.pickupChecks}
                     </p>
                   </div>
 
@@ -904,17 +912,21 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         </div>
       )}
 
-      {isAtOrPastHub && !(outsiderStatus === 'requested' || outsiderStatus === 'accepted' || outsiderStatus === 'picked_up') && (
+      {donation.stage === 'hub_rejected' && (
+        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">{guide.rejected}</p>
+      )}
+      {isAtOrPastHub && donation.stage !== 'hub_rejected' && !(outsiderStatus === 'requested' || outsiderStatus === 'accepted' || outsiderStatus === 'picked_up') && (
         <div className="w-full rounded-2xl border border-[#15693b]/25 bg-[#fdfbf7] p-8 text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-[#15693b]/10 text-[#15693b] flex items-center justify-center mx-auto">
             <CheckCircle className="w-7 h-7" weight="fill" aria-hidden="true" />
           </div>
           <div className="space-y-1.5">
             <h2 className="text-2xl font-medium text-[#1f1b16]">
-              {translate('Delivered! Ready for your next delivery')}
+              {donation.volunteerUserId === currentUserId
+                ? translate('Delivered! Ready for your next delivery') : guide.atHub}
             </h2>
             <p className="text-base text-[#5e554a] max-w-md mx-auto">
-              {translate('You delivered ')}{donation.title}{translate(' safely to ')}{donation.hubName}{translate('. New pickup alerts will appear here right away when more food is shared.')}
+              {donation.title} · {donation.hubName}
             </p>
           </div>
         </div>
@@ -1084,7 +1096,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                   <button
                     type="button"
                     onClick={onAcceptLeg}
-                    disabled={declinedByMe && !canAcceptLeg && false}
                     className="pr-btn flex-1 h-12 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] !text-base !font-semibold hover:bg-[#115530] inline-flex items-center justify-center gap-2"
                   >
                     <HandHeart className="w-5 h-5 shrink-0" weight="regular" aria-hidden="true" />

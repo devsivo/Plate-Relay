@@ -132,3 +132,8 @@ export function trimUnreservedPlatePasses(donation: RelayDonation): PlatePass[] 
     return [portions === pass.portions ? pass : { ...pass, portions }];
   });
 }
+
+export function isWithCourier(donation: RelayDonation, pass: PlatePass): boolean {
+  return (donation.outsiderDeliveryStatus === 'accepted' || donation.outsiderDeliveryStatus === 'picked_up') &&
+    getHomeDeliveryPass(donation)?.code === pass.code;
+}

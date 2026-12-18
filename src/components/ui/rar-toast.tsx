@@ -41,7 +41,7 @@ export const toast = Object.assign(
     warning: typed('warning'),
     info: typed('info'),
     loading: (title: ReactNode, options?: { description?: ReactNode }) => typed('loading')(title, { ...options, duration: 0 }),
-    celebrate: (title: ReactNode, description?: ReactNode) => emit('celebration', title, description, 6500),
+    celebrate: (title: ReactNode, description?: ReactNode) => emit('celebration', title, description, 4000),
     dismiss: (id?: number) => {
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('plate-relay:toast-dismiss', { detail: id }));
     },
@@ -58,7 +58,11 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
   useEffect(() => {
     const add = (event: Event) => {
       const item = (event as CustomEvent<ToastItem>).detail;
-      setItems((current) => [...current.filter((entry) => entry.id !== item.id), item].slice(-3));
+      setItems(current => {
+        const keep = current.filter(entry => entry.id !== item.id &&
+          !(item.type === 'celebration' && entry.type === 'celebration'));
+        return [...keep, item].slice(-3);
+      });
       if (item.duration > 0) window.setTimeout(() => {
         setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, exiting: true } : entry));
         window.setTimeout(() => setItems((current) => current.filter((entry) => entry.id !== item.id)), 260);

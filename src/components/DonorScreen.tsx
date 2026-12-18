@@ -1,3 +1,4 @@
+import { relayGuide } from '../data/relayGuide';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowsClockwise,
@@ -47,6 +48,9 @@ import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 
 interface DonorScreenProps {
+  guide: React.ReactNode;
+  area: string;
+  onChangeArea: () => void;
   t: TranslationPack;
   draft: DonorDraft;
   activeDonation: RelayDonation | null;
@@ -89,6 +93,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   onRepeatLastPost,
   onSubmitPost,
   onStartNewPost,
+  guide,
+  area,
+  onChangeArea,
   onConfirmHandedOver,
 }) => {
   const { copy, translate, language } = useLanguageCopy();
@@ -99,7 +106,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
   const [analyzingAi, setAnalyzingAi] = useState(false);
   const [aiStatusMsg, setAiStatusMsg] = useState<string>('Checking your photo with AI…');
-  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiError, setAiError] = useState(false);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [expiredNoticeDismissed, setExpiredNoticeDismissed] = useState(false);
   const [isNewPostMode, setIsNewPostMode] = useState(false);
@@ -160,8 +167,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const runPhotoAiAnalysis = async (photoDataUrl: string) => {
     const requestId = ++aiRequestIdRef.current;
     setAnalyzingAi(true);
+    setValidationMsg(null);
     setAiStatusMsg('Looking at your food photo…');
-    setAiError(null);
+    setAiError(false);
     try {
       const analysis = await analyzeFoodPhotoQuality({
         photoDataUrl,
@@ -190,8 +198,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     } catch (err) {
       if (requestId !== aiRequestIdRef.current) return;
       console.error('Vision AI analysis failed:', err);
-      const detail = err instanceof Error ? err.message : 'Unknown error';
-      setAiError(`AI check could not run (${detail})`);
+      setAiError(true);
     } finally {
       if (requestId === aiRequestIdRef.current) setAnalyzingAi(false);
     }
@@ -200,11 +207,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setValidationMsg(null);
     const uploadRequestId = ++aiRequestIdRef.current;
     setAnalyzingAi(true);
     setAiStatusMsg('Preparing your photo…');
     setPhotoError(null);
-    setAiError(null);
+    setAiError(false);
     onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined });
     try {
       const dataUrl = await compressImageToDataUrl(file);
@@ -246,14 +254,19 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       return;
     }
     if (!isSamplePreset && !draft.photoDataUrl) {
+      screenRef.current?.querySelector<HTMLButtonElement>('.pr-donor-photo-upload')?.focus();
       setValidationMsg('Please add a food photo in Step 1 — AI food check is required before sharing.');
       return;
     }
     if (!isSamplePreset && (!draft.aiAnalysis || aiError || !donorPhotoAiPassed)) {
-      setValidationMsg('Food image check with AI must pass first — tap "Check again" on your photo.');
+      screenRef.current?.querySelector<HTMLButtonElement>(aiFoodDetailsBlocked ? '#change-photo' : '#retry-photo')?.focus();
+      setValidationMsg(aiFoodDetailsBlocked ? relayGuide[language].newPhoto :
+        'Food image check with AI must pass first — tap "Check again" on your photo.');
       return;
     }
     if (!(draft.donorName ?? '').trim() || !(draft.title ?? '').trim()) {
+      const missing = draft.donorName?.trim() ? '#food-title-input' : '#donor-name-input';
+      screenRef.current?.querySelector<HTMLInputElement>(missing)?.focus();
       setValidationMsg('Please type your name and what food you are sharing.');
       return;
     }
@@ -275,7 +288,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     setExpiredNoticeDismissed(true);
     setValidationMsg(null);
     setPhotoError(null);
-    setAiError(null);
+    setAiError(false);
     setAnalyzingAi(false);
     setShowMoreDetails(false);
     setValidateNumbers(false);
@@ -298,6 +311,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       activeDonation &&
       !isExpired &&
       activeDonation.stage !== 'blocked_unsafe' &&
+      activeDonation.stage !== 'hub_rejected' &&
       !isDelivered
   );
   const hasLiveTrackerMap = Boolean(
@@ -305,7 +319,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   );
   useScreenCardEffects(screenRef, [showTracker, isDelivered]);
 
-  const helperLabel = assignedVolunteer?.name || 'Volunteer pending';
+  const helperLabel = activeDonation?.volunteerAccepted && assignedVolunteer
+    ? assignedVolunteer.name : relayGuide[language].waiting;
   const hubDisplayName = activeDonation?.hubName || 'Nearest Local Community Hub';
   const receiverAlias =
     activeDonation?.platePasses?.[0]?.neighbourAlias || 'Neighbour';
@@ -353,6 +368,15 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
       </div>
 
+      {!showTracker && (isNewPostMode || (!isDelivered && !isExpired)) && (
+        <button type="button" onClick={onChangeArea} className="min-h-11 text-left text-sm font-semibold underline underline-offset-4">
+          {area} · {copy.neighbourExtra.changeArea}
+        </button>
+      )}
+      {!isNewPostMode && guide}
+      {!isNewPostMode && activeDonation?.stage === 'hub_rejected' && (
+        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">{relayGuide[language].rejected}</p>
+      )}
       {(isExpired || isDelivered) && activeDonation && !isNewPostMode ? (
         <div className="space-y-4">
           <section
@@ -464,7 +488,12 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <span>{translate('Helper delivering food')}</span>
             </p>
             <p className="text-sm font-semibold text-[#1f1b16] truncate">{helperLabel}</p>
-            <p className="text-xs text-[#5e554a]">{translate('Live GPS location shared')}</p>
+            {hasLiveTrackerMap && (
+              <p className="text-xs text-[#5e554a]">
+                {activeDonation.liveTracking?.usingRealGps && activeDonation.liveTracking.locationLabel?.startsWith('Live GPS')
+                  ? translate('Live GPS location shared') : translate('Route tracker active')}
+              </p>
+            )}
           </div>
 
           <div className="rounded-xl bg-[#f7f4ee] border border-[#1f1b16]/10 p-2.5 space-y-0.5">
@@ -580,6 +609,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                id="retry-photo"
                 disabled={analyzingAi}
                 onClick={() => draft.photoDataUrl && void runPhotoAiAnalysis(draft.photoDataUrl)}
                 className="h-8 px-3 rounded-lg border border-[#15693b]/25 bg-[#15693b]/10 text-xs sm:text-sm font-medium text-[#15693b] hover:bg-[#15693b]/15 disabled:opacity-50"
@@ -588,6 +618,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </button>
               <button
                 type="button"
+                id="change-photo"
                 onClick={() => fileInputRef.current?.click()}
                 className="h-8 px-3 rounded-lg border border-[#1f1b16]/10 bg-[#fdfbf7] text-xs sm:text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
               >
@@ -598,7 +629,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 onClick={() => {
                   aiRequestIdRef.current += 1;
                   setAnalyzingAi(false);
-                  setAiError(null);
+                  setAiError(false);
                   setPhotoError(null);
                   onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined });
                 }}
@@ -639,7 +670,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         role="alert"
         className="rounded-xl border border-[#b45309]/25 bg-[#fffbeb] px-3 py-2 text-xs sm:text-sm text-[#78350f] flex flex-wrap items-center justify-between gap-2"
       >
-        <span>{translate(aiError)}</span>
+        <span>{relayGuide[language].photoError}</span>
       </div>
     )}
 
@@ -654,7 +685,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       </div>
     )}
 
-    {!analyzingAi && draft.aiAnalysis && (
+    {!aiError && !analyzingAi && draft.aiAnalysis && (
       <div
         role="status"
         aria-live="polite"
