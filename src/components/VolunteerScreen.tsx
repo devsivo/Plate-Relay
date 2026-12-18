@@ -1,4 +1,3 @@
-import { RelayGuide } from './RelayGuide';
 import { relayGuide } from '../data/relayGuide';
 import React, { useRef, useState } from 'react';
 import {
@@ -64,7 +63,6 @@ interface VolunteerScreenProps {
     hasFoodHandlingBadge: boolean;
   }) => void;
   onGoToHub: () => void;
-  onShareFood: () => void;
 }
 
 export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
@@ -88,7 +86,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   onToggleRealGps,
   onAddVolunteer,
   onGoToHub,
-  onShareFood,
 }) => {
   const { copy, translate, language } = useLanguageCopy();
   const guide = relayGuide[language];
@@ -228,7 +225,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
             {copy.volunteerExtra.emptyBody}
           </p>
         </div>
-        <RelayGuide step={{ target: 'donor', message: 'start' }} onOpen={onShareFood} />
       </div>
     );
   }
