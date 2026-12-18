@@ -30,7 +30,6 @@ export interface RoleSelectorScreenProps {
   };
 }
 
-
 export function RoleSelectorScreen({
   onSelectRole,
   onNavigate,
@@ -100,30 +99,24 @@ export function RoleSelectorScreen({
       className="w-full overflow-x-hidden text-[#172B21] selection:bg-[#F08A24] selection:text-[#172B21]"
       style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
-      
-      <div id="home-about" className="pr-home-content w-full max-w-[1380px] mx-auto flex flex-col gap-6">
-        
-        <section className="pr-home-hero-section grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
-          
+      <div id="home-about" className="pr-home-content w-full max-w-[1380px] mx-auto flex flex-col gap-4 sm:gap-6">
+        <section className="pr-home-hero-section grid grid-cols-1 lg:grid-cols-12 items-center gap-4 sm:gap-8 lg:gap-6">
           <div className="pr-home-copy lg:col-span-5 flex flex-col items-start">
-            
-            <div className="inline-flex items-center gap-2 bg-[#E6F2E2] text-[#195E38] px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold mb-5">
+            <div className="inline-flex items-center gap-2 bg-[#E6F2E2] text-[#195E38] px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[12px] sm:text-[12.5px] font-semibold mb-3.5 sm:mb-5">
               <Leaf className="w-3.5 h-3.5 fill-[#4CAF50] text-[#195E38]" />
               <span>{home.eyebrow}</span>
             </div>
 
-            
-            <h1 className="pr-home-headline w-full max-w-full text-[38px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-4">
+            <h1 className="pr-home-headline w-full max-w-full text-[32px] sm:text-[46px] xl:text-[50px] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#134B2D] mb-2.5 sm:mb-4">
               <span className="block">{home.headlineLine1}</span>
-              <span className="inline-flex items-baseline flex-wrap gap-x-2.5">
+              <span className="inline-flex items-baseline flex-wrap gap-x-2">
                 <span>{home.headlineLine2Prefix}</span>{' '}
                 <span className="relative inline-flex items-baseline whitespace-normal text-[#F08A24]">
                   <span>{home.headlineAccent}</span>
-                  
                   <svg
                     viewBox="0 0 180 14"
                     fill="none"
-                    className="pointer-events-none absolute -bottom-2 left-0 h-3 w-full overflow-visible"
+                    className="pointer-events-none absolute -bottom-1.5 sm:-bottom-2 left-0 h-2.5 sm:h-3 w-full overflow-visible"
                     preserveAspectRatio="none"
                     aria-hidden="true"
                   >
@@ -134,11 +127,10 @@ export function RoleSelectorScreen({
                       strokeLinecap="round"
                     />
                   </svg>
-                  
                   <svg
                     viewBox="0 0 36 32"
                     fill="none"
-                    className="ml-1.5 h-6 w-7 shrink-0 -translate-y-3 overflow-visible"
+                    className="ml-1 sm:ml-1.5 h-5 w-6 sm:h-6 sm:w-7 shrink-0 -translate-y-2 sm:-translate-y-3 overflow-visible"
                     aria-hidden="true"
                   >
                     <path
@@ -152,26 +144,13 @@ export function RoleSelectorScreen({
               </span>
             </h1>
 
-            
-            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.6] text-[#45564D] max-w-[440px] mb-7 font-normal">
+            <p className="text-[14px] sm:text-[16.5px] leading-[1.55] sm:leading-[1.6] text-[#45564D] max-w-[440px] mb-1 sm:mb-7 font-normal">
               {home.description}
             </p>
           </div>
 
-          
           <div className="pr-home-hero-photo lg:col-span-7 relative lg:-mr-[max(1.5rem,calc((100vw-1380px)/2+1.5rem))] lg:-mt-6">
-            <div
-              className="relative w-full h-[290px] sm:h-[350px] lg:h-[390px] overflow-hidden"
-              style={{
-                WebkitMaskImage:
-                  'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 12%, #000 28%), linear-gradient(to bottom, #000 86%, transparent 100%)',
-                WebkitMaskComposite: 'source-in',
-                maskImage:
-                  'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 12%, #000 28%), linear-gradient(to bottom, #000 86%, transparent 100%)',
-                maskComposite: 'intersect',
-              }}
-            >
-              
+            <div className="relative w-full h-[210px] sm:h-[340px] lg:h-[390px] overflow-hidden rounded-2xl lg:rounded-none lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.4)_12%,#000_28%),linear-gradient(to_bottom,#000_86%,transparent_100%)] lg:[-webkit-mask-composite:source-in] lg:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.4)_12%,#000_28%),linear-gradient(to_bottom,#000_86%,transparent_100%)]">
               <img
                 src={heroMealImage}
                 alt={translate('Traditional meal served on a fresh green banana leaf')}
@@ -180,26 +159,23 @@ export function RoleSelectorScreen({
                 className="w-full h-full object-cover object-[35%_55%]"
               />
 
-              
-              <div className="absolute inset-0 bg-gradient-to-bl from-black/45 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-bl from-black/50 via-transparent to-transparent pointer-events-none" />
 
-              
               <div
-                className="absolute top-6 right-6 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
+                className="absolute top-4 right-4 sm:top-8 sm:right-10 text-right select-none pointer-events-none transform -rotate-3"
                 style={{ fontFamily: "'Caveat', cursive" }}
               >
-                <p className="text-white text-[16px] sm:text-[18px] leading-[1.08] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                <p className="text-white text-[15px] sm:text-[18px] leading-[1.08] font-bold drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
                   {home.together}
                   <br />
                   {home.forKinder}
                   <br />
                   {home.community}
                 </p>
-                
                 <svg
                   viewBox="0 0 110 12"
                   fill="none"
-                  className="w-24 sm:w-28 h-3 ml-auto mt-0.5"
+                  className="w-20 sm:w-28 h-2.5 sm:h-3 ml-auto mt-0.5"
                 >
                   <path
                     d="M4 9 C38 3, 74 3, 106 7"
@@ -208,11 +184,10 @@ export function RoleSelectorScreen({
                     strokeLinecap="round"
                   />
                 </svg>
-                
                 <svg
                   viewBox="0 0 36 34"
                   fill="none"
-                  className="w-7 h-7 sm:w-8 sm:h-8 ml-auto mr-1 mt-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
+                  className="w-6 h-6 sm:w-8 sm:h-8 ml-auto mr-0.5 sm:mr-1 mt-0.5 sm:mt-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
                 >
                   <path
                     d="M18 30 C18 30 4 20.5 4 11.5 C4 7 7.5 4 11.5 4 C14.5 4 16.8 5.8 18 8 C19.2 5.8 21.5 4 24.5 4 C28.5 4 32 7 32 11.5 C32 20.5 18 30 18 30 Z"
@@ -227,11 +202,9 @@ export function RoleSelectorScreen({
           </div>
         </section>
 
-        
-       
         <section
           aria-labelledby="choose-role-title"
-          className="pr-home-role-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+          className="pr-home-role-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
         >
           {roleCards.map(({ id, title, subtitle, bgClass, hoverBgClass, btnBgClass, image, imageAlt }) => (
             <div
@@ -245,11 +218,11 @@ export function RoleSelectorScreen({
                   onSelectRole?.(id);
                 }
               }}
-              className={`pr-home-role-card relative ${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
+              className={`pr-home-role-card relative ${bgClass} ${hoverBgClass} rounded-[20px] sm:rounded-[24px] p-3.5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)] active:scale-[0.98]`}
             >
               {taskCounts[id] > 0 && (
                 <span
-                  className="absolute right-4 top-4 z-10 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/80 bg-white px-2 text-[12px] font-extrabold tabular-nums text-[#172B21] shadow-sm"
+                  className="absolute right-2.5 top-2.5 sm:right-4 sm:top-4 z-10 inline-flex h-6 min-w-6 sm:h-8 sm:min-w-8 items-center justify-center rounded-full border border-white/80 bg-white px-1.5 sm:px-2 text-[11px] sm:text-[12px] font-extrabold tabular-nums text-[#172B21] shadow-sm"
                   title={`${taskCounts[id]} ${translate('available tasks')}`}
                   aria-label={`${taskCounts[id]} ${translate('available tasks')}`}
                 >
@@ -257,94 +230,88 @@ export function RoleSelectorScreen({
                 </span>
               )}
 
-              
-              <div className="pr-home-role-image flex h-[148px] items-center justify-center px-1 pt-1 pb-3 sm:h-[156px]">
+              <div className="pr-home-role-image flex h-[96px] items-center justify-center px-1 pt-0.5 pb-2 sm:h-[156px] sm:pb-3">
                 <img
                   src={image}
                   alt={imageAlt}
                   draggable={false}
-                  className="h-full w-full max-w-[190px] select-none object-contain transition-transform duration-300 ease-out group-hover:scale-[1.045]"
+                  className="h-full w-full max-w-[120px] sm:max-w-[190px] select-none object-contain transition-transform duration-300 ease-out group-hover:scale-[1.045]"
                 />
               </div>
 
-              
-              <div className="pr-home-role-copy flex items-end justify-between gap-3 pt-1">
-                <div>
-                  <h2 className="text-[19px] font-extrabold text-[#172B21] leading-snug">
+              <div className="pr-home-role-copy flex items-end justify-between gap-2 pt-0.5 sm:pt-1">
+                <div className="min-w-0 text-left">
+                  <h2 className="text-[15px] sm:text-[19px] font-extrabold text-[#172B21] leading-snug truncate">
                     {title}
                   </h2>
-                  <p className="text-[13px] font-medium text-[#4B5B53] mt-0.5">
+                  <p className="text-[11.5px] sm:text-[13px] font-medium text-[#4B5B53] leading-tight mt-0.5 line-clamp-2">
                     {subtitle}
                   </p>
                 </div>
 
                 <span
-                  className={`w-10 h-10 rounded-full ${btnBgClass} text-white flex items-center justify-center shrink-0 shadow-xs transition-transform duration-200 group-hover:translate-x-0.5`}
+                  className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full ${btnBgClass} text-white flex items-center justify-center shrink-0 shadow-xs transition-transform duration-200 group-hover:translate-x-0.5`}
                 >
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
                 </span>
               </div>
             </div>
           ))}
         </section>
 
-        
-        <section className="pr-home-impact bg-white border border-[#ECE8DE] rounded-[24px] px-6 py-4 sm:px-8 sm:py-5 shadow-[0_4px_20px_rgba(23,43,33,0.03)] flex flex-col lg:flex-row items-center justify-between gap-6">
-          
-          <div className="pr-home-stats-grid w-full lg:w-auto grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10 lg:gap-12">
-            
-            <div className="flex items-center gap-3.5 sm:pr-8 sm:border-r sm:border-[#ECE8DE]">
-              <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
-                <Leaf className="w-6 h-6 fill-[#195E38] text-[#195E38]" />
-              </div>
-              <div>
-                <div className="text-[22px] font-extrabold text-[#172B21] leading-none">
-                  {stats.mealsShared}
-                </div>
-                <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
-                  {home.mealsShared}
-                </div>
-              </div>
-            </div>
+       <section className="pr-home-impact bg-white border border-[#ECE8DE] rounded-[20px] sm:rounded-[24px] px-3 py-3 sm:px-8 sm:py-5 shadow-[0_4px_20px_rgba(23,43,33,0.03)] flex flex-col lg:flex-row items-center justify-between gap-3 sm:gap-6">
+  <div className="w-full lg:w-auto grid !grid-cols-3 gap-1 sm:gap-10 lg:gap-12">
+    <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1 sm:gap-3.5 px-1 sm:pr-8 border-r border-[#ECE8DE]">
+      <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
+        <Leaf className="w-4 h-4 sm:w-6 sm:h-6 fill-[#195E38] text-[#195E38]" />
+      </div>
+      <div>
+        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] leading-none">
+          {stats.mealsShared}
+        </div>
+        <div className="text-[10px] sm:text-[12.5px] font-medium text-[#5C6B63] mt-0.5 sm:mt-1 leading-tight">
+          {home.mealsShared}
+        </div>
+      </div>
+    </div>
 
-            
-            <div className="flex items-center gap-3.5 sm:pr-8 sm:border-r sm:border-[#ECE8DE]">
-              <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
-                <Users className="w-6 h-6 fill-[#195E38] text-[#195E38]" />
-              </div>
-              <div>
-                <div className="text-[22px] font-extrabold text-[#172B21] leading-none">
-                  {stats.peopleHelped}
-                </div>
-                <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
-                  {home.peopleHelped}
-                </div>
-              </div>
-            </div>
+    <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1 sm:gap-3.5 px-1 sm:pr-8 border-r border-[#ECE8DE]">
+      <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
+        <Users className="w-4 h-4 sm:w-6 sm:h-6 fill-[#195E38] text-[#195E38]" />
+      </div>
+      <div>
+        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] leading-none">
+          {stats.peopleHelped}
+        </div>
+        <div className="text-[10px] sm:text-[12.5px] font-medium text-[#5C6B63] mt-0.5 sm:mt-1 leading-tight">
+          {home.peopleHelped}
+        </div>
+      </div>
+    </div>
 
-            
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
-                <Globe className="w-6 h-6 text-[#195E38] stroke-[2.2]" />
-              </div>
-              <div>
-                <div className="text-[22px] font-extrabold text-[#172B21] leading-none">
-                  {stats.volunteerHours}
-                </div>
-                <div className="text-[12.5px] font-medium text-[#5C6B63] mt-1">
-                  {stats.volunteerHours === 1 ? 'Volunteer Hour' : home.volunteerHours}
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1 sm:gap-3.5 px-1">
+      <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
+        <Globe className="w-4 h-4 sm:w-6 sm:h-6 text-[#195E38] stroke-[2.2]" />
+      </div>
+      <div>
+        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] leading-none">
+          {stats.volunteerHours}
+        </div>
+        <div className="text-[10px] sm:text-[12.5px] font-medium text-[#5C6B63] mt-0.5 sm:mt-1 leading-tight">
+          {stats.volunteerHours === 1 ? 'Volunteer Hour' : home.volunteerHours}
+        </div>
+      </div>
+    </div>
+  </div>
 
-          
-          <div className="w-full lg:w-auto flex flex-col sm:flex-row items-center justify-between lg:justify-end gap-5 sm:gap-7 pt-4 lg:pt-0 border-t lg:border-t-0 border-[#ECE8DE]">
+  {/* keep the "Small gestures / Big impact" + View Impact button block below as-is */}
+
+          <div className="w-full lg:w-auto flex flex-col sm:flex-row items-center justify-between lg:justify-end gap-3 sm:gap-7 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#ECE8DE]">
             <div
               className="text-center sm:text-right select-none transform -rotate-2"
               style={{ fontFamily: "'Caveat', cursive" }}
             >
-              <p className="text-[#195E38] text-[24px] sm:text-[26px] leading-[1.02] font-bold">
+              <p className="text-[#195E38] text-[22px] sm:text-[26px] leading-[1.02] font-bold">
                 {home.smallGestures}
                 <br />
                 {home.bigImpact}
@@ -352,7 +319,7 @@ export function RoleSelectorScreen({
               <svg
                 viewBox="0 0 110 10"
                 fill="none"
-                className="w-24 h-2.5 ml-auto mt-0.5"
+                className="w-20 sm:w-24 h-2.5 mx-auto sm:ml-auto sm:mr-0 mt-0.5"
               >
                 <path
                   d="M4 7 C38 2, 74 2, 106 7"
@@ -365,7 +332,7 @@ export function RoleSelectorScreen({
 
             <button
               onClick={() => onNavigate?.('impact')}
-              className="inline-flex items-center gap-2 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[13.5px] px-5 py-3 rounded-full shadow-xs transition-all cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#195E38] hover:bg-[#13492b] text-white font-semibold text-[13.5px] px-5 py-3 rounded-full shadow-xs transition-all cursor-pointer whitespace-nowrap"
             >
               <span>{home.viewImpact}</span>
               <ArrowRight className="w-4 h-4 stroke-[2.3]" />
