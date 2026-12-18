@@ -3171,7 +3171,6 @@ export function App() {
                 onAddForecast={handleAddForecast}
                 onAddVolunteer={handleAddVolunteer}
                 onGoToHub={() => navigateToRole('hub')}
-                onShareFood={() => handleSelectUserRole('donor')}
               />
             )}
 
@@ -3190,7 +3189,6 @@ export function App() {
                 onConfirmCheckIn={handleConfirmCheckIn}
                 onRejectCheckIn={handleRejectCheckIn}
                 onHandOutMeal={handleHandOutMeal}
-                onShareFood={() => handleSelectUserRole('donor')}
                 onGoToCommunity={() => navigateToRole('community')}
               />
             )}
