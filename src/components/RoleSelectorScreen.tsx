@@ -228,7 +228,7 @@ export function RoleSelectorScreen({
         </section>
 
         
-        <h2 id="choose-role-title" className="shrink-0 text-lg font-bold text-[#164a31]">{home.chooseRole}</h2>
+       
         <section
           aria-labelledby="choose-role-title"
           className="pr-home-role-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
