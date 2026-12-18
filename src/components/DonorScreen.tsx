@@ -49,8 +49,6 @@ import { useLanguageCopy } from '../logic/languageContext';
 
 interface DonorScreenProps {
   guide: React.ReactNode;
-  area: string;
-  onChangeArea: () => void;
   t: TranslationPack;
   draft: DonorDraft;
   activeDonation: RelayDonation | null;
@@ -94,8 +92,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   onSubmitPost,
   onStartNewPost,
   guide,
-  area,
-  onChangeArea,
   onConfirmHandedOver,
 }) => {
   const { copy, translate, language } = useLanguageCopy();
@@ -368,11 +364,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
       </div>
 
-      {!showTracker && (isNewPostMode || (!isDelivered && !isExpired)) && (
-        <button type="button" onClick={onChangeArea} className="min-h-11 text-left text-sm font-semibold underline underline-offset-4">
-          {area} · {copy.neighbourExtra.changeArea}
-        </button>
-      )}
       {!isNewPostMode && guide}
       {!isNewPostMode && activeDonation?.stage === 'hub_rejected' && (
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">{relayGuide[language].rejected}</p>
