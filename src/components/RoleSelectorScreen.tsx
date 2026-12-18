@@ -228,12 +228,60 @@ export function RoleSelectorScreen({
         </section>
 
         
+        <section
+          aria-label={translate('How Plate Relay works')}
+          className="rounded-[22px] border border-[#dce8d7] bg-white/85 px-5 py-4 shadow-[0_4px_18px_rgba(23,43,33,0.03)]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 className="text-[15px] font-bold text-[#134B2D]">
+                {translate('How Plate Relay works — 4 simple steps')}
+              </h2>
+              <p className="text-[12.5px] text-[#53645B]">
+                {translate('Pick any role below, or start with Step 1 (Share Food) to try the full relay.')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSelectRole?.('donor')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#195E38] hover:bg-[#13492b] px-3.5 py-1.5 text-[12.5px] font-semibold text-white transition-colors cursor-pointer"
+            >
+              <span>{translate('Start with Share Food')}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[12.5px]">
+            {[
+              { step: '1', role: 'donor' as UserRole, label: home.cards.donor.title, desc: translate('Post surplus food with a quick photo & time') },
+              { step: '2', role: 'volunteer' as UserRole, label: home.cards.volunteer.title, desc: translate('Accept pickup & deliver to the local hub') },
+              { step: '3', role: 'hub' as UserRole, label: home.cards.hub.title, desc: translate('Inspect food quality & confirm meal count') },
+              { step: '4', role: 'neighbour' as UserRole, label: home.cards.neighbour.title, desc: translate('Reserve a meal & collect with Plate Pass') },
+            ].map((item) => (
+              <li key={item.step}>
+                <button
+                  type="button"
+                  onClick={() => onSelectRole?.(item.role)}
+                  className="w-full h-full text-left flex items-start gap-2.5 rounded-xl border border-[#ece8de] bg-[#fbfaf6] hover:bg-[#f1f6ee] hover:border-[#b7d1b2] px-3 py-2.5 transition-colors cursor-pointer"
+                >
+                  <span className="w-6 h-6 rounded-full bg-[#195E38] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    {item.step}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-bold text-[#172B21]">{item.label}</span>
+                    <span className="block text-[11.5px] text-[#53645B] leading-snug mt-0.5">{item.desc}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <h2 id="choose-role-title" className="shrink-0 text-lg font-bold text-[#164a31]">{home.chooseRole}</h2>
         <section
           aria-labelledby="choose-role-title"
           className="pr-home-role-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
         >
-          {roleCards.map(({ id, title, subtitle, bgClass, hoverBgClass, btnBgClass, image, imageAlt }) => (
+          {roleCards.map(({ id, title, subtitle, bgClass, hoverBgClass, btnBgClass, image, imageAlt }, index) => (
             <div
               key={id}
               onClick={() => onSelectRole?.(id)}
@@ -247,13 +295,17 @@ export function RoleSelectorScreen({
               }}
               className={`pr-home-role-card relative ${bgClass} ${hoverBgClass} rounded-[24px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer group hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(23,43,33,0.07)]`}
             >
+              <span className="absolute left-4 top-4 z-10 inline-flex items-center rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold text-[#315540] border border-white">
+                {translate('Step')} {index + 1}
+              </span>
               {taskCounts[id] > 0 && (
                 <span
-                  className="absolute right-4 top-4 z-10 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/80 bg-white px-2 text-[12px] font-extrabold tabular-nums text-[#172B21] shadow-sm"
+                  className="absolute right-4 top-4 z-10 inline-flex h-7 items-center justify-center gap-1.5 rounded-full border border-[#195E38]/20 bg-white px-2.5 text-[11.5px] font-extrabold tabular-nums text-[#195E38] shadow-sm"
                   title={`${taskCounts[id]} ${translate('available tasks')}`}
                   aria-label={`${taskCounts[id]} ${translate('available tasks')}`}
                 >
-                  {taskCounts[id]}
+                  <span className="h-2 w-2 rounded-full bg-[#F08A24]" aria-hidden="true" />
+                  {taskCounts[id]} {translate('ready')}
                 </span>
               )}
 

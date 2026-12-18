@@ -222,10 +222,22 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-4">
         {header}
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-3">
-          <p className="text-lg font-medium text-[#1f1b16]">{copy.volunteerExtra.emptyTitle}</p>
-          <p className="text-base text-[#5e554a] max-w-md mx-auto">
+          <p className="text-lg font-semibold text-[#1f1b16]">{copy.volunteerExtra.emptyTitle}</p>
+          <p className="text-sm sm:text-base text-[#5e554a] max-w-md mx-auto">
             {copy.volunteerExtra.emptyBody}
           </p>
+          <p className="text-xs text-[#6d6255] max-w-md mx-auto">
+            {translate('Pickup tasks appear here once a donor shares surplus food.')}
+          </p>
+          <div className="pt-1 flex justify-center">
+            <button
+              type="button"
+              onClick={onShareFood}
+              className="pr-btn min-h-10 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115530] cursor-pointer"
+            >
+              {translate('Share surplus food')}
+            </button>
+          </div>
         </div>
         <RelayGuide step={{ target: 'donor', message: 'start' }} onOpen={onShareFood} />
       </div>

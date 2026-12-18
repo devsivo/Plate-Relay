@@ -292,8 +292,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       return;
     }
     if (draft.foodCategory === 'unselected' || draft.donorSource === 'unselected') {
-      setShowMoreDetails(true);
-      setValidationMsg('Please select the food type and source in More food details and storage.');
+      setValidationMsg('Please select the food type and source in Step 2.');
       return;
     }
     if (!(draft.donorName ?? '').trim() || !(draft.title ?? '').trim()) {
@@ -947,6 +946,56 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         </div>
       )}
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+        <div>
+          <p className="font-medium text-[#5e554a] mb-1">{t.donor.foodType}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {ALL_CATEGORIES.map((cat) => {
+              const selected = draft.foodCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => onUpdateDraft({ foodCategory: cat.id })}
+                  aria-pressed={selected}
+                  className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
+                    selected
+                      ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                      : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
+                  }`}
+                >
+                  {translate(cat.label)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <p className="font-medium text-[#5e554a] mb-1">{t.donor.sourceType}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {ALL_SOURCES.map((src) => {
+              const selected = draft.donorSource === src.id;
+              return (
+                <button
+                  key={src.id}
+                  type="button"
+                  onClick={() => onUpdateDraft({ donorSource: src.id })}
+                  aria-pressed={selected}
+                  className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
+                    selected
+                      ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                      : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
+                  }`}
+                >
+                  {translate(src.label)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       <button
         id="more-food-details-toggle"
         type="button"
@@ -964,54 +1013,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
       {showMoreDetails && (
         <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee]/70 p-2.5 space-y-2 text-xs">
-          <div>
-            <p className="font-medium text-[#5e554a] mb-1">{t.donor.foodType}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {ALL_CATEGORIES.map((cat) => {
-                const selected = draft.foodCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => onUpdateDraft({ foodCategory: cat.id })}
-                    aria-pressed={selected}
-                    className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
-                      selected
-                        ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                        : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
-                    }`}
-                  >
-                    {translate(cat.label)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <p className="font-medium text-[#5e554a] mb-1">{t.donor.sourceType}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {ALL_SOURCES.map((src) => {
-                const selected = draft.donorSource === src.id;
-                return (
-                  <button
-                    key={src.id}
-                    type="button"
-                    onClick={() => onUpdateDraft({ donorSource: src.id })}
-                    aria-pressed={selected}
-                    className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
-                      selected
-                        ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                        : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
-                    }`}
-                  >
-                    {translate(src.label)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <div>
             <p className="font-medium text-[#5e554a] mb-1">{copy.donorExtra.foodLabels}</p>
             <div className="flex flex-wrap gap-1.5">
