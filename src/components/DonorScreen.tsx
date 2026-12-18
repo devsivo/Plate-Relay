@@ -49,7 +49,6 @@ import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 
 interface DonorScreenProps {
-  guide: React.ReactNode;
   t: TranslationPack;
   draft: DonorDraft;
   activeDonation: RelayDonation | null;
@@ -92,7 +91,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   onRepeatLastPost,
   onSubmitPost,
   onStartNewPost,
-  guide,
   onConfirmHandedOver,
 }) => {
   const { copy, translate, language } = useLanguageCopy();
