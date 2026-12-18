@@ -226,6 +226,40 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
     }
   };
 
+
+  const handleDemoPhoto = async () => {
+    setValidationMsg(null);
+    setPhotoError(null);
+    setAiError(false);
+    const requestId = ++aiRequestIdRef.current;
+    setAnalyzingAi(true);
+    setAiStatusMsg('Loading demo food photo…');
+    onUpdateDraft({ photoDataUrl: undefined, aiAnalysis: undefined });
+
+    try {
+      const response = await fetch('/images/demo/rice-curry-demo.jpg');
+      if (!response.ok) throw new Error('Demo photo unavailable');
+      const file = new File([await response.blob()], 'rice-curry-demo.jpg', {
+        type: 'image/jpeg',
+      });
+      const dataUrl = await compressImageToDataUrl(file);
+      if (requestId !== aiRequestIdRef.current) return;
+
+      onUpdateDraft({
+        photoDataUrl: dataUrl,
+        presetId: 'custom_upload',
+        aiAnalysis: undefined,
+        title: 'Rice and curry',
+      });
+      await runPhotoAiAnalysis(dataUrl);
+    } catch (err) {
+      if (requestId !== aiRequestIdRef.current) return;
+      console.error('Demo food photo could not be loaded:', err);
+      setPhotoError('Could not load the demo food photo. Please try again.');
+      setAnalyzingAi(false);
+    }
+  };
+
   const isSamplePreset = draft.presetId !== 'custom_upload';
   const showSafetyClock = Boolean(timing && !analyzingAi && (draft.aiAnalysis || isSamplePreset));
   const aiFoodDetailsBlocked = Boolean(
@@ -655,6 +689,19 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
         </button>
       )
+    )}
+
+
+    {!draft.photoDataUrl && !draft.aiAnalysis && (
+      <button
+        type="button"
+        disabled={analyzingAi}
+        onClick={() => void handleDemoPhoto()}
+        className="w-full min-h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-[#15693b]/25 bg-[#15693b]/8 px-3 py-2 text-sm font-medium text-[#15693b] hover:bg-[#15693b]/12 disabled:opacity-50 transition-colors"
+      >
+        <Sparkle className="w-4 h-4" weight="fill" aria-hidden="true" />
+        <span>{translate('Try demo rice and curry photo')}</span>
+      </button>
     )}
 
     {photoError && <p role="alert" className="text-xs sm:text-sm text-[#dc2626]">{translate(photoError)}</p>}
