@@ -6270,3 +6270,220 @@ html.dark .pr-site-header-home-link > span:last-child > span:last-child {
     gap: clamp(28px, 3vw, 48px) !important;
   }
 }
+
+
+/* Responsive layout recovery: content determines page height; no viewport clipping. */
+.pr-app-root--home {
+  display: flex !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+.pr-app-root--home > #main-content {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-top: clamp(18px, 3vh, 32px) !important;
+  padding-bottom: clamp(22px, 4vh, 40px) !important;
+}
+
+.pr-app-root--home .pr-home-content {
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: clamp(22px, 3vh, 34px) !important;
+}
+
+.pr-app-root--home .pr-home-hero-section {
+  display: grid !important;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important;
+  align-items: center !important;
+  gap: clamp(24px, 3vw, 48px) !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+
+.pr-app-root--home .pr-home-copy {
+  min-width: 0 !important;
+  align-self: center !important;
+  overflow: visible !important;
+}
+
+.pr-app-root--home .pr-home-copy > p {
+  margin-bottom: 0 !important;
+}
+
+.pr-app-root--home .pr-home-hero-photo {
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+.pr-app-root--home .pr-home-hero-photo > div {
+  height: clamp(260px, 38vh, 350px) !important;
+  min-height: 0 !important;
+}
+
+.pr-app-root--home .pr-home-role-grid {
+  margin-top: 0 !important;
+}
+
+.pr-app-root--home .pr-home-role-card {
+  min-width: 0 !important;
+}
+
+.pr-app-root--home .pr-home-impact {
+  min-width: 0 !important;
+}
+
+@media (max-width: 1023px) {
+  .pr-app-root--home .pr-home-hero-section {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px !important;
+  }
+
+  .pr-app-root--home .pr-home-copy {
+    max-width: 720px;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo > div {
+    height: clamp(220px, 34vw, 310px) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .pr-app-root--home {
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .pr-app-root--home .pr-site-header {
+    position: relative !important;
+    top: auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  .pr-app-root--home .pr-site-header-brand > button:first-child {
+    display: inline-flex !important;
+  }
+
+  .pr-app-root--home > #main-content {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    padding: 18px 12px 28px !important;
+  }
+
+  .pr-app-root--home .pr-home-content {
+    height: auto !important;
+    min-height: 0 !important;
+    gap: 22px !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-section {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .pr-app-root--home .pr-home-copy > div:first-child {
+    margin-bottom: 12px !important;
+    font-size: 10px !important;
+  }
+
+  .pr-app-root--home .pr-home-headline {
+    font-size: clamp(30px, 8vw, 42px) !important;
+    line-height: 1.08 !important;
+    margin-bottom: 12px !important;
+  }
+
+  .pr-app-root--home .pr-home-copy > p {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .pr-app-root--home .pr-home-hero-photo > div {
+    height: clamp(190px, 58vw, 260px) !important;
+    border-radius: 22px 22px 56px 22px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-card {
+    min-height: 0 !important;
+    padding: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-image {
+    height: clamp(76px, 23vw, 112px) !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy {
+    align-items: flex-start !important;
+    gap: 7px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy h2 {
+    font-size: clamp(13px, 3.6vw, 16px) !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy p {
+    font-size: 11px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-copy > span {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .pr-app-root--home .pr-home-impact {
+    gap: 14px !important;
+    padding: 16px !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 10px !important;
+  }
+
+  .pr-app-root--home .pr-home-stats-grid > div:nth-child(3) {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-top: 10px;
+    border-top: 1px solid #ece8de;
+  }
+}
+
+@media (max-width: 380px) {
+  .pr-app-root--home .pr-home-role-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .pr-app-root--home .pr-home-role-card {
+    display: grid !important;
+    grid-template-columns: 84px minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  .pr-app-root--home .pr-home-role-image {
+    height: 76px !important;
+    padding: 0 !important;
+  }
+}
