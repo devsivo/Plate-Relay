@@ -6656,3 +6656,32 @@ html.a11y-high-contrast video,
 html.a11y-high-contrast canvas {
   outline: 1px solid currentColor;
 }
+
+
+/* Home screen scrolling: allow the full landing page to grow naturally.
+   Keep horizontal overflow clipped, but never clip vertical content. */
+.pr-app-root--home {
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+.pr-app-root--home > #main-content {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  display: block !important;
+}
+
+.pr-app-root--home .pr-home-content {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  justify-content: flex-start !important;
+  overflow: visible !important;
+}
