@@ -488,7 +488,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           )}
 
  {showTracker && activeDonation ? (
-  <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 items-start lg:h-[calc(100dvh-210px)] lg:max-h-[calc(100dvh-210px)] lg:min-h-[380px] overflow-hidden">
+  <div className="pr-donor-tracking-grid grid grid-cols-1 lg:grid-cols-12 gap-2 items-start overflow-visible">
     <div className="lg:col-span-6 min-w-0 flex flex-col gap-2 lg:h-full min-h-0">
       <div className="h-[280px] lg:flex-1 lg:min-h-0 min-h-[280px] rounded-2xl overflow-hidden [&>*]:h-full [&>*]:max-h-full">
         {hasLiveTrackerMap ? (
