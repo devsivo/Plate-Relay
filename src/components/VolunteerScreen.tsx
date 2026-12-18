@@ -825,7 +825,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                       if (!allThreeChecked) return;
                       onStartDropoffDrive?.();
                     }}
-                    className={`pr-btn pointer-events-auto w-full h-11 px-5 rounded-xl text-base font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    className={`pr-btn pointer-events-auto w-full min-h-11 py-2 px-5 rounded-xl text-base font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                       allThreeChecked && donation.donorHandedOver
                         ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                         : 'bg-[#1f1b16]/10 text-[#5e554a] cursor-not-allowed'

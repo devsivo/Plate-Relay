@@ -2975,9 +2975,6 @@ export function App() {
     }} />
   ) : null;
 
-  const activeVolunteer =
-    workingState.volunteers.find((v) => v.isUserProfile) || workingState.volunteers[0];
-
   const getAccessibility = (d: RelayDonation) =>
     checkPlacesAccessible(
       { hubName: d.hubName, areaLabel: d.donorArea },

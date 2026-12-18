@@ -677,7 +677,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   {donation.aiSummary && <p className="text-xs text-[#78350f]"><span className="font-semibold">{translate('AI photo check')}:</span> {donation.aiSummary}</p>}
                   {donation.aiFlags.length > 0 && (
                     <ul className="list-disc pl-5 text-xs text-[#78350f]">
-                      {donation.aiFlags.map((flag, index) => <li key={'flag-' + index}>{translate(flag)}</li>)}
+                      {donation.aiFlags.map((flag, index) => <li key={'flag-' + index}>{translate(flag.message)}</li>)}
                     </ul>
                   )}
                   <p className="text-xs text-[#78350f]">{translate('AI photo screening is guidance only and cannot guarantee food safety. Verify the food condition, storage, and safe-until time in person.')}</p>
@@ -895,10 +895,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                                 type="text"
                                 inputMode="numeric"
                                 autoComplete="off"
-                                maxLength={4}
+                                maxLength={pass.code.length}
                                 value={passCodeInputs[pass.code] || ''}
-                                onChange={(event) => setPassCodeInputs((current) => ({ ...current, [pass.code]: event.target.value.replace(/\\D/g, '').slice(0, 4) }))}
-                                placeholder="••••"
+                                onChange={(event) => setPassCodeInputs((current) => ({ ...current, [pass.code]: event.target.value.replace(/\D/g, '').slice(0, pass.code.length) }))}
+                                placeholder={'•'.repeat(pass.code.length)}
                                 aria-label={translate('Enter Plate Pass code')}
                                 className="h-10 w-20 rounded-lg border border-[#1f1b16]/20 bg-white px-2 text-center font-mono text-sm tracking-widest text-[#1f1b16]"
                               />
