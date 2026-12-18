@@ -638,7 +638,7 @@ export function App() {
           volunteerUserId: undefined,
           volunteerPickedUp: false,
           deliveryPhase: 'to_pickup',
-          stage: nextVolunteer ? 'offered_to_volunteer' : 'escalated_to_hub',
+          stage: nextVolunteer ? ('offered_to_volunteer' as const) : ('escalated_to_hub' as const),
           legEtaMinutes: nextVolunteer?.etaMinutes ?? donation.legEtaMinutes,
           legDistanceKm: nextVolunteer?.distanceKm ?? donation.legDistanceKm,
           liveTracking: { ...donation.liveTracking, active: false, usingRealGps: false },
@@ -649,7 +649,7 @@ export function App() {
           ],
           handoverLog: appendLog(
             donation.handoverLog,
-            'System',
+            'System Rule',
             'Plate Relay',
             'Volunteer assignment automatically reassigned',
             nextVolunteer
