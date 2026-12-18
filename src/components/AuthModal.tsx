@@ -199,6 +199,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       className="fixed inset-0 z-50 bg-[#1f1b16]/45 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       aria-labelledby="auth-modal-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
