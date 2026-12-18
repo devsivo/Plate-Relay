@@ -6487,3 +6487,104 @@ html.dark .pr-site-header-home-link > span:last-child > span:last-child {
     padding: 0 !important;
   }
 }
+
+
+/* Role workspace recovery: let dense screens scroll instead of clipping controls. */
+.pr-donor-tracking-screen .pr-donor-tracking-grid {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.pr-community-screen {
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .pr-community-screen {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .pr-community-screen > .flex-1 {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .pr-community-screen .pr-community-summary {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .pr-community-screen > .flex-1 > div {
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .pr-community-screen .pr-community-tabs {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .pr-community-screen .pr-community-tabs > div:first-child {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .pr-community-screen .pr-community-tabs [role="tab"] {
+    min-height: 40px !important;
+    white-space: normal !important;
+    line-height: 1.15 !important;
+  }
+
+  .pr-community-screen .pr-community-tabs > div[role="group"] {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .pr-community-screen .pr-community-tabs + .flex-1 {
+    flex: 0 0 auto !important;
+    min-height: 240px !important;
+    max-height: min(65vh, 620px);
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 639px) {
+  .pr-app-root--workspace {
+    overflow: visible !important;
+  }
+
+  .pr-workspace {
+    overflow: visible !important;
+  }
+
+  .pr-community-screen .pr-community-summary {
+    padding: 12px !important;
+    gap: 12px !important;
+  }
+
+  .pr-community-screen .pr-streak-journey {
+    gap: 2px !important;
+  }
+
+  .pr-community-screen .pr-streak-stop {
+    min-width: 0 !important;
+  }
+
+  .pr-donor-tracking-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .pr-role-screen :is(.grid, .flex) > * {
+    min-width: 0;
+  }
+}
