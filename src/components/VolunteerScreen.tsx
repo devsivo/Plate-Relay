@@ -38,7 +38,6 @@ interface VolunteerScreenProps {
   currentUserId?: string;
   accessibleInfo?: { accessible: boolean; distanceKm: number | null; reason?: string };
   userAreaLabel?: string;
-  onOpenLocationModal?: () => void;
   volunteers: VolunteerCandidate[];
   forecasts: SurplusForecast[];
   pledgedForecastIds: string[];
@@ -73,7 +72,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   currentUserId,
   accessibleInfo,
   userAreaLabel,
-  onOpenLocationModal,
   volunteers,
   gpsError,
   onToggleChecklist,
@@ -224,9 +222,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
           <p className="text-base text-[#5e554a] max-w-md mx-auto">
             {copy.volunteerExtra.emptyBody}
           </p>
-          <button type="button" onClick={onOpenLocationModal} className="min-h-11 text-sm font-semibold underline">
-            {userAreaLabel} · {copy.neighbourExtra.changeArea}
-          </button>
         </div>
         <RelayGuide step={{ target: 'donor', message: 'start' }} onOpen={onShareFood} />
       </div>
@@ -423,15 +418,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
               : ''}
             . Notifications and delivery requests only come when places are accessible within 4.5 km.
           </p>
-          {onOpenLocationModal && (
-            <button
-              type="button"
-              onClick={onOpenLocationModal}
-              className="pr-btn h-11 px-4 rounded-xl border border-[#b45309]/30 bg-[#fdfbf7] text-sm font-medium text-[#78350f] hover:bg-[#fef3c7]"
-            >
-              {copy.volunteerExtra.switchLocationBtn}
-            </button>
-          )}
         </div>
       )}
 
