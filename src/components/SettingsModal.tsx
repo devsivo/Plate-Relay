@@ -94,7 +94,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="pr-settings-panel pr-modal-enter w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-7 space-y-5">
+      <div className="pr-settings-panel pr-modal-enter box-border w-full min-w-0 sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] p-4 sm:p-7 space-y-5">
         <div className="pr-settings-header flex items-center justify-between">
           <div>
             <h2 id="settings-modal-title" className="text-xl font-extrabold tracking-tight text-[#174b31]">
@@ -171,7 +171,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <span className="text-xs font-medium text-[#5e554a]">
             {copy.modals.themeLabel} ({themeMode === 'system' ? `${copy.modals.themeAuto} · ${resolvedDark ? copy.modals.themeDark : copy.modals.themeLight}` : themeMode === 'dark' ? copy.modals.themeDark : copy.modals.themeLight})
           </span>
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label={copy.modals.themeLabel}>
+          <div className="grid min-w-0 grid-cols-3 gap-2" role="group" aria-label={copy.modals.themeLabel}>
             {(
               [
                 { id: 'system', label: copy.modals.themeAuto, Icon: Monitor },
