@@ -406,7 +406,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         )}
       </div>
 
-      {!isNewPostMode && guide}
       {!isNewPostMode && activeDonation?.stage === 'hub_rejected' && (
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">{relayGuide[language].rejected}</p>
       )}
