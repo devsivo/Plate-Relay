@@ -528,7 +528,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <User className="w-3.5 h-3.5 text-[#15693b] shrink-0" weight="regular" aria-hidden="true" />
               <span>{translate('Person receiving meal')}</span>
             </p>
-            <p className="text-sm font-semibold text-[#1f1b16] truncate">{receiverAlias}</p>
+            <p className="text-sm font-semibold text-[#1f1b16] truncate">{activeDonation?.acceptedReceiverUserId || activeDonation?.receiverDecision?.startsWith('accepted') ? receiverAlias : translate('Pending')}</p>
           </div>
         </div>
 
@@ -747,7 +747,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       <div
         role="status"
         aria-live="polite"
-        className={`rounded-xl border p-3.5 flex-1 flex flex-col justify-between gap-2 text-xs sm:text-sm ${
+        className={`rounded-xl border p-3.5 self-start w-full min-w-0 flex flex-col gap-2 text-xs sm:text-sm ${
           draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
             ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
             : draft.aiAnalysis.qualityGrade === 'Needs Check'
@@ -853,7 +853,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </label>
               <input
                 id="portions-input"
-                type="text"
+                type="number"
+                min={1}
+                max={MAX_MEALS}
+                placeholder="e.g. 5"
                 inputMode="numeric"
                 required
                 aria-invalid={showPortionError}
@@ -870,7 +873,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <div className="flex items-center gap-2">
                 <input
                   id="cooked-mins-input"
-                  type="text"
+                  type="number"
+                  min={0}
+                  placeholder="e.g. 30"
                   inputMode="numeric"
                   required
                   aria-invalid={showTimeError}
