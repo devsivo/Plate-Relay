@@ -209,6 +209,8 @@ export interface LiveTrackingState {
   distanceRemainingKm: number;
   lastUpdatedLabel: string;
   lastUpdatedMs: number;
+  /** Timestamp of the last meaningful GPS movement (25m or more). */
+  lastMovementMs?: number;
 }
 
 export interface RelayDonation {

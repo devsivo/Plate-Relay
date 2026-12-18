@@ -54,6 +54,9 @@ import {
   reconcileHubReservations,
   trimUnreservedPlatePasses,
 } from './logic/platePass';
+const VOLUNTEER_INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000;
+const VOLUNTEER_MOVEMENT_THRESHOLD_METERS = 25;
+
 const DonorScreen = lazy(() => import('./components/DonorScreen').then((module) => ({ default: module.DonorScreen })));
 const VolunteerScreen = lazy(() => import('./components/VolunteerScreen').then((module) => ({ default: module.VolunteerScreen })));
 const HubScreen = lazy(() => import('./components/HubScreen').then((module) => ({ default: module.HubScreen })));
@@ -560,6 +563,115 @@ export function App() {
     const timer = window.setInterval(() => setNowMs(Date.now()), 15000);
     return () => window.clearInterval(timer);
   }, []);
+
+  // Reassign inactive volunteers only before food pickup/handover.
+  useEffect(() => {
+    const timedOutIds = new Set(
+      workingState.donations
+        .filter((donation) => {
+          const tracking = donation.liveTracking;
+          const beforePickup =
+            donation.volunteerAccepted === true &&
+            Boolean(donation.assignedVolunteerId) &&
+            Boolean(tracking?.active) &&
+            !donation.volunteerPickedUp &&
+            !donation.donorHandedOver &&
+            donation.deliveryPhase !== 'to_dropoff' &&
+            !['arrived_at_hub', 'ready_for_neighbour', 'collected', 'hub_rejected', 'blocked_unsafe', 'cancelled_expired'].includes(donation.stage);
+          if (!beforePickup || !tracking) return false;
+          const offline = nowMs - tracking.lastUpdatedMs >= VOLUNTEER_INACTIVITY_TIMEOUT_MS;
+          const lastMovementMs = tracking.lastMovementMs ?? tracking.lastUpdatedMs;
+          const stationary = tracking.usingRealGps &&
+            nowMs - lastMovementMs >= VOLUNTEER_INACTIVITY_TIMEOUT_MS;
+          return offline || stationary;
+        })
+        .map((donation) => donation.id)
+    );
+
+    if (timedOutIds.size === 0) return;
+
+    setWorkingState((prev) => {
+      const reassignedIds = new Set<string>();
+      const donations = prev.donations.map((donation) => {
+        if (
+          !timedOutIds.has(donation.id) ||
+          !donation.volunteerAccepted ||
+          !donation.assignedVolunteerId ||
+          !donation.liveTracking?.active ||
+          donation.volunteerPickedUp ||
+          donation.donorHandedOver ||
+          donation.deliveryPhase === 'to_dropoff'
+        ) return donation;
+
+        const failedId = donation.assignedVolunteerId;
+        const failedVolunteer = prev.volunteers.find((volunteer) => volunteer.id === failedId);
+        const failedUserId = donation.volunteerUserId;
+        const declinedIds = [...new Set([
+          ...(donation.declinedVolunteerIds || []),
+          failedId,
+          ...(failedUserId ? ['vol-user-' + failedUserId] : []),
+        ])];
+        const ranked = rankVolunteerCandidates(prev.volunteers, donation.foodCategory, declinedIds);
+        const nextVolunteer = ranked.find((volunteer) => volunteer.eligible) || null;
+        reassignedIds.add(failedId);
+        const nowLabel = formatClockTime(nowMs);
+        const reason = nowMs - donation.liveTracking.lastUpdatedMs >= VOLUNTEER_INACTIVITY_TIMEOUT_MS
+          ? 'stopped sending location updates for 15 minutes'
+          : 'remained stationary for 15 minutes';
+        const message = {
+          id: 'msg-inactive-' + donation.id + '-' + nowMs,
+          volunteerId: nextVolunteer?.id || 'vol-open',
+          volunteerName: nextVolunteer?.name || 'Nearby Volunteers',
+          timestamp: nowLabel,
+          title: 'Delivery reassigned due to volunteer inactivity',
+          body: nextVolunteer
+            ? (failedVolunteer?.name || 'The assigned volunteer') + ' ' + reason + '. The delivery is now offered to ' + nextVolunteer.name + '.'
+            : (failedVolunteer?.name || 'The assigned volunteer') + ' ' + reason + '. The delivery is open for another eligible volunteer.',
+          read: false,
+        };
+
+        return {
+          ...donation,
+          assignedVolunteerId: nextVolunteer?.id || null,
+          declinedVolunteerIds: declinedIds,
+          volunteerAccepted: false,
+          volunteerUserId: undefined,
+          volunteerPickedUp: false,
+          deliveryPhase: 'to_pickup',
+          stage: nextVolunteer ? 'offered_to_volunteer' : 'escalated_to_hub',
+          legEtaMinutes: nextVolunteer?.etaMinutes ?? donation.legEtaMinutes,
+          legDistanceKm: nextVolunteer?.distanceKm ?? donation.legDistanceKm,
+          liveTracking: { ...donation.liveTracking, active: false, usingRealGps: false },
+          pickupChecklist: { containerSealed: false, looksSmellsNormal: false, withinClock: false },
+          volunteerMessages: [
+            ...(donation.volunteerMessages || []).map((item) => ({ ...item, read: true })),
+            message,
+          ],
+          handoverLog: appendLog(
+            donation.handoverLog,
+            'System',
+            'Plate Relay',
+            'Volunteer assignment automatically reassigned',
+            nextVolunteer
+              ? reason + '. New offer sent to ' + nextVolunteer.name + '.'
+              : reason + '. Delivery reopened for eligible volunteers and escalated to the Hub.'
+          ),
+        };
+      });
+
+      return {
+        ...prev,
+        volunteers: prev.volunteers.map((volunteer) =>
+          reassignedIds.has(volunteer.id)
+            ? { ...volunteer, acceptedThisSession: 'declined' as const }
+            : volunteer
+        ),
+        donations,
+      };
+    });
+
+    announceStatus('A volunteer was inactive for 15 minutes. The delivery has been reopened for another volunteer.', 'warning');
+  }, [workingState.donations, workingState.volunteers, nowMs]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -1160,6 +1272,9 @@ export function App() {
                     distanceRemainingKm: distKm,
                     lastUpdatedLabel: formatClockTime(now),
                     lastUpdatedMs: now,
+                    lastMovementMs: haversineMeters(d.liveTracking.lat, d.liveTracking.lng, latitude, longitude) >= VOLUNTEER_MOVEMENT_THRESHOLD_METERS
+                      ? now
+                      : (d.liveTracking.lastMovementMs ?? d.liveTracking.lastUpdatedMs),
                   },
                 }
               : d
@@ -1910,6 +2025,7 @@ export function App() {
             distanceRemainingKm: Number(Math.max(0.5, d.legDistanceKm * 0.45).toFixed(2)),
             lastUpdatedLabel: formatClockTime(now),
             lastUpdatedMs: now,
+            lastMovementMs: now,
           },
       handoverLog: appendLog(
         d.handoverLog,
@@ -2005,6 +2121,7 @@ export function App() {
         distanceRemainingKm: d.legDistanceKm,
         lastUpdatedLabel: formatClockTime(now),
         lastUpdatedMs: now,
+        lastMovementMs: now,
       },
       handoverLog: appendLog(
         d.handoverLog,
