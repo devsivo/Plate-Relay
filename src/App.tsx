@@ -3308,11 +3308,7 @@ export function App() {
                 )}
                 currentUserId={currentUser.id}
                 activeDonation={activeDonation}
-                volunteerName={
-                  !currentUser.isGuest
-                    ? currentUser.displayName
-                    : activeVolunteer?.name || currentUser.displayName
-                }
+                volunteerName={currentUser.displayName}
                 areaLabel={shortArea}
                 initialTab={selectedUserRole === 'hub' || selectedUserRole === 'neighbour' ? 'activity' : 'badges'}
                 onCompleteLesson={() =>
