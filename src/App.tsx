@@ -1553,7 +1553,7 @@ export function App() {
           actorRole: 'Donor',
           actorName: draft.donorName.trim(),
           action: 'Surplus posted',
-          detail: `${portions} portions (${draft.title.trim()}).`,
+          detail: `${portions} ${portions === 1 ? 'meal' : 'meals'} (${draft.title.trim()}).`,
         },
         {
           id: `log-post-2-${now}`,
@@ -1565,7 +1565,7 @@ export function App() {
             : `Clock ${safety.clockState} · OK until ${safeUntilLabel}`,
           detail: safety.isBlocked
             ? safety.blockReason || 'Blocked'
-            : `Sent to ${userLocation.hubName} to check in portions needed before notifying outsiders.`,
+            : `Sent to ${userLocation.hubName} to check in portions needed before notifying neighbours.`,
         },
       ],
     };
@@ -1596,7 +1596,7 @@ export function App() {
     announceStatus(
       safety.isBlocked
         ? `Batch blocked by safety rule: ${safety.blockReason}`
-        : `Food posted. Hub will check in how many meals are needed for Hub use, then outsiders will be notified.`
+        : `Food posted. Hub will check in how many meals are needed for Hub use, then neighbours will be notified.`
     );
   };
 
@@ -1794,7 +1794,7 @@ export function App() {
               firstEligible ? ` (${firstEligible.etaMinutes} min · ${firstEligible.distanceKm} km)` : ''
             }. ${
               outsiderLeft > 0
-                ? `${safeHubOwn} for Hub · ${outsiderLeft} for outsiders to collect at Hub.`
+                ? `${safeHubOwn} for Hub · ${outsiderLeft} for neighbours to collect at Hub.`
                 : `All ${safeHubOwn} for Hub.`
             }`,
             read: false,
@@ -1805,7 +1805,7 @@ export function App() {
       outsiderLeft > 0
         ? {
             id: `recv-msg-${now}`,
-            title: `Food available: ${activeDonation.title} (${outsiderLeft} meals for outsiders)`,
+            title: `Food available: ${activeDonation.title} (${outsiderLeft} meals for neighbours)`,
             body: `From ${activeDonation.donorName} (${activeDonation.dietaryTags.join(', ')}). ${
               safeHubOwn > 0 ? `Hub reserved ${safeHubOwn} for its own — ` : ''
             }${outsiderLeft} meals remaining! Review details & navigate to ${activeDonation.hubName} via Google Maps.`,
@@ -1868,12 +1868,12 @@ export function App() {
                 'Hub Steward',
                 d.hubName,
                 outsiderLeft > 0
-                  ? `Hub kept ${safeHubOwn} · Notified Volunteer & outsiders (${outsiderLeft} meals)`
+                  ? `Hub kept ${safeHubOwn} · Notified Volunteer & neighbours (${outsiderLeft} meals)`
                   : `Hub reserved all ${safeHubOwn} meals`,
                 canStartTrackerNow
                   ? `Both Hub and ${vol?.name || 'Volunteer'} accepted. Navigating to pickup point!`
                   : outsiderLeft > 0
-                  ? `Volunteer notified for Hub delivery & ${outsiderLeft} meals opened for outsiders.`
+                  ? `Volunteer notified for Hub delivery & ${outsiderLeft} meals opened for neighbours.`
                   : 'Volunteer notified to deliver all portions to Hub.'
               ),
             }
@@ -1889,7 +1889,7 @@ export function App() {
     focusNextStep();
     announceStatus(
       outsiderLeft > 0
-        ? `Hub reserved ${safeHubOwn} meals. Volunteer notified to deliver to Hub, and outsiders notified (${outsiderLeft} meals available).`
+        ? `Hub reserved ${safeHubOwn} meals. Volunteer notified to deliver to Hub, and neighbours notified (${outsiderLeft} meals available).`
         : `Hub reserved all ${safeHubOwn} meals. Volunteer notified for Hub delivery.`
     );
   };
