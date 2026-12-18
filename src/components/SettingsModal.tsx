@@ -115,6 +115,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
+        <div className="pr-settings-content">
         {/* Location */}
         <div className="pr-settings-section space-y-2">
           <span className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
@@ -287,6 +288,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <span className="text-xs font-mono">{lowDataMode ? translate('ON') : translate('OFF')}</span>
             </button>
           </div>
+        </div>
         </div>
       </div>
     </div>
