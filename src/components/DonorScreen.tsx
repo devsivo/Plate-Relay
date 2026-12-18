@@ -13,7 +13,6 @@ import {
   Sparkle,
   CircleNotch,
   CaretDown,
-  CaretUp,
   X,
   MapPin,
   User,
