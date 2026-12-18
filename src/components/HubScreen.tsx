@@ -908,7 +908,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                             type="button"
                             disabled={!isConfirmedReady || isExpired || done || assigned || passCodeInputs[pass.code] !== pass.code}
                             onClick={() => handleDirectHandOut(pass.code, pass.portions)}
-                            className={`min-h-11 px-3 rounded-lg text-xs font-medium ${
+                            className={`min-h-11 min-w-[96px] whitespace-nowrap px-3 rounded-lg text-xs font-medium ${
                               done
                                 ? 'bg-[#15693b]/15 text-[#15693b] cursor-default'
                                 : 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530] disabled:opacity-40'
