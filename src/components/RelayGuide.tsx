@@ -27,20 +27,3 @@ export function MealSwitcher({ options, value, onSelect }: {
     </label>
   );
 }
-
-type Step = NonNullable<ReturnType<typeof nextStep>> | { message: 'start'; target: 'donor' };
-
-export function RelayGuide({ step, onOpen }: { step: Step; onOpen: () => void }) {
-  const { copy, language } = useLanguageCopy();
-  const guide = relayGuide[language];
-  return (
-    <aside data-relay-guide tabIndex={-1} className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-[#cbdccf] bg-[#eff7ed] px-4 py-2 text-sm text-[#164a31]">
-      <p className="min-w-0 flex-auto basis-64 leading-relaxed">{guide[step.message]}</p>
-      <button type="button" onClick={onOpen}
-        className="inline-flex min-h-11 max-w-full items-center gap-2 text-left font-semibold underline underline-offset-4">
-        {guide.demo} · {copy.home.cards[step.target].title}
-        <ArrowRight size={18} className="shrink-0" aria-hidden="true" />
-      </button>
-    </aside>
-  );
-}
