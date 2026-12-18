@@ -108,6 +108,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       hasFoodHandlingBadge: volBadge,
     });
     setVolName('');
+    setVolBadge(false);
     setShowAddVol(false);
   };
 
@@ -126,7 +127,10 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         <button
           type="button"
           aria-expanded={showAddVol}
-          onClick={() => setShowAddVol((v) => !v)}
+          onClick={() => {
+            if (!showAddVol) setVolBadge(false);
+            setShowAddVol((v) => !v);
+          }}
           className="pr-btn h-11 inline-flex items-center gap-2 px-4 rounded-[10px] border border-[#1f1b16]/10 bg-[#fdfbf7] text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] shrink-0"
         >
           <UserPlus className="w-4 h-4 text-[#5c5347]" weight="regular" aria-hidden="true" />
