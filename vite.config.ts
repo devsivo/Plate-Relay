@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { compareHandoverHistory } from './src/logic/handoverHistory.ts';
+import { mergeDonation } from './src/logic/handoverHistory.ts';
 // @ts-expect-error ESM helper shared with Vercel/Cloudflare serverless endpoints
 import { forwardVisionRequest } from './api/_visionHandler.js';
 
@@ -92,39 +92,6 @@ const DEMO_BOT_VOLUNTEER_IDS = new Set([
   'vol-priya',
 ]);
 
-function donationScore(d: Record<string, unknown>): number {
-  const stageWeights: Record<string, number> = {
-    draft: 0,
-    blocked_unsafe: 1,
-    searching_matches: 1,
-    awaiting_hub_allocation: 2,
-    awaiting_receiver: 3,
-    escalated_to_hub: 4,
-    offered_to_volunteer: 5,
-    picked_up: 6,
-    arrived_at_hub: 7,
-    hub_rejected: 8,
-    ready_for_neighbour: 8,
-    cancelled_expired: 9,
-    collected: 10,
-  };
-  const stage = stageWeights[String(d.stage || '')] || 0;
-  const logLen = Array.isArray(d.handoverLog) ? d.handoverLog.length : 0;
-  const claimsLen = Array.isArray(d.receiverClaims) ? d.receiverClaims.length : 0;
-  const handed = Number(d.portionsHandedOut || 0);
-  const hubAcc = d.hubAccepted ? 2 : 0;
-  const volAcc = d.volunteerAccepted ? 2 : 0;
-  const outStatus =
-    d.outsiderDeliveryStatus === 'delivered'
-      ? 4
-      : d.outsiderDeliveryStatus === 'picked_up'
-      ? 3
-      : d.outsiderDeliveryStatus === 'requested'
-      ? 2
-      : 0;
-  return stage * 100 + hubAcc * 20 + volAcc * 20 + outStatus * 15 + claimsLen * 10 + handed * 5 + logLen;
-}
-
 function mergeArrayByKey<T extends Record<string, unknown>>(
   existing: T[],
   incoming: T[],
@@ -180,11 +147,7 @@ function attachRelayStateMiddleware(middlewares: Connect.Server) {
           baseDonations as Record<string, unknown>[],
           incomingDonations as Record<string, unknown>[],
           'id',
-          (a, b) => {
-            const history = a.stage === b.stage ? compareHandoverHistory(a.handoverLog, b.handoverLog) : 0;
-            const preferIncoming = history === 0 ? donationScore(b) >= donationScore(a) : history > 0;
-            return preferIncoming ? b : a;
-          }
+          mergeDonation
         ).sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
 
         const cleanVols = (list: unknown[]) =>

@@ -43,7 +43,7 @@ import { NumberRangeError } from './NumberRangeError';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
-import { getHubCoordinates, getPickupCoordinates } from '../logic/location';
+import { getDonationHubCoordinates, getDonationPickupCoordinates } from '../logic/location';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
 
@@ -98,6 +98,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const screenRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const aiRequestIdRef = useRef(0);
+  // A result from the previous screen must not update another guest's draft.
+  useEffect(() => () => { aiRequestIdRef.current += 1; }, []);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
   const [analyzingAi, setAnalyzingAi] = useState(false);
@@ -453,9 +455,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           )}
 
  {showTracker && activeDonation ? (
-  <div className="pr-donor-tracking-grid grid grid-cols-1 lg:grid-cols-12 gap-2 items-start overflow-visible">
-    <div className="lg:col-span-6 min-w-0 flex flex-col gap-2 lg:h-full min-h-0">
-      <div className="h-[280px] lg:flex-1 lg:min-h-0 min-h-[280px] rounded-2xl overflow-hidden [&>*]:h-full [&>*]:max-h-full">
+  <div className="pr-donor-tracking-grid grid grid-cols-1 lg:grid-cols-12 gap-2 items-stretch lg:min-h-[380px] [overflow-wrap:anywhere]">
+    <div className="lg:col-span-6 min-w-0 flex flex-col gap-2">
+      <div className="min-w-0 lg:flex-1 lg:min-h-[380px] rounded-2xl">
         {hasLiveTrackerMap ? (
           <LiveTrackerCard
             donation={activeDonation}
@@ -468,8 +470,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             mode={activeDonation.hubAccepted === true ? 'volunteers' : 'hubs'}
             anchor={
               activeDonation.hubAccepted === true
-                ? getHubCoordinates(activeDonation.hubName)
-                : getPickupCoordinates(activeDonation.donorName, activeDonation.hubName)
+                ? getDonationHubCoordinates(activeDonation)
+                : getDonationPickupCoordinates(activeDonation)
             }
             placeLabel={
               activeDonation.hubAccepted === true
@@ -532,9 +534,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           </div>
         </div>
 
-        <div className="pt-2 border-t border-[#1f1b16]/10 flex items-center justify-between gap-2 text-xs">
+        <div className="pt-2 border-t border-[#1f1b16]/10 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="text-[#5e554a]">{translate('Delivery destination')}</span>
-          <span className="font-medium text-[#15693b] truncate flex items-center gap-1">
+          <span className="font-medium text-[#15693b] flex items-center gap-1">
             <MapPin className="w-3.5 h-3.5 shrink-0" weight="regular" aria-hidden="true" />
             <span>{hubDisplayName}</span>
           </span>

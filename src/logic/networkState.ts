@@ -1,4 +1,4 @@
-import { compareHandoverHistory } from './handoverHistory.ts';
+import { mergeDonation } from './handoverHistory.ts';
 import type {
   DietaryTag,
   DonorDraft,
@@ -40,6 +40,18 @@ const SHARED_NETWORK_KEY = 'plate_relay_shared_network_v1';
 const PROFILE_PREFIX = 'plate_relay_user_profile_v1_';
 const LEGACY_STATE_PREFIX = 'plate_relay_working_state_v2_';
 const CHANNEL_NAME = 'plate_relay_network_channel_v1';
+// The publishing and subscribing channels are separate instances in the same tab.
+const senderId = Math.random().toString(36).slice(2);
+
+export function relayContentSignature(state: SharedNetworkState): string {
+  return JSON.stringify({
+    donations: state.donations,
+    deletedDonationIds: state.deletedDonationIds,
+    volunteers: state.volunteers,
+    forecasts: state.forecasts,
+    leaderboard: state.leaderboard,
+  });
+}
 
 const DEMO_VOLUNTEER_IDS = new Set([
   'vol-you',
@@ -51,41 +63,6 @@ const DEMO_VOLUNTEER_IDS = new Set([
 
 export function stripDemoVolunteers(list: VolunteerCandidate[]): VolunteerCandidate[] {
   return list.filter((v) => !DEMO_VOLUNTEER_IDS.has(v.id));
-}
-
-function getDonationProgressScore(d: RelayDonation): number {
-  const stageWeights: Record<RelayDonation['stage'], number> = {
-    draft: 0,
-    blocked_unsafe: 1,
-    searching_matches: 1,
-    awaiting_hub_allocation: 2,
-    awaiting_receiver: 3,
-    escalated_to_hub: 4,
-    offered_to_volunteer: 5,
-    picked_up: 6,
-    arrived_at_hub: 7,
-    hub_rejected: 8,
-    ready_for_neighbour: 8,
-    cancelled_expired: 9,
-    collected: 10,
-  };
-  const outWeight =
-    d.outsiderDeliveryStatus === 'delivered'
-      ? 4
-      : d.outsiderDeliveryStatus === 'picked_up'
-      ? 3
-      : d.outsiderDeliveryStatus === 'requested'
-      ? 2
-      : 0;
-  return (
-    (stageWeights[d.stage] || 0) * 100 +
-    (d.hubAccepted ? 20 : 0) +
-    (d.volunteerAccepted ? 20 : 0) +
-    outWeight * 15 +
-    (d.receiverClaims?.length || 0) * 10 +
-    d.portionsHandedOut * 5 +
-    d.handoverLog.length
-  );
 }
 
 export function mergeSharedNetworkStates(
@@ -100,17 +77,7 @@ export function mergeSharedNetworkStates(
   for (const d of incoming.donations) {
     if (deletedIds.has(d.id)) continue;
     const prev = donationMap.get(d.id);
-    if (!prev) {
-      donationMap.set(d.id, d);
-    } else {
-      const history = d.stage === prev.stage
-        ? compareHandoverHistory(prev.handoverLog, d.handoverLog)
-        : 0;
-      const preferIncoming = history === 0
-        ? getDonationProgressScore(d) >= getDonationProgressScore(prev)
-        : history > 0;
-      donationMap.set(d.id, preferIncoming ? d : prev);
-    }
+    donationMap.set(d.id, prev ? mergeDonation(prev, d) : d);
   }
   const mergedDonations = Array.from(donationMap.values()).sort(
     (a, b) => b.createdAtMs - a.createdAtMs
@@ -206,7 +173,7 @@ export function saveSharedNetworkLocal(state: SharedNetworkState): void {
   try {
     if (typeof BroadcastChannel !== 'undefined') {
       const ch = new BroadcastChannel(CHANNEL_NAME);
-      ch.postMessage({ type: 'network_update', state });
+      ch.postMessage({ type: 'network_update', senderId, state });
       ch.close();
     }
   } catch {
@@ -221,7 +188,7 @@ export function subscribeSharedNetwork(
     if (typeof BroadcastChannel !== 'undefined') {
       channel = new BroadcastChannel(CHANNEL_NAME);
       channel.onmessage = (ev) => {
-        if (ev.data?.type === 'network_update' && ev.data?.state) {
+        if (ev.data?.type === 'network_update' && ev.data.senderId !== senderId && ev.data.state) {
           onUpdate(ev.data.state as SharedNetworkState);
         }
       };
@@ -485,6 +452,14 @@ export function upsertLeaderboardEntry(
   entry: LeaderboardEntry
 ): LeaderboardEntry[] {
   const idx = list.findIndex((item) => item.userId === entry.userId);
+  // An incoming snapshot triggers a render and another local save. Advancing
+  // the timestamp for unchanged scores would broadcast that snapshot forever.
+  const prev = list[idx];
+  if (prev && prev.displayName === entry.displayName && prev.isGuest === entry.isGuest &&
+      prev.totalPoints === entry.totalPoints && prev.streakDays === entry.streakDays &&
+      prev.badgesCount === entry.badgesCount && prev.currentTierTitle === entry.currentTierTitle) {
+    return list;
+  }
   const next =
     idx >= 0
       ? list.map((item, i) => (i === idx ? entry : item))

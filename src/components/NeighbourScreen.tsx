@@ -15,7 +15,7 @@ import type { TranslationPack } from '../data/translations';
 import {
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsEmbedUrl,
-  getHubCoordinates,
+  getDonationHubCoordinates,
   hasLocationArrived,
 } from '../logic/location';
 import { LiveTrackerCard } from './LiveTrackerCard';
@@ -24,7 +24,7 @@ import { NumberRangeError } from './NumberRangeError';
 import { wholeNumber } from '../logic/numberInputs';
 import { useLanguageCopy } from '../logic/languageContext';
 import { canReserve } from '../logic/relayTasks';
-import { getAvailableReceiverPortions, getHomeDeliveryPass, getReceiverPlatePass, isOpenPlatePass, isWithCourier } from '../logic/platePass';
+import { canRequestHomeDelivery, getAvailableReceiverPortions, getHomeDeliveryPass, getReceiverPlatePass, isOpenPlatePass, isWithCourier } from '../logic/platePass';
 
 interface NeighbourScreenProps {
   t: TranslationPack;
@@ -162,7 +162,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
   );
   const ownDeliveryStatus = deliveryIsOpen && deliveryPass.code === myPass?.code ? donation.outsiderDeliveryStatus : undefined;
   const withCourier = myPass && isWithCourier(donation, myPass);
-  const canRequestDelivery = myPass && isOpenPlatePass(myPass) && !deliveryIsOpen;
+  const canRequestDelivery = currentUserId && canRequestHomeDelivery(donation, currentUserId, Date.now());
   const reservationAdjustment = donation.hubReservationAdjustments?.find(
     (item) => item.userId === currentUserId && (item.approvedPortions === 0 ? !hasReservation : myPass?.portions === item.approvedPortions)
   );
@@ -172,7 +172,7 @@ export const NeighbourScreen: React.FC<NeighbourScreenProps> = ({
     donation.dietaryTags.includes(pref)
   );
 
-  const hubCoords = getHubCoordinates(donation.hubName);
+  const hubCoords = getDonationHubCoordinates(donation);
   const hubEmbedUrl = buildGoogleMapsEmbedUrl({
     originLat: outsiderCoords?.lat,
     originLng: outsiderCoords?.lng,

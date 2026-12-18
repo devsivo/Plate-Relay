@@ -15,7 +15,7 @@ import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
-import { buildGoogleMapsEmbedUrl, getHubCoordinates, hasLocationArrived } from '../logic/location';
+import { buildGoogleMapsEmbedUrl, getDonationHubCoordinates, hasLocationArrived } from '../logic/location';
 import { getHomeDeliveryPass, getReservedHubPortions, getUnreservedHubPortions, isReservedPlatePass, isWithCourier } from '../logic/platePass';
 import { useScreenCardEffects } from '../logic/useScreenCardEffects';
 import { useLanguageCopy } from '../logic/languageContext';
@@ -250,7 +250,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const isEnRoute = donation.stage === 'picked_up' && isHubAccepted;
   const locationArrived = hasLocationArrived(donation);
   const outsiderDispatchActive = ['requested', 'accepted', 'picked_up'].includes(donation.outsiderDeliveryStatus || 'none');
-  const outsiderHubPoint = getHubCoordinates(donation.hubName);
+  const outsiderHubPoint = getDonationHubCoordinates(donation);
   const outsiderTrackingPoint = donation.outsiderDeliveryTracking;
   const outsiderDispatchMapUrl = buildGoogleMapsEmbedUrl({
     originLat: outsiderTrackingPoint?.lat ?? outsiderHubPoint.lat,
@@ -443,7 +443,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               ) : (
                 <NearbyDispatchMap
                   mode="volunteers"
-                  anchor={getHubCoordinates(donation.hubName)}
+                  anchor={getDonationHubCoordinates(donation)}
                   placeLabel={donation.hubArea}
                   donationTitle={donation.title}
                   hasVolunteers={Boolean(assignedVolunteer)}

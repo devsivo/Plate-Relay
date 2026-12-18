@@ -3698,6 +3698,17 @@ html.dark [class~="text-[#7f1d1d]"] {
 .pr-rare-celebration-screen i:nth-child(3n){background:#4b9b6a}.pr-rare-celebration-screen i:nth-child(3n + 1){background:#ed8750}.pr-rare-celebration-screen i:nth-child(4n){width:6px;height:6px;border-radius:50%}
 @keyframes prRareScreenBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) scale(1) rotate(280deg)}}
 
+/* Hide scrollbar chrome, including dialogs and nested lists. Keep scrolling enabled. */
+html, body, #root, .pr-app-root, .pr-app-root *, [role="dialog"], [role="dialog"] * {
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto !important;
+}
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* App-wide viewport shell */
 html:has(.pr-app-root),
 body:has(.pr-app-root) {
@@ -3713,6 +3724,7 @@ body:has(.pr-app-root) {
 }
 
 .pr-app-root {
+  margin-block: 0 !important;
   height: 100dvh !important;
   min-height: 0 !important;
   max-height: 100dvh;
@@ -3730,7 +3742,7 @@ body:has(.pr-app-root) {
   overflow-x: hidden !important;
   overflow-y: auto !important;
   overscroll-behavior-y: contain;
-  scrollbar-gutter: stable;
+  min-width: 0;
 }
 
 .pr-app-root--workspace > #main-content {
@@ -3774,20 +3786,6 @@ body:has(.pr-app-root) {
 
   .pr-app-root--home > #main-content {
     padding-top: 8px !important;
-  }
-}
-
-/* Prevent a one-frame scrollbar flash while the desktop role picker settles. */
-@media (min-width: 768px) {
-  .pr-app-root--home > #main-content {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    scrollbar-gutter: auto;
-  }
-  .pr-app-root--home > #main-content::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
   }
 }
 
@@ -4128,7 +4126,7 @@ body:has(.pr-app-root) {
   .pr-app-root--workspace:has(.pr-role-screen--volunteer) > #main-content {
     width: 100% !important;
     max-width: none !important;
-    overflow: hidden !important;
+    overflow: hidden auto !important;
     scrollbar-gutter: auto !important;
     padding: 8px 14px 10px 14px !important;
   }
@@ -4137,7 +4135,7 @@ body:has(.pr-app-root) {
     display: flex !important;
     flex-direction: column !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     min-height: 0 !important;
     max-width: none !important;
     grid-template-columns: none !important;
@@ -4161,21 +4159,21 @@ body:has(.pr-app-root) {
 
   .pr-role-screen--volunteer .pr-volunteer-drive-split,
   .pr-role-screen--volunteer .pr-volunteer-offer-split {
-    flex: 1 1 auto !important;
+    flex: 1 0 auto !important;
     min-height: 0 !important;
     display: grid !important;
     grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
     align-items: stretch !important;
     gap: 14px !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
   }
 
   .pr-role-screen--volunteer .pr-volunteer-drive-left,
   .pr-role-screen--volunteer .pr-volunteer-offer-map-col {
     grid-column: span 5 / span 5 !important;
     min-width: 0 !important;
-    height: 100% !important;
+    height: auto !important;
     border-radius: 16px !important;
   }
 
@@ -4183,7 +4181,7 @@ body:has(.pr-app-root) {
   .pr-role-screen--volunteer .pr-volunteer-offer-details-card {
     grid-column: span 7 / span 7 !important;
     min-width: 0 !important;
-    height: 100% !important;
+    height: auto !important;
     border-radius: 16px !important;
   }
 }
@@ -4651,9 +4649,8 @@ body:has(.pr-app-root) {
   flex-direction: column;
   gap: 10px !important;
   min-height: 0;
-  height: calc(100dvh - 170px);
-  max-height: calc(100dvh - 170px);
-  overflow: hidden;
+  height: auto;
+  overflow-wrap: anywhere;
   width: 100% !important;
   max-width: none !important;
 }
@@ -4678,47 +4675,19 @@ body:has(.pr-app-root) {
 .pr-leaderboard-list-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  max-height: none;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #9aaa91 #edf1e9;
-  padding-right: 4px;
-}
-
-.pr-leaderboard-list-scroll::-webkit-scrollbar {
-  width: 7px;
-}
-
-.pr-leaderboard-list-scroll::-webkit-scrollbar-track {
-  background: #edf1e9;
-  border-radius: 999px;
-}
-
-.pr-leaderboard-list-scroll::-webkit-scrollbar-thumb {
-  background: #9aaa91;
-  border-radius: 999px;
-}
-
-.pr-leaderboard-list-scroll::-webkit-scrollbar-thumb:hover {
-  background: #66816a;
-}
-
-.pr-app-root--workspace > #main-content:has(.pr-leaderboard-screen) {
-  min-height: 0 !important;
-  height: 0 !important;
-  overflow: hidden !important;
-  overscroll-behavior: none !important;
+  max-height: max(18rem, calc(100dvh - 340px));
 }
 
 @media (min-width: 768px) {
   .pr-leaderboard-screen {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: auto minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
     row-gap: 14px !important;
-    height: 100% !important;
-    max-height: 100% !important;
+    height: auto !important;
+    max-height: none !important;
   }
 
   .pr-leaderboard-screen > div:nth-child(2) {
@@ -4729,7 +4698,7 @@ body:has(.pr-app-root) {
     align-items: stretch !important;
     gap: 18px !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     min-height: 0 !important;
   }
 
@@ -4738,7 +4707,7 @@ body:has(.pr-app-root) {
     grid-column: auto !important;
     width: 100% !important;
     max-width: none !important;
-    height: 100% !important;
+    height: auto !important;
     min-height: 0 !important;
   }
 }
@@ -4809,11 +4778,11 @@ body:has(.pr-app-root) {
 .pr-leaderboard-screen .pr-leaderboard-personal .pr-leaderboard-stat > span:last-child {
   font-size: 26px !important;
   line-height: 1.15 !important;
-  white-space: nowrap !important;
+  white-space: normal !important;
 }
 
 .pr-leaderboard-screen .pr-leaderboard-personal .pr-leaderboard-earn {
-  height: 50px !important;
+  height: auto !important;
   min-height: 50px !important;
   width: 100% !important;
   font-size: 16px !important;
@@ -4821,7 +4790,7 @@ body:has(.pr-app-root) {
 }
 
 .pr-leaderboard-screen .pr-leaderboard-list-scroll > .pr-card span {
-  white-space: nowrap !important;
+  white-space: normal !important;
 }
 
 /* Community screen: keep .pr-community-summary anchored on the left
@@ -5545,6 +5514,7 @@ body:has(.pr-app-root) {
 
 /* Animated radar sweep used while donor and hub screens search nearby matches. */
 .pr-nearby-scan-layer {
+  container-type: size;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -5553,7 +5523,7 @@ body:has(.pr-app-root) {
 
 .pr-nearby-scan-radar {
   position: relative;
-  width: min(46vw, 260px);
+  width: min(46vw, 260px, 70cqh, 70cqw);
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(20, 119, 70, 0.13) 0 2px, rgba(20, 119, 70, 0.07) 2px 34%, transparent 35%);
@@ -5630,8 +5600,8 @@ body:has(.pr-app-root) {
 }
 
 @keyframes prNearbyMarkerFloat {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -5px; }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6008,33 +5978,30 @@ button:disabled {
   color: #175c37 !important;
 }
 
-/* The landing page is designed to fit the desktop viewport. Keep the main
-   panel from becoming a scroll container during its first layout pass. */
+/* The home page can grow taller than a short screen or a large-text viewport. */
 @media (min-width: 768px) {
-  .pr-app-root--home {
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
-    overflow: hidden !important;
-  }
-
-  .pr-app-root--home > #main-content {
+  .pr-app-root[lang].pr-app-root--home > #main-content {
     flex: 1 1 0% !important;
     min-height: 0 !important;
-    max-height: none !important;
-    overflow: hidden !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    scrollbar-gutter: auto !important;
+    overflow: hidden auto !important;
   }
 
-  .pr-app-root--home > #main-content::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
+  .pr-app-root[lang].pr-app-root--home > #main-content > div,
+  .pr-app-root[lang].pr-app-root--home .pr-home-content {
+    min-width: 0;
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
 }
 
+@media (max-width: 360px) {
+  .pr-app-root[lang] .pr-site-header-nav > button {
+    padding-inline: 5px !important;
+    gap: 3px !important;
+  }
+}
 
 /* Mobile navigation: center the complete button group when it fits.
    Keep horizontal scrolling only as a narrow-screen fallback. */

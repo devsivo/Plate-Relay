@@ -287,6 +287,7 @@ export interface RelayDonation {
   outsiderDeliveryLng?: number;
   outsiderDeliveryVolunteerId?: string | null;
   outsiderDeliveryVolunteerUserId?: string;
+  declinedHomeDeliveryUserIds?: string[];
   outsiderDeliveryMessages?: VolunteerMessage[];
   outsiderDeliveryTracking?: LiveTrackingState;
   pickupChecklist: PickupChecklist;

@@ -1,3 +1,4 @@
+import { isWithinSafetyWindow } from './safetyAndMatching.ts';
 import type { PlatePass, RelayDonation } from '../types';
 
 export function isOpenPlatePass(pass: PlatePass): boolean {
@@ -45,10 +46,23 @@ export function getHomeDeliveryPass(donation: RelayDonation): PlatePass | undefi
 }
 
 export function getDispatchableHomeDeliveryPass(donation: RelayDonation, nowMs: number): PlatePass | undefined {
-  if (donation.stage !== 'ready_for_neighbour' || !(nowMs < donation.safeUntilMs)) return undefined;
+  if (donation.stage !== 'ready_for_neighbour' || !isWithinSafetyWindow(donation, nowMs)) return undefined;
   const pass = getHomeDeliveryPass(donation);
-  return pass && isOpenPlatePass(pass) && pass.portions > 0 &&
+  return pass && isReservedPlatePass(donation, pass) && isOpenPlatePass(pass) && pass.portions > 0 &&
     pass.portions <= donation.portionsConfirmed - donation.portionsHandedOut ? pass : undefined;
+}
+
+export function canRequestHomeDelivery(donation: RelayDonation, userId: string, now: number): boolean {
+  const pass = getReceiverPlatePass(donation, userId);
+  if (!pass || !getDispatchableHomeDeliveryPass({ ...donation, outsiderDeliveryPassCode: pass.code }, now)) return false;
+  const busy = ['requested', 'accepted', 'picked_up'].includes(donation.outsiderDeliveryStatus ?? '');
+  return !busy || !getDispatchableHomeDeliveryPass(donation, now);
+}
+
+export function hasHomeDeliveryOffer(donation: RelayDonation, userId: string, now: number): boolean {
+  return donation.outsiderDeliveryStatus === 'requested' &&
+    !donation.declinedHomeDeliveryUserIds?.includes(userId) &&
+    Boolean(getDispatchableHomeDeliveryPass(donation, now));
 }
 
 export function collectHomeDelivery(donation: RelayDonation, volunteerUserId: string, nowMs: number): RelayDonation | undefined {

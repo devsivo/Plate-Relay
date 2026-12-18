@@ -115,7 +115,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   return (
     <div
       ref={screenRef}
-      className="pr-community-screen w-full max-w-7xl mx-auto flex flex-col gap-3 h-[calc(100dvh-148px)] overflow-hidden"
+      className="pr-community-screen w-full max-w-7xl mx-auto flex flex-col gap-3 [overflow-wrap:anywhere]"
     >
       {activeDonation?.stage === 'cancelled_expired' && (
         <section role="status" className="shrink-0 rounded-2xl border border-red-300 bg-red-50 px-4 py-2 space-y-0.5">
@@ -143,7 +143,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       </div>
 
       {/* Main Body */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch overflow-hidden">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left Column: Profile Summary & 7-Day Streak Journey */}
         <section
           aria-label={t.community.heading}
@@ -154,14 +154,14 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               <GameBadgeEmblem id="tier-hero" earned size={44} />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <p className="font-display text-lg font-semibold text-[#17452f] truncate">
+                  <p className="font-display text-lg font-semibold text-[#17452f] break-words">
                     {volunteerName}
                   </p>
                   <span className="px-2 py-0.5 rounded-full bg-[#15693b] text-[#fdfbf7] text-[10px] font-mono font-semibold shrink-0">
                     {copy.communityExtra.lv} {myTierIndex + 1} · {copy.tierTitles[gamification.currentTierTitle] || gamification.currentTierTitle}
                   </span>
                 </div>
-                <p className="text-xs text-[#68776b] mt-0.5 truncate">
+                <p className="text-xs text-[#68776b] mt-0.5 break-words">
                   {earnedBadgesCount}/{gamification.badges.length} {copy.communityExtra.badgesLabel} · {areaLabel}
                 </p>
               </div>
@@ -178,7 +178,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           {/* Tier Progress */}
           <div className="rounded-2xl border border-[#e8dfcf] bg-[#f8f6ef] p-2.5 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#17452f] truncate">
+              <span className="font-semibold text-[#17452f] break-words">
                 {copy.tierTitles[currentTier.title] || currentTier.title}
               </span>
               <span className="font-mono text-[#5e554a] shrink-0">
@@ -201,7 +201,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               <span className="block font-mono text-sm font-bold text-[#15693b]">
                 {earnedBadgesCount}/{gamification.badges.length}
               </span>
-              <span className="block text-[10px] text-[#5e554a] truncate">
+              <span className="block text-[10px] text-[#5e554a] break-words">
                 {copy.communityExtra.tabBadges}
               </span>
             </div>
@@ -209,7 +209,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               <span className="block font-mono text-sm font-bold text-[#b45309]">
                 {unlockedGiftsCount}/{gamification.streakRewards.length}
               </span>
-              <span className="block text-[10px] text-[#5e554a] truncate">
+              <span className="block text-[10px] text-[#5e554a] break-words">
                 {copy.communityExtra.tabStreaks}
               </span>
             </div>
@@ -217,7 +217,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               <span className="block font-mono text-sm font-bold text-[#17452f]">
                 {gamification.verifiedHours}
               </span>
-              <span className="block text-[10px] text-[#5e554a] truncate">
+              <span className="block text-[10px] text-[#5e554a] break-words">
                 {t.community.verifiedHours}
               </span>
             </div>
@@ -232,7 +232,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   <p className="text-xs font-extrabold tracking-tight text-[#214d34]">
                     {copy.communityExtra.streakOf7} {Math.min(7, gamification.streakDays)}/7
                   </p>
-                  <p className="text-[10px] font-medium text-[#718071] truncate">
+                  <p className="text-[10px] font-medium text-[#718071] break-words">
                     {translate('Keep going to unlock your next reward!')}
                   </p>
                 </div>
@@ -282,12 +282,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         <div
           className={`${
             activeTab === 'activity' ? 'lg:col-span-4' : 'lg:col-span-8'
-          } min-h-0 min-w-0 flex flex-col gap-2.5 overflow-hidden`}
+          } min-h-0 min-w-0 flex flex-col gap-2.5`}
         >
           {/* Tab Switcher */}
           <div className="pr-community-tabs shrink-0 flex flex-nowrap items-center justify-between gap-1 min-w-0">
             <div
-              className="inline-flex min-w-0 flex-1 p-1 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] gap-1 overflow-x-auto"
+              className="inline-flex min-w-0 flex-wrap max-w-full p-1 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] gap-1"
               role="tablist"
               aria-label={translate('Badges and streaks sections')}
             >
@@ -306,7 +306,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(id)}
-                    className={`h-8 min-w-0 flex-1 justify-center whitespace-nowrap px-2 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 transition-colors ${
+                    className={`min-h-8 flex-auto justify-center px-2 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors ${
                       active
                         ? 'bg-[#15693b] text-[#fdfbf7]'
                         : 'text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]'
@@ -375,7 +375,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                           </div>
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex items-center justify-between gap-1.5">
-                              <h2 className="text-sm font-semibold text-[#1f1b16] truncate">
+                              <h2 className="text-sm font-semibold text-[#1f1b16] break-words">
                                 {badgeLoc?.name || badge.name}
                               </h2>
                               {badge.earned ? (
@@ -440,7 +440,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                       <GameBadgeEmblem id={emblemId} earned={sr.unlocked} size={46} />
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-semibold text-[#1f1b16] truncate">
+                          <p className="text-sm font-semibold text-[#1f1b16] break-words">
                             {copy.streakGifts[sr.days]?.giftName || sr.giftName}
                           </p>
                           <span className="font-mono text-[11px] font-semibold text-[#15693b] shrink-0">
@@ -501,7 +501,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-xs font-mono text-[#15693b]">{t.community.weeklyMission}</p>
-                    <p className="text-sm font-semibold text-[#1f1b16] truncate">
+                    <p className="text-sm font-semibold text-[#1f1b16] break-words">
                       {gamification.neighbourhoodMissionTitle}
                     </p>
                     <p className="text-xs text-[#5e554a]">
