@@ -6198,8 +6198,8 @@ html.dark .pr-site-header-home-link > span:last-child > span:last-child {
 .pr-settings-panel,.pr-settings-content,.pr-settings-section{box-sizing:border-box;min-width:0;max-width:100%;}
 .pr-settings-panel{overflow-x:hidden;}
 .pr-settings-content{width:100%;}
-.pr-settings-theme-choice{min-width:0;padding-inline:6px;white-space:nowrap;}
-.pr-settings-theme-choice span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.pr-settings-theme-choice{min-width:0;padding-inline:6px;}
+.pr-settings-theme-choice span{min-width:0;overflow-wrap:anywhere;}
 .pr-role-screen--hub .leaflet-control-container,.pr-role-screen--volunteer .leaflet-control-container{z-index:4!important;}
 .pr-role-screen--hub .leaflet-top,.pr-role-screen--hub .leaflet-bottom,.pr-role-screen--volunteer .leaflet-top,.pr-role-screen--volunteer .leaflet-bottom{z-index:4!important;}
 
