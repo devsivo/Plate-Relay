@@ -3238,7 +3238,6 @@ export function App() {
                 accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
                 userAreaLabel={userLocation.areaLabel}
                 userHubName={userLocation.hubName}
-                onOpenLocationModal={() => setLocationModalOpen(true)}
                 onToggleHubCheck={handleToggleHubChecklist}
                 onMarkArrivedAtHub={handleMarkArrivedAtHub}
                 onHubAcceptDonation={handleHubAcceptDonation}
@@ -3258,7 +3257,6 @@ export function App() {
                 currentUserId={currentUser.id}
                 accessibleInfo={activeDonation ? getAccessibility(activeDonation) : undefined}
                 userAreaLabel={userLocation.areaLabel}
-                onOpenLocationModal={() => setLocationModalOpen(true)}
                 assignedVolunteer={assignedVolunteerForActive}
                 neighbourDietaryPrefs={workingState.neighbourDietaryPrefs}
                 onClearDietaryPrefs={() => setWorkingState(prev => ({ ...prev, neighbourDietaryPrefs: [] }))}
