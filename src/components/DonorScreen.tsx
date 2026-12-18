@@ -14,6 +14,7 @@ import {
   CircleNotch,
   CaretDown,
   CaretUp,
+  X,
   MapPin,
   User,
   NavigationArrow,
@@ -187,8 +188,13 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         ...(analysis.isFood
           ? {
               title: analysis.detectedFoodTitle,
+              // Auto-apply only the broad food-type labels. A photo cannot
+              // reliably verify halal status, hidden ingredients, or allergens.
+              dietaryTags: analysis.suggestedDietaryTags.filter(
+                (tag): tag is DietaryTag => tag === 'Veg' || tag === 'Non-Veg'
+              ),
             }
-          : {}),
+          : { dietaryTags: [] }),
       });
     } catch (err) {
       if (requestId !== aiRequestIdRef.current) return;
@@ -957,113 +963,145 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       <button
         id="more-food-details-toggle"
         type="button"
+        aria-haspopup="dialog"
         aria-expanded={showMoreDetails}
-        onClick={() => setShowMoreDetails((prev) => !prev)}
+        onClick={() => setShowMoreDetails(true)}
         className="w-full min-h-11 py-2 px-3 rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] hover:bg-[#efe9df] text-xs sm:text-sm font-medium text-[#1f1b16] flex items-center justify-between transition-colors"
       >
         <span>{copy.donorExtra.moreDetailsBtn}</span>
-        {showMoreDetails ? (
-          <CaretUp className="w-4 h-4 text-[#5c5347]" />
-        ) : (
-          <CaretDown className="w-4 h-4 text-[#5c5347]" />
-        )}
+        <CaretDown className="w-4 h-4 text-[#5c5347]" />
       </button>
 
       {showMoreDetails && (
-        <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee]/70 p-2.5 space-y-2 text-xs">
-          <div>
-            <p className="font-medium text-[#5e554a] mb-1">{t.donor.foodType}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {ALL_CATEGORIES.map((cat) => {
-                const selected = draft.foodCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => onUpdateDraft({ foodCategory: cat.id })}
-                    aria-pressed={selected}
-                    className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
-                      selected
-                        ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                        : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
-                    }`}
-                  >
-                    {translate(cat.label)}
-                  </button>
-                );
-              })}
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#171b17]/55 p-3 sm:p-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowMoreDetails(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="more-food-details-title"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setShowMoreDetails(false);
+            }}
+            className="w-full max-w-xl max-h-[min(88dvh,720px)] overflow-y-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 shadow-2xl space-y-4"
+          >
+            <div className="sticky top-0 z-10 -mx-1 flex items-center justify-between gap-3 bg-[#fdfbf7] px-1 pb-2">
+              <div>
+                <h2 id="more-food-details-title" className="text-base sm:text-lg font-bold text-[#1f1b16]">
+                  {copy.donorExtra.moreDetailsBtn}
+                </h2>
+                <p className="text-xs text-[#6b6257] mt-0.5">
+                  {translate('AI automatically suggests food-type labels. Please verify ingredient and dietary claims.')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMoreDetails(false)}
+                aria-label={translate('Close food details')}
+                className="shrink-0 grid place-items-center w-10 h-10 rounded-full border border-[#1f1b16]/10 bg-white text-[#1f1b16] hover:bg-[#efe9df]"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-          </div>
 
-          <div>
-            <p className="font-medium text-[#5e554a] mb-1">{t.donor.sourceType}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {ALL_SOURCES.map((src) => {
-                const selected = draft.donorSource === src.id;
-                return (
-                  <button
-                    key={src.id}
-                    type="button"
-                    onClick={() => onUpdateDraft({ donorSource: src.id })}
-                    aria-pressed={selected}
-                    className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
-                      selected
-                        ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                        : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
-                    }`}
-                  >
-                    {translate(src.label)}
-                  </button>
-                );
-              })}
+            <div>
+              <p className="font-medium text-[#5e554a] mb-2">{t.donor.foodType}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_CATEGORIES.map((cat) => {
+                  const selected = draft.foodCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => onUpdateDraft({ foodCategory: cat.id })}
+                      aria-pressed={selected}
+                      className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
+                        selected
+                          ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                          : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
+                      }`}
+                    >
+                      {translate(cat.label)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div>
-            <p className="font-medium text-[#5e554a] mb-1">{copy.donorExtra.foodLabels}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {ALL_DIETARY.map((tag) => {
-                const active = safeDietaryTags.includes(tag);
-                return (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => onToggleDietaryTag(tag)}
-                    aria-pressed={active}
-                    className={`min-h-9 px-2 rounded-lg border font-medium transition-colors ${
-                      active
-                        ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
-                        : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/15 hover:bg-[#efe9df]'
-                    }`}
-                  >
-                    {translate(tag)}
-                  </button>
-                );
-              })}
+            <div>
+              <p className="font-medium text-[#5e554a] mb-2">{t.donor.sourceType}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_SOURCES.map((src) => {
+                  const selected = draft.donorSource === src.id;
+                  return (
+                    <button
+                      key={src.id}
+                      type="button"
+                      onClick={() => onUpdateDraft({ donorSource: src.id })}
+                      aria-pressed={selected}
+                      className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
+                        selected
+                          ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                          : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
+                      }`}
+                    >
+                      {translate(src.label)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div className="space-y-1.5 pt-1 border-t border-[#1f1b16]/10">
-            <button
-              type="button"
-              aria-pressed={draft.keptTempControlled}
-              onClick={() =>
-                onUpdateDraft({ keptTempControlled: !draft.keptTempControlled })
-              }
-              className="w-full flex items-center gap-2 text-left text-[#1f1b16]"
-            >
-              {draft.keptTempControlled ? (
-                <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" />
-              ) : (
-                <Square className="w-4 h-4 text-[#5c5347] shrink-0" />
-              )}
-              <span className="inline-flex items-center gap-1.5">
-                <ThermometerHot className="w-4 h-4 text-[#b45309] shrink-0" />
-                <span>{translate('Kept temperature-controlled (hot or chilled)')}</span>
-              </span>
-            </button>
+            <div>
+              <p className="font-medium text-[#5e554a] mb-1">{copy.donorExtra.foodLabels}</p>
+              <p className="text-[11px] text-[#756b5f] mb-2">
+                {translate('AI suggestions are not a guarantee. Confirm ingredients before sharing.')}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_DIETARY.map((tag) => {
+                  const active = safeDietaryTags.includes(tag);
+                  const aiSuggested = suggestedDietaryTags.includes(tag) && (tag === 'Veg' || tag === 'Non-Veg');
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => onToggleDietaryTag(tag)}
+                      aria-pressed={active}
+                      className={`min-h-9 px-2 rounded-lg border font-medium transition-colors ${
+                        active
+                          ? 'bg-[#1f1b16] text-[#fdfbf7] border-[#1f1b16]'
+                          : 'bg-[#fdfbf7] text-[#5e554a] border-[#1f1b16]/15 hover:bg-[#efe9df]'
+                      }`}
+                    >
+                      {translate(tag)}{aiSuggested ? ' · AI' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-          </div>
+            <div className="space-y-1.5 pt-3 border-t border-[#1f1b16]/10">
+              <button
+                type="button"
+                aria-pressed={draft.keptTempControlled}
+                onClick={() => onUpdateDraft({ keptTempControlled: !draft.keptTempControlled })}
+                className="w-full flex items-center gap-2 text-left text-[#1f1b16]"
+              >
+                {draft.keptTempControlled ? (
+                  <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" />
+                ) : (
+                  <Square className="w-4 h-4 text-[#5c5347] shrink-0" />
+                )}
+                <span className="inline-flex items-center gap-1.5">
+                  <ThermometerHot className="w-4 h-4 text-[#b45309] shrink-0" />
+                  <span>{translate('Kept temperature-controlled (hot or chilled)')}</span>
+                </span>
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </div>
