@@ -501,7 +501,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     volunteer: {
       heading: 'Deliver food nearby',
-      subhead: 'Short trips of 20 minutes or less',
+      subhead: 'Trips up to 45 minutes can be registered; only trips of 20 minutes or less qualify for matching.',
       legLabel: 'Trip',
       deliverBy: 'Deliver by',
       pickupChecklistTitle: 'Check these 3 things at pickup:',
@@ -586,7 +586,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     volunteer: {
       heading: 'අසල ආහාර ගෙන යන්න',
-      subhead: 'මිනිත්තු 20ට අඩු කෙටි ගමන්',
+      subhead: 'මිනිත්තු 45 දක්වා ගමන් ලියාපදිංචි කළ හැකියි; ගැළපීම සඳහා මිනිත්තු 20ක් හෝ ඊට අඩු ගමන් පමණක් සුදුසුයි.',
       legLabel: 'ගමන',
       deliverBy: 'භාර දිය යුතු වේලාව',
       pickupChecklistTitle: 'ගැනීමේදී මේ 3 බලන්න:',
@@ -671,7 +671,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     volunteer: {
       heading: 'அருகில் உணவு கொண்டு செல்லுங்கள்',
-      subhead: '20 நிமிடங்களுக்குள் சிறிய பயணங்கள்',
+      subhead: '45 நிமிடங்கள் வரை பயணங்களைப் பதிவு செய்யலாம்; பொருத்தத்திற்கு 20 நிமிடங்கள் அல்லது அதற்குக் குறைவான பயணங்கள் மட்டுமே தகுதி பெறும்.',
       legLabel: 'பயணம்',
       deliverBy: 'சேர்க்க வேண்டிய நேரம்',
       pickupChecklistTitle: 'எடுக்கும்போது இந்த 3ஐச் சரிபார்க்கவும்:',
