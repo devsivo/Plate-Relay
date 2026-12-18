@@ -288,10 +288,11 @@ function attachAnalyzeFoodMiddleware(
       }
       const raw = Buffer.concat(chunks).toString('utf8');
       const body = raw
-        ? (JSON.parse(raw) as { photoDataUrl?: string; keptTempControlled?: boolean })
+        ? (JSON.parse(raw) as { photoDataUrl?: string; language?: string })
         : {};
       const outcome = await forwardVisionRequest({
         photoDataUrl: body.photoDataUrl,
+        language: body.language,
         env: { ...process.env, ...env },
       });
       res.statusCode = outcome.status;

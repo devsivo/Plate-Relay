@@ -51,9 +51,7 @@ export interface FoodQualityAnalysis {
   isFood: boolean;
   detectedFoodTitle: string;
   detectedCategory: FoodCategory;
-  estimatedPortions: number;
-  estimatedMinutesSinceCooked: number;
-  estimatedTempControlled: boolean;
+  estimatedPortions?: number;
   suggestedDietaryTags: DietaryTag[];
   qualityGrade: 'Visual Check: No Obvious Issue' | 'Needs Check' | 'Unsafe / Blocked';
   qualityScore: number;
@@ -65,10 +63,6 @@ export interface FoodQualityAnalysis {
     spoilageRisk: 'low' | 'moderate' | 'high';
     note: string;
   };
-  aiSafeMinutes: number;
-  boundedSafeMinutes: number;
-  safeUntilLabel: string;
-  clockState: ClockState;
   containerSealedLikely: boolean;
   flags: SafetyFlag[];
   summary: string;
@@ -98,8 +92,9 @@ export interface DonorDraft {
   title: string;
   foodCategory: FoodCategory;
   donorSource: DonorSource;
-  portions: number;
-  minutesSinceCooked: number;
+  portions?: string;
+  elapsedMinutesInput: string;
+  timeEnteredAtMs?: number;
   keptTempControlled: boolean;
   dietaryTags: DietaryTag[];
   photoDataUrl?: string;

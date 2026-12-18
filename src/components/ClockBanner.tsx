@@ -81,17 +81,19 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
   const Icon = s.Icon;
   const statusLabel = statusLabels[resolvedClockState];
   const remainingTimeLabel =
-    resolvedClockState === 'RED' ? 'Expired' : `${formatRemainingTime(minutesRemaining)} left`;
+    resolvedClockState === 'RED'
+      ? copy.widgets.expiredLabel
+      : copy.widgets.timeLeft.replace('{time}', formatRemainingTime(minutesRemaining));
+
+  const deadline = resolvedClockState === 'RED'
+    ? copy.widgets.expiredDoNotShare
+    : `${okLabel} ${safeUntilLabel}`;
 
   return (
     <div
       className={`@container rounded-2xl ${s.card} ${compact ? 'px-5 py-3' : 'p-5'}`}
       role="region"
-      aria-label={`Food safety status: ${statusLabel}, ${
-        resolvedClockState === 'RED'
-          ? 'expired, do not share or hand out'
-          : `${formatRemainingTime(minutesRemaining)} remaining until ${safeUntilLabel}`
-      }`}
+      aria-label={`${copy.widgets.safeClock} · ${statusLabel} · ${remainingTimeLabel} · ${deadline}`}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span
@@ -107,7 +109,7 @@ export const ClockBanner: React.FC<ClockBannerProps> = ({
           )}
         </p>
 
-        <span className="ml-auto inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-medium shrink-0 bg-black/15 px-2.5 py-1 rounded-md">
+        <span className="ml-auto inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-medium min-w-0 bg-black/15 px-2.5 py-1 rounded-md">
           <Clock className="w-4 h-4" weight="regular" />
           {remainingTimeLabel}
         </span>
