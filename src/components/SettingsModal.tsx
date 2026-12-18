@@ -55,7 +55,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const { copy, translate } = useLanguageCopy();
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const onCloseRef = useRef(onClose);
   const [confirmCancelAll, setConfirmCancelAll] = useState(false);
+
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -64,7 +67,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -73,7 +76,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       document.removeEventListener('keydown', onKey);
       prev?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) setConfirmCancelAll(false);
