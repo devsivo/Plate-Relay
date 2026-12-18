@@ -94,7 +94,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="pr-settings-panel pr-modal-enter box-border w-full min-w-0 sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] p-4 sm:p-7 space-y-5">
+      <div className="pr-settings-panel pr-modal-enter box-border w-full min-w-0 sm:max-w-md max-h-[88dvh] overflow-hidden rounded-t-[24px] sm:rounded-[24px] p-4 sm:p-5 space-y-3">
         <div className="pr-settings-header flex items-center justify-between">
           <div>
             <h2 id="settings-modal-title" className="text-xl font-extrabold tracking-tight text-[#174b31]">
@@ -115,9 +115,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        <div className="pr-settings-content">
+        <div className="pr-settings-content max-h-[calc(88dvh-88px)] overflow-y-auto overscroll-contain pr-1 space-y-3">
         {/* Location */}
-        <div className="pr-settings-section space-y-2">
+        <div className="pr-settings-section space-y-1.5">
           <span className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
             <MapPin className="w-4 h-4" weight="regular" aria-hidden="true" />
             <span>{translate('Location')}</span>
@@ -136,7 +136,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Language */}
-        <div className="pr-settings-section space-y-2.5">
+        <div className="pr-settings-section space-y-2">
           <span className="text-xs font-medium text-[#5e554a] flex items-center gap-1.5">
             <Translate className="w-4 h-4" weight="regular" aria-hidden="true" />
             <span>{copy.modals.languageLabel}</span>
@@ -167,7 +167,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Theme */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <span className="text-xs font-medium text-[#5e554a]">
             {copy.modals.themeLabel} ({themeMode === 'system' ? `${copy.modals.themeAuto} · ${resolvedDark ? copy.modals.themeDark : copy.modals.themeLight}` : themeMode === 'dark' ? copy.modals.themeDark : copy.modals.themeLight})
           </span>
@@ -198,7 +198,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Delivery reset */}
-        <div className="pr-settings-section space-y-2 border-t border-[#e8dfcf] pt-4">
+        <div className="pr-settings-section space-y-2 border-t border-[#e8dfcf] pt-3">
           <span className="text-xs font-medium text-[#8b4b36] flex items-center gap-1.5">
             <WarningCircle className="w-4 h-4" weight="regular" aria-hidden="true" />
             <span>{translate('Delivery controls')}</span>
@@ -231,7 +231,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Accessibility toggles */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <span className="text-xs font-medium text-[#5e554a]">{translate('Reading & Data')}</span>
           <div className="space-y-2">
             <button
