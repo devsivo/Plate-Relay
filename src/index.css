@@ -6490,7 +6490,7 @@ html.dark .pr-site-header-home-link > span:last-child > span:last-child {
 
 
 /* Role workspace recovery: let dense screens scroll instead of clipping controls. */
-.pr-donor-tracking-screen .pr-donor-tracking-grid {
+.pr-role-screen--donor .pr-donor-tracking-grid {
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
