@@ -92,14 +92,14 @@ export function Toaster({ position = 'top-center' }: { position?: 'top-center' |
       )}
       <div className={`pr-rare-toaster pr-rare-toaster--${position}`} aria-live="polite" aria-atomic="false">
       {items.map((item) => (
-        <div key={item.id} className={`pr-rare-toast pr-rare-toast--${item.type}${item.exiting ? ' pr-rare-toast--exit' : ''}`} role={item.type === 'error' ? 'alert' : 'status'}>
+        <div key={item.id} className={`pr-rare-toast pr-rare-toast--${item.type}${item.exiting ? ' pr-rare-toast--exit' : ''}`} role={item.type === 'error' ? 'alert' : 'status'} aria-hidden={item.exiting || undefined}>
           {item.type === 'celebration' && <div className="pr-rare-burst" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--burst-angle': `${index * 20}deg`, '--burst-distance': `${42 + (index % 4) * 13}px` } as CSSProperties} />)}</div>}
           <span className="pr-rare-toast-icon" aria-hidden="true">{iconFor[item.type]}</span>
           <div className="pr-rare-toast-copy">
             <p>{typeof item.title === 'string' ? translate(item.title) : item.title}</p>
             {item.description && <span>{typeof item.description === 'string' ? translate(item.description) : item.description}</span>}
           </div>
-          <button type="button" aria-label={translate("Dismiss notification")} onClick={() => toast.dismiss(item.id)}>×</button>
+          <button type="button" aria-label={translate("Dismiss notification")} onClick={(event) => { event.preventDefault(); event.stopPropagation(); toast.dismiss(item.id); }}>×</button>
         </div>
       ))}
       </div>
