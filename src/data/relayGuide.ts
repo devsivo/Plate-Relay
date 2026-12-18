@@ -1,7 +1,7 @@
 import type { Language } from '../types';
 
 const en = {
-  demo: 'Demo',
+  demo: 'Up next',
   helperAdded: 'Helper added',
   start: 'To try the relay, start by sharing food.',
   allocate: 'The hub must choose how many meals to keep before pickup or reservations can start.',
@@ -33,7 +33,7 @@ const en = {
 export const relayGuide: Record<Language, typeof en> = {
   en,
   si: {
-    demo: 'ආදර්ශනය',
+    demo: 'ඊළඟ පියවර',
     helperAdded: 'සහායකයා එක් කරන ලදී',
     start: 'ක්‍රියාවලිය අත්හදා බැලීමට මුලින්ම ආහාර බෙදාගන්න.',
     allocate: 'ආහාර රැගෙන යාමට හෝ වෙන් කිරීමට පෙර මධ්‍යස්ථානයට අවශ්‍ය වේල් ගණන තෝරාගත යුතුය.',
@@ -62,7 +62,7 @@ export const relayGuide: Record<Language, typeof en> = {
     atHub: 'මෙම ආහාරය මධ්‍යස්ථානයට ලැබී ඇත.',
   },
   ta: {
-    demo: 'செயல்விளக்கம்',
+    demo: 'அடுத்த படி',
     helperAdded: 'உதவியாளர் சேர்க்கப்பட்டார்',
     start: 'செயல்முறையை முயற்சிக்க முதலில் உணவைப் பகிருங்கள்.',
     allocate: 'உணவை எடுத்துச் செல்லவோ முன்பதிவு செய்யவோ முன் மையம் தனக்குத் தேவையான உணவு எண்ணிக்கையைத் தேர்ந்தெடுக்க வேண்டும்.',

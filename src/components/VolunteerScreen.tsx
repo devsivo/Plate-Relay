@@ -1,4 +1,4 @@
-import { RelayGuide } from './RelayGuide';
+import { ActionStatusBanner, RelayGuide } from './RelayGuide';
 import { relayGuide } from '../data/relayGuide';
 import React, { useRef, useState } from 'react';
 import {
@@ -222,10 +222,22 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       <div ref={screenRef} className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-4">
         {header}
         <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 text-center space-y-3">
-          <p className="text-lg font-medium text-[#1f1b16]">{copy.volunteerExtra.emptyTitle}</p>
-          <p className="text-base text-[#5e554a] max-w-md mx-auto">
+          <p className="text-lg font-semibold text-[#1f1b16]">{copy.volunteerExtra.emptyTitle}</p>
+          <p className="text-sm sm:text-base text-[#5e554a] max-w-md mx-auto">
             {copy.volunteerExtra.emptyBody}
           </p>
+          <p className="text-xs text-[#6d6255] max-w-md mx-auto">
+            {translate('Pickup tasks appear here once a donor shares surplus food.')}
+          </p>
+          <div className="pt-1 flex justify-center">
+            <button
+              type="button"
+              onClick={onShareFood}
+              className="pr-btn min-h-10 px-5 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115530] cursor-pointer"
+            >
+              {translate('Share surplus food')}
+            </button>
+          </div>
         </div>
         <RelayGuide step={{ target: 'donor', message: 'start' }} onOpen={onShareFood} />
       </div>
@@ -394,6 +406,59 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
       className="pr-role-screen pr-role-screen--volunteer w-full max-w-none space-y-2.5"
     >
       {header}
+
+      {isPlaceAccessible && !isBlocked && !isExpired && (() => {
+        if (showOfferSplitCard) {
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={translate('New offer')}
+              title={translate('Pickup request waiting — tap Accept pickup to start')}
+              subtitle={`${donation.donorArea} → ${donation.hubName} (${donation.portionsPosted} ${translate('meals')})`}
+            />
+          );
+        }
+        if (showActiveDriveSplitCard) {
+          const msg = isGoingToHub
+            ? translate('Drive to the hub and tap Complete drop-off when you arrive')
+            : activePhase === 'pickup_check'
+            ? translate('Check the sealed container & food condition, then tap Start delivery')
+            : translate('Head to the pickup spot and tap I arrived at pickup');
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={isGoingToHub ? translate('To Hub') : activePhase === 'pickup_check' ? translate('At pickup') : translate('To pickup')}
+              title={msg}
+              subtitle={`${donation.title} · ${donation.hubName}`}
+            />
+          );
+        }
+        if (outsiderStatus === 'requested') {
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={translate('Home delivery')}
+              title={translate('A neighbour requested home delivery — tap Accept below to deliver')}
+            />
+          );
+        }
+        if (isAtOrPastHub) {
+          return (
+            <ActionStatusBanner
+              tone="done"
+              badge={translate('Completed')}
+              title={translate('Food delivered to the hub!')}
+            />
+          );
+        }
+        return (
+          <ActionStatusBanner
+            tone="waiting"
+            badge={translate('Waiting')}
+            title={translate('Waiting for the hub to confirm meal count before pickup opens')}
+          />
+        );
+      })()}
 
       {!isAtOrPastHub && !showOfferSplitCard && !showActiveDriveSplitCard && (
         <div className="pr-volunteer-clock-wrap w-full">

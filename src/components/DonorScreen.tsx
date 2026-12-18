@@ -1,4 +1,5 @@
 import { relayGuide } from '../data/relayGuide';
+import { ActionStatusBanner } from './RelayGuide';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowsClockwise,
@@ -292,8 +293,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       return;
     }
     if (draft.foodCategory === 'unselected' || draft.donorSource === 'unselected') {
-      setShowMoreDetails(true);
-      setValidationMsg('Please select the food type and source in More food details and storage.');
+      setValidationMsg('Please select the food type and source in Step 2.');
       return;
     }
     if (!(draft.donorName ?? '').trim() || !(draft.title ?? '').trim()) {
@@ -401,6 +401,41 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       </div>
 
       {!isNewPostMode && guide}
+      {!showTracker && !(isExpired || isDelivered) && (() => {
+        const step1Done = isSamplePreset || donorPhotoAiPassed;
+        const step2Done = Boolean(draft.donorName?.trim() && draft.title?.trim() && portions !== null && timing);
+        const step3Done = draft.foodCategory !== 'unselected' && draft.donorSource !== 'unselected';
+        const allReady = step1Done && step2Done && step3Done;
+        const bannerTitle = !step1Done
+          ? translate('Step 1: Add a food photo (or tap the demo photo)')
+          : !step2Done
+          ? translate('Step 2: Enter your name, food name, portions & cooked time')
+          : !step3Done
+          ? translate('Step 3: Choose food type & source below')
+          : translate('All set! Tap "Share food now" to post your meal');
+        return (
+          <ActionStatusBanner
+            tone={allReady ? 'done' : 'action'}
+            badge={allReady ? translate('Ready') : translate('To do')}
+            title={bannerTitle}
+            subtitle={`${step1Done ? '✓' : '1.'} ${translate('Photo')}  ·  ${step2Done ? '✓' : '2.'} ${translate('Details')}  ·  ${step3Done ? '✓' : '3.'} ${translate('Type & source')}`}
+          />
+        );
+      })()}
+      {showTracker && activeDonation && (
+        <ActionStatusBanner
+          tone={activeDonation.volunteerAccepted ? 'done' : 'waiting'}
+          badge={activeDonation.volunteerAccepted ? translate('On the way') : translate('Waiting')}
+          title={
+            activeDonation.volunteerAccepted
+              ? translate('A volunteer is coming to pick up your food')
+              : activeDonation.hubAccepted
+              ? translate('Hub accepted! Waiting for a volunteer to accept pickup')
+              : translate('Sent! Waiting for the local hub to confirm meal count')
+          }
+          subtitle={translate('Use the Relay steps bar above to follow or test the next role.')}
+        />
+      )}
       {!isNewPostMode && activeDonation?.stage === 'hub_rejected' && (
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">{relayGuide[language].rejected}</p>
       )}
@@ -952,6 +987,56 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         </div>
       )}
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+        <div>
+          <p className="font-medium text-[#5e554a] mb-1">{t.donor.foodType}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {ALL_CATEGORIES.map((cat) => {
+              const selected = draft.foodCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => onUpdateDraft({ foodCategory: cat.id })}
+                  aria-pressed={selected}
+                  className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
+                    selected
+                      ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                      : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
+                  }`}
+                >
+                  {translate(cat.label)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <p className="font-medium text-[#5e554a] mb-1">{t.donor.sourceType}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {ALL_SOURCES.map((src) => {
+              const selected = draft.donorSource === src.id;
+              return (
+                <button
+                  key={src.id}
+                  type="button"
+                  onClick={() => onUpdateDraft({ donorSource: src.id })}
+                  aria-pressed={selected}
+                  className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
+                    selected
+                      ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
+                      : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
+                  }`}
+                >
+                  {translate(src.label)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       <button
         id="more-food-details-toggle"
         type="button"
@@ -969,54 +1054,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
       {showMoreDetails && (
         <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee]/70 p-2.5 space-y-2 text-xs">
-          <div>
-            <p className="font-medium text-[#5e554a] mb-1">{t.donor.foodType}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {ALL_CATEGORIES.map((cat) => {
-                const selected = draft.foodCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => onUpdateDraft({ foodCategory: cat.id })}
-                    aria-pressed={selected}
-                    className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
-                      selected
-                        ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                        : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
-                    }`}
-                  >
-                    {translate(cat.label)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <p className="font-medium text-[#5e554a] mb-1">{t.donor.sourceType}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {ALL_SOURCES.map((src) => {
-                const selected = draft.donorSource === src.id;
-                return (
-                  <button
-                    key={src.id}
-                    type="button"
-                    onClick={() => onUpdateDraft({ donorSource: src.id })}
-                    aria-pressed={selected}
-                    className={`min-h-9 px-2.5 rounded-lg border font-medium transition-colors ${
-                      selected
-                        ? 'bg-[#15693b] text-[#fdfbf7] border-[#15693b]'
-                        : 'bg-[#fdfbf7] text-[#1f1b16] border-[#1f1b16]/15 hover:bg-[#efe9df]'
-                    }`}
-                  >
-                    {translate(src.label)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <div>
             <p className="font-medium text-[#5e554a] mb-1">{copy.donorExtra.foodLabels}</p>
             <div className="flex flex-wrap gap-1.5">

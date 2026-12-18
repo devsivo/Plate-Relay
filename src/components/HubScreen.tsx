@@ -1,4 +1,4 @@
-import { RelayGuide } from './RelayGuide';
+import { ActionStatusBanner, RelayGuide } from './RelayGuide';
 import { relayGuide } from '../data/relayGuide';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -195,10 +195,19 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <p className="text-base sm:text-lg leading-relaxed text-[#5e554a] max-w-lg mx-auto">{copy.hubExtra.emptyBody}</p>
           )}
           <div className="pt-1 flex flex-wrap justify-center gap-2.5">
+            {!allMealsHandedOut && (
+              <button
+                type="button"
+                onClick={onShareFood}
+                className="pr-btn min-h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115530] cursor-pointer"
+              >
+                {translate('Share surplus food')}
+              </button>
+            )}
             <button
               type="button"
               onClick={onGoToCommunity}
-              className="pr-btn min-h-10 px-4 rounded-xl bg-[#15693b] text-[#fdfbf7] text-sm font-semibold hover:bg-[#115530]"
+              className="pr-btn min-h-10 px-4 rounded-xl border border-[#15693b]/25 bg-white text-[#15693b] text-sm font-semibold hover:bg-[#eff7ed] cursor-pointer"
             >{translate('Community board')}</button>
           </div>
         </div>
@@ -300,6 +309,54 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <span>{copy.hubExtra.printListBtn}</span>
         </button>
       </div>
+
+      {!isExpired && !isRejected && !isBlocked && (() => {
+        if (!isHubAccepted) {
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={translate('Step 1')}
+              title={translate('Choose how many meals your hub needs and tap Accept')}
+              subtitle={`${donation.title} · ${donation.portionsPosted} ${translate('meals')} (${donation.donorArea})`}
+            />
+          );
+        }
+        if (isPreArrival) {
+          return (
+            <ActionStatusBanner
+              tone="waiting"
+              badge={translate('In transit')}
+              title={
+                donation.volunteerAccepted
+                  ? translate('Volunteer is bringing the food to your hub')
+                  : translate('Accepted! Waiting for a volunteer to pick up the food')
+              }
+              subtitle={`${donation.title} · ${donation.hubName}`}
+            />
+          );
+        }
+        if (donation.stage === 'arrived_at_hub') {
+          return (
+            <ActionStatusBanner
+              tone="action"
+              badge={translate('Inspect')}
+              title={translate('Food arrived! Check all 3 boxes, enter meal count & tap Confirm')}
+              subtitle={`${donation.title} · ${donation.portionsPosted} ${translate('meals')}`}
+            />
+          );
+        }
+        if (isConfirmedReady) {
+          return (
+            <ActionStatusBanner
+              tone="done"
+              badge={translate('Ready')}
+              title={translate('Meals are open! Match each neighbour’s Plate Pass below to hand out')}
+              subtitle={`${donation.title} · ${donation.hubName}`}
+            />
+          );
+        }
+        return null;
+      })()}
 
       {showPaperSheet && (
         <div className="pr-card-reveal rounded-2xl border border-dashed border-[#1f1b16]/25 bg-[#fdfbf7] p-4 space-y-3">
@@ -677,7 +734,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   {donation.aiSummary && <p className="text-xs text-[#78350f]"><span className="font-semibold">{translate('AI photo check')}:</span> {donation.aiSummary}</p>}
                   {donation.aiFlags.length > 0 && (
                     <ul className="list-disc pl-5 text-xs text-[#78350f]">
-                      {donation.aiFlags.map((flag, index) => <li key={'flag-' + index}>{translate(flag)}</li>)}
+                      {donation.aiFlags.map((flag, index) => <li key={'flag-' + index}>{translate(flag.message)}</li>)}
                     </ul>
                   )}
                   <p className="text-xs text-[#78350f]">{translate('AI photo screening is guidance only and cannot guarantee food safety. Verify the food condition, storage, and safe-until time in person.')}</p>
