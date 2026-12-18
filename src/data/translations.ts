@@ -902,7 +902,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
     },
     volunteerExtra: {
       title: 'Deliver food nearby',
-      subtitle: 'Trips up to 45 minutes can be registered; only trips of 20 minutes or less qualify for matching.'
+      subtitle: 'Trips up to 45 minutes can be registered; only trips of 20 minutes or less qualify for matching.',
       emptyTitle: 'No food needs delivery right now',
       emptyBody: 'When someone shares extra food nearby, a ride alert will appear right here.',
       shareInsteadBtn: 'Share food instead',
@@ -1030,7 +1030,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       collectedBody: 'Hope you enjoy your meal. You can pick up more when shared nearby.',
     },
     communityExtra: {
-      subtitleInArea: 'Community rewards and activity in'
+      subtitleInArea: 'Community rewards and activity in',
       pts: 'pts',
       streak: 'streak',
       lv: 'LV',
@@ -1388,7 +1388,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
     },
     volunteerExtra: {
       title: 'අසල ආහාර ගෙන යන්න',
-      subtitle: 'මිනිත්තු 45 දක්වා ගමන් ලියාපදිංචි කළ හැකියි; ගැළපීම සඳහා මිනිත්තු 20ක් හෝ ඊට අඩු ගමන් පමණක් සුදුසුයි.'
+      subtitle: 'මිනිත්තු 45 දක්වා ගමන් ලියාපදිංචි කළ හැකියි; ගැළපීම සඳහා මිනිත්තු 20ක් හෝ ඊට අඩු ගමන් පමණක් සුදුසුයි.',
       emptyTitle: 'දැන් ගෙන යාමට ආහාර නැත',
       emptyBody: 'කෙනෙකු ආහාර බෙදාගත් විගස ඔබට පණිවිඩයක් මෙතැන පෙනෙනු ඇත.',
       shareInsteadBtn: 'ඒ වෙනුවට ආහාර දෙන්න',
@@ -1516,7 +1516,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       collectedBody: 'රසවත් ආහාර වේලක්! අලුත් ආහාර ලැබුණු විට නැවත පෙනේ.',
     },
     communityExtra: {
-      subtitleInArea: 'ප්‍රජා ත්‍යාග සහ ක්‍රියාකාරකම් —'
+      subtitleInArea: 'ප්‍රජා ත්‍යාග සහ ක්‍රියාකාරකම් —',
       pts: 'ලකුණු',
       streak: 'පෙළ',
       lv: 'මට්ටම',
@@ -1874,7 +1874,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
     },
     volunteerExtra: {
       title: 'அருகில் உணவு கொண்டு செல்லுங்கள்',
-      subtitle: '45 நிமிடங்கள் வரை பயணங்களைப் பதிவு செய்யலாம்; பொருத்தத்திற்கு 20 நிமிடங்கள் அல்லது அதற்குக் குறைவான பயணங்கள் மட்டுமே தகுதி பெறும்.'
+      subtitle: '45 நிமிடங்கள் வரை பயணங்களைப் பதிவு செய்யலாம்; பொருத்தத்திற்கு 20 நிமிடங்கள் அல்லது அதற்குக் குறைவான பயணங்கள் மட்டுமே தகுதி பெறும்.',
       emptyTitle: 'இப்போது கொண்டு செல்ல உணவு இல்லை',
       emptyBody: 'அருகில் யாராவது உணவு பகிரும்போது உடனே இங்கே தகவல் வரும்.',
       shareInsteadBtn: 'அதற்கு பதில் உணவு பகிர்க',
@@ -2002,7 +2002,7 @@ export const UI_COPY: Record<Language, UiCopyPack> = {
       collectedBody: 'நல்ல உணவு! மீண்டும் அருகில் உணவு பகிரப்படும்போது இங்கே தெரியும்.',
     },
     communityExtra: {
-      subtitleInArea: 'சமூக வெகுமதிகள் மற்றும் செயல்பாடுகள் —'
+      subtitleInArea: 'சமூக வெகுமதிகள் மற்றும் செயல்பாடுகள் —',
       pts: 'புள்ளி',
       streak: 'தொடர்',
       lv: 'நிலை',
