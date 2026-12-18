@@ -1993,12 +1993,15 @@ export function App() {
       return;
     }
     if (
+      !activeDonation.donorHandedOver ||
       !activeDonation.pickupChecklist.containerSealed ||
       !activeDonation.pickupChecklist.looksSmellsNormal ||
       activeDonation.clockState === 'RED' ||
       Date.now() >= activeDonation.safeUntilMs
     ) {
-      announceStatus(relayGuide[language].pickupChecks);
+      announceStatus(!activeDonation.donorHandedOver
+        ? 'Wait for the donor to confirm Handed over before starting pickup.'
+        : relayGuide[language].pickupChecks);
       return;
     }
     const now = Date.now();
@@ -2007,7 +2010,6 @@ export function App() {
     const pickupCoords = getDonationPickupCoordinates(activeDonation);
     updateActiveDonation((d) => ({
       ...d,
-      donorHandedOver: true,
       volunteerPickedUp: true,
       stage: 'picked_up',
       deliveryPhase: 'to_dropoff',

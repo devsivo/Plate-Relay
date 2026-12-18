@@ -125,12 +125,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   );
   const [showRejectPicker, setShowRejectPicker] = useState(false);
   const [showPaperSheet, setShowPaperSheet] = useState(false);
+  const [passCodeInputs, setPassCodeInputs] = useState<Record<string, string>>({});
   const [checklistEdits, setChecklistEdits] = useState<Partial<RelayDonation['hubChecklist']>>({});
 
   useEffect(() => {
     setHandoutFeedback(null);
     setShowRejectPicker(false);
     setChecklistEdits({});
+    setPassCodeInputs({});
   }, [donation?.id]);
 
   useEffect(() => {
@@ -882,12 +884,29 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                         >
                           <div className="min-w-0 break-words">
                             <span className="font-semibold text-[#1f1b16]">{pass.neighbourAlias}</span>
-                            {isConfirmedReady && !done && !assigned && <span className="ml-2">••{pass.code.slice(-2)}</span>}
+                            {isConfirmedReady && !done && !assigned && <span className="ml-2 text-[#5e554a]">••{pass.code.slice(-2)}</span>}
+                            {pass.status === 'on_the_way' && <span className="ml-2 rounded-full bg-[#dbeafe] px-2 py-1 font-semibold text-[#1e40af]">{translate('On the way')}</span>}
                             <span className="ml-2 text-[#5e554a]">· {pass.portions} {translate('Meals').toLowerCase()}</span>
                           </div>
+                          {!done && !assigned && isConfirmedReady && (
+                            <label className="flex items-center gap-1.5">
+                              <span className="sr-only">{translate('Enter Plate Pass code')}</span>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="off"
+                                maxLength={4}
+                                value={passCodeInputs[pass.code] || ''}
+                                onChange={(event) => setPassCodeInputs((current) => ({ ...current, [pass.code]: event.target.value.replace(/\\D/g, '').slice(0, 4) }))}
+                                placeholder="••••"
+                                aria-label={translate('Enter Plate Pass code')}
+                                className="h-10 w-20 rounded-lg border border-[#1f1b16]/20 bg-white px-2 text-center font-mono text-sm tracking-widest text-[#1f1b16]"
+                              />
+                            </label>
+                          )}
                           <button
                             type="button"
-                            disabled={!isConfirmedReady || isExpired || done || assigned}
+                            disabled={!isConfirmedReady || isExpired || done || assigned || passCodeInputs[pass.code] !== pass.code}
                             onClick={() => handleDirectHandOut(pass.code, pass.portions)}
                             className={`min-h-11 px-3 rounded-lg text-xs font-medium ${
                               done

@@ -808,16 +808,22 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                 )}
 
                 {activePhase === 'pickup_check' && (
-                  <button
+                  <>
+                    {!donation.donorHandedOver && (
+                      <p role="status" className="w-full rounded-xl border border-[#b45309]/25 bg-[#fffbeb] px-3 py-2 text-sm text-[#78350f]">
+                        {translate('Waiting for the donor to confirm Handed over before pickup can begin.')}
+                      </p>
+                    )}
+                    <button
                     type="button"
-                    disabled={!allThreeChecked}
+                    disabled={!allThreeChecked || !donation.donorHandedOver}
                     onClick={(event) => {
                       event.stopPropagation();
                       if (!allThreeChecked) return;
                       onStartDropoffDrive?.();
                     }}
                     className={`pr-btn pointer-events-auto w-full h-11 px-5 rounded-xl text-base font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                      allThreeChecked
+                      allThreeChecked && donation.donorHandedOver
                         ? 'bg-[#15693b] text-[#fdfbf7] hover:bg-[#115530]'
                         : 'bg-[#1f1b16]/10 text-[#5e554a] cursor-not-allowed'
                     }`}
@@ -825,7 +831,7 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
                     <span>{translate('Start Drive to')} {donation.hubName}</span>
                     <ArrowRight className="w-5 h-5" weight="bold" aria-hidden="true" />
                   </button>
-                )}
+                  </>
 
                 {activePhase === 'to_dropoff' && (
                   <button
