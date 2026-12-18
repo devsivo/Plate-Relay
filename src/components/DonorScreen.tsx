@@ -110,7 +110,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const { portionsInput, portions, timing } = readDonorInputs(draft, Date.now());
   const showPortionError = portions === null && (validateNumbers || draft.portions !== undefined);
   const showTimeError = !timing && (validateNumbers || draft.timeEnteredAtMs !== undefined);
-  const timeLabel = copy.donorExtra.timeLabel[draft.foodCategory];
+  const timeLabel = copy.donorExtra.timeLabel[draft.foodCategory === 'unselected' ? 'cooked' : draft.foodCategory];
   const updateMinutes = (value: string) => {
     onUpdateDraft({ elapsedMinutesInput: value, timeEnteredAtMs: Date.now() });
   };
@@ -185,11 +185,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         ...(analysis.isFood
           ? {
               title: analysis.detectedFoodTitle,
-              foodCategory: analysis.detectedCategory,
-              dietaryTags: Array.isArray(analysis.suggestedDietaryTags)
-                ? analysis.suggestedDietaryTags
-                : [],
-              containerSealedConfirmed: analysis.containerSealedLikely,
             }
           : {}),
       });
@@ -260,6 +255,11 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       screenRef.current?.querySelector<HTMLButtonElement>(aiFoodDetailsBlocked ? '#change-photo' : '#retry-photo')?.focus();
       setValidationMsg(aiFoodDetailsBlocked ? relayGuide[language].newPhoto :
         'Food image check with AI must pass first — tap "Check again" on your photo.');
+      return;
+    }
+    if (draft.foodCategory === 'unselected' || draft.donorSource === 'unselected') {
+      setShowMoreDetails(true);
+      setValidationMsg('Please select the food type and source in More food details and storage.');
       return;
     }
     if (!(draft.donorName ?? '').trim() || !(draft.title ?? '').trim()) {
@@ -901,6 +901,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       )}
 
       <button
+        id="more-food-details-toggle"
         type="button"
         aria-expanded={showMoreDetails}
         onClick={() => setShowMoreDetails((prev) => !prev)}
