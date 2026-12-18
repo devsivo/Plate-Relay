@@ -744,24 +744,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
       </div>
     )}
 
-    <button
-      type="button"
-      aria-pressed={draft.containerSealedConfirmed}
-      onClick={() => onUpdateDraft({ containerSealedConfirmed: !draft.containerSealedConfirmed })}
-      className="w-full min-h-10 flex items-center gap-2 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 px-3 py-2 text-left text-sm font-medium text-[#1f1b16] hover:bg-[#15693b]/10 transition-colors"
-    >
-      {draft.containerSealedConfirmed ? (
-        <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" />
-      ) : (
-        <Square className="w-4 h-4 text-[#5c5347] shrink-0" />
-      )}
-      <span>
-        {draft.containerSealedConfirmed
-          ? translate('Container marked sealed')
-          : translate('Seal container before pickup')}
-      </span>
-    </button>
-
     {!aiError && !analyzingAi && draft.aiAnalysis && (
       <div
         role="status"
@@ -1094,7 +1076,25 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </div>
             </div>
 
-            <div className="space-y-1.5 pt-3 border-t border-[#1f1b16]/10">
+            <div className="space-y-2 pt-3 border-t border-[#1f1b16]/10">
+              <p className="font-medium text-[#5e554a]">{translate('Safety checks')}</p>
+              <button
+                type="button"
+                aria-pressed={draft.containerSealedConfirmed}
+                onClick={() => onUpdateDraft({ containerSealedConfirmed: !draft.containerSealedConfirmed })}
+                className="w-full min-h-10 flex items-center gap-2 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 px-3 py-2 text-left text-sm font-medium text-[#1f1b16] hover:bg-[#15693b]/10 transition-colors"
+              >
+                {draft.containerSealedConfirmed ? (
+                  <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" />
+                ) : (
+                  <Square className="w-4 h-4 text-[#5c5347] shrink-0" />
+                )}
+                <span>
+                  {draft.containerSealedConfirmed
+                    ? translate('Container marked sealed')
+                    : translate('Seal container before pickup')}
+                </span>
+              </button>
               <button
                 type="button"
                 aria-pressed={draft.keptTempControlled}
