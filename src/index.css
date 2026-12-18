@@ -6580,45 +6580,45 @@ html.dark.a11y-high-contrast {
 }
 html.a11y-high-contrast body,
 html.a11y-high-contrast #root,
-html.a11y-high-contrast #main-content {
+html.a11y-high-contrast {
   background: var(--pr-bg) !important;
   color: var(--pr-ink) !important;
 }
 html.a11y-high-contrast:not(.dark) :is(
-  #main-content section, #main-content article, #main-content form,
-  #main-content [role="dialog"], #main-content [role="region"],
-  #main-content .rounded-xl, #main-content .rounded-2xl,
-  #main-content .rounded-3xl
+  section, article, form,
+  [role="dialog"], [role="region"],
+  .rounded-xl, .rounded-2xl,
+  .rounded-3xl
 ) {
   border-color: #555 !important;
 }
 html.dark.a11y-high-contrast :is(
-  #main-content section, #main-content article, #main-content form,
-  #main-content [role="dialog"], #main-content [role="region"],
-  #main-content .rounded-xl, #main-content .rounded-2xl,
-  #main-content .rounded-3xl
+  section, article, form,
+  [role="dialog"], [role="region"],
+  .rounded-xl, .rounded-2xl,
+  .rounded-3xl
 ) {
   border-color: #aaa !important;
 }
 html.a11y-high-contrast:not(.dark) :is(
-  #main-content p, #main-content label, #main-content small,
-  #main-content li, #main-content dt, #main-content dd,
-  #main-content .text-xs, #main-content .text-sm,
-  #main-content .text-\[\#5e554a\], #main-content .text-\[\#718071\],
-  #main-content .text-\[\#7b7266\], #main-content .text-\[\#5c5347\],
-  #main-content .text-gray-400, #main-content .text-gray-500,
-  #main-content .text-slate-400, #main-content .text-slate-500
+  p, label, small,
+  li, dt, dd,
+  .text-xs, .text-sm,
+  .text-\[\#5e554a\], .text-\[\#718071\],
+  .text-\[\#7b7266\], .text-\[\#5c5347\],
+  .text-gray-400, .text-gray-500,
+  .text-slate-400, .text-slate-500
 ) {
   color: #292929 !important;
 }
 html.dark.a11y-high-contrast :is(
-  #main-content p, #main-content label, #main-content small,
-  #main-content li, #main-content dt, #main-content dd,
-  #main-content .text-xs, #main-content .text-sm,
-  #main-content .text-\[\#5e554a\], #main-content .text-\[\#718071\],
-  #main-content .text-\[\#7b7266\], #main-content .text-\[\#5c5347\],
-  #main-content .text-gray-400, #main-content .text-gray-500,
-  #main-content .text-slate-400, #main-content .text-slate-500
+  p, label, small,
+  li, dt, dd,
+  .text-xs, .text-sm,
+  .text-\[\#5e554a\], .text-\[\#718071\],
+  .text-\[\#7b7266\], .text-\[\#5c5347\],
+  .text-gray-400, .text-gray-500,
+  .text-slate-400, .text-slate-500
 ) {
   color: #f1f1f1 !important;
 }
