@@ -130,13 +130,13 @@ function getDonationHubCoordinates(donation: Pick<RelayDonation, 'hubName' | 'hu
 const EMPTY_DRAFT: DonorDraft = {
   donorName: '',
   title: '',
-  foodCategory: 'cooked',
-  donorSource: 'cafe',
+  foodCategory: 'unselected',
+  donorSource: 'unselected',
   elapsedMinutesInput: '',
   keptTempControlled: false,
   dietaryTags: [],
   photoDataUrl: undefined,
-  containerSealedConfirmed: true,
+  containerSealedConfirmed: false,
   presetId: 'custom_upload',
 };
 
