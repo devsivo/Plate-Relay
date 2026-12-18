@@ -1,5 +1,6 @@
 import { relayGuide } from '../data/relayGuide';
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowsClockwise,
   WarningOctagon,
@@ -185,14 +186,18 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         ...(analysis.isFood
           ? {
               title: analysis.detectedFoodTitle,
-              // Auto-apply only the broad food-type labels. A photo cannot
-              // reliably verify halal status, hidden ingredients, or allergens.
+              foodCategory: analysis.detectedCategory,
+              // Only apply broad visual suggestions. Ingredient, halal and
+              // allergen claims still require confirmation from the donor.
               dietaryTags: analysis.suggestedDietaryTags.filter(
                 (tag): tag is DietaryTag => tag === 'Veg' || tag === 'Non-Veg'
               ),
             }
           : { dietaryTags: [] }),
       });
+      if (analysis.isFood && analysis.qualityGrade !== 'Unsafe / Blocked') {
+        setShowMoreDetails(true);
+      }
     } catch (err) {
       if (requestId !== aiRequestIdRef.current) return;
       console.error('Vision AI analysis failed:', err);
@@ -974,9 +979,9 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         <CaretDown className="w-4 h-4 text-[#5c5347]" />
       </button>
 
-      {showMoreDetails && (
+      {showMoreDetails && createPortal(
         <div
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#171b17]/55 p-3 sm:p-6"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#171b17]/65 p-3 sm:p-6"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setShowMoreDetails(false);
           }}
@@ -1102,9 +1107,21 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   <span>{translate('Kept temperature-controlled (hot or chilled)')}</span>
                 </span>
               </button>
+              <p className="text-[11px] leading-relaxed text-[#756b5f]">
+                {translate('AI cannot confirm where the food came from or how it was stored. Please check these details yourself.')}
+              </p>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setShowMoreDetails(false)}
+              className="w-full min-h-11 rounded-xl bg-[#15693b] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#115430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15693b]"
+            >
+              {translate('Everything looks correct')}
+            </button>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
 
