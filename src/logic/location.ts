@@ -8,14 +8,8 @@ export interface NeighbourhoodHubOption {
   defaultDistanceMeters: number;
 }
 
-export const JAFFNA_HUB_AREAS: NeighbourhoodHubOption[] = [
-  { area: 'Jaffna Town · Fort', hubName: 'Jaffna Town Community Hub', lat: 9.66212, lng: 80.00830, defaultDistanceMeters: 600 },
-  { area: 'Jaffna Town · Library', hubName: 'Jaffna Library Area Hub', lat: 9.6648, lng: 80.0102, defaultDistanceMeters: 520 },
-  { area: 'Nallur', hubName: 'Nallur Community Hub', lat: 9.6745, lng: 80.0293, defaultDistanceMeters: 740 },
-  { area: 'Chundikuli', hubName: 'Chundikuli Community Hub', lat: 9.6720, lng: 80.0150, defaultDistanceMeters: 480 },
-  { area: 'Thirunelvely', hubName: 'Thirunelvely Community Hub', lat: 9.6860, lng: 80.0240, defaultDistanceMeters: 650 },
-  { area: 'Ariyalai', hubName: 'Ariyalai Community Hub', lat: 9.6520, lng: 80.0250, defaultDistanceMeters: 550 },
-  { area: 'Gurunagar', hubName: 'Gurunagar Community Hub', lat: 9.6650, lng: 80.0010, defaultDistanceMeters: 680 },
+export const MORATUWA_HUB_AREAS: NeighbourhoodHubOption[] = [
+  { area: 'Moratuwa', hubName: 'Moratuwa Community Hub', lat: 6.7735, lng: 79.8820, defaultDistanceMeters: 650 },
 ];
 
 export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -29,7 +23,7 @@ export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: 
 
 export function getHubCoordinates(hubName: string): { lat: number; lng: number } {
   const found = JAFFNA_HUB_AREAS.find((h) => h.hubName === hubName);
-  return found ? { lat: found.lat, lng: found.lng } : { lat: 9.66212, lng: 80.00830 };
+  return found ? { lat: found.lat, lng: found.lng } : { lat: 6.7735, lng: 79.8820 };
 }
 
 export function getPickupCoordinates(donorName: string, hubName: string): { lat: number; lng: number } {

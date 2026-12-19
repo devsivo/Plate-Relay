@@ -91,7 +91,7 @@ import {
   getPickupCoordinates,
   getDonationPickupCoordinates,
   getDonationHubCoordinates,
-  JAFFNA_HUB_AREAS,
+  MORATUWA_HUB_AREAS,
   hasLocationArrived,
   haversineMeters,
   resolveManualLocation,
@@ -114,12 +114,12 @@ import {
 } from './logic/networkState';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
-  areaLabel: 'Jaffna Town · Fort',
-  hubName: 'Nallur Community Hub',
-  distanceMeters: 2650,
+  areaLabel: 'Moratuwa',
+  hubName: 'Moratuwa Community Hub',
+  distanceMeters: 650,
   source: 'manual',
-  lat: 9.66212,
-  lng: 80.00830,
+  lat: 6.7735,
+  lng: 79.8820,
 };
 
 const EMPTY_DRAFT: DonorDraft = {
@@ -300,7 +300,13 @@ function loadSavedLocation(): ResolvedLocation | null {
     const raw = localStorage.getItem('plate_relay_location');
     if (!raw) return null;
     const parsed = JSON.parse(raw) as ResolvedLocation;
-    if (parsed?.areaLabel && parsed?.hubName) return parsed;
+    if (parsed?.areaLabel && parsed?.hubName) {
+      // Move the old built-in Jaffna demo location to the Moratuwa hub.
+      if (parsed.hubName.toLowerCase().includes('jaffna') || parsed.hubName.toLowerCase().includes('nallur')) {
+        return { ...DEFAULT_LOCATION };
+      }
+      return parsed;
+    }
   } catch {
   }
   return null;
@@ -1576,7 +1582,7 @@ export function App() {
       donorLng: donorCoords.lng,
       donorSource: draft.donorSource,
       hubName: userLocation.hubName,
-      hubArea: JAFFNA_HUB_AREAS.find(h => h.hubName === userLocation.hubName)?.area ?? userLocation.areaLabel,
+      hubArea: MORATUWA_HUB_AREAS.find(h => h.hubName === userLocation.hubName)?.area ?? userLocation.areaLabel,
       hubLat: hubCoords.lat,
       hubLng: hubCoords.lng,
       hubDistanceMeters: userLocation.distanceMeters,
