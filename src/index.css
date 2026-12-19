@@ -6847,3 +6847,9 @@ html:not(.dark) .pr-home-impact .pr-home-impact-number {
 html.dark .pr-home-impact .pr-home-impact-number {
   background-color: transparent !important;
 }
+
+
+/* The complete homepage impact footer should be white in light mode. */
+html:not(.dark) .pr-home-impact {
+  background-color: #ffffff !important;
+}
