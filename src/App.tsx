@@ -114,12 +114,12 @@ import {
 } from './logic/networkState';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
-  areaLabel: 'University of Moratuwa · Katubedda',
-  hubName: 'University of Moratuwa Community Hub',
-  distanceMeters: 500,
+  areaLabel: 'Moratuwa Town',
+  hubName: 'Moratuwa Town Community Hub',
+  distanceMeters: 2800,
   source: 'manual',
-  lat: 6.79719,
-  lng: 79.90109,
+  lat: 6.7738,
+  lng: 79.8817,
 };
 
 const EMPTY_DRAFT: DonorDraft = {
@@ -1567,9 +1567,9 @@ export function App() {
     const receiverAlias = `Neighbour #N-${11 + workingState.donations.length}`;
     const receiverDistance = Math.max(250, Math.round(DEFAULT_LOCATION.distanceMeters * 0.75));
     const nowTimeLabel = formatClockTime(now);
-    // Demo donor pickup is always anchored in Katubedda, Moratuwa;
-    // only the volunteer's own position is read from live device GPS.
-    const donorCoords = getPickupCoordinates('Plate Relay Moratuwa donor', DEFAULT_LOCATION.hubName);
+    // Keep the donor pickup fixed in Katubedda while the community hub
+    // remains in Moratuwa Town. Volunteer coordinates come from live GPS.
+    const donorCoords = { lat: 6.79719, lng: 79.90109 };
     const hubCoords = getHubCoordinates(DEFAULT_LOCATION.hubName);
 
     const newDonation: RelayDonation = {
