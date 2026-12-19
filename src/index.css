@@ -6833,3 +6833,17 @@ html.dark .pr-home-impact .pr-home-impact-number {
 html.dark .pr-home-impact .pr-home-impact-label {
   color: #d6e2d9 !important;
 }
+
+
+/* Keep the homepage impact number chips white in light mode only. */
+html:not(.dark) .pr-home-impact .pr-home-impact-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background-color: #fff !important;
+}
+html.dark .pr-home-impact .pr-home-impact-number {
+  background-color: transparent !important;
+}
