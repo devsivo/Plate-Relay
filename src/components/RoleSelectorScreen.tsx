@@ -259,7 +259,7 @@ export function RoleSelectorScreen({
           ))}
         </section>
 
-       <section className="pr-home-impact bg-white dark:bg-[#17231d] border border-[#ECE8DE] dark:border-[#34483c] rounded-[20px] sm:rounded-[24px] px-3 py-3 sm:px-8 sm:py-5 shadow-[0_4px_20px_rgba(23,43,33,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.18)] flex flex-col lg:flex-row items-center justify-between gap-3 sm:gap-6">
+       <section className="pr-home-impact bg-[#F4F8F1] dark:bg-[#17231d] border border-[#DDE9D9] dark:border-[#34483c] rounded-[20px] sm:rounded-[24px] px-3 py-3 sm:px-8 sm:py-5 shadow-[0_4px_20px_rgba(23,43,33,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.18)] flex flex-col lg:flex-row items-center justify-between gap-3 sm:gap-6">
   <div className="w-full lg:w-auto grid !grid-cols-3 gap-1 sm:gap-10 lg:gap-12">
     <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1 sm:gap-3.5 px-1 sm:pr-8 border-r border-[#ECE8DE] dark:border-[#3a4c40]">
       <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
@@ -269,7 +269,7 @@ export function RoleSelectorScreen({
         <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] dark:text-[#f4f7f4] leading-none">
           {stats.mealsShared}
         </div>
-        <div className="text-[10px] sm:text-[12.5px] font-medium text-[#5C6B63] dark:text-[#c2cec5] mt-0.5 sm:mt-1 leading-tight">
+        <div className="text-[10px] sm:text-[12.5px] font-medium text-[#405249] dark:text-[#D6E2D9] mt-0.5 sm:mt-1 leading-tight">
           {home.mealsShared}
         </div>
       </div>
