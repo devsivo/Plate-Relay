@@ -275,15 +275,15 @@ export function RoleSelectorScreen({
       </div>
     </div>
 
-    <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1 sm:gap-3.5 px-1 sm:pr-8 border-r border-[#ECE8DE]">
+    <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1 sm:gap-3.5 px-1 sm:pr-8 border-r border-[#ECE8DE] dark:border-[#3a4c40]">
       <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#EBF5E8] flex items-center justify-center shrink-0">
         <Users className="w-4 h-4 sm:w-6 sm:h-6 fill-[#195E38] text-[#195E38]" />
       </div>
       <div>
-        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] leading-none">
+        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] dark:text-[#F4F7F4] leading-none">
           {stats.peopleHelped}
         </div>
-        <div className="text-[10px] sm:text-[12.5px] font-medium text-[#5C6B63] mt-0.5 sm:mt-1 leading-tight">
+        <div className="text-[10px] sm:text-[12.5px] font-semibold text-[#405249] dark:text-[#D6E2D9] mt-0.5 sm:mt-1 leading-tight">
           {home.peopleHelped}
         </div>
       </div>
@@ -294,10 +294,10 @@ export function RoleSelectorScreen({
         <Globe className="w-4 h-4 sm:w-6 sm:h-6 text-[#195E38] stroke-[2.2]" />
       </div>
       <div>
-        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] leading-none">
+        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] dark:text-[#F4F7F4] leading-none">
           {stats.volunteerHours}
         </div>
-        <div className="text-[10px] sm:text-[12.5px] font-medium text-[#5C6B63] mt-0.5 sm:mt-1 leading-tight">
+        <div className="text-[10px] sm:text-[12.5px] font-semibold text-[#405249] dark:text-[#D6E2D9] mt-0.5 sm:mt-1 leading-tight">
           {stats.volunteerHours === 1 ? 'Volunteer Hour' : home.volunteerHours}
         </div>
       </div>
