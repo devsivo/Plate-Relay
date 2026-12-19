@@ -9,7 +9,13 @@ export interface NeighbourhoodHubOption {
 }
 
 export const MORATUWA_HUB_AREAS: NeighbourhoodHubOption[] = [
-  { area: 'Moratuwa', hubName: 'Moratuwa Community Hub', lat: 6.7735, lng: 79.8820, defaultDistanceMeters: 650 },
+  {
+    area: 'University of Moratuwa · Katubedda',
+    hubName: 'University of Moratuwa Community Hub',
+    lat: 6.79719,
+    lng: 79.90109,
+    defaultDistanceMeters: 500,
+  },
 ];
 
 export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -22,8 +28,8 @@ export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: 
 }
 
 export function getHubCoordinates(hubName: string): { lat: number; lng: number } {
-  const found = JAFFNA_HUB_AREAS.find((h) => h.hubName === hubName);
-  return found ? { lat: found.lat, lng: found.lng } : { lat: 6.7735, lng: 79.8820 };
+  const found = MORATUWA_HUB_AREAS.find((h) => h.hubName === hubName);
+  return found ? { lat: found.lat, lng: found.lng } : { lat: 6.79719, lng: 79.90109 };
 }
 
 export function getPickupCoordinates(donorName: string, hubName: string): { lat: number; lng: number } {
@@ -97,7 +103,7 @@ export function resolveLocationCoords(place: { lat?: number; lng?: number; hubNa
   const hubNorm = (place.hubName || '').trim().toLowerCase();
   const areaNorm = (place.areaLabel || '').trim().toLowerCase();
   const areaSuffix = areaNorm.includes('·') ? areaNorm.split('·').pop()?.trim() || areaNorm : areaNorm;
-  for (const h of JAFFNA_HUB_AREAS) {
+  for (const h of MORATUWA_HUB_AREAS) {
     const hHub = h.hubName.toLowerCase();
     const hArea = h.area.toLowerCase();
     const hSuffix = hArea.split('·')[1]?.trim() || hArea;
@@ -134,9 +140,9 @@ export function checkPlacesAccessible(
 }
 
 export function resolveNearestHub(lat: number, lng: number): NeighbourhoodHubOption & { distanceMeters: number } {
-  let best = JAFFNA_HUB_AREAS[0];
+  let best = MORATUWA_HUB_AREAS[0];
   let bestDist = Infinity;
-  for (const item of JAFFNA_HUB_AREAS) {
+  for (const item of MORATUWA_HUB_AREAS) {
     const d = haversineMeters(lat, lng, item.lat, item.lng);
     if (d < bestDist) { bestDist = d; best = item; }
   }
@@ -226,8 +232,8 @@ export function resolveManualLocation(input: string): ResolvedLocation {
   const cleaned = input.trim();
   const lower = cleaned.toLowerCase();
   // An empty suffix would match every address after the first two areas.
-  const matched = JAFFNA_HUB_AREAS.find(h => h.area.toLowerCase() === lower || h.hubName.toLowerCase() === lower)
-    ?? JAFFNA_HUB_AREAS.find(h => {
+  const matched = MORATUWA_HUB_AREAS.find(h => h.area.toLowerCase() === lower || h.hubName.toLowerCase() === lower)
+    ?? MORATUWA_HUB_AREAS.find(h => {
       const suffix = h.area.split('·')[1]?.trim().toLowerCase();
       return lower && (h.area.toLowerCase().includes(lower) || h.hubName.toLowerCase().includes(lower) ||
         (suffix && lower.includes(suffix)));

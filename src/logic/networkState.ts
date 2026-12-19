@@ -40,6 +40,50 @@ const SHARED_NETWORK_KEY = 'plate_relay_shared_network_v1';
 const PROFILE_PREFIX = 'plate_relay_user_profile_v1_';
 const LEGACY_STATE_PREFIX = 'plate_relay_working_state_v2_';
 const CHANNEL_NAME = 'plate_relay_network_channel_v1';
+
+const CAMPUS_HUB_NAME = 'University of Moratuwa Community Hub';
+const CAMPUS_HUB_AREA = 'University of Moratuwa · Katubedda';
+const CAMPUS_LAT = 6.79719;
+const CAMPUS_LNG = 79.90109;
+
+function migrateLegacyDemoDonationLocation(donation: RelayDonation): RelayDonation {
+  const oldHub = (donation.hubName || '').toLowerCase();
+  const shouldMove =
+    oldHub.includes('jaffna') ||
+    oldHub.includes('nallur') ||
+    oldHub === 'moratuwa community hub';
+  if (!shouldMove) return donation;
+
+  let hash = 0;
+  for (let i = 0; i < donation.donorName.length; i += 1) {
+    hash = (hash * 31 + donation.donorName.charCodeAt(i)) | 0;
+  }
+  const donorLat = Number((CAMPUS_LAT + ((Math.abs(hash) % 5) - 2) * 0.0012).toFixed(5));
+  const donorLng = Number((CAMPUS_LNG + ((Math.abs(hash >> 3) % 5) - 2) * 0.0012).toFixed(5));
+  const liveTracking = donation.liveTracking
+    ? {
+        ...donation.liveTracking,
+        pickupLat: donorLat,
+        pickupLng: donorLng,
+        dropoffLat: CAMPUS_LAT,
+        dropoffLng: CAMPUS_LNG,
+      }
+    : donation.liveTracking;
+
+  return {
+    ...donation,
+    donorArea: 'Katubedda',
+    donorLat,
+    donorLng,
+    hubName: CAMPUS_HUB_NAME,
+    hubArea: CAMPUS_HUB_AREA,
+    hubLat: CAMPUS_LAT,
+    hubLng: CAMPUS_LNG,
+    hubDistanceMeters: 500,
+    liveTracking,
+  };
+}
+
 // The publishing and subscribing channels are separate instances in the same tab.
 const senderId = Math.random().toString(36).slice(2);
 
@@ -140,7 +184,9 @@ export function loadSharedNetworkState(
         version: typeof parsed.version === 'number' ? parsed.version : 1,
         updatedAtMs: typeof parsed.updatedAtMs === 'number' ? parsed.updatedAtMs : Date.now(),
         donations: Array.isArray(parsed.donations)
-          ? parsed.donations.filter((donation) => !deletedIds.has(donation.id))
+          ? parsed.donations
+              .filter((donation) => !deletedIds.has(donation.id))
+              .map(migrateLegacyDemoDonationLocation)
           : [],
         deletedDonationIds,
         volunteers: Array.isArray(parsed.volunteers)
@@ -228,7 +274,7 @@ export async function fetchServerRelayState(): Promise<SharedNetworkState | null
     return {
       version: typeof data.version === 'number' ? data.version : 0,
       updatedAtMs: typeof data.updatedAtMs === 'number' ? data.updatedAtMs : 0,
-      donations: data.donations,
+      donations: data.donations.map(migrateLegacyDemoDonationLocation),
       deletedDonationIds: Array.isArray(data.deletedDonationIds) ? data.deletedDonationIds : [],
       volunteers: Array.isArray(data.volunteers) ? data.volunteers : [],
       forecasts: Array.isArray(data.forecasts) ? data.forecasts : [],

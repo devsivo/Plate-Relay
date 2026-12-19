@@ -114,12 +114,12 @@ import {
 } from './logic/networkState';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
-  areaLabel: 'Moratuwa',
-  hubName: 'Moratuwa Community Hub',
-  distanceMeters: 650,
+  areaLabel: 'University of Moratuwa · Katubedda',
+  hubName: 'University of Moratuwa Community Hub',
+  distanceMeters: 500,
   source: 'manual',
-  lat: 6.7735,
-  lng: 79.8820,
+  lat: 6.79719,
+  lng: 79.90109,
 };
 
 const EMPTY_DRAFT: DonorDraft = {
@@ -245,7 +245,7 @@ function computeBadgesForState(
   });
 }
 
-function loadWorkingStateForUser(user: UserAccount, areaLabel = 'Jaffna Town'): WorkingState {
+function loadWorkingStateForUser(user: UserAccount, areaLabel = 'Katubedda'): WorkingState {
   const shared = loadSharedNetworkState([]);
   const profile = loadUserProfileState(user);
   const volunteers = rankVolunteerCandidates(
@@ -302,7 +302,11 @@ function loadSavedLocation(): ResolvedLocation | null {
     const parsed = JSON.parse(raw) as ResolvedLocation;
     if (parsed?.areaLabel && parsed?.hubName) {
       // Move the old built-in Jaffna demo location to the Moratuwa hub.
-      if (parsed.hubName.toLowerCase().includes('jaffna') || parsed.hubName.toLowerCase().includes('nallur')) {
+      if (
+        parsed.hubName.toLowerCase().includes('jaffna') ||
+        parsed.hubName.toLowerCase().includes('nallur') ||
+        parsed.hubName.toLowerCase() === 'moratuwa community hub'
+      ) {
         return { ...DEFAULT_LOCATION };
       }
       return parsed;

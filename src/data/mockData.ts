@@ -4,7 +4,7 @@ export const PHOTO_PRESETS: PhotoPreset[] = [
   {
     id: 'rice_curry_sealed',
     label: 'Sealed veg rice & curry',
-    donorName: 'Cinnamon Café',
+    donorName: 'Katubedda Café',
     donorSource: 'cafe',
     foodCategory: 'cooked',
     title: 'Vegetable Rice & Curry Packs',
@@ -20,7 +20,7 @@ export const PHOTO_PRESETS: PhotoPreset[] = [
   {
     id: 'bakery_buns_sealed',
     label: 'Bakery bread & buns',
-    donorName: 'Kollupitiya Bakehouse',
+    donorName: 'Katubedda Bakehouse',
     donorSource: 'bakery',
     foodCategory: 'bakery',
     title: 'Wholemeal Bread & Veg Buns',
@@ -36,7 +36,7 @@ export const PHOTO_PRESETS: PhotoPreset[] = [
   {
     id: 'open_lid_mixed',
     label: 'Open container (needs check)',
-    donorName: 'Cinnamon Café',
+    donorName: 'Katubedda Café',
     donorSource: 'cafe',
     foodCategory: 'cooked',
     title: 'Mixed Noodles (Open Lid)',
@@ -58,7 +58,7 @@ export const PHOTO_PRESETS: PhotoPreset[] = [
   {
     id: 'raw_fish_tray',
     label: 'Raw fish tray (not allowed)',
-    donorName: 'Harbour Kitchen',
+    donorName: 'Bolgoda Kitchen',
     donorSource: 'hotel',
     foodCategory: 'cooked',
     title: 'Unpacked Raw Fish Fillets',

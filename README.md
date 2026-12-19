@@ -28,7 +28,7 @@ The prototype also demonstrates a recipient home-delivery request, where a volun
 
 - **Food-check assistance:** Server-side AI photo analysis, supporting rule-based checks and a Safe-Until Clock.
 - **Coordinated handovers:** Donation stages, volunteer pickup and hub handoff records.
-- **Consistent demo locations:** Donor pickup and hub coordinates are saved with each donation so the same donation keeps its locations across role screens. Volunteer location updates are shown only when tracking is active.
+- **Moratuwa campus demo locations:** The default demo hub is anchored at the University of Moratuwa, Katubedda. Sample pickup points and legacy demo donations are aligned to the campus area; live GPS still uses the device's actual location. Donor pickup and hub coordinates are saved with each donation so the same donation keeps its locations across role screens.
 - **Hub operations:** Arrival review, portion reconciliation, handover records and a printable backup list.
 - **Delivery controls:** Settings includes a confirmation step to cancel active deliveries and return the demo to its normal starting state. Completed and rejected records are retained.
 - **Community engagement:** Missions, points, badges, streaks and impact summaries.
