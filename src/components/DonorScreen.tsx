@@ -106,6 +106,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
   const [aiError, setAiError] = useState(false);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [foodDetailsConfirmed, setFoodDetailsConfirmed] = useState(false);
+  const [containerSealError, setContainerSealError] = useState(false);
   const [expiredNoticeDismissed, setExpiredNoticeDismissed] = useState(false);
   const [isNewPostMode, setIsNewPostMode] = useState(false);
   const [validateNumbers, setValidateNumbers] = useState(false);
@@ -969,7 +970,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
         <div
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#171b17]/65 p-3 sm:p-6"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget && draft.containerSealedConfirmed) setShowMoreDetails(false);
+            if (event.target === event.currentTarget) {
+              if (draft.containerSealedConfirmed) setShowMoreDetails(false);
+              else setContainerSealError(true);
+            }
           }}
         >
           <section
@@ -977,7 +981,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
             aria-modal="true"
             aria-labelledby="more-food-details-title"
             onKeyDown={(event) => {
-              if (event.key === 'Escape' && draft.containerSealedConfirmed) setShowMoreDetails(false);
+              if (event.key === 'Escape') {
+                if (draft.containerSealedConfirmed) setShowMoreDetails(false);
+                else setContainerSealError(true);
+              }
             }}
             className="w-full max-w-xl max-h-[min(88dvh,720px)] overflow-y-auto rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-4 sm:p-5 shadow-2xl space-y-4"
           >
@@ -993,7 +1000,10 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (!draft.containerSealedConfirmed) return;
+                  if (!draft.containerSealedConfirmed) {
+                    setContainerSealError(true);
+                    return;
+                  }
                   setShowMoreDetails(false);
                 }}
                 aria-label={translate('Close food details')}
@@ -1084,8 +1094,17 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               <button
                 type="button"
                 aria-pressed={draft.containerSealedConfirmed}
-                onClick={() => onUpdateDraft({ containerSealedConfirmed: !draft.containerSealedConfirmed })}
-                className="w-full min-h-10 flex items-center gap-2 rounded-xl border border-[#15693b]/20 bg-[#15693b]/5 px-3 py-2 text-left text-sm font-medium text-[#1f1b16] hover:bg-[#15693b]/10 transition-colors"
+                onClick={() => {
+                  const nextValue = !draft.containerSealedConfirmed;
+                  onUpdateDraft({ containerSealedConfirmed: nextValue });
+                  if (nextValue) setContainerSealError(false);
+                }}
+                aria-invalid={containerSealError && !draft.containerSealedConfirmed}
+                className={`w-full min-h-10 flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm font-medium text-[#1f1b16] transition-colors ${
+                  containerSealError && !draft.containerSealedConfirmed
+                    ? 'border-red-500 bg-red-50 ring-1 ring-red-400 hover:bg-red-100'
+                    : 'border-[#15693b]/20 bg-[#15693b]/5 hover:bg-[#15693b]/10'
+                }`} 
               >
                 {draft.containerSealedConfirmed ? (
                   <CheckSquare className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" />
@@ -1119,8 +1138,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </p>
             </div>
 
-            {!draft.containerSealedConfirmed && (
-              <p role="alert" className="rounded-lg bg-[#fffbeb] px-3 py-2 text-xs font-medium text-[#92400e]">
+            {containerSealError && !draft.containerSealedConfirmed && (
+              <p role="alert" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
                 {translate('Please confirm that the food container is sealed before closing this window.')}
               </p>
             )}
@@ -1129,6 +1148,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               type="button"
               onClick={() => {
                 if (!draft.containerSealedConfirmed) {
+                  setContainerSealError(true);
                   setValidationMsg('Please confirm that the food container is sealed before continuing.');
                   return;
                 }
@@ -1137,6 +1157,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                   return;
                 }
                 setFoodDetailsConfirmed(true);
+                setContainerSealError(false);
                 setShowMoreDetails(false);
                 setValidationMsg(null);
               }}
