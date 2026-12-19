@@ -71,8 +71,20 @@ export function buildGoogleMapsDirectionsUrl(params: { originLat?: number; origi
 
 export function buildGoogleMapsEmbedUrl(params: { originLat?: number; originLng?: number; destLat: number; destLng: number }): string {
   const { originLat, originLng, destLat, destLng } = params;
+  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_EMBED_API_KEY?.trim();
   const hasOrigin = originLat !== undefined && Number.isFinite(originLat) &&
     originLng !== undefined && Number.isFinite(originLng);
+
+  if (apiKey) {
+    const query = new URLSearchParams({
+      key: apiKey,
+      origin: hasOrigin ? `${originLat},${originLng}` : `${destLat},${destLng}`,
+      destination: `${destLat},${destLng}`,
+      mode: 'driving',
+    });
+    return `https://www.google.com/maps/embed/v1/directions?${query.toString()}`;
+  }
+
   const points = hasOrigin
     ? [{ lat: originLat, lng: originLng }, { lat: destLat, lng: destLng }]
     : [{ lat: destLat, lng: destLng }];
