@@ -20,6 +20,8 @@ interface AuthModalProps {
   defaultRole?: AccountRolePref;
   onClose: () => void;
   onAuthSuccess: (user: UserAccount, message: string) => void;
+  activeDeliveryCount: number;
+  onCancelAllDeliveries: () => void;
 }
 
 const ALL_DIETARY: DietaryTag[] = ['Veg', 'Non-Veg', 'Halal', 'No Beef', 'No Pork', 'Dairy-Free'];
@@ -37,6 +39,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   defaultRole,
   onClose,
   onAuthSuccess,
+  activeDeliveryCount,
+  onCancelAllDeliveries,
 }) => {
   const { copy, translate } = useLanguageCopy();
   const [tab, setTab] = useState<'guest' | 'signup' | 'signin'>('signup');
@@ -50,6 +54,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [dietaryPrefs, setDietaryPrefs] = useState<DietaryTag[]>(currentUser.dietaryPrefs || []);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [confirmCancelAll, setConfirmCancelAll] = useState(false);
 
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -699,6 +704,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <p className="text-[11px] text-[#5e554a]">
             {translate('Every Guest ID & browser tab acts as an independent user sharing the live relay with its own points, badges & private pickup codes.')}
           </p>
+        </div>
+
+        <div className="pt-2 border-t border-[#1f1b16]/10">
+          {!confirmCancelAll ? (
+            <button
+              type="button"
+              disabled={activeDeliveryCount === 0}
+              onClick={() => setConfirmCancelAll(true)}
+              className="mx-auto block min-h-8 px-3 text-[11px] font-medium text-[#8b8175] hover:text-[#9b3f2d] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              {translate('Stop all deliveries')} · {activeDeliveryCount}
+            </button>
+          ) : (
+            <div className="rounded-xl border border-[#c86b52]/30 bg-[#fff8f5] p-3 space-y-2">
+              <p className="text-xs font-semibold text-[#813b2c]">{translate('Are you sure? This will stop all in-progress deliveries.')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setConfirmCancelAll(false)} className="min-h-9 rounded-lg border border-[#d8c9bd] bg-white px-2 text-xs font-semibold text-[#51483f]">
+                  {translate('Keep deliveries')}
+                </button>
+                <button type="button" onClick={() => { onCancelAllDeliveries(); setConfirmCancelAll(false); onClose(); }} className="min-h-9 rounded-lg bg-[#a84432] px-2 text-xs font-bold text-white">
+                  {translate('Confirm cancellation')}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

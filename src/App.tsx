@@ -3406,6 +3406,12 @@ export function App() {
       </main>
 
       <AuthModal
+        activeDeliveryCount={workingState.donations.filter((donation) => [
+          'searching_matches', 'awaiting_hub_allocation', 'awaiting_receiver',
+          'offered_to_volunteer', 'escalated_to_hub', 'picked_up',
+          'arrived_at_hub', 'ready_for_neighbour',
+        ].includes(donation.stage) || ['requested', 'accepted', 'picked_up'].includes(donation.outsiderDeliveryStatus || 'none')).length}
+        onCancelAllDeliveries={handleCancelAllCurrentDeliveries}
         isOpen={authModalOpen}
         currentUser={currentUser}
         defaultRole={selectedUserRole || undefined}
@@ -3424,12 +3430,6 @@ export function App() {
       />
 
       <SettingsModal
-        activeDeliveryCount={workingState.donations.filter((donation) => [
-          'searching_matches', 'awaiting_hub_allocation', 'awaiting_receiver',
-          'offered_to_volunteer', 'escalated_to_hub', 'picked_up',
-          'arrived_at_hub', 'ready_for_neighbour',
-        ].includes(donation.stage) || ['requested', 'accepted', 'picked_up'].includes(donation.outsiderDeliveryStatus || 'none')).length}
-        onCancelAllDeliveries={handleCancelAllCurrentDeliveries}
         isOpen={settingsModalOpen}
         language={language}
         themeMode={themeMode}
