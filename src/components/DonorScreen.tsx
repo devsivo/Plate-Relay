@@ -753,14 +753,14 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
           draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
             ? 'bg-[#fef2f2] border-[#dc2626]/25 text-[#7f1d1d]'
             : draft.aiAnalysis.qualityGrade === 'Needs Check'
-            ? 'bg-[#fffbeb] border-[#b45309]/25 text-[#78350f]'
+            ? 'bg-[#eff6ff] border-[#3b82f6]/35 text-[#1e40af]'
             : 'bg-[#fffbeb]/80 border-[#d97706]/30 text-[#1f1b16]'
         }`}
       >
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold text-sm sm:text-base inline-flex items-center gap-1.5">
-              <Sparkle className="w-4 h-4 text-[#15693b] shrink-0" weight="fill" aria-hidden="true" />
+              <Sparkle className={`w-4 h-4 shrink-0 ${draft.aiAnalysis.qualityGrade === 'Needs Check' ? 'text-[#2563eb]' : 'text-[#15693b]'}`} weight="fill" aria-hidden="true" />
               <span>
                 {draft.aiAnalysis.qualityGrade === 'Unsafe / Blocked'
                   ? copy.donorExtra.aiResultBlocked
@@ -770,8 +770,8 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
               </span>
             </span>
           </div>
-          <p className="leading-relaxed text-[#4b5563]">{draft.aiAnalysis.summary}</p>
-          <p className="text-xs sm:text-sm leading-snug font-medium text-[#78350f]">
+          <p className={`leading-relaxed ${draft.aiAnalysis.qualityGrade === 'Needs Check' ? 'text-[#1e40af]' : 'text-[#4b5563]'}`}>{draft.aiAnalysis.summary}</p>
+          <p className={`text-xs sm:text-sm leading-snug font-medium ${draft.aiAnalysis.qualityGrade === 'Needs Check' ? 'text-[#1d4ed8]' : 'text-[#78350f]'}`}>
             {copy.donorExtra.aiSafetyDisclaimer}
           </p>
         </div>
