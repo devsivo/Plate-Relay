@@ -16,15 +16,12 @@ type MapMarker = {
   lng: number;
 };
 
-const JAFFNA_SAMPLE_POINTS = [
-  { label: 'Jaffna Public Library', lat: 9.66217, lng: 80.01181 },
-  { label: 'Jaffna Town', lat: 9.66845, lng: 80.00742 },
-  { label: 'Nallur Temple', lat: 9.6748, lng: 80.0266 },
-  { label: 'Kokkuvil', lat: 9.690824, lng: 80.021143 },
+const MORATUWA_SAMPLE_POINTS = [
+  { label: 'University of Moratuwa demo hub', lat: 6.79719, lng: 79.90109 },
 ];
 
-const isNearJaffnaSamples = (anchor: { lat: number; lng: number }) =>
-  JAFFNA_SAMPLE_POINTS.some((point) => {
+const isNearMoratuwaSamples = (anchor: { lat: number; lng: number }) =>
+  MORATUWA_SAMPLE_POINTS.some((point) => {
     const latKm = (point.lat - anchor.lat) * 111;
     const lngKm = (point.lng - anchor.lng) * 111 * Math.cos((anchor.lat * Math.PI) / 180);
     return Math.hypot(latKm, lngKm) <= 4.5;
@@ -38,14 +35,14 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
 }) => {
   const { translate } = useLanguageCopy();
   const isHubMode = mode === 'hubs';
-  const showSamplePoints = isHubMode && isNearJaffnaSamples(anchor);
+  const showSamplePoints = isHubMode && isNearMoratuwaSamples(anchor);
   const volunteerDemoPoints: MapMarker[] = [
     { label: 'Demo volunteer 1', lat: anchor.lat + 0.0021, lng: anchor.lng + 0.0017 },
     { label: 'Demo volunteer 2', lat: anchor.lat - 0.0018, lng: anchor.lng + 0.0025 },
     { label: 'Demo volunteer 3', lat: anchor.lat + 0.0012, lng: anchor.lng - 0.0022 },
   ];
   const markers = isHubMode
-    ? showSamplePoints ? JAFFNA_SAMPLE_POINTS : []
+    ? showSamplePoints ? MORATUWA_SAMPLE_POINTS : []
     : hasVolunteers ? volunteerDemoPoints : [];
 
   const bounds = [
@@ -132,7 +129,7 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
       <p className="border-t border-[#1f1b16]/10 bg-[#f6f3ec] px-4 py-2.5 text-[10px] leading-relaxed text-[#746b60]">
         {isHubMode
           ? showSamplePoints
-            ? translate('Sample markers use mapped Jaffna landmarks for layout only. They are not live hub locations or confirmed partners.')
+            ? translate('The University of Moratuwa marker is a demo hub location only, not a verified operating food hub.')
             : translate('No sample hub markers are available for this area. Live hub locations appear when verified data is connected.')
           : translate('Demo-only volunteer markers show example nearby positions for this screen. They are simulated and are not real volunteers or live GPS tracking.')}
       </p>

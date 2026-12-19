@@ -465,7 +465,7 @@ export interface UiCopyPack {
 export const TRANSLATIONS: Record<Language, TranslationPack> = {
   en: {
     appName: 'Plate Relay',
-    locationLabel: 'Colombo 03',
+    locationLabel: 'University of Moratuwa, Katubedda',
     nav: {
       donor: 'Share Food',
       volunteer: 'Deliver Food',
@@ -550,7 +550,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
   si: {
     appName: 'Plate Relay',
-    locationLabel: 'කොළඹ 03',
+    locationLabel: 'මොරටුව විශ්වවිද්‍යාලය, කටුබැද්ද',
     nav: {
       donor: 'ආහාර දෙන්න',
       volunteer: 'ගෙන යන්න',
@@ -635,7 +635,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
   ta: {
     appName: 'Plate Relay',
-    locationLabel: 'கொழும்பு 03',
+    locationLabel: 'மொரட்டுவைப் பல்கலைக்கழகம், கட்டுபெத்த',
     nav: {
       donor: 'உணவு பகிர்க',
       volunteer: 'கொண்டு செல்க',
