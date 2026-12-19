@@ -6818,3 +6818,18 @@ html.a11y-high-contrast canvas {
     font-size: clamp(11px, 3.2vw, 14px) !important;
   }
 }
+
+
+/* Explicit contrast for the three homepage impact metrics in both themes. */
+html:not(.dark) .pr-home-impact .pr-home-impact-number {
+  color: #173c2b !important;
+}
+html:not(.dark) .pr-home-impact .pr-home-impact-label {
+  color: #405249 !important;
+}
+html.dark .pr-home-impact .pr-home-impact-number {
+  color: #f4f7f4 !important;
+}
+html.dark .pr-home-impact .pr-home-impact-label {
+  color: #d6e2d9 !important;
+}

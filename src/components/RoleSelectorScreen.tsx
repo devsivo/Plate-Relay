@@ -266,10 +266,10 @@ export function RoleSelectorScreen({
         <Leaf className="w-4 h-4 sm:w-6 sm:h-6 fill-[#195E38] text-[#195E38]" />
       </div>
       <div>
-        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] dark:text-[#f4f7f4] leading-none">
+        <div className="pr-home-impact-number text-[17px] sm:text-[22px] font-extrabold leading-none">
           {stats.mealsShared}
         </div>
-        <div className="text-[10px] sm:text-[12.5px] font-medium text-[#405249] dark:text-[#D6E2D9] mt-0.5 sm:mt-1 leading-tight">
+        <div className="pr-home-impact-label text-[10px] sm:text-[12.5px] font-medium mt-0.5 sm:mt-1 leading-tight">
           {home.mealsShared}
         </div>
       </div>
@@ -280,10 +280,10 @@ export function RoleSelectorScreen({
         <Users className="w-4 h-4 sm:w-6 sm:h-6 fill-[#195E38] text-[#195E38]" />
       </div>
       <div>
-        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] dark:text-[#F4F7F4] leading-none">
+        <div className="pr-home-impact-number text-[17px] sm:text-[22px] font-extrabold leading-none">
           {stats.peopleHelped}
         </div>
-        <div className="text-[10px] sm:text-[12.5px] font-semibold text-[#405249] dark:text-[#D6E2D9] mt-0.5 sm:mt-1 leading-tight">
+        <div className="pr-home-impact-label text-[10px] sm:text-[12.5px] font-semibold mt-0.5 sm:mt-1 leading-tight">
           {home.peopleHelped}
         </div>
       </div>
@@ -294,10 +294,10 @@ export function RoleSelectorScreen({
         <Globe className="w-4 h-4 sm:w-6 sm:h-6 text-[#195E38] stroke-[2.2]" />
       </div>
       <div>
-        <div className="text-[17px] sm:text-[22px] font-extrabold text-[#172B21] dark:text-[#F4F7F4] leading-none">
+        <div className="pr-home-impact-number text-[17px] sm:text-[22px] font-extrabold leading-none">
           {stats.volunteerHours}
         </div>
-        <div className="text-[10px] sm:text-[12.5px] font-semibold text-[#405249] dark:text-[#D6E2D9] mt-0.5 sm:mt-1 leading-tight">
+        <div className="pr-home-impact-label text-[10px] sm:text-[12.5px] font-semibold mt-0.5 sm:mt-1 leading-tight">
           {stats.volunteerHours === 1 ? 'Volunteer Hour' : home.volunteerHours}
         </div>
       </div>
