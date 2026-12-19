@@ -55,7 +55,8 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   const maxLng = Math.max(...bounds.map((point) => point.lng));
   const centerLat = (minLat + maxLat) / 2;
   const centerLng = (minLng + maxLng) / 2;
-  const mapUrl = `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=${isHubMode ? 13 : 15}&output=embed`;
+  const mapPadding = isHubMode ? 0.018 : 0.008;
+  const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${(centerLng - mapPadding).toFixed(6)}%2C${(centerLat - mapPadding).toFixed(6)}%2C${(centerLng + mapPadding).toFixed(6)}%2C${(centerLat + mapPadding).toFixed(6)}&layer=mapnik&marker=${anchor.lat}%2C${anchor.lng}`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${anchor.lat},${anchor.lng}`;
 
   const latRange = Math.max(maxLat - minLat, 0.012);

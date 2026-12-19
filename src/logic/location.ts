@@ -73,10 +73,18 @@ export function buildGoogleMapsEmbedUrl(params: { originLat?: number; originLng?
   const { originLat, originLng, destLat, destLng } = params;
   const hasOrigin = originLat !== undefined && Number.isFinite(originLat) &&
     originLng !== undefined && Number.isFinite(originLng);
-  if (hasOrigin) {
-    return `https://www.google.com/maps/dir/${originLat},${originLng}/${destLat},${destLng}/?output=embed`;
-  }
-  return `https://www.google.com/maps?q=${destLat},${destLng}&output=embed`;
+  const points = hasOrigin
+    ? [{ lat: originLat, lng: originLng }, { lat: destLat, lng: destLng }]
+    : [{ lat: destLat, lng: destLng }];
+  const minLat = Math.min(...points.map((point) => point.lat));
+  const maxLat = Math.max(...points.map((point) => point.lat));
+  const minLng = Math.min(...points.map((point) => point.lng));
+  const maxLng = Math.max(...points.map((point) => point.lng));
+  const latPadding = Math.max((maxLat - minLat) * 0.3, 0.006);
+  const lngPadding = Math.max((maxLng - minLng) * 0.3, 0.006);
+  const bbox = [minLng - lngPadding, minLat - latPadding, maxLng + lngPadding, maxLat + latPadding]
+    .map((value) => value.toFixed(6)).join('%2C');
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${destLat}%2C${destLng}`;
 }
 
 export function hasLocationArrived(donation: {
