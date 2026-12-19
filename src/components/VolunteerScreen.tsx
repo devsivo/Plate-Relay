@@ -19,9 +19,9 @@ import type { TranslationPack } from '../data/translations';
 import { ClockBanner } from './ClockBanner';
 import { LiveTrackerCard } from './LiveTrackerCard';
 import { NearbyDispatchMap } from './NearbyDispatchMap';
+import { RouteMap } from './RouteMap';
 import {
   buildGoogleMapsDirectionsUrl,
-  buildGoogleMapsEmbedUrl,
   getDonationHubCoordinates,
   getDonationPickupCoordinates,
   getPickupCoordinates,
@@ -312,12 +312,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   );
   const pickupPointCoords = getDonationPickupCoordinates(donation);
   const hubPointCoords = getDonationHubCoordinates(donation);
-  const pickupToHubMapUrl = buildGoogleMapsEmbedUrl({
-    originLat: pickupPointCoords.lat,
-    originLng: pickupPointCoords.lng,
-    destLat: hubPointCoords.lat,
-    destLng: hubPointCoords.lng,
-  });
   const pickupToHubDirectionsUrl = buildGoogleMapsDirectionsUrl({
     originLat: pickupPointCoords.lat,
     originLng: pickupPointCoords.lng,
@@ -333,12 +327,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
     ? { lat: donation.liveTracking.lat, lng: donation.liveTracking.lng }
     : hubPointCoords;
   const activeDestCoords = isGoingToHub ? hubPointCoords : pickupPointCoords;
-  const activeDriveMapEmbedUrl = buildGoogleMapsEmbedUrl({
-    originLat: activeOriginCoords.lat,
-    originLng: activeOriginCoords.lng,
-    destLat: activeDestCoords.lat,
-    destLng: activeDestCoords.lng,
-  });
   const activeDriveDirectionsUrl = buildGoogleMapsDirectionsUrl({
     originLat: activeOriginCoords.lat,
     originLng: activeOriginCoords.lng,
@@ -357,12 +345,6 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
   const outsiderRouteDestination = outsiderHeadingToHub
     ? outsiderHubCoords
     : { lat: outsiderDestLat, lng: outsiderDestLng };
-  const outsiderMapEmbedUrl = buildGoogleMapsEmbedUrl({
-    originLat: outsiderRouteOrigin.lat,
-    originLng: outsiderRouteOrigin.lng,
-    destLat: outsiderRouteDestination.lat,
-    destLng: outsiderRouteDestination.lng,
-  });
   const outsiderMapDirUrl = buildGoogleMapsDirectionsUrl({
     originLat: outsiderRouteOrigin.lat,
     originLng: outsiderRouteOrigin.lng,
@@ -444,12 +426,13 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
             <div className="lg:col-span-5 min-w-0 min-h-[260px] lg:min-h-[390px] bg-[#e7ece8] relative">
-              <iframe
-                title={outsiderHeadingToHub ? translate('Google Maps route to Hub pickup') : translate('Google Maps route from Hub to receiver')}
-                src={outsiderMapEmbedUrl}
-                className="absolute inset-0 w-full h-full min-h-[260px] border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
+              <RouteMap
+                title={outsiderHeadingToHub ? translate('Route to Hub pickup') : translate('Route from Hub to receiver')}
+                originLat={outsiderRouteOrigin.lat}
+                originLng={outsiderRouteOrigin.lng}
+                destLat={outsiderRouteDestination.lat}
+                destLng={outsiderRouteDestination.lng}
+                className="absolute inset-0 h-full w-full min-h-[260px]"
               />
               <a
                 href={outsiderMapDirUrl}
@@ -581,12 +564,13 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         <div className="pr-volunteer-drive-split w-full grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left card: Map only */}
           <div className="pr-volunteer-drive-left lg:col-span-5 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#e7ece8] overflow-hidden relative h-full">
-            <iframe
+            <RouteMap
               title={translate(`Active route for ${donation.title}`)}
-              src={activeDriveMapEmbedUrl}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-full border-0 block"
+              originLat={activeOriginCoords.lat}
+              originLng={activeOriginCoords.lng}
+              destLat={activeDestCoords.lat}
+              destLng={activeDestCoords.lng}
+              className="h-full w-full min-h-[390px]"
             />
             <a
               href={activeDriveDirectionsUrl}
@@ -968,12 +952,13 @@ export const VolunteerScreen: React.FC<VolunteerScreenProps> = ({
         <div className="pr-volunteer-offer-split w-full max-w-none grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left column: Map only */}
           <div className="pr-volunteer-offer-map-col lg:col-span-5 min-w-0 rounded-2xl border border-[#1f1b16]/10 bg-[#e7ece8] overflow-hidden relative h-full">
-            <iframe
+            <RouteMap
               title={translate(`Route from ${donation.donorName} to ${donation.hubName}`)}
-              src={pickupToHubMapUrl}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-full border-0 block"
+              originLat={pickupPointCoords.lat}
+              originLng={pickupPointCoords.lng}
+              destLat={hubPointCoords.lat}
+              destLng={hubPointCoords.lng}
+              className="h-full w-full min-h-[390px]"
             />
             <a
               href={pickupToHubDirectionsUrl}

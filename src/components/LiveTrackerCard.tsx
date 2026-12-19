@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   Broadcast,
   Clock,
@@ -10,7 +10,8 @@ import {
 import type { RelayDonation, VolunteerCandidate } from '../types';
 import { formatTimeOffsetFromNow } from '../logic/safetyAndMatching';
 import { useLanguageCopy } from '../logic/languageContext';
-import { buildGoogleMapsEmbedUrl, buildGoogleMapsDirectionsUrl, getDonationHubCoordinates, getDonationPickupCoordinates } from '../logic/location';
+import { buildGoogleMapsDirectionsUrl, getDonationHubCoordinates, getDonationPickupCoordinates } from '../logic/location';
+import { RouteMap } from './RouteMap';
 
 interface LiveTrackerCardProps {
   donation: RelayDonation;
@@ -51,15 +52,6 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
     ? getDonationPickupCoordinates(donation)
     : hubCoords;
 
-  const liveRouteMapUrl = useMemo(() => {
-    if (!tracking) return '';
-    return buildGoogleMapsEmbedUrl({
-      originLat: Number(tracking.lat.toFixed(2)),
-      originLng: Number(tracking.lng.toFixed(2)),
-      destLat: mapDestination.lat,
-      destLng: mapDestination.lng,
-    });
-  }, [tracking, mapDestination.lat, mapDestination.lng]);
 
   if (donation.stage === 'blocked_unsafe' || donation.stage === 'hub_rejected') {
     return null;
@@ -186,12 +178,13 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
         </div>
 
         <div className="pr-donor-live-map__viewport relative flex-1 min-h-[320px] w-full max-w-full min-w-0 overflow-hidden bg-[#e8ece8]">
-          <iframe
+          <RouteMap
             title={translate(`Volunteer route to ${donation.hubName}`)}
-            src={liveRouteMapUrl}
-            className="absolute inset-0 w-full h-full border-0"
-            loading="eager"
-            referrerPolicy="no-referrer-when-downgrade"
+            originLat={tracking.lat}
+            originLng={tracking.lng}
+            destLat={mapDestination.lat}
+            destLng={mapDestination.lng}
+            className="absolute inset-0 h-full w-full"
           />
           <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-[#1c1a18]/95 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
             <span
@@ -270,13 +263,14 @@ export const LiveTrackerCard: React.FC<LiveTrackerCardProps> = ({
       {isVolunteerEnRoute && !isArrivedOrReady && tracking && (
         <div className={`pr-live-tracker-map overflow-hidden rounded-xl border border-[#efe9de]/15 bg-[#262421] ${viewerRole === 'donor' ? 'pr-live-tracker-map--donor' : viewerRole === 'hub' ? 'pr-live-tracker-map--hub' : ''}`}>
           <div className="pr-live-tracker-map__viewport relative h-[220px] sm:h-[280px] bg-[#e8ece8]">
-            <iframe
-              title={translate(`Volunteer route to ${donation.hubName}`)}
-              src={liveRouteMapUrl}
-              className="absolute inset-0 w-full h-full border-0"
-              loading="eager"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+            <RouteMap
+            title={translate(`Volunteer route to ${donation.hubName}`)}
+            originLat={tracking.lat}
+            originLng={tracking.lng}
+            destLat={mapDestination.lat}
+            destLng={mapDestination.lng}
+            className="absolute inset-0 h-full w-full"
+          />
             <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-[#1c1a18]/95 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
               <span
                 className={`h-2 w-2 rounded-full ${
