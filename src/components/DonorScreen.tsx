@@ -1063,9 +1063,6 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
 
             <div>
               <p className="font-medium text-[#5e554a] mb-1">{copy.donorExtra.foodLabels}</p>
-              <p className="text-[11px] text-[#756b5f] mb-2">
-                {translate('AI suggestions are not a guarantee. Confirm ingredients before sharing.')}
-              </p>
               <div className="flex flex-wrap gap-1.5">
                 {ALL_DIETARY.map((tag) => {
                   const active = safeDietaryTags.includes(tag);
@@ -1134,7 +1131,7 @@ export const DonorScreen: React.FC<DonorScreenProps> = ({
                 </span>
               </button>
               <p className="text-[11px] leading-relaxed text-[#756b5f]">
-                {translate('AI cannot confirm where the food came from or how it was stored. Please check these details yourself.')}
+                {translate('AI may suggest food labels, but it cannot verify ingredients, food source, or storage. Check these details yourself before sharing.')}
               </p>
             </div>
 
