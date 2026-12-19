@@ -969,11 +969,8 @@ export function App() {
     applyLocation(resolved);
   };
 
-  useEffect(() => {
-    if (loadSavedLocation()?.source !== 'manual') void handleAutoDetectLocation(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+  // Keep the shared app area fixed in Moratuwa. Volunteer live GPS is
+  // requested separately by the volunteer tracking control.
   const liveDonations = useMemo(() => {
     return workingState.donations.map((d) => {
       const locked = d.stage === 'blocked_unsafe' || d.stage === 'hub_rejected' || d.stage === 'cancelled_expired';
@@ -1568,12 +1565,12 @@ export function App() {
 
     const matchedDietary = draft.dietaryTags;
     const receiverAlias = `Neighbour #N-${11 + workingState.donations.length}`;
-    const receiverDistance = Math.max(250, Math.round(userLocation.distanceMeters * 0.75));
+    const receiverDistance = Math.max(250, Math.round(DEFAULT_LOCATION.distanceMeters * 0.75));
     const nowTimeLabel = formatClockTime(now);
-    const donorCoords = typeof userLocation.lat === 'number' && typeof userLocation.lng === 'number'
-      ? { lat: userLocation.lat, lng: userLocation.lng }
-      : getPickupCoordinates(draft.donorName.trim(), userLocation.hubName);
-    const hubCoords = getHubCoordinates(userLocation.hubName);
+    // Demo donor pickup is always anchored in Katubedda, Moratuwa;
+    // only the volunteer's own position is read from live device GPS.
+    const donorCoords = getPickupCoordinates('Plate Relay Moratuwa donor', DEFAULT_LOCATION.hubName);
+    const hubCoords = getHubCoordinates(DEFAULT_LOCATION.hubName);
 
     const newDonation: RelayDonation = {
       id: batchId,
@@ -1581,15 +1578,15 @@ export function App() {
       cookedAtMs,
       safeUntilMs,
       donorName: draft.donorName.trim(),
-      donorArea: shortArea,
+      donorArea: 'Katubedda · Moratuwa',
       donorLat: donorCoords.lat,
       donorLng: donorCoords.lng,
       donorSource: draft.donorSource,
-      hubName: userLocation.hubName,
-      hubArea: MORATUWA_HUB_AREAS.find(h => h.hubName === userLocation.hubName)?.area ?? userLocation.areaLabel,
+      hubName: DEFAULT_LOCATION.hubName,
+      hubArea: DEFAULT_LOCATION.areaLabel,
       hubLat: hubCoords.lat,
       hubLng: hubCoords.lng,
-      hubDistanceMeters: userLocation.distanceMeters,
+      hubDistanceMeters: DEFAULT_LOCATION.distanceMeters,
       title: draft.title.trim(),
       foodCategory: draft.foodCategory,
       portionsPosted: portions,
