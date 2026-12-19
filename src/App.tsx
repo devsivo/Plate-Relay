@@ -91,7 +91,6 @@ import {
   getPickupCoordinates,
   getDonationPickupCoordinates,
   getDonationHubCoordinates,
-  MORATUWA_HUB_AREAS,
   hasLocationArrived,
   haversineMeters,
   resolveManualLocation,
