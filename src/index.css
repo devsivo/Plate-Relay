@@ -6853,3 +6853,9 @@ html.dark .pr-home-impact .pr-home-impact-number {
 html:not(.dark) .pr-home-impact {
   background-color: #ffffff !important;
 }
+
+
+/* Remove the impact footer outline in light mode only. */
+html:not(.dark) .pr-home-impact {
+  border-color: transparent !important;
+}
