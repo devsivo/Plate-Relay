@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   X,
   Monitor,
@@ -51,7 +51,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const { copy, translate } = useLanguageCopy();
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
-  const [confirmCancelAll, setConfirmCancelAll] = useState(false);
 
   onCloseRef.current = onClose;
 
@@ -71,10 +70,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       document.removeEventListener('keydown', onKey);
       prev?.focus();
     };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) setConfirmCancelAll(false);
   }, [isOpen]);
 
   if (!isOpen) return null;
