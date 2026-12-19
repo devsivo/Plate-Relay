@@ -42,8 +42,12 @@ export function getPickupCoordinates(donorName: string, hubName: string): { lat:
 }
 
 export function getDonationPickupCoordinates(donation: Pick<RelayDonation, 'donorName' | 'hubName' | 'donorLat' | 'donorLng'>) {
-  if (typeof donation.donorLat === 'number' && typeof donation.donorLng === 'number') {
-    return { lat: donation.donorLat, lng: donation.donorLng };
+  const hub = getDonationHubCoordinates(donation);
+  if (typeof donation.donorLat === 'number' && Number.isFinite(donation.donorLat) &&
+      typeof donation.donorLng === 'number' && Number.isFinite(donation.donorLng)) {
+    const sameAsHub = Math.abs(donation.donorLat - hub.lat) < 0.00005 &&
+      Math.abs(donation.donorLng - hub.lng) < 0.00005;
+    if (!sameAsHub) return { lat: donation.donorLat, lng: donation.donorLng };
   }
   return getPickupCoordinates(donation.donorName, donation.hubName);
 }
@@ -67,10 +71,12 @@ export function buildGoogleMapsDirectionsUrl(params: { originLat?: number; origi
 
 export function buildGoogleMapsEmbedUrl(params: { originLat?: number; originLng?: number; destLat: number; destLng: number }): string {
   const { originLat, originLng, destLat, destLng } = params;
-  const location = originLat !== undefined && originLng !== undefined
-    ? `saddr=${originLat},${originLng}&daddr=${destLat},${destLng}`
-    : `q=${destLat},${destLng}`;
-  return `https://maps.google.com/maps?${location}&output=embed`;
+  const hasOrigin = originLat !== undefined && Number.isFinite(originLat) &&
+    originLng !== undefined && Number.isFinite(originLng);
+  if (hasOrigin) {
+    return `https://www.google.com/maps/dir/${originLat},${originLng}/${destLat},${destLng}/?output=embed`;
+  }
+  return `https://www.google.com/maps?q=${destLat},${destLng}&output=embed`;
 }
 
 export function hasLocationArrived(donation: {

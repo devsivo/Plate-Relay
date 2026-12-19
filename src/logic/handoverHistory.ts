@@ -30,6 +30,10 @@ type Snapshot = {
   portionsHandedOut?: unknown;
   liveTracking?: unknown;
   outsiderDeliveryTracking?: unknown;
+  pickupChecklist?: {
+    containerSealed?: boolean;
+    looksSmellsNormal?: boolean;
+  };
 };
 
 function count(value: unknown) {
@@ -42,12 +46,20 @@ function lastUpdate(tracking: unknown) {
 }
 
 export function mergeDonation<T extends Snapshot>(current: T, incoming: T): T {
+  const mergedChecklist = {
+    containerSealed: Boolean(current.pickupChecklist?.containerSealed || incoming.pickupChecklist?.containerSealed),
+    looksSmellsNormal: Boolean(current.pickupChecklist?.looksSmellsNormal || incoming.pickupChecklist?.looksSmellsNormal),
+  };
+  const withMergedChecklist = (donation: T): T => ({
+    ...donation,
+    pickupChecklist: { ...donation.pickupChecklist, ...mergedChecklist },
+  });
   const progress = stages.indexOf(String(incoming.stage)) - stages.indexOf(String(current.stage));
-  if (progress) return progress > 0 ? incoming : current;
+  if (progress) return withMergedChecklist(progress > 0 ? incoming : current);
 
   // An explicit release or new request can legitimately lower a counter.
   const history = compareHandoverHistory(current.handoverLog, incoming.handoverLog);
-  if (history) return history > 0 ? incoming : current;
+  if (history) return withMergedChecklist(history > 0 ? incoming : current);
 
   const rank = (d: T) => [
     Number(d.portionsHandedOut) || 0,
@@ -60,5 +72,5 @@ export function mergeDonation<T extends Snapshot>(current: T, incoming: T): T {
   const previous = rank(current);
   const next = rank(incoming);
   const difference = next.findIndex((value, i) => value !== previous[i]);
-  return difference === -1 || next[difference] > previous[difference] ? incoming : current;
+  return withMergedChecklist(difference === -1 || next[difference] > previous[difference] ? incoming : current);
 }
