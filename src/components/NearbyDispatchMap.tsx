@@ -20,7 +20,6 @@ type MapMarker = {
 // of the coastal map area so none are plotted offshore. These are demo
 // markers only, not verified operating community hubs.
 const MORATUWA_SAMPLE_POINTS = [
-  { label: 'University of Moratuwa demo hub', lat: 6.79719, lng: 79.90109 },
   { label: 'Katubedda demo hub', lat: 6.7982, lng: 79.9048 },
   { label: 'Moratuwa community demo hub', lat: 6.7958, lng: 79.9070 },
 ];
