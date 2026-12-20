@@ -36,10 +36,13 @@ export const NearbyDispatchMap: React.FC<NearbyDispatchMapProps> = ({
   const { translate } = useLanguageCopy();
   const isHubMode = mode === 'hubs';
   const showSamplePoints = isHubMode && isNearMoratuwaSamples(anchor);
+  // Keep illustrative volunteers east (inland) of the Moratuwa coastal
+  // anchor. The previous offsets placed some markers west of the shoreline,
+  // making them appear in the sea on the map.
   const volunteerDemoPoints: MapMarker[] = [
-    { label: 'Demo volunteer 1', lat: anchor.lat + 0.0021, lng: anchor.lng + 0.0017 },
-    { label: 'Demo volunteer 2', lat: anchor.lat - 0.0018, lng: anchor.lng + 0.0025 },
-    { label: 'Demo volunteer 3', lat: anchor.lat + 0.0012, lng: anchor.lng - 0.0022 },
+    { label: 'Demo volunteer 1', lat: anchor.lat + 0.0016, lng: anchor.lng + 0.0045 },
+    { label: 'Demo volunteer 2', lat: anchor.lat, lng: anchor.lng + 0.0065 },
+    { label: 'Demo volunteer 3', lat: anchor.lat - 0.0016, lng: anchor.lng + 0.0085 },
   ];
   const markers = isHubMode
     ? showSamplePoints ? MORATUWA_SAMPLE_POINTS : []
