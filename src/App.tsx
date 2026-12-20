@@ -3089,8 +3089,17 @@ export function App() {
     }
   };
 
-  const getAccessibility = (d: RelayDonation) =>
-    checkPlacesAccessible(
+  const getAccessibility = (d: RelayDonation) => {
+    // The Moratuwa Hub workspace represents the fixed demo hub, not the
+    // operator's personal GPS location. Hub operators testing from elsewhere
+    // must still be able to inspect donations assigned to the Moratuwa hub.
+    const donationHub = `${d.hubName || ''} ${d.hubArea || ''} ${d.donorArea || ''}`.toLowerCase();
+    const isMoratuwaDemoDonation =
+      donationHub.includes('moratuwa') || donationHub.includes('katubedda');
+    if (selectedUserRole === 'hub' && isMoratuwaDemoDonation) {
+      return { accessible: true, distanceKm: 0 };
+    }
+    return checkPlacesAccessible(
       { hubName: d.hubName, areaLabel: d.donorArea },
       {
         lat: userLocation.lat,
@@ -3099,6 +3108,7 @@ export function App() {
         areaLabel: userLocation.areaLabel,
       }
     );
+  };
 
   return (
     <LanguageProvider language={language}>
