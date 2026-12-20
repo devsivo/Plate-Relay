@@ -60,10 +60,31 @@ export function getRoleMeals(
     const nearby = checkPlacesAccessible({ hubName: d.hubName, areaLabel: d.donorArea }, location).accessible;
     const ready = d.stage === 'ready_for_neighbour';
     const allocating = d.stage === 'searching_matches' || d.stage === 'awaiting_hub_allocation';
-    if (d.hubName === location.hubName && d.stage !== 'escalated_to_hub') {
+    // Match incoming food to the Hub by its actual saved location as well as
+    // its display name. Older donations and saved user locations can carry
+    // slightly different Moratuwa labels even when they refer to the same hub.
+    const sameHub = checkPlacesAccessible(
+      {
+        lat: d.hubLat,
+        lng: d.hubLng,
+        hubName: d.hubName,
+        areaLabel: d.hubArea,
+      },
+      {
+        lat: location.lat,
+        lng: location.lng,
+        hubName: location.hubName,
+        areaLabel: location.areaLabel,
+      },
+      10000
+    ).accessible;
+    if (sameHub) {
       const canSupply = ready && (getUnreservedHubPortions(d) > 0 ||
         d.platePasses.some(p => isOpenPlatePass(p) && isReservedPlatePass(d, p) && !isWithCourier(d, p)));
-      const action = allocating || d.stage === 'arrived_at_hub' || canSupply ||
+      // Escalated batches are explicitly waiting for Hub intervention and must
+      // remain visible in the Hub queue.
+      const action = allocating || d.stage === 'escalated_to_hub' ||
+        d.stage === 'arrived_at_hub' || canSupply ||
         (d.stage === 'picked_up' && hasLocationArrived(d));
       roles.hub.push({ donation: d, status: action ? 'available' : 'waiting' });
     }
