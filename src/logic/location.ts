@@ -10,11 +10,11 @@ export interface NeighbourhoodHubOption {
 
 export const MORATUWA_HUB_AREAS: NeighbourhoodHubOption[] = [
   {
-    area: 'Moratuwa Town',
-    hubName: 'Moratuwa Town Community Hub',
-    lat: 6.7738,
-    lng: 79.8817,
-    defaultDistanceMeters: 2800,
+    area: 'University of Moratuwa · Katubedda',
+    hubName: 'University of Moratuwa Community Hub',
+    lat: 6.79719,
+    lng: 79.90109,
+    defaultDistanceMeters: 500,
   },
 ];
 

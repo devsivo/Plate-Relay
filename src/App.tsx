@@ -113,12 +113,12 @@ import {
 } from './logic/networkState';
 
 const DEFAULT_LOCATION: ResolvedLocation = {
-  areaLabel: 'Moratuwa Town',
-  hubName: 'Moratuwa Town Community Hub',
-  distanceMeters: 2800,
+  areaLabel: 'University of Moratuwa · Katubedda',
+  hubName: 'University of Moratuwa Community Hub',
+  distanceMeters: 500,
   source: 'manual',
-  lat: 6.7738,
-  lng: 79.8817,
+  lat: 6.79719,
+  lng: 79.90109,
 };
 
 const EMPTY_DRAFT: DonorDraft = {
@@ -304,6 +304,7 @@ function loadSavedLocation(): ResolvedLocation | null {
       if (
         parsed.hubName.toLowerCase().includes('jaffna') ||
         parsed.hubName.toLowerCase().includes('nallur') ||
+        parsed.hubName.toLowerCase().includes('moratuwa town') ||
         parsed.hubName.toLowerCase() === 'moratuwa community hub'
       ) {
         return { ...DEFAULT_LOCATION };
@@ -1566,10 +1567,10 @@ export function App() {
     const receiverAlias = `Neighbour #N-${11 + workingState.donations.length}`;
     const receiverDistance = Math.max(250, Math.round(DEFAULT_LOCATION.distanceMeters * 0.75));
     const nowTimeLabel = formatClockTime(now);
-    // Keep the donor pickup fixed in Katubedda while the community hub
-    // remains in Moratuwa Town. Volunteer coordinates come from live GPS.
-    const donorCoords = { lat: 6.79719, lng: 79.90109 };
-    const hubCoords = getHubCoordinates(DEFAULT_LOCATION.hubName);
+    // Keep each new donation tied to the same selected hub used by the Hub
+    // workspace, so it appears in that Hub's incoming-food queue.
+    const donorCoords = getPickupCoordinates(draft.donorName.trim(), userLocation.hubName);
+    const hubCoords = getHubCoordinates(userLocation.hubName);
 
     const newDonation: RelayDonation = {
       id: batchId,
@@ -1581,11 +1582,11 @@ export function App() {
       donorLat: donorCoords.lat,
       donorLng: donorCoords.lng,
       donorSource: draft.donorSource,
-      hubName: DEFAULT_LOCATION.hubName,
-      hubArea: DEFAULT_LOCATION.areaLabel,
+      hubName: userLocation.hubName,
+      hubArea: userLocation.areaLabel,
       hubLat: hubCoords.lat,
       hubLng: hubCoords.lng,
-      hubDistanceMeters: DEFAULT_LOCATION.distanceMeters,
+      hubDistanceMeters: userLocation.distanceMeters,
       title: draft.title.trim(),
       foodCategory: draft.foodCategory,
       portionsPosted: portions,
