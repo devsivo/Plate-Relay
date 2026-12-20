@@ -63,7 +63,12 @@ export function getRoleMeals(
     // Match incoming food to the Hub by its actual saved location as well as
     // its display name. Older donations and saved user locations can carry
     // slightly different Moratuwa labels even when they refer to the same hub.
-    const sameHub = checkPlacesAccessible(
+    const donationHubName = (d.hubName || '').trim().toLowerCase();
+    const donationHubArea = (d.hubArea || '').trim().toLowerCase();
+    const isMoratuwaDemoHub =
+      donationHubName.includes('moratuwa') ||
+      donationHubArea.includes('katubedda');
+    const sameHub = isMoratuwaDemoHub || checkPlacesAccessible(
       {
         lat: d.hubLat,
         lng: d.hubLng,
